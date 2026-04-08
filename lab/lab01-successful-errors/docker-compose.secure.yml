@@ -1,0 +1,57 @@
+services:
+  defense:
+    build: ./defense
+    container_name: lab01_defense
+    expose:
+      - "5001"
+    networks:
+      - internal_net
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  infra:
+    image: nginx:alpine
+    container_name: lab01_defense_infra
+    volumes:
+      - ./infra/nginx.secure.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/logs:/var/log/nginx
+    ports:
+      - "127.0.0.1:5001:81"
+    networks:
+      - public_net
+      - internal_net
+    tmpfs:
+      - /var/cache/nginx          
+      - /run
+      - /tmp
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN                     
+      - SETUID
+      - SETGID
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  tester:
+    build: ./tests
+    container_name: lab01_tester
+    networks:
+      - public_net
+    profiles: ["test"]
+    depends_on:
+      - infra
+
+networks:
+  public_net:
+    driver: bridge
+  internal_net:
+    driver: bridge
+    internal: true

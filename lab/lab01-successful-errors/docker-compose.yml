@@ -1,0 +1,48 @@
+services:
+  victim:
+    build: ./victim
+    container_name: lab01_victim
+    expose:
+      - "5000"
+    networks:
+      - internal_net
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  infra:
+    image: nginx:alpine
+    container_name: lab01_infra
+    volumes:
+      - ./infra/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/logs:/var/log/nginx
+    ports:
+      - "127.0.0.1:5000:80"
+    networks:
+      - public_net
+      - internal_net
+    tmpfs:
+      - /var/cache/nginx          
+      - /run
+      - /tmp
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN                     
+      - SETUID
+      - SETGID
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+networks:
+  public_net:
+    driver: bridge
+  internal_net:
+    driver: bridge
+    internal: true

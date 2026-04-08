@@ -1,0 +1,22 @@
+\contentsline {section}{\numberline {1}Lab 01 -- Successful Errors: Khai thác SSTI qua cơ chế thông báo lỗi}{2}{section.0.1}%
+\contentsline {subsection}{\numberline {1.1}Giới thiệu tổng quan}{2}{subsection.0.1.1}%
+\contentsline {subsubsection}{Mục tiêu thực nghiệm}{2}{subsection.0.1.1}%
+\contentsline {subsubsection}{Kiến trúc hệ thống Lab}{2}{subsection.0.1.1}%
+\contentsline {subsubsection}{Bảng điểm và Task}{3}{subsection.0.1.1}%
+\contentsline {subsection}{\numberline {1.2}Cơ sở lý thuyết: Triết lý ``Successful Errors''}{3}{subsection.0.1.2}%
+\contentsline {subsubsection}{Mô hình logic khai thác}{3}{subsection.0.1.2}%
+\contentsline {subsubsection}{Điều kiện tiên quyết để khai thác}{3}{subsection.0.1.2}%
+\contentsline {subsection}{\numberline {1.3}Phân tích mã nguồn Victim Service}{3}{subsection.0.1.3}%
+\contentsline {subsubsection}{Tổng quan \texttt {app.py}}{3}{subsection.0.1.3}%
+\contentsline {subsubsection}{Phân tích bề mặt tấn công}{5}{subsection.0.1.3}%
+\contentsline {subsection}{\numberline {1.4}Tiến trình thực nghiệm và phân tích Payload}{5}{subsection.0.1.4}%
+\contentsline {subsubsection}{Giai đoạn 1 -- Fingerprinting (Định danh Engine)}{5}{subsection.0.1.4}%
+\contentsline {subsubsection}{Giai đoạn 2 -- Trích xuất dữ liệu qua ngoại lệ ValueError}{5}{table.caption.3}%
+\contentsline {subsubsection}{Giai đoạn 3 -- Advanced Bypass (Vượt rào bộ lọc)}{6}{Item.7}%
+\contentsline {subsection}{\numberline {1.5}Phân tích câu hỏi Bonus}{7}{subsection.0.1.5}%
+\contentsline {subsubsection}{Kỹ thuật Time-based (Latency Oracle)}{7}{subsection.0.1.5}%
+\contentsline {subsubsection}{Kỹ thuật Out-of-Band (OOB) qua HTTP/DNS}{7}{subsection.0.1.5}%
+\contentsline {subsection}{\numberline {1.6}Giải pháp phòng thủ (Remediation)}{7}{subsection.0.1.6}%
+\contentsline {subsection}{\numberline {1.7}Kết luận}{8}{subsection.0.1.7}%
+\contentsline {section}{Tài liệu tham khảo}{8}{Item.10}%
+\contentsline {chapter}{Tài liệu tham khảo}{9}{chapter*.6}%
