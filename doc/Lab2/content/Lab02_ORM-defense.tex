@@ -1,0 +1,183 @@
+%-----------------------------------------------------------------------------
+\section{Phân tích Defense Service}
+
+\subsection{Tổng quan kiến trúc phòng thủ}
+
+Defense Service là bản sao của Victim Service với cùng codebase Django ORM,
+nhưng toàn bộ logic xử lý filter trong \texttt{views.py} đã được thay thế bằng
+bốn lớp phòng thủ xếp tầng. Mô hình xử lý request được minh hoạ như sau:
+
+\[
+\text{Request}
+\;\xrightarrow{(1)\;\text{Rate Limit}}\;
+\xrightarrow{(2)\;\text{Whitelist}}\;
+\xrightarrow{(3)\;\text{ORM Query}}\;
+\xrightarrow{(4)\;\text{Log}}\;
+\text{Response}
+\]
+
+Nếu request vi phạm ở bất kỳ bước nào, chuỗi xử lý dừng lại ngay tại đó
+và trả về mã lỗi tương ứng --- không có thông tin rò rỉ về schema hay giá trị trường.
+
+\subsection{Lớp 1 --- Whitelist \texttt{ALLOWED\_FILTER\_FIELDS}}
+
+Đây là lớp phòng thủ cốt lõi. Toàn bộ tên trường có thể dùng làm filter
+được khai báo tường minh trong một \texttt{set} bất biến:
+
+\begin{verbatim}
+ALLOWED_FILTER_FIELDS = {
+    "title",
+    "title__icontains",
+    "genre",
+    "genre__iexact",
+    "is_published",
+    "author__username",
+    "author__username__icontains",
+    "author__role",
+}
+\end{verbatim}
+
+Bất kỳ \texttt{filter\_field} nào không có trong tập hợp này đều bị từ chối
+với HTTP 403 trước khi chạm tới lớp ORM:
+
+\begin{verbatim}
+if filter_field not in ALLOWED_FILTER_FIELDS:
+    logger.warning("[SECURE] blocked_field | ip=%s | field=%s", ip, filter_field)
+    return Response({"error": "Filter field not allowed."},
+                    status=HTTP_403_FORBIDDEN)
+\end{verbatim}
+
+\textbf{Tại sao dùng whitelist thay vì blacklist?} Blacklist yêu cầu developer
+liệt kê \emph{tất cả} tên trường nguy hiểm --- một nhiệm vụ không thể hoàn chỉnh
+vì schema có thể thay đổi, quan hệ FK mới được thêm vào, hoặc kẻ tấn công dùng
+các path chưa từng nghĩ tới (\texttt{author\_\_secrets\_\_mfa\_secret}, ...).
+Whitelist đảo ngược logic: \emph{chỉ cho phép những gì được biết là an toàn},
+mọi thứ còn lại đều bị từ chối mặc định.
+
+\subsection{Lớp 2 --- Rate Limiting theo IP}
+
+Kỹ thuật brute-force prefix đòi hỏi hàng trăm request liên tiếp.
+Defense Service triển khai rate limiter in-memory giới hạn tối đa
+\textbf{30 request mỗi 60 giây} mỗi địa chỉ IP:
+
+\begin{verbatim}
+MAX_REQUESTS = 30   # request tối đa
+WINDOW       = 60   # giây
+
+def _is_rate_limited(ip: str) -> bool:
+    now = time.monotonic()
+    with _rate_lock:
+        _rate_store[ip] = [t for t in _rate_store[ip] if now - t < WINDOW]
+        if len(_rate_store[ip]) >= MAX_REQUESTS:
+            return True
+        _rate_store[ip].append(now)
+        return False
+\end{verbatim}
+
+Khi vượt ngưỡng, server trả về HTTP 429. Tác động đến attacker:
+
+\[
+\text{Thời gian extract 1 hash (60 ký tự)} \;\geq\;
+\frac{60 \times \overline{33}}{30} \times 60 \;\approx\; 3{,}960 \;\text{giây} \;\approx\; 66\;\text{phút}
+\]
+
+so với chỉ $\approx$ 2 phút khi không có rate limit.
+
+\subsection{Lớp 3 --- Vô hiệu hoá Timing Oracle}
+
+Insecure service gọi \texttt{pg\_sleep(0.5)} khi có kết quả, tạo ra kênh
+side-channel về thời gian. Defense Service loại bỏ hoàn toàn lệnh này:
+
+\begin{verbatim}
+# INSECURE (đã xoá):
+# if results:
+#     with connection.cursor() as cursor:
+#         cursor.execute("SELECT pg_sleep(0.5)")
+
+# SECURE: không có pg_sleep, response time không phụ thuộc kết quả
+logger.info("[SECURE][TIMING] field=%s | hits=%d", filter_field, len(results))
+return Response(StorySerializer(results, many=True).data)
+\end{verbatim}
+
+\subsection{Lớp 4 --- Logging phân tầng}
+
+Defense Service ghi log theo ba mức để hỗ trợ phát hiện tấn công:
+
+\begin{table}[H]
+\centering
+\caption{Phân loại log theo mức độ nghiêm trọng}
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline
+\textbf{Level} & \textbf{Sự kiện} & \textbf{Thông tin ghi lại} \\
+\hline
+\texttt{WARNING} & Field bị từ chối bởi whitelist & IP, tên field, giá trị --- phát hiện pattern fuzz \\
+\hline
+\texttt{WARNING} & IP vượt rate limit & IP, thời điểm --- phát hiện brute-force \\
+\hline
+\texttt{INFO}    & Query hợp lệ thành công & IP, field, số bản ghi trả về \\
+\hline
+\texttt{ERROR}   & Query hợp lệ nhưng ORM lỗi & Field, nội dung exception (server-side only) \\
+\hline
+\end{tabularx}
+\end{table}
+
+Một pattern tấn công điển hình sẽ để lại dấu vết rõ ràng trong log:
+
+\begin{verbatim}
+WARNING [SECURE] blocked_field | ip=172.20.0.5 | field=author__password_hash__startswith
+WARNING [SECURE] blocked_field | ip=172.20.0.5 | field=author__secrets__reset_token__startswith
+WARNING [SECURE] rate_limited  | ip=172.20.0.5
+\end{verbatim}
+
+\subsection{Kiểm chứng Defense bằng curl}
+
+Sau khi dựng defense service, có thể xác nhận từng lớp phòng thủ
+hoạt động đúng bằng các lệnh sau:
+
+\medskip
+\textbf{Test 1 --- Whitelist chặn field nhạy cảm (expect 403):}
+
+\begin{verbatim}
+curl -s "http://localhost:5003/api/stories/search/ \
+  ?filter_field=author__password_hash__startswith&filter_value=$2b"
+
+-> {"error": "Filter field not allowed."}   HTTP/403
+\end{verbatim}
+
+\textbf{Test 2 --- Field hợp lệ vẫn hoạt động bình thường (expect 200):}
+
+\begin{verbatim}
+curl -s "http://localhost:5003/api/stories/search/ \
+  ?filter_field=title__icontains&filter_value=test"
+
+-> [{"id": 1, "title": "...", ...}]   HTTP/200
+\end{verbatim}
+
+\textbf{Test 3 --- Rate limit kích hoạt sau 30 request (expect 429):}
+
+\begin{verbatim}
+for i in $(seq 1 35); do
+  curl -s -o /dev/null -w "%{http_code}\n" \
+    "http://localhost:5003/api/stories/search/ \
+     ?filter_field=title&filter_value=test"
+done
+
+-> 200 (x30 lần đầu)
+-> 429 (x5 lần sau)   Too many requests.
+\end{verbatim}
+
+\textbf{Test 4 --- Timing oracle đã bị loại bỏ:}
+
+\begin{verbatim}
+# Hit (có kết quả) -- thời gian response
+time curl -s "http://localhost:5003/api/stories/search-timing/ \
+  ?filter_field=title__icontains&filter_value=the" > /dev/null
+-> real  0m0.041s
+
+# Miss (không có kết quả) -- thời gian response
+time curl -s "http://localhost:5003/api/stories/search-timing/ \
+  ?filter_field=title__icontains&filter_value=zzzzz" > /dev/null
+-> real  0m0.039s
+
+# $\Delta t$ $\approx$ 2ms (nhiễu mạng) -- không còn pg_sleep(0.5) nữa
+\end{verbatim}

@@ -1,0 +1,156 @@
+\section{Câu hỏi ôn tập}
+
+%-----------------------------------------------------------------------------
+\subsection{Câu hỏi ôn tập}
+
+Phần này gồm các câu hỏi ôn tập giúp sinh viên tự đánh giá mức độ hiểu bài
+sau khi hoàn thành Lab 02. Câu hỏi được chia theo ba cấp độ tư duy:
+\textbf{Hiểu} (nhớ lại khái niệm), \textbf{Phân tích} (lý giải cơ chế),
+và \textbf{Vận dụng} (thiết kế và phòng thủ).
+
+%------ Cấp 1 ---------------------------------------------------------------
+\subsubsection{Cấp 1 --- Hiểu khái niệm}
+
+\begin{enumerate}[label=\textbf{C1.\arabic*.}]
+
+    \item \textbf{ORM Lookup là gì?} \\
+    Giải thích cú pháp dấu gạch dưới kép (\texttt{\_\_}) trong Django ORM.
+    Cho ví dụ về một lookup hợp lệ và một lookup có thể bị lạm dụng.
+
+    \item \textbf{Over-permissive Filtering là gì?} \\
+    Phân biệt sự khác nhau giữa việc \emph{trả về} dữ liệu nhạy cảm
+    và việc \emph{lọc theo} dữ liệu nhạy cảm.
+    Tại sao cả hai đều nguy hiểm, mặc dù trong lab này API không trả về
+    \texttt{password\_hash} trong response?
+
+    \item \textbf{Boolean Oracle là gì?} \\
+    Mô tả hai trạng thái của oracle trong lab này (Hit / Miss) và
+    giải thích tại sao chỉ cần phân biệt hai trạng thái đó là đủ
+    để trích xuất dữ liệu bí mật.
+
+    \item \textbf{Timing Oracle là gì?} \\
+    Giải thích cách endpoint \texttt{search-timing} tạo ra side-channel
+    qua \texttt{pg\_sleep(0.5)}. Nếu attacker không nhìn được response body,
+    họ vẫn có thể khai thác oracle này bằng cách nào?
+
+    \item \textbf{Whitelist vs Blacklist:} \\
+    Nêu ít nhất hai tình huống cụ thể mà blacklist không đủ bảo vệ
+    trong bối cảnh ORM filter API, và giải thích tại sao whitelist
+    xử lý được cả hai tình huống đó.
+
+\end{enumerate}
+
+%------ Cấp 2 ---------------------------------------------------------------
+\subsubsection{Cấp 2 --- Phân tích cơ chế}
+
+\begin{enumerate}[label=\textbf{C2.\arabic*.}]
+
+    \item \textbf{Brute-force prefix vs binary search:} \\
+    Trong lab này, oracle được xây dựng từ lookup \texttt{\_\_startswith}.
+    Giải thích tại sao \textbf{không thể} áp dụng binary search
+    trên oracle này, và kỹ thuật nào đã được dùng thay thế.
+    Lookup nào của Django ORM (nếu có) có thể cho phép binary search?
+
+    \item \textbf{Phân tích script khai thác:} \\
+    Trong script \texttt{fuzzing.py}, biến \texttt{done\_ids} đóng vai trò gì?
+    Nếu không có \texttt{done\_ids}, script sẽ gặp vấn đề gì khi extract
+    nhiều user có cùng prefix \texttt{\$2b\$12\$}?
+
+    \item \textbf{FK traversal và schema discovery:} \\
+    Giải thích vì sao bước fuzz \texttt{author\_\_FUZZ\_\_id} có thể
+    tiết lộ tên các bảng liên kết (\texttt{secrets}) trong cơ sở dữ liệu.
+    Đây là đặc điểm của Django ORM hay của toàn bộ ORM nói chung?
+
+    \item \textbf{Đọc log Nginx:} \\
+    Cho đoạn log Nginx sau, hãy nhận định hành vi của client:
+    \begin{verbatim}
+GET /api/stories/search/?filter_field=author__password_hash__startswith&filter_value=$2   200
+GET /api/stories/search/?filter_field=author__password_hash__startswith&filter_value=$2b  200
+GET /api/stories/search/?filter_field=author__password_hash__startswith&filter_value=$2ba 200
+GET /api/stories/search/?filter_field=author__password_hash__startswith&filter_value=$2bb 404
+GET /api/stories/search/?filter_field=author__password_hash__startswith&filter_value=$2ba$ 200
+    \end{verbatim}
+    Dựa vào pattern này, client đang làm gì? Prefix nào đã được xác định?
+
+    \item \textbf{Rate limiting và độ hiệu quả:} \\
+    Defense Service giới hạn 30 request/60 giây mỗi IP.
+    Một bcrypt hash có độ dài 60 ký tự, charset 66 ký tự.
+    Ước tính thời gian tối thiểu để extract \textbf{một} hash hoàn chỉnh
+    khi rate limit đang hoạt động. Từ đó, đánh giá rate limit có đủ
+    ngăn chặn hoàn toàn không hay chỉ làm chậm?
+
+\end{enumerate}
+
+%------ Cấp 3 ---------------------------------------------------------------
+\subsubsection{Cấp 3 --- Vận dụng và thiết kế}
+
+\begin{enumerate}[label=\textbf{C3.\arabic*.}]
+
+    \item \textbf{Thiết kế whitelist cho API mới:} \\
+    Bạn được giao xây dựng API tìm kiếm sản phẩm (\texttt{Product})
+    với các trường: \texttt{name}, \texttt{price}, \texttt{category},
+    \texttt{supplier\_\_name}, \texttt{supplier\_\_tax\_id},
+    \texttt{supplier\_\_bank\_account}.
+    Hãy định nghĩa \texttt{ALLOWED\_FILTER\_FIELDS} phù hợp
+    và giải thích lý do loại trừ từng trường bị từ chối.
+
+    \item \textbf{Phát hiện lỗ hổng trong code review:} \\
+    Xem xét đoạn code sau:
+    \begin{verbatim}
+@api_view(["GET"])
+def search_users(request):
+    field = request.GET.get("field", "username")
+    value = request.GET.get("value", "")
+    qs = User.objects.filter(**{f"{field}__icontains": value})
+    return Response(UserSerializer(qs, many=True).data)
+    \end{verbatim}
+    Chỉ ra lỗ hổng, mô tả kịch bản tấn công cụ thể,
+    và viết lại đoạn code trên theo hướng an toàn.
+
+    \item \textbf{Mở rộng kịch bản tấn công:} \\
+    Nếu ứng dụng có thêm bảng \texttt{PaymentInfo} liên kết với
+    \texttt{User} qua \texttt{user\_\_payment\_\_card\_number},
+    và không có whitelist, hãy:
+    \begin{enumerate}[label=(\alph*)]
+        \item Viết lệnh \texttt{ffuf} để phát hiện trường này.
+        \item Viết câu \texttt{curl} để xác nhận trường có thể filter.
+        \item Mô tả chiến lược extract 16 chữ số thẻ tín dụng
+              bằng Boolean Oracle với \texttt{\_\_startswith}.
+    \end{enumerate}
+
+    \item \textbf{Defense-in-depth:} \\
+    Giả sử whitelist đã được triển khai đúng cách.
+    Hãy đề xuất thêm \textbf{hai} biện pháp bảo vệ bổ sung
+    (không phải rate limiting, không phải logging) để tăng cường
+    bảo mật cho filter API. Giải thích cơ chế hoạt động của từng biện pháp.
+
+    \item \textbf{Câu hỏi tổng hợp:} \\
+    So sánh \textbf{ORM Leak} (Lab 02) với \textbf{SSTI} (Lab 01)
+    theo các tiêu chí: điều kiện khai thác, kỹ thuật trích xuất dữ liệu,
+    dấu vết để lại trong log, và độ khó phòng thủ.
+    Loại lỗ hổng nào nguy hiểm hơn trong môi trường production
+    và tại sao?
+
+\end{enumerate}
+
+\subsection{Kết luận}
+
+Lab 02 chứng minh ba điểm quan trọng:
+
+\begin{enumerate}[label=\arabic*.]
+    \item \textbf{ORM lookup không phải SQL injection nhưng nguy hại tương đương.}
+          Kẻ tấn công không cần phá vỡ cú pháp SQL --- chỉ cần biết tên trường ORM
+          là đủ để trích xuất dữ liệu bí mật qua HTTP GET thông thường, không để lại
+          dấu vết injection trong WAF log.
+
+    \item \textbf{Boolean Oracle với brute-force prefix là kỹ thuật đơn giản nhưng hiệu quả.}
+          Lookup \texttt{\_\_startswith} chỉ cung cấp tín hiệu match/no-match nên không thể
+          áp dụng binary search; tuy nhiên brute-force tuyến tính với charset được sắp xếp
+          theo tần suất vẫn đủ để tái tạo toàn bộ \texttt{password\_hash} trong thực tế
+          --- ngay cả khi API không trả về giá trị trường đó trong response.
+
+    \item \textbf{Phòng thủ hiệu quả phải whitelist, không blacklist.}
+          Kiểm tra ``trường nào bị cấm'' luôn có nguy cơ bỏ sót; thiết kế đúng là
+          chỉ cho phép đúng danh sách trường được phê duyệt (\texttt{ALLOWED\_FILTER\_FIELDS})
+          và từ chối tất cả những gì không có trong danh sách đó.
+\end{enumerate}
