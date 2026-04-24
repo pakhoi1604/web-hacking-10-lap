@@ -1,0 +1,197 @@
+\section{Câu hỏi ôn tập}
+
+\subsection{Câu hỏi ôn tập}
+
+Phần này gồm các câu hỏi ôn tập giúp sinh viên tự đánh giá mức độ hiểu bài
+sau khi hoàn thành Lab 01. Câu hỏi được chia theo ba cấp độ tư duy:
+\textbf{Hiểu} (nhớ lại khái niệm), \textbf{Phân tích} (lý giải cơ chế),
+và \textbf{Vận dụng} (thiết kế và phòng thủ).
+
+Sau khi hoàn thành Lab 01, sinh viên được kỳ vọng đạt được:
+\begin{itemize}
+    \item \textbf{Kiến thức:} Hiểu cơ chế hoạt động của Jinja2 template engine,
+          phân biệt được SSTI với XSS và SQL Injection, nhận diện được Blind SSTI
+          qua các tín hiệu gián tiếp.
+    \item \textbf{Kỹ năng:} Thực hiện được chuỗi tấn công từ fingerprinting
+          đến RCE, xây dựng payload error-based để exfiltrate dữ liệu,
+          bypass blacklist bằng hex encoding và parameter pollution.
+    \item \textbf{Tư duy bảo mật:} Đánh giá được mức độ nguy hiểm khi
+          trả về \texttt{str(e)} cho người dùng, đề xuất được giải pháp phòng thủ
+          triệt để thay vì dựa vào blacklist.
+\end{itemize}
+
+%------ Cấp 1 ---------------------------------------------------------------
+\subsubsection{Cấp 1 --- Hiểu khái niệm}
+
+\begin{enumerate}[label=\textbf{C1.\arabic*.}]
+
+    \item \textbf{SSTI là gì và khác XSS ở điểm nào?} \\
+    Giải thích tại sao SSTI nguy hiểm hơn XSS về mặt phạm vi ảnh hưởng.
+    Cho ví dụ về một payload SSTI đơn giản trong Jinja2 và mô tả
+    kết quả thực thi của nó trên server.
+
+    \item \textbf{Blind SSTI là gì?} \\
+    Phân biệt SSTI thông thường và Blind SSTI. Trong Lab 01,
+    tại sao endpoint \texttt{/render} được gọi là Blind mặc dù
+    vẫn trả về dữ liệu qua HTTP response?
+
+    \item \textbf{Oracle dựa trên Error là gì?} \\
+    Giải thích khái niệm ``oracle'' trong bối cảnh khai thác bảo mật.
+    Mô tả hai loại oracle có trong Lab 01 (status code oracle và
+    error message oracle) và phân biệt mục đích sử dụng của từng loại.
+
+    \item \textbf{Exception Stringification là gì?} \\
+    Giải thích tại sao đoạn code \texttt{return f"<pre>Error: \{str(e)\}</pre>"}
+    lại tạo ra lỗ hổng bảo mật. Dữ liệu nhạy cảm nào có thể bị lộ
+    qua cơ chế này trong bối cảnh SSTI?
+
+    \item \textbf{Blacklist vs Whitelist trong bảo mật input:} \\
+    Nêu ít nhất hai lý do tại sao blacklist không phải là giải pháp
+    bảo mật đáng tin cậy cho SSTI. Giải thích tại sao whitelist
+    (chỉ cho phép những gì đã biết là an toàn) lại hiệu quả hơn.
+
+\end{enumerate}
+
+%------ Cấp 2 ---------------------------------------------------------------
+\subsubsection{Cấp 2 --- Phân tích cơ chế}
+
+\begin{enumerate}[label=\textbf{C2.\arabic*.}]
+
+    \item \textbf{Phân tích payload \texttt{[].index()}:} \\
+    Giải thích tại sao payload sau đây có thể trích xuất dữ liệu
+    trong môi trường Blind SSTI:
+    \begin{verbatim}
+{{ [].index(config.__class__.__init__.__globals__['os']
+   .popen('cat /app/secret/flag_task2.txt').read()) }}
+    \end{verbatim}
+    Mô tả từng bước thực thi: \texttt{popen().read()} trả về gì,
+    \texttt{[].index()} xử lý kết quả đó như thế nào, và dữ liệu
+    cuối cùng xuất hiện ở đâu trong response HTTP.
+
+    \item \textbf{Object traversal trong Jinja2:} \\
+    Chuỗi \texttt{config.\_\_class\_\_.\_\_init\_\_.\_\_globals\_\_['os']}
+    truy cập module \texttt{os} như thế nào?
+    Giải thích từng bước trong chuỗi traversal và tại sao
+    đây được gọi là ``leo thang đặc quyền qua Python object graph''.
+
+    \item \textbf{Phân tích kỹ thuật hex encoding bypass:} \\
+    Blacklist tại \texttt{/safe-render} chặn ký tự \texttt{\_}.
+    Giải thích tại sao payload sau đây vượt qua được bộ lọc:
+    \begin{verbatim}
+lipsum|attr("\x5f\x5fgl\x6fbals\x5f\x5f")
+    \end{verbatim}
+    Jinja2 xử lý chuỗi \texttt{"\textbackslash x5f"} ở giai đoạn nào
+    trong quá trình rendering? Blacklist kiểm tra ở giai đoạn nào?
+
+    \item \textbf{Parameter Pollution như một kỹ thuật bypass:} \\
+    Trong payload bypass Task 4, tại sao \texttt{request.args.key}
+    không bị blacklist chặn mặc dù giá trị thực sự là \texttt{FLAG\_TASK4}
+    (có chứa ký tự \texttt{\_})?
+    Mô tả luồng xử lý: giá trị \texttt{FLAG\_TASK4} đi qua những bước
+    nào trước khi được dùng để truy vấn \texttt{os.environ}?
+
+    \item \textbf{Đọc và phân tích Nginx access log:} \\
+    Cho đoạn log sau từ Lab 01:
+    \begin{verbatim}
+GET /render?content=%7B%7B%5B%5D.index(...)%7D%7D  500
+GET /render?content=%7B%7B7*7%7D%7D               200
+GET /render?content=%7B%7B                         500
+GET /safe-render?content=%7B%7Brequest%7D%7D       200
+GET /safe-render?content=%7B%7Blipsum%7Cattr(...)  200
+    \end{verbatim}
+    Dựa vào pattern status code, hãy suy luận sinh viên đang ở
+    giai đoạn nào của chuỗi tấn công tại mỗi request.
+    Request nào cho thấy sinh viên đã thành công exfiltrate dữ liệu?
+
+\end{enumerate}
+
+%------ Cấp 3 ---------------------------------------------------------------
+\subsubsection{Cấp 3 --- Vận dụng và thiết kế}
+
+\begin{enumerate}[label=\textbf{C3.\arabic*.}]
+
+    \item \textbf{Viết lại code theo hướng an toàn:} \\
+    Xem xét đoạn code Flask sau:
+    \begin{verbatim}
+@app.route('/preview')
+def preview():
+    template = request.args.get('t', '')
+    try:
+        return render_template_string(f"<h1>{template}</h1>")
+    except Exception as e:
+        return str(e), 500
+    \end{verbatim}
+    Chỉ ra tất cả các lỗ hổng trong đoạn code trên.
+    Viết lại hoàn toàn theo hướng an toàn, giải thích từng thay đổi
+    và lý do tại sao thay đổi đó ngăn chặn được SSTI.
+
+    \item \textbf{Thiết kế hệ thống error handling an toàn:} \\
+    Một ứng dụng Flask production cần đáp ứng hai yêu cầu mâu thuẫn:
+    (1) developer cần thông tin lỗi chi tiết để debug,
+    (2) người dùng không được thấy thông tin nhạy cảm trong error message.
+    Thiết kế một hệ thống error handling đáp ứng cả hai yêu cầu,
+    bao gồm: cấu trúc log, format response cho user,
+    và cơ chế phân biệt môi trường dev/production.
+
+    \item \textbf{Mở rộng kịch bản tấn công:} \\
+    Giả sử ứng dụng có thêm endpoint sau:
+    \begin{verbatim}
+@app.route('/email-preview')
+def email_preview():
+    name = request.args.get('name', 'User')
+    template = f"Dear {name}, your order is confirmed."
+    return render_template_string(template)
+    \end{verbatim}
+    \begin{enumerate}[label=(\alph*)]
+        \item Endpoint này có bị SSTI không? Tại sao?
+        \item Viết payload khai thác RCE trên endpoint này.
+        \item Đây là loại SSTI blind hay non-blind? Giải thích.
+        \item Sửa code để vá lỗ hổng mà không thay đổi chức năng.
+    \end{enumerate}
+
+    \item \textbf{Defense-in-depth cho template engine:} \\
+    Giả sử \texttt{render\_template()} đã được dùng đúng cách
+    (input là data, không phải template).
+    Hãy đề xuất thêm \textbf{hai} biện pháp bảo vệ bổ sung
+    ở các tầng khác nhau (không phải error handling, không phải blacklist)
+    để tăng cường bảo mật tổng thể. Giải thích cơ chế hoạt động
+    và tầng bảo vệ của từng biện pháp trong mô hình defense-in-depth.
+
+    \item \textbf{Câu hỏi tổng hợp:} \\
+    So sánh \textbf{Blind SSTI} (Lab 01) với \textbf{SQL Injection} kinh điển
+    theo các tiêu chí: điều kiện khai thác (prerequisites),
+    kỹ thuật trích xuất dữ liệu, dấu vết để lại trong log,
+    phạm vi ảnh hưởng (chỉ data hay cả hệ thống), và độ khó phòng thủ.
+    Từ bảng so sánh đó, rút ra nhận xét: loại lỗ hổng nào nguy hiểm hơn
+    trong môi trường production và tại sao SSTI thường bị đánh giá thấp
+    hơn mức độ nguy hiểm thực sự của nó?
+
+\end{enumerate}
+
+\subsection{Kết luận}
+
+Lab 01 chứng minh ba điểm quan trọng:
+
+\begin{enumerate}[label=\arabic*.]
+    \item \textbf{Error message là dữ liệu, không phải rác.}
+          Trong môi trường Blind SSTI, thông báo lỗi không chỉ tiết lộ
+          tên template engine mà còn trở thành \emph{kênh exfiltration chính}.
+          Kẻ tấn công không cần thấy output của payload --- chỉ cần ép
+          dữ liệu mục tiêu vào \texttt{str(e)} là đủ để trích xuất
+          bất kỳ thông tin nào trên server.
+
+    \item \textbf{Object traversal trong Python cho phép leo thang
+          từ template lên shell.}
+          Jinja2 chạy trong Python process, và Python object graph
+          cho phép từ bất kỳ object nào (kể cả \texttt{config} hay \texttt{lipsum})
+          leo thang ngược lên \texttt{os.popen()} --- biến template injection
+          thành Remote Code Execution hoàn toàn mà không cần
+          bất kỳ lỗ hổng nào khác.
+
+    \item \textbf{Blacklist là ảo giác bảo mật.}
+          Mọi blacklist đều có thể bypass bằng encoding, indirection,
+          hoặc các object thay thế. Giải pháp duy nhất hiệu quả là
+          không bao giờ để input của người dùng trở thành template ---
+          tách biệt hoàn toàn \emph{data} khỏi \emph{code}
+          bằng \texttt{render\_template()} và generic error pages.
+\end{enumerate}

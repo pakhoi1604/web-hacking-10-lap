@@ -1,0 +1,49 @@
+networks:
+  internal_net:
+    driver: bridge
+    internal: false
+
+  secret_net:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 192.168.254.0/24
+          gateway: 192.168.254.1
+
+services:
+
+  victim:
+    build: ./victim
+    container_name: lab03_victim
+    ports:
+      - "5003:3000"
+    networks:
+      - internal_net
+      - secret_net
+    environment:
+      - PORT=3000
+      - AWS_ROLE=lab-role
+      - INTERNAL_TARGET_IP=192.168.254.10
+    depends_on:
+      - redirect-server
+      - internal-target
+
+  redirect-server:
+    build: ./infra/redirect-server
+    container_name: lab03_redirect_server
+    ports:
+      - "5113:5000"
+    networks:
+      - internal_net
+    environment:
+      - FLASK_ENV=development
+      - METADATA_BASE=http://169.254.169.254/latest/meta-data
+
+  internal-target:
+    build: ./infra/internal-target
+    container_name: lab03_internal_target
+    networks:
+      secret_net:
+        ipv4_address: 192.168.254.10
+  
