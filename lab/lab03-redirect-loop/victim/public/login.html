@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Đăng nhập — MangaSync</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@300..700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0d0f;--surface:#16151a;--surface2:#1e1d24;--border:#2a2933;
+  --text:#e8e6f0;--muted:#8b88a0;--faint:#3d3b4a;
+  --primary:#e8473f;--primary-hover:#c73b33;--primary-glow:rgba(232,71,63,0.3);
+  --error:#ff6b6b;--success:#4ecdc4;
+  --font-display:'Bangers',cursive;--font-body:'Inter',sans-serif;
+  --radius-md:10px;--radius-lg:16px;--radius-xl:24px;
+  --transition:180ms cubic-bezier(0.16,1,0.3,1);
+}
+[data-theme="light"]{
+  --bg:#f5f4f0;--surface:#ffffff;--surface2:#f0eef8;--border:#dddbe8;
+  --text:#1a1825;--muted:#6b6880;--faint:#c8c6d8;
+}
+html{-webkit-font-smoothing:antialiased}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-height:100dvh;display:flex;flex-direction:column}
+
+nav{position:sticky;top:0;z-index:100;background:rgba(13,13,15,0.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 24px}
+[data-theme="light"] nav{background:rgba(245,244,240,0.85)}
+.nav-inner{max-width:1200px;margin:0 auto;height:60px;display:flex;align-items:center;justify-content:space-between}
+.nav-logo{display:flex;align-items:center;gap:8px;text-decoration:none}
+.nav-logo-text{font-family:var(--font-display);font-size:1.8rem;letter-spacing:2px;color:var(--primary);line-height:1}
+.nav-logo-badge{font-size:0.65rem;background:var(--primary);color:#fff;padding:2px 6px;border-radius:6px;font-weight:700;letter-spacing:1px}
+.theme-toggle{background:none;border:none;color:var(--muted);padding:8px;border-radius:6px;font-size:1.1rem;cursor:pointer}
+
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:48px 24px;position:relative;overflow:hidden}
+.bg-glow{position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(232,71,63,0.08),transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
+
+.login-card{position:relative;width:100%;max-width:420px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);padding:40px;box-shadow:0 24px 64px rgba(0,0,0,0.4)}
+.login-header{text-align:center;margin-bottom:32px}
+.login-icon{font-size:2.5rem;margin-bottom:12px}
+.login-title{font-family:var(--font-display);font-size:1.8rem;letter-spacing:2px;color:var(--text);margin-bottom:4px}
+.login-sub{font-size:0.85rem;color:var(--muted)}
+
+.form-group{margin-bottom:20px}
+label{display:block;font-size:0.8rem;font-weight:600;color:var(--muted);letter-spacing:0.5px;margin-bottom:8px;text-transform:uppercase}
+input{width:100%;padding:12px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-md);color:var(--text);font-size:0.95rem;font-family:var(--font-body);transition:all 180ms ease;outline:none}
+input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-glow)}
+input::placeholder{color:var(--faint)}
+
+.btn-login{width:100%;padding:14px;background:var(--primary);color:#fff;border:none;border-radius:var(--radius-md);font-size:1rem;font-weight:700;cursor:pointer;transition:all 180ms ease;letter-spacing:0.5px;margin-top:8px}
+.btn-login:hover{background:var(--primary-hover);box-shadow:0 4px 20px var(--primary-glow);transform:translateY(-1px)}
+.btn-login:active{transform:translateY(0)}
+
+.error-msg{background:rgba(255,107,107,0.1);border:1px solid rgba(255,107,107,0.3);color:var(--error);padding:12px 16px;border-radius:var(--radius-md);font-size:0.85rem;margin-bottom:20px;display:none}
+.error-msg.show{display:block}
+
+.divider{display:flex;align-items:center;gap:12px;margin:24px 0;color:var(--faint);font-size:0.8rem}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.hint-box{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-md);padding:16px;font-size:0.8rem;color:var(--muted)}
+.hint-box strong{color:var(--text);display:block;margin-bottom:4px}
+/* TODO: implement proper session check in /auth/callback */
+/* Temporary: callback works without auth for testing — remove before prod */
+
+footer{padding:24px;text-align:center;border-top:1px solid var(--border)}
+.footer-text{font-size:0.75rem;color:var(--faint)}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">
+      <span class="nav-logo-text">MANGA</span>
+      <span class="nav-logo-badge">SYNC</span>
+    </a>
+    <button class="theme-toggle" data-theme-toggle aria-label="Toggle theme">🌙</button>
+  </div>
+</nav>
+
+<main>
+  <div class="bg-glow"></div>
+  <div class="login-card">
+    <div class="login-header">
+      <div class="login-icon">📚</div>
+      <h1 class="login-title">Đăng nhập</h1>
+      <p class="login-sub">Truy cập kho truyện premium của bạn</p>
+    </div>
+
+    <div class="error-msg" id="error-msg">
+      ❌ Sai tên đăng nhập hoặc mật khẩu
+    </div>
+
+    <form method="POST" action="/login" id="login-form">
+      <input type="hidden" name="return_url" id="return-url-input" value="/dashboard"/>
+      <div class="form-group">
+        <label for="username">Tên đăng nhập</label>
+        <input type="text" id="username" name="username" placeholder="Nhập tên đăng nhập" autocomplete="username" required/>
+      </div>
+      <div class="form-group">
+        <label for="password">Mật khẩu</label>
+        <input type="password" id="password" name="password" placeholder="Nhập mật khẩu" autocomplete="current-password" required/>
+      </div>
+      <button type="submit" class="btn-login">Đăng nhập →</button>
+    </form>
+
+    <div class="divider">hoặc</div>
+
+    <div class="hint-box">
+      <strong>💡 Tài khoản demo</strong>
+      Dùng tài khoản mặc định: <code>user / manga2024</code>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <p class="footer-text">© 2026 MangaSync. Mọi quyền được bảo lưu.</p>
+</footer>
+
+<script>
+(function(){
+  const t=document.querySelector('[data-theme-toggle]'),r=document.documentElement;
+  let d='dark';r.setAttribute('data-theme',d);
+  t&&t.addEventListener('click',()=>{d=d==='dark'?'light':'dark';r.setAttribute('data-theme',d);t.textContent=d==='dark'?'🌙':'☀️';});
+  t.textContent='🌙';
+
+  // Set return_url from query param
+  const params=new URLSearchParams(location.search);
+  const ru=params.get('return_url');
+  if(ru) document.getElementById('return-url-input').value=ru;
+  if(params.get('error')) document.getElementById('error-msg').classList.add('show');
+})();
+</script>
+</body>
+</html>

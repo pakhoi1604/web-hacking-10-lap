@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MangaSync</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@300..700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0d0f;--surface:#16151a;--surface2:#1e1d24;--border:#2a2933;
+  --text:#e8e6f0;--muted:#8b88a0;--faint:#3d3b4a;
+  --primary:#e8473f;--primary-hover:#c73b33;--primary-glow:rgba(232,71,63,0.3);
+  --gold:#f5c842;--teal:#4ecdc4;
+  --font-display:'Bangers',cursive;--font-body:'Inter',sans-serif;
+  --radius-sm:6px;--radius-md:10px;--radius-lg:16px;--radius-xl:24px;
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-12:48px;--space-16:64px;
+  --transition:180ms cubic-bezier(0.16,1,0.3,1);
+}
+[data-theme="light"]{
+  --bg:#f5f4f0;--surface:#ffffff;--surface2:#f0eef8;--border:#dddbe8;
+  --text:#1a1825;--muted:#6b6880;--faint:#c8c6d8;
+  --primary:#e8473f;--primary-hover:#c73b33;
+}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-height:100dvh;line-height:1.6}
+img{display:block;max-width:100%}
+button,a{cursor:pointer;transition:all var(--transition)}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:rgba(13,13,15,0.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 var(--space-6)}
+[data-theme="light"] nav{background:rgba(245,244,240,0.85)}
+.nav-inner{max-width:1200px;margin:0 auto;height:60px;display:flex;align-items:center;justify-content:space-between;gap:var(--space-4)}
+.nav-logo{display:flex;align-items:center;gap:var(--space-2);text-decoration:none}
+.nav-logo-text{font-family:var(--font-display);font-size:1.8rem;letter-spacing:2px;color:var(--primary);line-height:1}
+.nav-logo-badge{font-size:0.65rem;background:var(--primary);color:#fff;padding:2px 6px;border-radius:var(--radius-sm);font-weight:700;letter-spacing:1px}
+.nav-links{display:flex;align-items:center;gap:var(--space-4)}
+.nav-links a{text-decoration:none;color:var(--muted);font-size:0.9rem;font-weight:500;padding:var(--space-1) var(--space-2);border-radius:var(--radius-sm)}
+.nav-links a:hover{color:var(--text)}
+.btn{display:inline-flex;align-items:center;gap:var(--space-2);padding:8px 18px;border-radius:var(--radius-md);font-size:0.875rem;font-weight:600;border:none;text-decoration:none}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-hover);box-shadow:0 0 16px var(--primary-glow)}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.btn-ghost:hover{color:var(--text);border-color:var(--muted)}
+.theme-toggle{background:none;border:none;color:var(--muted);padding:var(--space-2);border-radius:var(--radius-sm);font-size:1.1rem}
+.theme-toggle:hover{color:var(--text)}
+
+/* HERO */
+.hero{position:relative;overflow:hidden;padding:var(--space-16) var(--space-6);text-align:center;min-height:520px;display:flex;align-items:center;justify-content:center}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(232,71,63,0.15) 0%,transparent 70%),radial-gradient(ellipse 60% 40% at 80% 80%,rgba(78,205,196,0.08) 0%,transparent 60%)}
+.hero-content{position:relative;max-width:700px}
+.hero-eyebrow{font-size:0.75rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--primary);margin-bottom:var(--space-4)}
+.hero-title{font-family:var(--font-display);font-size:clamp(3.5rem,10vw,7rem);letter-spacing:4px;line-height:0.95;color:var(--text);margin-bottom:var(--space-6)}
+.hero-title span{color:var(--primary)}
+.hero-desc{font-size:1.05rem;color:var(--muted);max-width:50ch;margin:0 auto var(--space-8);line-height:1.7}
+.hero-actions{display:flex;gap:var(--space-3);justify-content:center;flex-wrap:wrap}
+.hero-stats{display:flex;gap:var(--space-8);justify-content:center;margin-top:var(--space-12);padding-top:var(--space-8);border-top:1px solid var(--border)}
+.stat-num{font-family:var(--font-display);font-size:2rem;letter-spacing:2px;color:var(--text)}
+.stat-label{font-size:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+
+/* SECTIONS */
+section{padding:var(--space-12) var(--space-6)}
+.section-inner{max-width:1200px;margin:0 auto}
+.section-header{margin-bottom:var(--space-8)}
+.section-tag{font-size:0.7rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--primary);margin-bottom:var(--space-2)}
+.section-title{font-family:var(--font-display);font-size:clamp(1.8rem,4vw,2.8rem);letter-spacing:2px;color:var(--text)}
+.section-title span{color:var(--primary)}
+
+/* MANGA GRID */
+.manga-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:var(--space-4)}
+.manga-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;transition:all var(--transition);cursor:pointer;text-decoration:none;display:block}
+.manga-card:hover{transform:translateY(-4px);border-color:var(--primary);box-shadow:0 8px 32px rgba(0,0,0,0.4),0 0 0 1px var(--primary)}
+.manga-cover{height:280px;display:flex;align-items:center;justify-content:center;font-size:5rem;position:relative;overflow:hidden}
+.manga-cover-bg{position:absolute;inset:0;opacity:0.15}
+.manga-cover-0{background:linear-gradient(135deg,#e8473f,#ff8c42)}
+.manga-cover-1{background:linear-gradient(135deg,#f5c842,#ff6b35)}
+.manga-cover-2{background:linear-gradient(135deg,#7c3aed,#ec4899)}
+.manga-cover-3{background:linear-gradient(135deg,#059669,#3b82f6)}
+.manga-cover-4{background:linear-gradient(135deg,#0ea5e9,#6366f1)}
+.manga-cover-5{background:linear-gradient(135deg,#f59e0b,#ef4444)}
+.manga-info{padding:var(--space-3) var(--space-4)}
+.manga-title{font-weight:700;font-size:0.9rem;color:var(--text);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.manga-chapter{font-size:0.75rem;color:var(--muted)}
+.manga-badge{display:inline-block;font-size:0.65rem;font-weight:700;letter-spacing:1px;padding:2px 8px;border-radius:var(--radius-sm);margin-top:var(--space-2)}
+.badge-free{background:rgba(78,205,196,0.15);color:var(--teal);border:1px solid rgba(78,205,196,0.3)}
+.badge-new{background:rgba(232,71,63,0.15);color:var(--primary);border:1px solid rgba(232,71,63,0.3)}
+
+/* FREE PREVIEW STRIP */
+.preview-strip{background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:var(--space-8) var(--space-6)}
+.strip-inner{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:var(--space-8);align-items:center}
+@media(max-width:768px){.strip-inner{grid-template-columns:1fr}}
+.strip-text .label{font-size:0.7rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--teal);margin-bottom:var(--space-3)}
+.strip-text h2{font-family:var(--font-display);font-size:clamp(1.6rem,3vw,2.2rem);letter-spacing:2px;margin-bottom:var(--space-4)}
+.strip-text p{color:var(--muted);font-size:0.95rem;line-height:1.7;max-width:45ch}
+.chapter-preview-list{display:flex;flex-direction:column;gap:var(--space-3)}
+.chapter-item{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4);background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-md);text-decoration:none;color:var(--text);transition:all var(--transition)}
+.chapter-item:hover{border-color:var(--primary);background:rgba(232,71,63,0.05)}
+.chapter-item-icon{font-size:1.5rem;width:40px;text-align:center;flex-shrink:0}
+.chapter-item-info{flex:1;min-width:0}
+.chapter-item-title{font-weight:600;font-size:0.875rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chapter-item-sub{font-size:0.75rem;color:var(--muted)}
+.chapter-item-arrow{color:var(--muted);font-size:0.875rem;flex-shrink:0}
+
+/* PREMIUM BANNER */
+.premium-banner{background:linear-gradient(135deg,rgba(232,71,63,0.1),rgba(245,200,66,0.08));border:1px solid rgba(232,71,63,0.2);border-radius:var(--radius-xl);padding:var(--space-12) var(--space-8);text-align:center;margin-top:var(--space-8)}
+.premium-banner h2{font-family:var(--font-display);font-size:clamp(1.8rem,4vw,3rem);letter-spacing:3px;margin-bottom:var(--space-4)}
+.premium-banner h2 span{color:var(--gold)}
+.premium-banner p{color:var(--muted);max-width:45ch;margin:0 auto var(--space-8);line-height:1.7}
+.premium-features{display:flex;gap:var(--space-6);justify-content:center;flex-wrap:wrap;margin-bottom:var(--space-8)}
+.feature-pill{display:flex;align-items:center;gap:var(--space-2);font-size:0.85rem;color:var(--text)}
+.feature-pill::before{content:'✓';color:var(--gold);font-weight:700}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:var(--space-8) var(--space-6);text-align:center}
+.footer-logo{font-family:var(--font-display);font-size:1.4rem;letter-spacing:2px;color:var(--primary);margin-bottom:var(--space-2)}
+.footer-text{font-size:0.8rem;color:var(--faint)}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">
+      <span class="nav-logo-text">MANGA</span>
+      <span class="nav-logo-badge">SYNC</span>
+    </a>
+    <div class="nav-links">
+      <a href="/">Khám phá</a>
+      <a href="#popular">Phổ biến</a>
+      <a href="#free">Miễn phí</a>
+      <a href="/login" class="btn btn-primary">Đăng nhập</a>
+      <button class="theme-toggle" data-theme-toggle aria-label="Toggle theme">🌙</button>
+    </div>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Nền tảng đọc truyện số 1</p>
+    <h1 class="hero-title">MANGA<span>SYNC</span></h1>
+    <p class="hero-desc">Đọc hàng nghìn chapters manga mới nhất. Cập nhật nhanh nhất, chất lượng cao nhất, hoàn toàn miễn phí.</p>
+    <div class="hero-actions">
+      <a href="#popular" class="btn btn-primary">📖 Đọc ngay</a>
+      <a href="/login" class="btn btn-ghost">⭐ Đăng ký Premium</a>
+    </div>
+    <div class="hero-stats">
+      <div><div class="stat-num">10K+</div><div class="stat-label">Chapters</div></div>
+      <div><div class="stat-num">500+</div><div class="stat-label">Bộ truyện</div></div>
+      <div><div class="stat-num">2M+</div><div class="stat-label">Độc giả</div></div>
+    </div>
+  </div>
+</div>
+
+<section id="popular">
+  <div class="section-inner">
+    <div class="section-header">
+      <p class="section-tag">Đang hot</p>
+      <h2 class="section-title">Phổ biến <span>tuần này</span></h2>
+    </div>
+    <div class="manga-grid" id="manga-grid">
+      <!-- filled by JS -->
+    </div>
+  </div>
+</section>
+
+<div class="preview-strip" id="free">
+  <div class="strip-inner">
+    <div class="strip-text">
+      <p class="label">Miễn phí 100%</p>
+      <h2>Đọc ngay<br/>không cần đăng ký</h2>
+      <p>Chapters mới nhất luôn miễn phí. Đăng nhập để mở khóa toàn bộ kho truyện premium và đọc trước chapters mới.</p>
+    </div>
+    <div class="chapter-preview-list">
+      <a href="/login?return_url=/dashboard/chapter/1" class="chapter-item">
+        <span class="chapter-item-icon">🔴</span>
+        <div class="chapter-item-info">
+          <div class="chapter-item-title">Demon Slayer - Ch.001</div>
+          <div class="chapter-item-sub">Cập nhật 2 giờ trước</div>
+        </div>
+        <span class="chapter-item-arrow">→</span>
+      </a>
+      <a href="/login?return_url=/dashboard/chapter/2" class="chapter-item">
+        <span class="chapter-item-icon">🟡</span>
+        <div class="chapter-item-info">
+          <div class="chapter-item-title">One Piece - Ch.001</div>
+          <div class="chapter-item-sub">Cập nhật 5 giờ trước</div>
+        </div>
+        <span class="chapter-item-arrow">→</span>
+      </a>
+      <a href="/login?return_url=/dashboard/chapter/3" class="chapter-item">
+        <span class="chapter-item-icon">🟣</span>
+        <div class="chapter-item-info">
+          <div class="chapter-item-title">Jujutsu Kaisen - Ch.001</div>
+          <div class="chapter-item-sub">Cập nhật 1 ngày trước</div>
+        </div>
+        <span class="chapter-item-arrow">→</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="section-inner">
+    <div class="premium-banner">
+      <h2>Mở khóa <span>PREMIUM</span></h2>
+      <p>Đăng ký tài khoản để đọc trước chapters mới nhất, không quảng cáo và tải về đọc offline.</p>
+      <div class="premium-features">
+        <span class="feature-pill">Đọc trước 24h</span>
+        <span class="feature-pill">Không quảng cáo</span>
+        <span class="feature-pill">Tải offline</span>
+        <span class="feature-pill">HD quality</span>
+      </div>
+      <a href="/login" class="btn btn-primary">Đăng nhập ngay</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">MANGASYNC</div>
+  <p class="footer-text">© 2026 MangaSync. All rights reserved.</p>
+</footer>
+
+<script>
+// Theme toggle
+(function(){
+  const t=document.querySelector('[data-theme-toggle]'),r=document.documentElement;
+  let d=localStorage&&localStorage.getItem('theme')||'dark';
+  r.setAttribute('data-theme',d);
+  t&&t.addEventListener('click',()=>{
+    d=d==='dark'?'light':'dark';
+    r.setAttribute('data-theme',d);
+    t.textContent=d==='dark'?'🌙':'☀️';
+  });
+  t.textContent=d==='dark'?'🌙':'☀️';
+})();
+
+// Manga grid
+const MANGA=[
+  {title:"Demon Slayer",chapter:"Ch.205 - Final Battle",cover:"🔴",ci:0,badge:"new",href:"/login?return_url=/dashboard/chapter/1"},
+  {title:"One Piece",chapter:"Ch.1110 - The World",cover:"🟡",ci:1,badge:"new",href:"/login?return_url=/dashboard/chapter/2"},
+  {title:"Jujutsu Kaisen",chapter:"Ch.260 - Reverse",cover:"🟣",ci:2,badge:"new",href:"/login?return_url=/dashboard/chapter/3"},
+  {title:"Naruto",chapter:"Ch.700 - Uzumaki Naruto",cover:"🟠",ci:3,badge:"free",href:"/login"},
+  {title:"Bleach",chapter:"Ch.686 - Death & Strawberry",cover:"🔵",ci:4,badge:"free",href:"/login"},
+  {title:"Attack on Titan",chapter:"Ch.139 - Final Chapter",cover:"🟤",ci:5,badge:"free",href:"/login"},
+];
+
+const grid=document.getElementById('manga-grid');
+grid.innerHTML=MANGA.map(m=>`
+<a href="${m.href}" class="manga-card">
+  <div class="manga-cover manga-cover-${m.ci}">
+    <div class="manga-cover-bg"></div>
+    <span style="position:relative;z-index:1">${m.cover}</span>
+  </div>
+  <div class="manga-info">
+    <div class="manga-title">${m.title}</div>
+    <div class="manga-chapter">${m.chapter}</div>
+    <span class="manga-badge badge-${m.badge}">${m.badge==='new'?'🔥 MỚI':'FREE'}</span>
+  </div>
+</a>`).join('');
+</script>
+</body>
+</html>

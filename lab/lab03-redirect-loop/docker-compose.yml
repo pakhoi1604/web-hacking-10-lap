@@ -1,49 +1,67 @@
-networks:
-  internal_net:
-    driver: bridge
-    internal: false
-
-  secret_net:
-    driver: bridge
-    internal: true
-    ipam:
-      config:
-        - subnet: 192.168.254.0/24
-          gateway: 192.168.254.1
+version: "3.8"
 
 services:
-
   victim:
     build: ./victim
-    container_name: lab03_victim
+    container_name: victim
     ports:
       - "5003:3000"
-    networks:
-      - internal_net
-      - secret_net
     environment:
       - PORT=3000
-      - AWS_ROLE=lab-role
-      - INTERNAL_TARGET_IP=192.168.254.10
+      - INTERNAL_TARGET_IP=169.254.169.254
+      - MINIO_ENDPOINT=http://minio:9000
+      - MINIO_ACCESS_KEY=ec2datasynckey
+      - MINIO_SECRET_KEY=FLAG{ssrf_r3dir3ct_loop_byp4ss_w4f_4nd_l3ak_1mds_cr3ds}
+      - MINIO_PUBLIC_BUCKET=manga-public
     depends_on:
       - redirect-server
-      - internal-target
+      - imds-mock
+      - minio
+    networks:
+      internal:
+        aliases:
+          - victim
 
   redirect-server:
-    build: ./infra/redirect-server
-    container_name: lab03_redirect_server
-    ports:
-      - "5113:5000"
+    build: ./redirect-server
+    container_name: redirect-server
     networks:
-      - internal_net
-    environment:
-      - FLASK_ENV=development
-      - METADATA_BASE=http://169.254.169.254/latest/meta-data
+      internal:
+        aliases:
+          - redirect-server
 
-  internal-target:
-    build: ./infra/internal-target
-    container_name: lab03_internal_target
+  imds-mock:
+    build: ./imds-mock
+    container_name: imds-mock
     networks:
-      secret_net:
-        ipv4_address: 192.168.254.10
-  
+      internal:
+        ipv4_address: 169.254.169.254
+
+  minio:
+    image: minio/minio
+    container_name: minio
+    command: server /data --console-address ":9001"
+    environment:
+      - MINIO_ROOT_USER=ec2datasynckey
+      - MINIO_ROOT_PASSWORD=FLAG{ssrf_r3dir3ct_loop_byp4ss_w4f_4nd_l3ak_1mds_cr3ds}
+    ports:
+      - "9001:9001"
+    networks:
+      internal:
+        aliases:
+          - minio
+
+  minio-init:
+    build: ./minio-init
+    container_name: minio-init
+    depends_on:
+      - minio
+    networks:
+      - internal
+
+networks:
+  internal:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 169.254.0.0/16
