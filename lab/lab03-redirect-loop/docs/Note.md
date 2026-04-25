@@ -1,1 +1,0 @@
-"MangaSync là website đọc truyện tranh public — ai cũng vào được. Chapters miễn phí được serve trực tiếp. Nhưng backend chạy trên AWS EC2, và EC2 role có quyền access S3 bucket chứa chapters premium chưa release + internal configs. Attacker khai thác SSRF để leak EC2 credentials → access S3 lấy nội dung premium."

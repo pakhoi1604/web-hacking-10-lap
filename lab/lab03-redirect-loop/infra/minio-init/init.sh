@@ -1,7 +1,7 @@
 #!/bin/sh
 sleep 5
 
-mc alias set local http://minio:9000 ec2datasynckey "FLAG{ssrf_r3dir3ct_loop_byp4ss_w4f_4nd_l3ak_1mds_cr3ds}"
+mc alias set local http://minio:9000 ec2datasynckey "FLAG{imds_secret_access_key_leaked}"
 
 # Create buckets
 mc mb local/manga-public

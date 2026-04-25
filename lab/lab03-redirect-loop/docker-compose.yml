@@ -1,40 +1,43 @@
-version: "3.8"
-
 services:
   victim:
     build: ./victim
     container_name: victim
     ports:
-      - "5003:3000"
+      - "127.0.0.1:5003:3000"
     environment:
       - PORT=3000
+      - LAB_MODE=${LAB_MODE:-insecure}
       - INTERNAL_TARGET_IP=169.254.169.254
       - MINIO_ENDPOINT=http://minio:9000
       - MINIO_ACCESS_KEY=ec2datasynckey
-      - MINIO_SECRET_KEY=FLAG{ssrf_r3dir3ct_loop_byp4ss_w4f_4nd_l3ak_1mds_cr3ds}
+      - MINIO_SECRET_KEY=FLAG{imds_secret_access_key_leaked}
       - MINIO_PUBLIC_BUCKET=manga-public
+      - ALLOWED_FETCH_HOSTS=redirect-server
     depends_on:
       - redirect-server
       - imds-mock
       - minio
     networks:
-      internal:
+      lab_public:
+        aliases:
+          - victim
+      cloud_internal:
         aliases:
           - victim
 
   redirect-server:
-    build: ./redirect-server
+    build: ./infra/redirect-server
     container_name: redirect-server
     networks:
-      internal:
+      lab_public:
         aliases:
           - redirect-server
 
   imds-mock:
-    build: ./imds-mock
+    build: ./infra/imds-mock
     container_name: imds-mock
     networks:
-      internal:
+      cloud_internal:
         ipv4_address: 169.254.169.254
 
   minio:
@@ -43,25 +46,38 @@ services:
     command: server /data --console-address ":9001"
     environment:
       - MINIO_ROOT_USER=ec2datasynckey
-      - MINIO_ROOT_PASSWORD=FLAG{ssrf_r3dir3ct_loop_byp4ss_w4f_4nd_l3ak_1mds_cr3ds}
+      - MINIO_ROOT_PASSWORD=FLAG{imds_secret_access_key_leaked}
     ports:
-      - "9001:9001"
+      - "127.0.0.1:9001:9001"
     networks:
-      internal:
+      cloud_internal:
         aliases:
           - minio
+      minio_console:
+        aliases:
+          - minio-console
 
   minio-init:
-    build: ./minio-init
+    build: ./infra/minio-init
     container_name: minio-init
     depends_on:
       - minio
     networks:
-      - internal
+      - cloud_internal
 
 networks:
-  internal:
+  lab_public:
     driver: bridge
     ipam:
       config:
-        - subnet: 169.254.0.0/16
+        - subnet: 172.30.0.0/24
+
+  cloud_internal:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 169.254.169.0/24
+
+  minio_console:
+    driver: bridge
