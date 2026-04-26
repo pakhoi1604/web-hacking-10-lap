@@ -6,6 +6,7 @@ const { curlOnce } = require('./fetcher');
 const app = express();
 const PORT = process.env.PORT || 3000;
 const LAB_MODE = process.env.LAB_MODE || 'insecure';
+const EXTERNAL_REDIRECT_DEMOS = new Set(['https://example.com/']);
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -30,6 +31,21 @@ function localRedirectTarget(value) {
   }
 
   return '/dashboard';
+}
+
+function externalRedirectDemoTarget(value) {
+  try {
+    const parsed = new URL(value);
+    const normalized = parsed.toString();
+
+    if (EXTERNAL_REDIRECT_DEMOS.has(normalized)) {
+      return normalized;
+    }
+  } catch {
+    return null;
+  }
+
+  return null;
 }
 
 function parseManifestSafely(response) {
@@ -71,6 +87,11 @@ async function authCallback(req, res) {
 
   if (isLocalReturnUrl(targetUrl)) {
     return res.redirect(303, localRedirectTarget(targetUrl));
+  }
+
+  const externalDemoTarget = externalRedirectDemoTarget(targetUrl);
+  if (externalDemoTarget) {
+    return res.redirect(303, externalDemoTarget);
   }
 
   try {

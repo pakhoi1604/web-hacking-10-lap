@@ -26,6 +26,14 @@ OUT=$(curl -s -i -X POST "$VICTIM/login" \
   --data-urlencode "return_url=/dashboard")
 echo "$OUT" | grep -q "Location: /auth/callback" && pass "CP1 PASS" || fail "CP1 FAIL: $OUT"
 
+OUT=$(curl -s -i -G "$VICTIM/auth/callback" \
+  --data-urlencode "return_url=/health")
+echo "$OUT" | grep -q "Location: /health" && pass "CP1 health redirect PASS" || fail "CP1 health redirect FAIL: $OUT"
+
+OUT=$(curl -s -i -G "$VICTIM/auth/callback" \
+  --data-urlencode "return_url=https://example.com/")
+echo "$OUT" | grep -q "Location: https://example.com/" && pass "CP1 external redirect PASS" || fail "CP1 external redirect FAIL: $OUT"
+
 echo ""
 info "CP2: direct metadata is blocked"
 OUT=$(curl -s -G "$VICTIM/auth/callback" \

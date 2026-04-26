@@ -78,8 +78,10 @@ curl http://localhost:5003/health
 Ket qua mong doi:
 
 ```json
-{"ok":true,"service":"manga-datasync-gateway","mode":"insecure"}
+{"ok":true,"service":"manga-datasync-gateway","mode":"insecure","navigation":{"callback":"/auth/callback","returnParameter":"return_url","localExample":"/dashboard/chapter/1","externalExample":"https://example.com/"},"upstreams":{"partnerRedirector":{"internalBaseUrl":"http://redirect-server:5000","healthUrl":"http://redirect-server:5000/health","manifestUrl":"http://redirect-server:5000/redir?manifest=1"}}}
 ```
+
+`redirect-server` la hostname noi bo trong Docker network. Khi tao payload `return_url`, dung `http://redirect-server:5000`, khong dung `localhost`.
 
 Mo web:
 

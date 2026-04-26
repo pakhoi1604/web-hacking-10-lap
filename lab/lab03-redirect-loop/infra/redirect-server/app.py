@@ -17,18 +17,10 @@ def decode_target(value):
         return value
 
 
+
+
 @app.route("/redir", methods=["GET", "POST"])
 def redir():
-    if request.args.get("manifest") == "1":
-        return jsonify(
-            {
-                "source": "partner-cdn",
-                "items": [
-                    {"title": "Demo Manga 01", "cover": "/covers/01.jpg"},
-                    {"title": "Demo Manga 02", "cover": "/covers/02.jpg"},
-                ],
-            }
-        )
 
     redirect_count = int(request.args.get("count", 0)) + 1
     stop_at = int(request.args.get("stopAt", 10))
