@@ -20,19 +20,14 @@ README này tập trung vào cấu trúc hệ thống và luồng dữ liệu ng
 Lab03 đặt ra một bài toán về **sự phối hợp giữa các tầng giao thức (Protocol Interaction)**: Khi một ứng dụng hiện đại phụ thuộc vào các thư viện mạng cấp thấp và các dịch vụ trung gian (CDN, Gateway), những sai biệt nhỏ trong cách xử lý dữ liệu có thể dẫn đến những hành vi hệ thống không mong đợi (unexpected behaviors).
 
 ---
+## Lab missions
 
-## Core Message
-
-> “Đừng giả định mọi mã trạng thái HTTP 3xx đều được xử lý an toàn và đồng nhất. Những trạng thái ít phổ biến hoặc đã cũ (như 305) thường bị bỏ qua trong logic nghiệp vụ, từ đó tạo ra những trạng thái lỗi (error states) mà qua đó, các thông tin nhạy cảm có thể bị trích xuất một cách gián tiếp.”
-
-> Hệ thống được mô phỏng theo **EC2** và **S3**(Thông tin này sẽ rất huữ ích)
-
-<details>
-  <summary>🔍 Gợi ý kỹ thuật (Click để xem)</summary>
-  <blockquote>
-    Chúng tôi tin rằng ứng dụng đã chấp nhận thực hiện một vài bước redirect (nhưng sau đó gặp lỗi khi xử lý định dạng JSON).
-  </blockquote>
-</details>
+- **CP1 — Xác định bề mặt tấn công:** Phân tích luồng đăng nhập/điều hướng của MangaSync để tìm endpoint nhận tham số điều hướng do người dùng kiểm soát. Chứng minh endpoint này có thể khiến server thực hiện truy xuất tài nguyên từ phía máy chủ, đồng thời xác định mục tiêu nội bộ cần bảo vệ là IMDS tại `169.254.169.254`.
+- **CP2 — Thăm dò redirect pipeline:** Sử dụng `redirect-server` để kiểm chứng cách ứng dụng follow redirect, xác định giới hạn `MAXREDIRS` và chứng minh bộ lọc hiện tại chỉ chặn URL ban đầu thay vì kiểm tra toàn bộ redirect chain.
+- **CP3 — Khai thác diagnostic state để đọc role:** Dựng chuỗi redirect hợp lệ đi qua trạng thái redirect chưa được định nghĩa, làm ứng dụng rơi vào diagnostic state và quan sát dữ liệu trả về từ endpoint `security-credentials/` của IMDS.
+- **CP4 — Trích xuất credential từ IMDS:** Dùng role thu được ở CP3 để truy cập endpoint credential chi tiết, tìm `AccessKeyId`, `SecretAccessKey` và đánh giá tác động khi credential nội bộ bị lộ qua response chẩn đoán.
+- **CP5 — Phân tích nguyên nhân và vá lỗi:** Tổng hợp chuỗi tấn công, chỉ ra nguyên nhân gốc rễ ở tầng application logic, redirect handling và diagnostic output; sau đó đề xuất/kiểm chứng các hướng vá như allowlist, per-hop validation và network isolation.
+- **Điểm cộng — Mở rộng tác động sang storage:** Sử dụng credential giả lập đã thu thập để đăng nhập MinIO Console, kiểm tra phạm vi quyền truy cập và tìm dữ liệu nhạy cảm cuối cùng trong hệ thống lưu trữ.
 
 ---
 
@@ -48,63 +43,19 @@ Sau khi hoàn thành Lab03, sinh viên cần đạt được:
 
 ---
 
-## Lab Scenario
 
-Hệ thống MangaSync xử lý luồng sau xác thực thông qua một pipeline điều hướng đa bước:
+## Core Message
 
-1. Người dùng hoàn tất xác thực danh tính.
-2. Hệ thống xử lý các tham số chuyển hướng để đưa người dùng về đúng ngữ cảnh (Dashboard, Chapter cuối đã đọc, hoặc liên kết từ đối tác).
-3. Ứng dụng thực hiện truy xuất dữ liệu từ các nguồn tài nguyên nội bộ để chuẩn bị môi trường cho người dùng.
+> “Đừng giả định mọi mã trạng thái HTTP 3xx đều được xử lý an toàn và đồng nhất. Những trạng thái ít phổ biến hoặc đã cũ (như 305) thường bị bỏ qua trong logic nghiệp vụ, từ đó tạo ra những trạng thái lỗi (error states) mà qua đó, các thông tin nhạy cảm có thể bị trích xuất một cách gián tiếp.”
 
-```text
-Authentication Completion
-        ↓
-Navigation Parameter Processing (State Management)
-        ↓
-Resource Synchronization (Internal Fetch)
-        ↓
-Intermediate Transition Handling
-        ↓
-Diagnostic Trace Log (If Fail)
-        ↓
-Potential Information Leakage
-```
+> Hệ thống được mô phỏng theo **EC2** và **S3**(Thông tin này sẽ rất huữ ích)
 
-Nhiệm vụ của sinh viên là đóng vai trò một kỹ sư bảo mật, thực hiện rà soát luồng điều hướng này để tìm ra các điểm mà dữ liệu nội bộ có thể bị rò rỉ thông qua các thông báo lỗi hệ thống.
-
----
-
-## Architecture Overview
-
-```text
-                        ┌──────────────────────┐
-                        │      User Agent      │
-                        │  Browser / CLI Tool  │
-                        └──────────┬───────────┘
-                                   │
-                                   ▼
-                        ┌──────────────────────┐
-                        │       victim         │
-                        │ Express + node-libcurl│
-                        │ MangaSync App Logic  │
-                        └───────┬───────┬──────┘
-                                │       │
-                     lab helper │       │ isolated internal network
-                                │       │
-                                ▼       ▼
-                 ┌─────────────────┐  ┌────────────────────┐
-                 │ redirect-server │  │     imds-mock      │
-                 │ Behavior Model  │  │ Internal Resource  │
-                 └─────────────────┘  └──────────┬─────────┘
-                                                  │
-                                                  ▼
-                                      ┌────────────────────┐
-                                      │       minio        │
-                                      │ Static Data Store  │
-                                      └────────────────────┘
-```
-
-
+<details>
+  <summary>🔍 Gợi ý kỹ thuật (Click để xem)</summary>
+  <blockquote>
+    Chúng tôi tin rằng ứng dụng đã chấp nhận thực hiện một vài bước redirect (nhưng sau đó gặp lỗi khi xử lý định dạng JSON).
+  </blockquote>
+</details>
 ---
 
 ## Components

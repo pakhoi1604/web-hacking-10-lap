@@ -1,18 +1,24 @@
-# Setup Lab03 Environment
+# Thiết lập môi trường Lab03
 
-## Yeu Cau
+Tài liệu này hướng dẫn khởi động môi trường **MangaSync Navigation & State Pipeline** trên máy local bằng Docker Compose.
 
-May chay lab can co:
+Lab chỉ phục vụ mục đích học tập trong môi trường kiểm soát. Không expose các service của lab ra Internet và không áp dụng kỹ thuật trong lab lên hệ thống thật khi chưa có sự cho phép.
+
+---
+
+## 1. Yêu cầu
+
+Máy chạy lab cần có:
 
 ```text
 Docker
 Docker Compose plugin
 curl
 bash
-python 3
+Python 3
 ```
 
-Kiem tra nhanh:
+Kiểm tra nhanh:
 
 ```bash
 docker --version
@@ -21,101 +27,101 @@ curl --version
 python --version
 ```
 
-Lab chi nen chay local. Khong expose cac service ra Internet.
+Nếu máy dùng lệnh `python3` thay vì `python`, hãy tạo alias phù hợp hoặc chỉnh lại hàm `b64url` trong các script test trước khi chạy.
 
-## Cau Truc Sau Khi Setup
+---
+
+## 2. Các service trong lab
+
+Docker Compose sẽ tạo các service chính sau:
+
+| Service | Vai trò | Truy cập từ host |
+|---|---|---|
+| `victim` | Ứng dụng MangaSync và endpoint `/auth/callback` | `http://127.0.0.1:5003` |
+| `redirect-server` | Helper tạo redirect chain trong Docker network | Chỉ dùng hostname nội bộ `http://redirect-server:5000` |
+| `imds-mock` | Giả lập Instance Metadata Service | Chỉ truy cập nội bộ tại `169.254.169.254` |
+| `minio` | Giả lập object storage/S3 | Console tại `http://127.0.0.1:9001` |
+| `minio-init` | Khởi tạo bucket và dữ liệu mẫu cho MinIO | Không truy cập trực tiếp |
+
+Các network quan trọng:
 
 ```text
-.
-├── docker-compose.yml
-├── victim/
-├── infra/
-│   ├── redirect-server/
-│   ├── imds-mock/
-│   └── minio-init/
-└── tests/
+lab_public      172.30.0.0/24
+cloud_internal  169.254.169.0/24
+minio_console   network dành cho MinIO Console
 ```
 
-Docker Compose tao cac service:
+Lưu ý: Khi dựng payload hoặc kiểm thử redirect từ phía `victim`, hãy dùng hostname nội bộ `redirect-server`, không dùng `localhost`. Với container `victim`, `localhost` là chính container đó, không phải máy host.
 
-```text
-victim
-  Web app chinh, expose tai 127.0.0.1:5003
+---
 
-redirect-server
-  Helper tao redirect chain
+## 3. Khởi động lab ở Insecure Mode
 
-imds-mock
-  Fake metadata service tai 169.254.169.254
+`insecure` là mode mặc định của lab.
 
-minio
-  Fake object storage
-
-minio-init
-  Khoi tao bucket/object cho MinIO
-```
-
-## Start Lab Insecure Mode
-
-Insecure mode la mode mac dinh.
+Chạy foreground để xem log trực tiếp:
 
 ```bash
 docker compose up --build
 ```
 
-Neu muon chay background:
+Hoặc chạy background:
 
 ```bash
 docker compose up --build -d
 ```
 
-Kiem tra victim:
+Kiểm tra trạng thái ứng dụng:
 
 ```bash
-curl http://localhost:5003/health
+curl http://127.0.0.1:5003/health
 ```
 
-Ket qua mong doi:
+Kết quả cần có các trường tương tự:
 
 ```json
-{"ok":true,"service":"manga-datasync-gateway","mode":"insecure","navigation":{"callback":"/auth/callback","returnParameter":"return_url","localExample":"/dashboard/chapter/1","externalExample":"https://example.com/"},"upstreams":{"partnerRedirector":{"internalBaseUrl":"http://redirect-server:5000","healthUrl":"http://redirect-server:5000/health","manifestUrl":"http://redirect-server:5000/redir?manifest=1"}}}
+{
+  "ok": true,
+  "service": "manga-datasync-gateway",
+  "mode": "insecure"
+}
 ```
 
-`redirect-server` la hostname noi bo trong Docker network. Khi tao payload `return_url`, dung `http://redirect-server:5000`, khong dung `localhost`.
-
-Mo web:
+Mở giao diện web:
 
 ```text
-http://localhost:5003
+http://127.0.0.1:5003
 ```
 
-Tai khoan demo:
+Tài khoản demo:
 
 ```text
 username: user
 password: manga2024
 ```
 
-## Chay Checkpoint Insecure
+---
 
-Sau khi stack da start:
+## 4. Kiểm tra checkpoint ở Insecure Mode
+
+Sau khi stack đã chạy, thực thi:
 
 ```bash
 ./tests/test_checkpoints.sh
 ```
 
-Script nay kiem tra:
+Script này kiểm tra chuỗi hành vi chính của lab:
 
 ```text
-CP1: login di qua /auth/callback
-CP2: direct metadata bi chan
-CP3: redirect SSRF blind, chua leak body
-CP4: redirect chain kich hoat errorState
-CP5: leak role discovery flag
-CP6: leak fake credential flag
+CP1: Luồng login đi qua /auth/callback và return_url.
+CP2: Truy cập trực tiếp IMDS bị chặn.
+CP3: Redirect SSRF còn blind nếu chưa kích hoạt diagnostic state.
+CP4: Redirect chain đi vào diagnostic state.
+CP5: Diagnostic chain làm lộ role trong security-credentials/.
+CP6: Diagnostic chain làm lộ credential giả lập.
 ```
 
-Neu pass, output se co cac dong:
+Nếu môi trường đúng, output sẽ có các dòng dạng:
 
 ```text
 [PASS] CP1 PASS
@@ -126,33 +132,54 @@ Neu pass, output se co cac dong:
 [PASS] CP6 PASS
 ```
 
-## Start Secure Mode
+Ghi chú: README hiện mô tả mission ở mức tổng quan CP1-CP5 và phần điểm cộng. Script checkpoint tách riêng credential leak thành CP6 để kiểm thử kỹ thuật chi tiết hơn.
 
-Secure mode bat defense:
+---
+
+## 5. MinIO Console cho phần điểm cộng
+
+MinIO Console được expose local tại:
+
+```text
+http://127.0.0.1:9001
+```
+Trong luồng học chính, credential này nên được thu thập từ CP4/CP6 trước khi dùng để đăng nhập MinIO. Phần này dùng để đánh giá tác động khi credential nội bộ bị rò rỉ.
+
+---
+
+## 6. Khởi động Secure Mode
+
+Secure Mode dùng compose file riêng `docker-compose.secure`, build ứng dụng từ thư mục `defense/` thay vì `victim/`.
+
+Khởi động:
 
 ```bash
-LAB_MODE=secure docker compose up --build -d
+docker compose -f docker-compose.secure up --build -d
 ```
 
-Kiem tra:
+Kiểm tra mode:
 
 ```bash
-curl http://localhost:5003/health
+curl http://127.0.0.1:5003/health
 ```
 
-Ket qua mong doi:
+Response cần có:
 
 ```json
-{"ok":true,"service":"manga-datasync-gateway","mode":"secure"}
+{
+  "ok": true,
+  "service": "manga-datasync-gateway",
+  "mode": "secure"
+}
 ```
 
-Chay secure regression:
+Chạy regression test:
 
 ```bash
 ./tests/test_secure.sh
 ```
 
-Script nay dam bao secure response khong chua:
+Script này xác nhận các response ở Secure Mode không còn làm lộ:
 
 ```text
 FLAG{
@@ -162,111 +189,128 @@ FakeSessionToken
 169.254.169.254
 ```
 
-## Reset Ve Insecure Mode
+---
 
-Neu da chay secure mode va muon quay lai lab mac dinh:
+## 7. Quay lại Insecure Mode
 
-```bash
-docker compose up -d victim
-```
-
-Hoac rebuild toan bo:
+Nếu trước đó đã chạy Secure Mode, tắt stack hiện tại rồi khởi động lại mặc định:
 
 ```bash
+docker compose -f docker-compose.secure down
 docker compose up --build -d
 ```
 
-Kiem tra lai:
+Kiểm tra lại:
 
 ```bash
-curl http://localhost:5003/health
+curl http://127.0.0.1:5003/health
 ```
 
-Mode nen la:
+Trường `mode` cần quay về:
 
 ```text
 insecure
 ```
 
-## Dung Lab
+---
 
-Dung container:
+## 8. Dừng và reset lab
+
+Dừng container nhưng giữ volume:
 
 ```bash
 docker compose down
 ```
 
-Dung va xoa volume neu can reset MinIO data:
+Dừng container và xóa volume để reset dữ liệu MinIO:
 
 ```bash
 docker compose down -v
 ```
 
-## Loi Thuong Gap
-
-### Port 5003 da duoc su dung
-
-Kiem tra process/container dang dung port:
+Xem trạng thái container:
 
 ```bash
 docker compose ps
 ```
 
-Dung stack cu:
+Xem log khi cần debug:
+
+```bash
+docker compose logs -f victim
+docker compose logs -f redirect-server
+docker compose logs -f minio
+```
+
+---
+
+## 9. Lỗi thường gặp
+
+### Port 5003 hoặc 9001 đã được sử dụng
+
+Kiểm tra stack hiện tại:
+
+```bash
+docker compose ps
+```
+
+Dừng stack cũ:
 
 ```bash
 docker compose down
 ```
 
-### Docker network bi trung subnet
+Nếu port vẫn bị chiếm bởi process khác, kiểm tra bằng công cụ của hệ điều hành rồi dừng process đó trước khi chạy lại lab.
 
-Lab dung subnet:
+### Docker network bị trùng subnet
+
+Lab dùng các subnet:
 
 ```text
 172.30.0.0/24
 169.254.169.0/24
 ```
 
-Neu Docker bao overlap, kiem tra network cu:
+Nếu Docker báo lỗi overlap, kiểm tra network hiện có:
 
 ```bash
 docker network ls
 docker network inspect <network-name>
 ```
 
-Neu network cu cua chinh lab va khong con container nao dung, co the xoa:
+Nếu network cũ thuộc chính lab này và không còn container nào sử dụng, có thể xóa:
 
 ```bash
 docker network rm <network-name>
 ```
 
-### Request bi sai encode
+### Health check không trả về `ok: true`
 
-Khi gui `return_url` co nhieu tham so, dung `--data-urlencode`:
-
-```bash
-curl -G "http://localhost:5003/auth/callback" \
-  --data-urlencode "return_url=http://redirect-server:5000/redir?to=http://169.254.169.254/latest/meta-data/iam/security-credentials/&stopAt=10"
-```
-
-Neu viet URL raw tren browser/proxy, phai encode `&`, `{`, `}` trong `return_url`.
-
-### URL co FLAG{} bi mat dau ngoac
-
-Victim da cau hinh curl voi `--globoff` de khong xu ly `{}` nhu glob pattern. Neu thay path bien tu:
-
-```text
-FLAG{imds_role_discovery_via_redirect_state}
-```
-
-thanh:
-
-```text
-FLAGimds_role_discovery_via_redirect_state
-```
-
-hay rebuild victim:
+Kiểm tra log của service `victim`:
 
 ```bash
-docker compose up --build -d victim
+docker compose logs victim
 ```
+
+Sau đó rebuild lại stack:
+
+```bash
+docker compose down
+docker compose up --build -d
+```
+
+### Test script báo lỗi `python: command not found`
+
+Một số máy chỉ có `python3`. Kiểm tra:
+
+```bash
+python3 --version
+```
+
+Nếu có `python3` nhưng không có `python`, hãy tạo alias trong shell hiện tại:
+
+```bash
+alias python=python3
+```
+
+Rồi chạy lại script test trong cùng terminal.
