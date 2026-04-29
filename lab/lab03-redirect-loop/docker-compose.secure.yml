@@ -15,13 +15,9 @@ services:
       - ALLOWED_FETCH_HOSTS=redirect-server
     depends_on:
       - redirect-server
-      - imds-mock
       - minio
     networks:
       lab_public:
-        aliases:
-          - victim
-      cloud_internal:
         aliases:
           - victim
 
@@ -50,6 +46,9 @@ services:
     ports:
       - "127.0.0.1:9001:9001"
     networks:
+      lab_public:
+        aliases:
+          - minio
       cloud_internal:
         aliases:
           - minio

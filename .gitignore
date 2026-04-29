@@ -61,7 +61,10 @@ acs-*.bib
 
 # attachfile2
 *.atfi
-
+*.ai
+research.md
+.codex
+AGENT_RULES.md
 # beamer
 *.nav
 *.pre

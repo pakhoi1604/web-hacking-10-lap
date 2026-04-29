@@ -1,0 +1,121 @@
+\documentclass[a4paper]{report}
+
+\usepackage[utf8]{vietnam}
+\usepackage{amsthm}
+\usepackage{hyperref}
+\usepackage{array}
+\setlength{\parindent}{0pt}
+\usepackage{indentfirst}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{float} 
+\usepackage{tikz}
+\usepackage{titlesec} 
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{lipsum}
+\usepackage{ragged2e}
+\usepackage{tabularx}
+\usepackage{emptypage}
+\usepackage{afterpage}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{fancybox}
+\usepackage{titlesec}
+\usepackage{multicol}
+
+\usepackage[top=3cm, bottom=3.5cm, left=3cm, right=2cm]{geometry}
+\setlength{\headheight}{12.42429pt}
+\usepackage{svg}
+\usepackage{longtable}
+\usepackage{adjustbox}
+\usepackage{tocloft}
+\usepackage[backend=biber,style=ieee,sorting=none]{biblatex}
+
+\hypersetup{
+    colorlinks=true,   % Đặt màu cho liên kết thay vì khung
+    linkcolor=blue,    % Màu của các liên kết trong mục lục
+    citecolor=black,   % Màu liên kết cho tham chiếu [x]
+    linkbordercolor={1 1 1} % Tắt khung bao quanh liên kết      
+}
+\renewcommand{\cftsecfont}{\bfseries}
+
+\renewcommand{\thesection}{\arabic{section}} 
+\setcounter{secnumdepth}{2} 
+\setcounter{tocdepth}{2}
+
+\addbibresource{references/REF.bib}
+
+% ------ BEGIN DOCUMENT ------
+
+\begin{document}
+
+\pagestyle{fancy}
+\fancyhf{}
+\cfoot{\thepage} % Đặt số trang ở giữa dưới
+
+
+\thisfancyput(3.25in,-4.6in)
+{\setlength{\unitlength}{1in}\fancyoval(7,9.5)}
+
+\pagestyle{fancy}
+
+\lhead{\it Thương mại điện tử}
+
+\rhead{\it 22HTTT}
+
+
+
+\begin{titlepage} 
+
+\begin{center}
+
+{\large\bf ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH}\\
+{\large\bf TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN}\\
+{\large\bf KHOA CÔNG NGHỆ THÔNG TIN} \\[0.5cm]
+
+{———————o0o——————–}
+
+\includegraphics[width=0.4\textwidth]{images/logo_KHTN.png}\\[0.5cm]
+
+\hrulefill\\[0.25cm]
+{\large\bf BÁO CÁO HÀNG TUẦN}\\[0.25cm]
+
+{\LARGE\bf \textbf{Lab 03 -- SSRF qua Redirect Loop}}\\[1cm]
+
+{\large\bf {\it Chủ đề:} XÂY DỰNG BỘ LAB THỰC HÀNH 
+VỀ CÁC KỸ THUẬT WEB HACKING CHUYÊN SÂU}\\
+\hrulefill\\[2cm]
+
+\begin{tabular}{r l}
+{\large \it Giảng viên hướng dẫn:} & {\large\bf Đỗ Hoàng Cường} \\ [0.5cm]
+{\large \it Người thực hiện:} & {\large\bf Phạm Anh Khôi}\\[0.5cm]
+{\large \it MSSV:} & {\large\bf 22127210} \\ [0.1cm]
+\end{tabular}
+\vfill
+{\large Thành phố Hồ Chí Minh, \MakeLowercase{\today}}
+\end{center}
+\end{titlepage}
+
+% NỘI DUNG
+
+\tableofcontents
+
+\newpage
+\lhead{\it Báo cáo hàng tuần} 
+\rhead{\it Trường Đại học Khoa học Tự nhiên - Đại học Quốc gia TP.HCM}
+
+\newpage
+
+% Nội dung báo cáo Lab 03
+\input{content/Lab03_Redirect-Loop.tex}
+
+%%%%%%%%%%%%%%%
+\addcontentsline{toc}{section}{Tài liệu tham khảo}
+\nocite{*}
+\printbibliography[heading=bibintoc, title = {Tài liệu tham khảo}]
+
+\end{document}
+
+% ------ END DOCUMENT ------

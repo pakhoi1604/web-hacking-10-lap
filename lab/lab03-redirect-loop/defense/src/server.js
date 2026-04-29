@@ -21,7 +21,7 @@ function isLocalReturnUrl(value) {
 }
 
 function localRedirectTarget(value) {
-  if (value === '/dashboard') {
+  if (value === '/dashboard' || value === '/health') {
     return value;
   }
 
