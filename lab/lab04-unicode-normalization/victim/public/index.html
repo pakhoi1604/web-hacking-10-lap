@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>HCMUS Course Portal</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header class="portal-header">
+      <div class="header-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">H</span>
+          <div>
+            <h1>HCMUS Course Portal</h1>
+            <p>Student learning portal</p>
+          </div>
+        </div>
+        <div class="status-group" aria-live="polite">
+          <span id="modeStatus" class="status-pill">Mode: loading</span>
+          <span id="sessionStatus" class="status-pill">Signed out</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section id="authView" class="auth-layout">
+        <div class="auth-brief">
+          <p class="eyebrow">Local lab portal</p>
+          <h2>Sign in to continue to your course dashboard.</h2>
+          <p class="brief-text">
+            The portal models student registration, session-backed profile access, course material routing, and scholarship review boundaries.
+          </p>
+          <dl class="brief-list">
+            <div>
+              <dt>Student profile</dt>
+              <dd>Session identity and profile authorization</dd>
+            </div>
+            <div>
+              <dt>Course documents</dt>
+              <dd>Canonical route handling for learning materials</dd>
+            </div>
+            <div>
+              <dt>Scholarship review</dt>
+              <dd>Admin-only destination outside student routes</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="auth-panels">
+          <form id="loginForm" class="panel" autocomplete="on">
+            <h2>Student Login</h2>
+            <label>Username
+              <input id="loginUsername" name="username" value="café" autocomplete="username">
+            </label>
+            <label>Password
+              <input id="loginPassword" name="password" type="password" value="first" autocomplete="current-password">
+            </label>
+            <button type="submit">Sign In</button>
+          </form>
+
+          <form id="registerForm" class="panel" autocomplete="on">
+            <h2>Create Student Account</h2>
+            <label>Username
+              <input id="registerUsername" name="username" value="café" autocomplete="username">
+            </label>
+            <label>Password
+              <input id="registerPassword" name="password" type="password" value="first" autocomplete="new-password">
+            </label>
+            <label>Display name
+              <input id="registerDisplayName" name="displayName" value="Cafe Student">
+            </label>
+            <button type="submit" class="secondary">Register</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="dashboardView" class="dashboard is-hidden">
+        <aside class="sidebar">
+          <div class="student-card">
+            <span class="avatar" aria-hidden="true">ST</span>
+            <div>
+              <h2 id="studentName">Student</h2>
+              <p id="studentRole">Role</p>
+            </div>
+          </div>
+          <nav class="side-nav" aria-label="Dashboard sections">
+            <a href="#profilePanel">Profile</a>
+            <a href="#coursePanel">Course Materials</a>
+            <a href="#reviewPanel">Scholarship Review</a>
+          </nav>
+          <button id="logoutBtn" type="button" class="secondary full-width">Sign Out</button>
+        </aside>
+
+        <section class="dashboard-main">
+          <div class="dashboard-title">
+            <div>
+              <p class="eyebrow">Student dashboard</p>
+              <h2>Semester workspace</h2>
+            </div>
+            <button id="refreshProfileBtn" type="button" class="secondary">Refresh Profile</button>
+          </div>
+
+          <div class="dashboard-grid">
+            <article id="profilePanel" class="panel">
+              <h3>Profile</h3>
+              <dl class="detail-list">
+                <div>
+                  <dt>Username</dt>
+                  <dd id="profileUsername">-</dd>
+                </div>
+                <div>
+                  <dt>Canonical key</dt>
+                  <dd id="profileCanonical">-</dd>
+                </div>
+                <div>
+                  <dt>Display name</dt>
+                  <dd id="profileDisplayName">-</dd>
+                </div>
+              </dl>
+            </article>
+
+            <article class="panel">
+              <h3>Current Courses</h3>
+              <ul class="course-list">
+                <li>
+                  <strong>Web Security Lab</strong>
+                  <span>Unicode normalization and authorization</span>
+                </li>
+                <li>
+                  <strong>Software Security</strong>
+                  <span>Input handling and validation order</span>
+                </li>
+                <li>
+                  <strong>Applied Cryptography</strong>
+                  <span>Encoding, decoding, and representation</span>
+                </li>
+              </ul>
+            </article>
+
+            <article id="coursePanel" class="panel wide">
+              <h3>Course Materials</h3>
+              <form id="docsForm" class="inline-form">
+                <label>Document code
+                  <input id="docsSlug" value="intro">
+                </label>
+                <button type="submit">Open</button>
+              </form>
+              <pre id="docsResult" class="result-box">No document opened yet.</pre>
+            </article>
+
+            <article id="reviewPanel" class="panel wide review-panel">
+              <div>
+                <h3>Scholarship Review</h3>
+                <p>The scholarship review queue is restricted to admin staff.</p>
+              </div>
+              <span class="lock-label">Admin-only</span>
+            </article>
+          </div>
+        </section>
+      </section>
+
+      <p id="message" class="message" role="status" aria-live="polite"></p>
+    </main>
+  </body>
+</html>

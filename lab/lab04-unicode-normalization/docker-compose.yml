@@ -1,0 +1,23 @@
+services:
+  victim:
+    build: ./victim
+    container_name: lab04-victim
+    environment:
+      - PORT=3000
+      - LAB_MODE=${LAB_MODE:-insecure}
+    networks:
+      - lab04_net
+
+  proxy:
+    build: ./infra
+    container_name: lab04-proxy
+    ports:
+      - "127.0.0.1:5004:8080"
+    depends_on:
+      - victim
+    networks:
+      - lab04_net
+
+networks:
+  lab04_net:
+    driver: bridge
