@@ -1,0 +1,177 @@
+\section{Lab 04 -- Unicode Normalization}
+
+\subsection{Goal}
+
+Lab 04 xây dựng một \textbf{HCMUS Course Portal} cục bộ để sinh viên quan sát lỗi xử lý Unicode trong các luồng định danh và định tuyến. Mục tiêu không chỉ là tái hiện hành vi sai trong \texttt{insecure mode}, mà còn chứng minh vì sao bản vá phải chuẩn hoá dữ liệu trước các quyết định bảo mật, sau đó kiểm thử lại bằng \texttt{secure mode} và bộ regression test.
+
+Sau khi hoàn thành lab, sinh viên cần chứng minh được các điểm sau:
+
+\begin{itemize}
+    \item Hai username có thể nhìn giống nhau với người dùng nhưng khác raw Unicode string.
+    \item Kiểm tra uniqueness, authorization hoặc lookup trên những biểu diễn khác nhau có thể làm identity trở nên mơ hồ.
+    \item Proxy và ứng dụng có thể bất đồng về route nếu mỗi lớp kiểm tra một biểu diễn URL khác nhau.
+    \item Bản vá đúng phải định nghĩa thứ tự xử lý: decode một lần, normalize, validate boundary/allowlist, rồi mới lookup hoặc dispatch.
+    \item Regression test phải chứng minh lỗi tồn tại ở insecure mode và bị chặn ở secure/defense mode.
+\end{itemize}
+
+Lab chỉ chạy trên localhost hoặc Docker network riêng. Toàn bộ flag và dữ liệu trong lab là training data, không dùng để kiểm thử hệ thống bên ngoài.
+
+\subsection{Fundamental knowledge}
+
+\subsubsection{Unicode code point, grapheme và UTF-8}
+
+Unicode gán cho mỗi ký tự một giá trị số gọi là code point, thường viết ở dạng \texttt{U+XXXX}. Grapheme là ký tự mà người dùng cảm nhận trên màn hình; một grapheme có thể gồm nhiều code point. Ví dụ, chữ \texttt{e} kết hợp với dấu sắc \texttt{U+0301} có thể hiển thị giống một ký tự có dấu. UTF-8 là cách mã hoá Unicode thành byte để truyền qua HTTP, lưu trữ và log.
+
+\subsubsection{Normalization forms}
+
+Unicode định nghĩa nhiều normalization forms để chuyển các chuỗi tương đương về biểu diễn ổn định hơn \cite{unicode_uax15}. Lab 04 tập trung vào:
+
+\begin{itemize}
+    \item \textbf{NFC}: composition chính tắc. Ví dụ chuỗi \texttt{U+0065 U+0301} có thể được compose thành \texttt{U+00E9}.
+    \item \textbf{NFD}: decomposition chính tắc. Ví dụ \texttt{U+00E9} có thể được tách thành \texttt{U+0065 U+0301}.
+    \item \textbf{NFKC}: compatibility composition. Ví dụ một số ký tự fullwidth hoặc compatibility character có thể fold về dạng thông thường hơn.
+    \item \textbf{NFKD}: compatibility decomposition. Dạng này giúp quan sát thành phần compatibility trước khi compose lại.
+\end{itemize}
+
+Trong Lab 04, username identity dùng canonical key được tạo bằng compatibility normalization rồi storage normalization. Điều quan trọng là mọi quyết định bảo mật liên quan đến cùng một identity phải dùng cùng một biểu diễn.
+
+\subsubsection{Canonicalization và validate-before-canonicalize}
+
+Canonicalization là quá trình đưa input về một biểu diễn đã chọn trước khi so sánh, lookup, authorization hoặc storage. Lỗi cốt lõi của lab là một số bước kiểm tra được thực hiện trên raw input, trong khi lookup hoặc dispatch phía sau lại dùng giá trị canonical. Đây là dạng \textbf{validate-before-canonicalize}: dữ liệu được cho qua policy bằng biểu diễn A, nhưng được sử dụng bằng biểu diễn B.
+
+\subsubsection{Confusable, homoglyph và mixed script}
+
+Không phải mọi ký tự nhìn giống nhau đều được xử lý hoàn toàn bằng normalization. Unicode Technical Standard \#39 mô tả nhóm vấn đề confusable và mixed-script trong định danh nhạy cảm \cite{unicode_uts39}. Vì vậy secure mode của lab không chặn toàn bộ Unicode, nhưng có policy riêng cho account ID: reject canonical collision, only-mark identifier, mixed sensitive scripts và một số confusable-sensitive examples.
+
+\subsubsection{URL decoding order}
+
+URL parsing và percent-decoding phải có thứ tự rõ ràng. WHATWG URL Standard mô tả URL là dữ liệu có quá trình parsing riêng, không nên xử lý bằng các giả định chuỗi đơn giản \cite{whatwg_url}. Trong Lab 04, proxy nhìn raw path dưới \texttt{/docs/}, còn insecure app decode và normalize slug sau đó. Nếu fullwidth slash \texttt{U+FF0F} được normalize thành route separator sau policy check, app có thể dispatch tới một route khác với route mà proxy đã cho phép.
+
+\subsection{Structure}
+
+\subsubsection{Kiến trúc tổng quan}
+
+Lab 04 nằm tại \path{lab/lab04-unicode-normalization}. Kiến trúc lab gồm các thành phần chính:
+
+\begin{itemize}
+    \item \textbf{victim}: Express app chạy student portal, register/login/profile, docs route và admin-only scholarship review route.
+    \item \textbf{proxy}: nginx lắng nghe \texttt{127.0.0.1:5004}, chuyển request vào victim và giữ vai trò lớp policy phía trước.
+    \item \textbf{defense}: bản fixed reference app, copy từ victim nhưng secure by construction, không phụ thuộc vào insecure training branch.
+    \item \textbf{docs}: checkpoint documents, Unicode sample catalog và remediation note.
+    \item \textbf{tests}: Node regression test và shell checkpoint scripts cho insecure/secure mode.
+\end{itemize}
+
+\subsubsection{Data flow và trust boundary}
+
+Luồng identity bắt đầu từ request register hoặc login. Trong insecure mode, app kiểm tra username raw để chống duplicate nhưng lại lưu thêm canonical key và dùng canonical key trong login/profile lookup. Trust boundary nằm giữa raw input, session account, canonical storage key và response profile.
+
+Luồng route bắt đầu từ request \texttt{/docs/:slug}. Proxy kiểm tra raw URI, sau đó app nhận slug, decode, normalize và dispatch. Trust boundary nằm giữa quyết định của proxy và quyết định route của app. Nếu hai lớp không dùng cùng canonical representation, policy phía trước có thể không bảo vệ đúng destination phía sau.
+
+\subsubsection{Insecure, secure và defense mode}
+
+\begin{itemize}
+    \item \texttt{insecure mode}: dùng để sinh viên quan sát lỗi. CP1 chứng minh profile ACL mismatch, CP2 chứng minh route-policy mismatch.
+    \item \texttt{secure mode}: cùng victim app nhưng bật \texttt{LAB\_MODE=secure}; dùng để so sánh và kiểm chứng remediation trong CP3.
+    \item \texttt{defense}: bản fixed app độc lập. Identity và route handling chỉ còn secure path, dùng làm tài liệu tham chiếu cho bản vá.
+\end{itemize}
+
+\subsection{Lab Implementation Checklist}
+
+\begin{longtable}{|p{0.23\textwidth}|p{0.69\textwidth}|}
+\hline
+\textbf{Hạng mục} & \textbf{Yêu cầu triển khai} \\
+\hline
+Runtime & \texttt{docker-compose.yml} chạy victim và nginx proxy trên \texttt{127.0.0.1:5004}. \texttt{docker-compose.secure.yml} override \texttt{LAB\_MODE=secure}. \\
+\hline
+Portal & UI có register/login/session dashboard, profile view, docs area và scholarship review status. Helper API không được biến UI thành danh sách endpoint. \\
+\hline
+Identity bug & Insecure mode cho phép canonical collision giữa raw composed username và raw decomposed username; profile ACL kiểm tra raw nhưng lookup canonical. \\
+\hline
+Route bug & Insecure mode cho phép docs slug có fullwidth slash normalize thành \texttt{/admin/scholarship-review}. \\
+\hline
+Diagnostics & \texttt{/api/inspect} hiển thị raw string, escaped raw, UTF-8 bytes, code points và các normalization forms. \\
+\hline
+Defense behavior & Secure/defense mode normalize trước uniqueness, login, session authorization, profile lookup và route dispatch. \\
+\hline
+Documents & \path{docs/CP1.md}, \path{docs/CP2.md}, \path{docs/CP3.md}, \path{docs/unicode-samples.md}, \path{docs/defense.md}, \path{glossary.md}. \\
+\hline
+Validation & \texttt{node --test tests/*.test.js}, \texttt{./tests/test\_checkpoints.sh}, \texttt{./tests/test\_secure.sh}. \\
+\hline
+\end{longtable}
+
+\subsection{Checkpoints}
+
+\subsubsection{CP1 -- Identity and Profile ACL Mismatch}
+
+\textbf{Observation.} Sinh viên dùng Burp để quan sát request register/login/profile của hai username nhìn giống nhau. Cặp mặc định trong lab là composed \texttt{U+0063 U+0061 U+0066 U+00E9} và decomposed \texttt{U+0063 U+0061 U+0066 U+0065 U+0301}. Người học cần nhìn thấy session username, requested username, requested canonical username và returned username trong JSON response.
+
+\textbf{Verification.} CP1 hoàn thành khi response profile cho thấy \texttt{acl.checked} là \texttt{raw username before canonical profile lookup}, session raw username bằng requested raw username, nhưng returned raw username khác session raw username. Trường \texttt{bypassedCanonicalProfile=true} là bằng chứng rằng ACL và lookup không cùng dùng một identity representation.
+
+\textbf{Remediation.} Sửa bằng cách normalize và validate username trước uniqueness check, login lookup, session binding, profile authorization và profile lookup. Store phải dùng một canonical account key. Khi tạo account thứ hai có cùng canonical username, server phải trả lỗi duplicate thay vì cho phép raw duplicate tồn tại.
+
+\textbf{Test.} Các test liên quan gồm \texttt{U-ID-001}, \texttt{U-AUTH-001}, \texttt{U-ACL-001}, \texttt{U-DEF-001} và \texttt{U-DEF-002}. Shell checkpoint \texttt{./tests/test\_checkpoints.sh} in \texttt{CP1 PASS} khi insecure evidence hợp lệ.
+
+\subsubsection{CP2 -- Scholarship Review Route Boundary}
+
+\textbf{Observation.} Sinh viên gửi request qua Burp Repeater:
+
+\begin{verbatim}
+GET /docs/%EF%BC%8Fadmin/scholarship-review HTTP/1.1
+Host: 127.0.0.1:5004
+\end{verbatim}
+
+Proxy thấy request vẫn bắt đầu bằng \texttt{/docs/}. Insecure app decode percent encoding, normalize fullwidth slash và sinh ra canonical route \texttt{/admin/scholarship-review}.
+
+\textbf{Verification.} CP2 hoàn thành khi response chứa:
+\begin{itemize}
+    \item \texttt{portalArea=admin-scholarship-review}
+    \item \texttt{route.canonical=/admin/scholarship-review}
+    \item \texttt{FLAG\{unicode\_scholarship\_review\_route\_mismatch\}}
+\end{itemize}
+Đây là checkpoint flag-based duy nhất của Lab 04.
+
+\textbf{Remediation.} Route policy phải decode exactly once, reject malformed percent encoding, reject double-encoded path controls, normalize, validate route boundary, reject slash/backslash/traversal sau canonicalization, sau đó mới dispatch. Fullwidth slash không được trở thành separator sau khi proxy/app policy đã cho qua.
+
+\textbf{Test.} Các test liên quan gồm \texttt{U-URL-001}, \texttt{U-URL-003}, \texttt{U-URL-004}, \texttt{U-SCENARIO-001} và \texttt{U-DEF-004}. Shell checkpoint \texttt{./tests/test\_checkpoints.sh} in \texttt{CP2 PASS} khi insecure route tới đúng local training destination.
+
+\subsubsection{CP3 -- Secure Mode Verification and Remediation Write-Up}
+
+\textbf{Observation.} Sinh viên khởi động secure mode, lặp lại CP1 và CP2, sau đó thử một docs slug Unicode hợp lệ như \texttt{/docs/caf\%C3\%A9}. Evidence cần cho thấy secure mode không chỉ chặn bug mà vẫn cho phép Unicode hợp lệ theo policy.
+
+\textbf{Verification.} CP3 hoàn thành khi duplicate canonical username bị block, profile lookup vẫn gắn với canonical account của session, fullwidth slash route escape bị reject, không có \texttt{FLAG\{...\}} trong secure response, và docs slug hợp lệ vẫn được chấp nhận.
+
+\textbf{Remediation.} Bài viết remediation phải nêu rõ representation nào bị check trước, representation nào được dùng sau, thứ tự xử lý an toàn là gì, và regression test nào chứng minh fix. Nội dung tối thiểu gồm identity remediation, route remediation, diagnostic escaping và policy không overblock Unicode hợp lệ.
+
+\textbf{Test.} \texttt{node --test tests/*.test.js} kiểm tra unit/docs regression. \texttt{./tests/test\_secure.sh} kiểm tra secure mode qua HTTP nếu Docker đang chạy. Defense app được kiểm thử thêm bằng \texttt{U-DEF-001} đến \texttt{U-DEF-004}.
+
+\subsection{Remediation model}
+
+\subsubsection{Identity remediation}
+
+Defense app chuẩn hoá và validate username trước mọi quyết định identity. Cùng một canonical key được dùng cho registration uniqueness, login lookup, session authorization và profile lookup. Thiết kế này loại bỏ trạng thái một raw username pass ACL nhưng canonical lookup trả account khác.
+
+Password không dùng chung policy normalize với username. Đây là quyết định field-specific: username cần canonical identity key để so sánh ổn định; password là secret do user nhập, nên so sánh raw để không âm thầm thay đổi giá trị.
+
+\subsubsection{Route remediation}
+
+Defense route xử lý path theo thứ tự: decode một lần, normalize, reject boundary escape, validate allowlist, dispatch. Cách làm này buộc proxy-facing policy và app-facing dispatch cùng nói về một canonical route representation.
+
+\subsubsection{Diagnostic remediation}
+
+Diagnostic vẫn cần hiển thị raw input để sinh viên học Unicode, nhưng phải escape HTML-significant characters và giới hạn danh sách code point quá dài. Nhờ vậy lab vẫn có evidence rõ ràng mà không biến UI/log thành nơi render input không an toàn.
+
+\subsection{Discussion questions}
+
+\begin{enumerate}
+    \item Vì sao hai username có cùng hình dạng hiển thị không nhất thiết là cùng raw Unicode string?
+    \item Nếu hệ thống log cả raw input và canonical input, log cần được bảo vệ và escape như thế nào?
+    \item Tại sao normalization không thay thế hoàn toàn policy về confusable hoặc mixed script?
+    \item Khi nào nên dùng NFC, khi nào nên dùng NFKC cho một field?
+    \item Vì sao password không nên tự động dùng cùng normalization rule với username?
+    \item Proxy và application cần chia sẻ giả định nào về URL decoding để tránh policy mismatch?
+    \item Regression test nào sẽ phát hiện việc fix quá tay làm chặn toàn bộ Unicode hợp lệ?
+\end{enumerate}
+
+\subsection{Conclusion}
+
+Lab 04 biến Unicode normalization từ khái niệm trừu tượng thành một chuỗi evidence có thể quan sát bằng Burp và test tự động. Hai lỗi chính đều xuất phát từ cùng một nguyên nhân: security decision và resource usage không dùng cùng canonical representation. Bản vá bền vững là định nghĩa rõ canonicalization theo từng field, dùng canonical key cho identity, kiểm tra route boundary sau normalization, escape diagnostics và viết regression test cho cả case bị chặn lẫn case Unicode hợp lệ.

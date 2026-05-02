@@ -61,7 +61,8 @@ acs-*.bib
 
 # attachfile2
 *.atfi
-*.ai
+context
+deprecated
 research.md
 .codex
 AGENT_RULES.md

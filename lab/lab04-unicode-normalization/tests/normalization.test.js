@@ -11,6 +11,10 @@ const {
   validateIdentifierSecure,
 } = require('../victim/src/security');
 const { createStore } = require('../victim/src/store');
+const {
+  canonicalRouteSlug: defenseCanonicalRouteSlug,
+} = require('../defense/src/security');
+const { createStore: createDefenseStore } = require('../defense/src/store');
 
 function register(store, username, password = 'pw', displayName = username) {
   return store.register({ username, password, displayName });
@@ -175,6 +179,53 @@ test('U-AUTH-002 password handling stays field-specific and is not username-norm
   assert.equal(register(secure, 'unicodepass', '\u212a').ok, true);
   assert.equal(secure.login({ username: 'unicodepass', password: 'K' }).ok, false);
   assert.equal(secure.login({ username: 'unicodepass', password: '\u212a' }).ok, true);
+});
+
+test('U-DEF-001 defense store rejects canonical username collisions', () => {
+  const defense = createDefenseStore();
+
+  assert.equal(register(defense, 'caf\u00e9', 'first').ok, true);
+  const duplicate = register(defense, 'cafe\u0301', 'second');
+
+  assert.equal(duplicate.ok, false);
+  assert.equal(duplicate.status, 409);
+  assert.match(duplicate.error, /canonical username already exists/);
+});
+
+test('U-DEF-002 defense profile lookup stays bound to the session canonical identity', () => {
+  const defense = createDefenseStore();
+
+  assert.equal(register(defense, 'caf\u00e9', 'first').ok, true);
+  const session = defense.login({ username: 'cafe\u0301', password: 'first' });
+  assert.equal(session.ok, true);
+
+  const profile = defense.profileForSession(session.account, 'cafe\u0301');
+  assert.equal(profile.ok, true);
+  assert.equal(profile.account.username, 'caf\u00e9');
+  assert.equal(profile.acl.checked, 'canonical username before profile lookup');
+  assert.equal(profile.acl.requestedCanonicalUsername, profile.acl.returnedCanonicalUsername);
+  assert.equal(profile.acl.bypassedCanonicalProfile, false);
+});
+
+test('U-DEF-003 defense keeps password comparison raw', () => {
+  const defense = createDefenseStore();
+
+  assert.equal(register(defense, 'unicodepass', '\u212a-pass').ok, true);
+  assert.equal(defense.login({ username: 'unicodepass', password: 'K-pass' }).ok, false);
+  assert.equal(defense.login({ username: 'unicodepass', password: '\u212a-pass' }).ok, true);
+});
+
+test('U-DEF-004 defense route canonicalization rejects boundary bypasses and allows safe slugs', () => {
+  const fullwidthSlash = defenseCanonicalRouteSlug('%EF%BC%8Fadmin/scholarship-review');
+  const doubleEncodedSlash = defenseCanonicalRouteSlug('%252fadmin');
+  const accentSlug = defenseCanonicalRouteSlug('caf%C3%A9');
+
+  assert.equal(fullwidthSlash.ok, false);
+  assert.match(fullwidthSlash.error, /escapes/);
+  assert.equal(doubleEncodedSlash.ok, false);
+  assert.match(doubleEncodedSlash.error, /double-encoded/);
+  assert.equal(accentSlug.ok, true);
+  assert.equal(accentSlug.canonical, 'caf\u00e9');
 });
 
 test('U-AUTH-003 display names can be broader than account identity keys', () => {
@@ -355,4 +406,23 @@ test('U-DOC-001 glossary explains raw and canonical username examples', () => {
   for (const section of sections) {
     assert.match(section, /Lab example:/);
   }
+});
+
+test('U-DOC-002 defense documentation and code describe remediation only', () => {
+  const defenseDoc = fs.readFileSync(path.join(__dirname, '..', 'docs', 'defense.md'), 'utf8');
+  const defenseServer = fs.readFileSync(path.join(__dirname, '..', 'defense', 'src', 'server.js'), 'utf8');
+  const defenseSecurity = fs.readFileSync(path.join(__dirname, '..', 'defense', 'src', 'security.js'), 'utf8');
+
+  assert.match(defenseDoc, /# Defense Remediation/);
+  assert.match(defenseDoc, /## Identity Canonicalization Remediation/);
+  assert.match(defenseDoc, /## Route Canonicalization Remediation/);
+  assert.match(defenseDoc, /## Diagnostic Display Remediation/);
+  assert.match(defenseDoc, /### What changed/);
+  assert.match(defenseDoc, /### Why it needed to change/);
+  assert.match(defenseDoc, /### Why this change/);
+  assert.match(defenseDoc, /normalizes and validates the username before registration, login, session binding, profile authorization, and profile lookup/);
+  assert.match(defenseDoc, /decodes a path segment once, normalizes it, rejects canonical slashes/);
+  assert.doesNotMatch(defenseDoc, /trainingFlag|FLAG\{/);
+  assert.doesNotMatch(defenseServer, /insecureRouteSlug|trainingFlag|SCHOLARSHIP_FLAG/);
+  assert.doesNotMatch(defenseSecurity, /function insecureRouteSlug|insecureRouteSlug,/);
 });
