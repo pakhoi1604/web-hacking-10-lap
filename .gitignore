@@ -65,7 +65,8 @@ context
 deprecated
 research.md
 .codex
-AGENT_RULES.md
+AGENTS.md
+.agents/
 # beamer
 *.nav
 *.pre
