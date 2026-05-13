@@ -1,0 +1,45 @@
+services:
+  victim:
+    build: ./victim
+    container_name: lab06-victim
+    environment:
+      - PORT=3000
+      - LAB_MODE=${LAB_MODE:-insecure}
+    networks:
+      - lab06_net
+
+  attacker:
+    build: ./attacker
+    container_name: lab06-attacker
+    environment:
+      - PORT=3001
+    networks:
+      - lab06_net
+
+  proxy:
+    build: ./infra
+    container_name: lab06-proxy
+    ports:
+      - "127.0.0.1:5006:8080"
+      - "127.0.0.1:5106:8081"
+    depends_on:
+      - victim
+      - attacker
+    networks:
+      - lab06_net
+
+  browser-runner:
+    build: ./infra/browser-runner
+    container_name: lab06-browser-runner
+    environment:
+      - ATTACKER_ORIGIN=http://proxy:8081
+    depends_on:
+      - proxy
+    networks:
+      - lab06_net
+    profiles:
+      - test
+
+networks:
+  lab06_net:
+    driver: bridge

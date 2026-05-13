@@ -1,0 +1,5 @@
+services:
+  victim:
+    environment:
+      - PORT=3000
+      - LAB_MODE=secure

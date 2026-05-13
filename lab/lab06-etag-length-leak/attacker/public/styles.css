@@ -1,0 +1,173 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f7f4ee;
+  color: #1f2933;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.shell {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 32px;
+}
+
+.panel {
+  width: min(780px, 100%);
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #ddd6c8;
+  border-radius: 8px;
+}
+
+h1 {
+  margin: 0 0 20px;
+  font-size: 28px;
+}
+
+h2 {
+  margin: 20px 0 10px;
+  font-size: 18px;
+}
+
+h3 {
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+
+.explanation {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  background: #f3f7fb;
+  border: 1px solid #c8d7e6;
+  border-radius: 6px;
+}
+
+.explanation p {
+  margin: 0;
+}
+
+form {
+  display: grid;
+  gap: 10px;
+  margin-block: 18px;
+}
+
+input,
+select {
+  border: 1px solid #b8c4d9;
+  border-radius: 6px;
+  padding: 10px;
+  font: inherit;
+}
+
+button {
+  width: fit-content;
+  border: 0;
+  border-radius: 6px;
+  padding: 10px 14px;
+  background: #047857;
+  color: white;
+  font-weight: 700;
+}
+
+.learning-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.learning-panel {
+  padding: 14px;
+  border: 1px solid #d4dce8;
+  border-radius: 6px;
+  background: #f8fafc;
+}
+
+.learning-panel p {
+  margin: 0 0 8px;
+}
+
+.learning-panel p:last-child {
+  margin-bottom: 0;
+}
+
+dl {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+dt {
+  color: #526173;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+dd {
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+
+.result-card {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  background: #111827;
+  color: #ecfeff;
+  border-radius: 6px;
+}
+
+.result-row {
+  display: grid;
+  gap: 4px;
+}
+
+.result-row span {
+  color: #9fb3c8;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.result-row strong {
+  font-size: 16px;
+}
+
+.probe-table {
+  width: 100%;
+  margin-top: 16px;
+  border-collapse: collapse;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #111827;
+  color: #ecfeff;
+}
+
+.probe-table th,
+.probe-table td {
+  padding: 9px;
+  border-bottom: 1px solid #263244;
+  text-align: left;
+}
+
+.probe-table th {
+  color: #9fb3c8;
+  font-size: 13px;
+}
+
+.probe-table tr:last-child td {
+  border-bottom: 0;
+}
+
+@media (max-width: 720px) {
+  .learning-grid {
+    grid-template-columns: 1fr;
+  }
+}
