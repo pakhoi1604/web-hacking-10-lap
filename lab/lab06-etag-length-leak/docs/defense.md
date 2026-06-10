@@ -1,4 +1,4 @@
-# Defense Remediation
+# CP3 Defense Remediation
 
 ## Cache Policy
 
@@ -6,12 +6,12 @@ Private user-specific responses use `Cache-Control: no-store`. This is stronger 
 
 ## Validator Policy
 
-Secure mode does not emit ETags for the private script endpoint. A stable validator that never depends on secret-specific response shape could also be safe, but disabling validators is the simplest remediation for this lab.
+Secure mode does not emit ETags for private HTML routes. A stable validator that never depends on private response shape could also be safe, but disabling validators is the simplest remediation for this lab.
 
 ## Browser Isolation
 
-Secure mode adds resource isolation on the private script endpoint with `Cross-Origin-Resource-Policy: same-origin`. The guide also discusses COOP, CSP `frame-ancestors`, SameSite cookies, and Fetch Metadata as defense-in-depth controls.
+The guide also discusses COOP, CSP `frame-ancestors`, SameSite cookies, and Fetch Metadata as defense-in-depth controls.
 
 ## Testing Policy
 
-Regression tests must fail if a private resource regains a secret-dependent ETag or loses `Cache-Control: no-store`.
+Regression tests must fail if a private resource regains a private-state-dependent ETag, loses `Cache-Control: no-store`, keeps informative attacker-origin history measurements, or disables public static asset caching.

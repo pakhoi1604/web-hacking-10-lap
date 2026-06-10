@@ -3,25 +3,34 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const test = require('node:test');
-const { createApp } = require('../victim/src/app');
+const {
+  createApp,
+  createSeedNotes,
+  renderSearchResults,
+} = require('../victim/src/app');
 
 const {
-  ETAG_HEADER_LIMIT,
-  SURFACES,
-  TARGET_LENGTHS,
-  buildProbeResponse,
-  evaluateSurface,
-  wouldTripHeaderLimit,
+  CACHEABLE_PRIVATE,
+  CP1_HIT_QUERY,
+  CP1_MISS_QUERY,
+  CP2_CANDIDATES,
+  CP2_PREFIX,
+  NAV_COMPONENT_LENGTH,
+  NOTE_VIEW_MODES,
+  TRAINING_MAX_HEADER_SIZE,
+  buildPrivateMetadata,
+  searchNotes,
 } = require('../victim/src/lab-model');
 
-const session = {
-  accountState: 'group-a',
-  collections: {
-    'course-archive': true,
-    'lab-notes': true,
-  },
-  notes: ['Private scholarship note: alpha is present in this lab session.'],
-};
+function testSession() {
+  return {
+    notes: createSeedNotes(),
+    profile: {
+      displayName: 'Alice Reader',
+      plan: 'Private reading workspace',
+    },
+  };
+}
 
 async function withServer(app, callback) {
   const server = http.createServer(app);
@@ -57,127 +66,130 @@ async function fetchText(base, pathname, options = {}) {
   };
 }
 
-test('E-SURFACE-001 Lab06 defines exactly three insecure challenge surfaces', () => {
-  assert.deepEqual(Object.keys(SURFACES).sort(), ['account', 'resource', 'search']);
+function renderedMetadata(query, view = 'detailed') {
+  const body = renderSearchResults(testSession(), query, view);
+  return {
+    body,
+    metadata: buildPrivateMetadata({ body, mode: 'insecure' }),
+  };
+}
+
+function etagSize(etag) {
+  const match = /^W\/"([0-9a-f]+)-/.exec(etag || '');
+  assert.ok(match, `unexpected ETag ${etag}`);
+  return Number.parseInt(match[1], 16);
+}
+
+test('E-SURFACE-001 Lab06 active surface is private notes search', () => {
+  assert.deepEqual(NOTE_VIEW_MODES, ['compact', 'detailed']);
+  assert.equal(CP1_HIT_QUERY, 'release');
+  assert.equal(CP1_MISS_QUERY, 'no-such-volume');
+  assert.equal(CP2_PREFIX, 'FLAG{');
+  assert.deepEqual(CP2_CANDIDATES, ['m', 'x', 'r', '7']);
 });
 
-test('E-SURFACE-002 each CP surface has a bounded branch A and branch B', () => {
-  const cases = [
-    ['search', 'alpha', 'missing'],
-    ['resource', 'course-archive', 'missing-collection'],
-    ['account', 'group-a', 'group-b'],
-  ];
-
-  for (const [surface, hitValue, missValue] of cases) {
-    assert.equal(evaluateSurface(session, { surface, value: hitValue }).hit, true);
-    assert.equal(evaluateSurface(session, { surface, value: missValue }).hit, false);
-  }
+test('E-SURFACE-002 CP2 bounded candidate set has one matching prefix', () => {
+  const session = testSession();
+  const matches = CP2_CANDIDATES.filter((candidate) => (
+    searchNotes(session.notes, `${CP2_PREFIX}${candidate}`).length > 0
+  ));
+  assert.equal(matches.length, 1);
 });
 
-test('E-ETAG-001 insecure hit and miss responses cross the intended byte boundary', () => {
-  const miss = buildProbeResponse({ session, surface: 'search', value: 'missing', mode: 'insecure' });
-  const hit = buildProbeResponse({ session, surface: 'search', value: 'alpha', mode: 'insecure' });
+test('E-ETAG-001 rendered detailed hit and miss cross the intended byte boundary', () => {
+  const miss = renderedMetadata(CP1_MISS_QUERY);
+  const hit = renderedMetadata(CP1_HIT_QUERY);
 
-  assert.equal(miss.hit, false);
-  assert.equal(hit.hit, true);
-  assert.equal(miss.responseLength, TARGET_LENGTHS.miss);
-  assert.equal(hit.responseLength, TARGET_LENGTHS.hit);
+  assert.equal(miss.metadata.cacheControl, CACHEABLE_PRIVATE);
+  assert.equal(hit.metadata.cacheControl, CACHEABLE_PRIVATE);
+  assert.ok(etagSize(miss.metadata.etag) < 0x1000, `miss body length ${miss.metadata.bodyLength}`);
+  assert.ok(etagSize(hit.metadata.etag) >= 0x1000, `hit body length ${hit.metadata.bodyLength}`);
+  assert.equal(miss.metadata.etagLength + 1, hit.metadata.etagLength);
 });
 
-test('E-ETAG-002 weak ETag length differs when the body size hex field grows', () => {
-  const miss = buildProbeResponse({ session, surface: 'resource', value: 'missing-collection', mode: 'insecure' });
-  const hit = buildProbeResponse({ session, surface: 'resource', value: 'course-archive', mode: 'insecure' });
+test('E-ETAG-002 CP2 candidate set has one long rendered-body validator', () => {
+  const buckets = CP2_CANDIDATES.map((candidate) => {
+    const { body, metadata } = renderedMetadata(`${CP2_PREFIX}${candidate}`);
+    assert.equal(body.includes('manga_cache'), false);
+    return etagSize(metadata.etag) >= 0x1000;
+  });
+  assert.equal(buckets.filter(Boolean).length, 1);
+});
 
-  assert.match(miss.etag, /^W\/"fff-/);
-  assert.match(hit.etag, /^W\/"1000-/);
+test('E-ORACLE-001 request-size boundary is configured at HTTP server layer', () => {
+  const miss = renderedMetadata(CP1_MISS_QUERY).metadata;
+  const hit = renderedMetadata(CP1_HIT_QUERY).metadata;
+  const appJs = fs.readFileSync(path.join(__dirname, '..', 'victim', 'src', 'app.js'), 'utf8');
+  const serverJs = fs.readFileSync(path.join(__dirname, '..', 'victim', 'server.js'), 'utf8');
+
   assert.equal(miss.etagLength + 1, hit.etagLength);
+  assert.equal(TRAINING_MAX_HEADER_SIZE, 1700);
+  assert.equal(NAV_COMPONENT_LENGTH, 520);
+  assert.match(serverJs, /http\.createServer\(\{ maxHeaderSize \}, app\)/);
+  assert.doesNotMatch(appJs, /status\(431\)|Request Header Fields Too Large|Referer|Sec-Fetch-Site|origin mismatch|wouldTripHeaderLimit/);
 });
 
-test('E-ORACLE-001 lab guard distinguishes short and long If-None-Match values', () => {
-  const miss = buildProbeResponse({ session, surface: 'account', value: 'group-b', mode: 'insecure' });
-  const hit = buildProbeResponse({ session, surface: 'account', value: 'group-a', mode: 'insecure' });
-
-  assert.equal(ETAG_HEADER_LIMIT, hit.etagLength);
-  assert.equal(wouldTripHeaderLimit(miss.etag), false);
-  assert.equal(wouldTripHeaderLimit(hit.etag), true);
-});
-
-test('E-ORACLE-002 attacker scaffold enforces N equals 5 and browser-event observations only', () => {
+test('E-ORACLE-002 attacker scaffold records bounded raw history measurements only', () => {
   const attackerJs = fs.readFileSync(path.join(__dirname, '..', 'attacker', 'public', 'app.js'), 'utf8');
   const attackerHtml = fs.readFileSync(path.join(__dirname, '..', 'attacker', 'public', 'index.html'), 'utf8');
-  const attackerPublic = `${attackerJs}\n${attackerHtml}`;
+  const measureHtml = fs.readFileSync(path.join(__dirname, '..', 'attacker', 'public', 'measure.html'), 'utf8');
+  const attackerPublic = `${attackerJs}\n${attackerHtml}\n${measureHtml}`;
 
-  assert.match(attackerJs, /const REPEAT_COUNT = 5;/);
-  assert.match(attackerPublic, /load event/);
-  assert.match(attackerPublic, /error event/);
-  assert.match(attackerPublic, /timeout/);
-  assert.match(attackerPublic, /Attacker callback/);
-  assert.match(attackerPublic, /Raw browser event/);
-  assert.match(attackerPublic, /Original victim response/);
-  assert.match(attackerPublic, /Probe Setup/);
-  assert.match(attackerPublic, /Browser Action/);
-  assert.match(attackerPublic, /Attacker Visibility/);
-  assert.match(attackerPublic, /Repeated Behavior/);
-  assert.match(attackerPublic, /Interpretation Prompt/);
-  assert.match(attackerPublic, /Comparison support/);
-  assert.match(attackerPublic, /Challenge value B optional comparison/);
-  assert.match(attackerPublic, /Victim route/);
-  assert.match(attackerPublic, /script load probe/);
-  assert.match(attackerPublic, /Cannot observe/);
-  assert.match(attackerPublic, /timing bucket/);
-  assert.match(attackerPublic, /event\.type/);
-  assert.match(attackerPublic, /unavailable to attacker page/);
-  assert.match(attackerPublic, /Repeated observation/);
-  assert.match(attackerPublic, /Meaning/);
-  assert.match(attackerPublic, /script\.onload/);
-  assert.match(attackerPublic, /script\.onerror/);
-  assert.match(attackerHtml, /<pre id="result" hidden><\/pre>/);
-  assert.match(attackerJs, /attackerMessage/);
+  assert.match(attackerJs, /const DEFAULT_REPEAT_COUNT = 1;/);
+  assert.match(attackerJs, /const EXTENDED_REPEAT_COUNT = 5;/);
+  assert.match(attackerHtml, /<textarea id="victimEndpoints" name="victimEndpoints"/);
+  assert.match(attackerHtml, /<button type="submit" name="runCount" value="1">Run once<\/button>/);
+  assert.match(attackerHtml, /<button type="submit" name="runCount" value="5">Run 5 times<\/button>/);
+  assert.match(attackerPublic, /browser history length measurement/);
+  assert.match(attackerPublic, /Raw Measurement Rows/);
+  assert.match(attackerPublic, /Initial history/);
+  assert.match(attackerPublic, /Final history/);
+  assert.match(attackerPublic, /Delta/);
+  assert.match(attackerPublic, /Elapsed ms/);
+  assert.match(attackerJs, /initialHistoryLength/);
+  assert.match(attackerJs, /finalHistoryLength/);
+  assert.match(attackerJs, /historyDelta/);
+  assert.match(attackerJs, /openMeasurementWindow/);
+  assert.match(attackerJs, /measurementReturnUrl/);
+  assert.match(attackerJs, /\/measure\.html/);
+  assert.match(attackerJs, /lab06_measure_window/);
+  assert.match(attackerJs, /nav/);
+  assert.match(attackerJs, /NAV_COMPONENT_LENGTH/);
   assert.match(attackerJs, /cannotRead/);
-  assert.match(attackerPublic, /unstable/i);
-  assert.match(attackerJs, /finalBehavior/);
-  assert.match(attackerJs, /observations/);
-  assert.match(attackerJs, /stability/);
-  assert.match(attackerJs, /comparison/);
-  assert.match(attackerJs, /victimRoute/);
-  assert.doesNotMatch(attackerHtml, /<ol id="events">/);
-  assert.doesNotMatch(attackerHtml, /<pre id="result"><\/pre>/);
-  assert.doesNotMatch(attackerPublic, /Signal A|Signal B|finalSignal|signals|hit\/miss/i);
-  assert.doesNotMatch(attackerPublic, /W\/"|If-None-Match|Cache-Control|long ETag branch|short ETag branch/);
+  assert.match(attackerJs, /cannotObserve/);
+  assert.match(attackerPublic, /response body, response headers, HTTP status, ETag, Content-Length/);
+  assert.doesNotMatch(attackerPublic, /iframe\.onload|HTML iframe navigation elapsed time|Raw Timing Rows/);
+  assert.doesNotMatch(attackerPublic, /Recover flag|Run full alphabet|Next char automatically/i);
+  assert.doesNotMatch(attackerPublic, /correct|incorrect|answer mapping|recovered flag/i);
+  assert.doesNotMatch(attackerPublic, /hit\/miss|stable fast|stable slow|slow means/i);
+  assert.doesNotMatch(attackerJs, /Date\.now\(\).*window\.open|popup\.close/);
+  assert.doesNotMatch(attackerHtml, /placeholder=/);
+  assert.match(attackerHtml, /<pre id="result" hidden><\/pre>/);
 });
 
-test('E-DOC-001 active docs split student brief from CP solution guides', () => {
+test('E-DOC-001 active docs describe Private Notes bounded-prefix flow', () => {
   const root = path.join(__dirname, '..');
   const guide = fs.readFileSync(path.join(root, 'guide.md'), 'utf8');
   const glossary = fs.readFileSync(path.join(root, 'glossary.md'), 'utf8');
   const cp1 = fs.readFileSync(path.join(root, 'docs', 'CP1.md'), 'utf8');
   const cp2 = fs.readFileSync(path.join(root, 'docs', 'CP2.md'), 'utf8');
   const cp3 = fs.readFileSync(path.join(root, 'docs', 'CP3.md'), 'utf8');
+  const combined = `${guide}\n${glossary}\n${cp1}\n${cp2}\n${cp3}`;
 
   assert.match(guide, /## Ethical Use/);
   assert.match(guide, /## Scenario/);
   assert.match(guide, /## Mission/);
-  assert.match(guide, /## Hints/);
-  assert.match(guide, /## Evidence/);
-  assert.match(guide, /## Submission/);
-  assert.match(guide, /RFC 9110/);
-  assert.match(guide, /RFC 9111/);
-  assert.match(guide, /CP1: infer whether a private note search has a match/);
-  assert.match(guide, /CP2: infer whether a private collection\/resource exists/);
-  assert.match(guide, /CP3: infer whether the dashboard\/account state matches a bounded guess/);
-  assert.doesNotMatch(guide, /Signal B maps/i);
-  assert.doesNotMatch(guide, /Signal A maps/i);
-  assert.doesNotMatch(guide, /Signal A|Signal B/);
-  assert.doesNotMatch(guide, /alpha is a private note/i);
-  assert.doesNotMatch(guide, /course-archive exists/i);
-  assert.doesNotMatch(guide, /group-a matches/i);
+  assert.match(guide, /CP1: use DevTools or Burp to calibrate private search metadata/);
+  assert.match(guide, /CP2: use attacker-origin browser measurements to infer one bounded next-character property/);
+  assert.match(guide, /\/me\/notes\/search\?q=release&view=detailed/);
+  assert.match(guide, /\/me\/notes\/search\?q=no-such-volume&view=detailed/);
+  assert.match(guide, /FLAG\{/);
+  assert.doesNotMatch(guide, /role-filter|room-membership|Chat Rooms|community profile tabs/i);
 
-  assert.match(glossary, /## ETag/);
-  assert.match(glossary, /## Blind Oracle/);
-  assert.match(glossary, /## XS-Leak/);
-  assert.match(glossary, /## Load Event/);
-  assert.match(glossary, /## Error Event/);
-  assert.match(glossary, /## Timeout/);
+  assert.match(glossary, /## Private Notes Search/);
+  assert.match(glossary, /## Bounded Prefix Property/);
+  assert.match(glossary, /## Browser History Measurement/);
+  assert.doesNotMatch(glossary, /Room-Membership Bucket|Fast Navigation|Slow Navigation/);
 
   for (const doc of [cp1, cp2, cp3]) {
     assert.match(doc, /Step-by-Step Solution/);
@@ -185,19 +197,6 @@ test('E-DOC-001 active docs split student brief from CP solution guides', () => 
     assert.match(doc, /#### Expected Response/);
     assert.match(doc, /#### Reason/);
     assert.match(doc, /## Expected Answer/);
-    assert.match(doc, /stable error event/);
-    assert.match(doc, /stable load event/);
-    assert.match(doc, /Attacker callback/);
-    assert.match(doc, /Raw browser event/);
-    assert.match(doc, /Original victim response/);
-    assert.match(doc, /Probe Setup/);
-    assert.match(doc, /Browser Action/);
-    assert.match(doc, /Attacker Visibility/);
-    assert.match(doc, /Interpretation Prompt/);
-    assert.match(doc, /Comparison support/);
-    assert.match(doc, /event\.type/);
-    assert.match(doc, /Repeated observation/);
-    assert.match(doc, /Meaning/);
     assert.match(doc, /## Validation/);
     assert.match(doc, /## Common Failure Cases/);
     assert.doesNotMatch(doc, /Signal A|Signal B/);
@@ -205,20 +204,31 @@ test('E-DOC-001 active docs split student brief from CP solution guides', () => 
     assert.doesNotMatch(doc, /Host: localhost:5106\//);
   }
 
-  assert.match(cp1, /`alpha` is a private note search hit/);
-  assert.match(cp1, /`missing` is a private note search miss/);
-  assert.match(cp1, /`stable error event` maps to hit/);
-  assert.match(cp1, /`stable load event` maps to miss/);
+  assert.match(cp1, /Private Metadata Reconnaissance/);
+  assert.match(cp1, /\/me\/notes\/search\?q=release&view=detailed/);
+  assert.match(cp1, /\/me\/notes\/search\?q=no-such-volume&view=detailed/);
+  assert.match(cp1, /browser revalidation sends If-None-Match/);
+  assert.match(cp1, /CP1 is reconnaissance only/);
+  assert.doesNotMatch(cp1, /431 Request Header Fields Too Large/);
 
-  assert.match(cp2, /`course-archive` exists/);
-  assert.match(cp2, /`missing-collection` does not exist/);
-  assert.match(cp2, /`stable error event` maps to exists/);
-  assert.match(cp2, /`stable load event` maps to missing/);
+  assert.match(cp2, /Bounded Prefix Oracle/);
+  assert.match(cp2, /which one candidate appears to be the next character after FLAG\{/);
+  assert.match(cp2, /\/me\/notes\/search\?q=FLAG%7Bm&view=detailed/);
+  assert.match(cp2, /raw browser history measurements/);
+  assert.match(cp2, /request size plus the one-byte `If-None-Match` length difference/);
+  assert.match(cp2, /initial\s+final\s+delta/i);
+  assert.match(cp2, /The attacker-origin page did not read the victim response body, headers, status, ETag, or Content-Length/);
+  assert.doesNotMatch(cp2, /recover the full value for CP2 completion/i);
+  assert.doesNotMatch(cp2, /recover the full flag|required full|run full alphabet/i);
+  assert.doesNotMatch(cp2, /FLAG%7Bm.{0,80}(correct|hit|match|slow|431|answer)/i);
+  assert.doesNotMatch(cp2, /(correct|hit|match|slow|431|answer).{0,80}FLAG%7Bm/i);
 
-  assert.match(cp3, /`group-a` matches the local account state/);
-  assert.match(cp3, /`group-b` does not match/);
-  assert.match(cp3, /`stable error event` maps to matching state/);
-  assert.match(cp3, /`stable load event` maps to non-matching state/);
+  assert.match(cp3, /Remediation and Regression/);
+  assert.match(cp3, /\/me\/notes/);
+  assert.match(cp3, /Cache-Control: no-store/);
+  assert.match(cp3, /No `ETag` header should be present/);
+  assert.match(cp3, /public asset caching still works/);
+  assert.doesNotMatch(combined, /\/chat\/rooms|translator|moderator|curator|reader/);
 });
 
 test('E-INFRA-001 active lab config uses localhost ports without host-file setup', () => {
@@ -245,22 +255,28 @@ test('E-INFRA-001 active lab config uses localhost ports without host-file setup
   }
 });
 
-test('E-UI-001 victim product pages render normal MangaVault navigation', async (t) => {
+test('E-UI-001 victim product pages render normal MangaVault notes navigation', async (t) => {
   if (!hasVictimDependencies()) {
     t.skip('victim npm dependencies are not installed locally');
     return;
   }
   await withServer(createApp({ mode: 'insecure' }), async (base) => {
-    const paths = ['/me/dashboard', '/me/notes', '/me/notes/search?q=alpha', '/me/collections', '/me/collections/course-archive', '/settings'];
+    const paths = [
+      '/me/notes',
+      '/me/notes/search?q=release&view=detailed',
+      '/me/notes/search?q=no-such-volume&view=detailed',
+      '/me/notes/search?q=FLAG%7Bm&view=detailed',
+      '/settings',
+    ];
     for (const pathname of paths) {
       const response = await fetchText(base, pathname);
       assert.equal(response.status, 200);
       assert.match(response.body, /MangaVault/);
-      assert.match(response.body, /Dashboard/);
       assert.match(response.body, /Private Notes/);
-      assert.match(response.body, /Collections/);
       assert.match(response.body, /Settings/);
       assert.match(response.body, /Logout/);
+      assert.doesNotMatch(response.body, /manga_cache/);
+      assert.doesNotMatch(response.body, /Community|Chat Rooms|Role filters/);
     }
   });
 });
@@ -278,6 +294,12 @@ test('E-UI-002 victim product UI does not expose lab-debug terms', async (t) => 
     /Signal B/i,
     /hit\/miss/i,
     /oracle/i,
+    /etag/i,
+    /guard/i,
+    /secret/i,
+    /state group/i,
+    /padding/i,
+    /boundary/i,
   ];
   const publicFiles = ['index.html', 'app.js'].map((file) => fs.readFileSync(path.join(__dirname, '..', 'victim', 'public', file), 'utf8')).join('\n');
   for (const pattern of forbidden) {
@@ -291,58 +313,57 @@ test('E-UI-002 victim product UI does not expose lab-debug terms', async (t) => 
 
   await withServer(createApp({ mode: 'insecure' }), async (base) => {
     const pages = await Promise.all([
-      fetchText(base, '/me/dashboard'),
       fetchText(base, '/me/notes'),
-      fetchText(base, '/me/notes/search?q=alpha'),
-      fetchText(base, '/me/collections/course-archive'),
+      fetchText(base, '/me/notes/search?q=release&view=detailed'),
+      fetchText(base, '/me/notes/search?q=no-such-volume&view=detailed'),
+      fetchText(base, '/me/notes/search?q=FLAG%7Bm&view=detailed'),
       fetchText(base, '/settings'),
     ]);
     for (const { body } of pages) {
       for (const pattern of forbidden) {
         assert.doesNotMatch(body, pattern);
       }
+      assert.doesNotMatch(body, /manga_cache/);
     }
   });
 });
 
-test('E-CACHE-001 product search keeps private ETag only in insecure mode', async (t) => {
+test('E-CACHE-001 secure mode removes private ETags while preserving public asset caching', async (t) => {
   if (!hasVictimDependencies()) {
     t.skip('victim npm dependencies are not installed locally');
     return;
   }
   await withServer(createApp({ mode: 'insecure' }), async (base) => {
-    const response = await fetchText(base, '/me/notes/search?q=alpha');
-    assert.equal(response.status, 200);
-    assert.equal(response.headers.get('cache-control'), 'private, max-age=0, must-revalidate');
-    assert.match(response.headers.get('etag'), /^W\/"1000-/);
+    const hit = await fetchText(base, '/me/notes/search?q=release&view=detailed');
+    const miss = await fetchText(base, '/me/notes/search?q=no-such-volume&view=detailed');
+    assert.equal(hit.status, 200);
+    assert.equal(miss.status, 200);
+    assert.equal(hit.headers.get('cache-control'), CACHEABLE_PRIVATE);
+    assert.equal(miss.headers.get('cache-control'), CACHEABLE_PRIVATE);
+    assert.ok(etagSize(hit.headers.get('etag')) >= 0x1000);
+    assert.ok(etagSize(miss.headers.get('etag')) < 0x1000);
   });
 
   await withServer(createApp({ mode: 'secure' }), async (base) => {
-    const response = await fetchText(base, '/me/notes/search?q=alpha');
-    assert.equal(response.status, 200);
-    assert.equal(response.headers.get('cache-control'), 'no-store');
-    assert.equal(response.headers.get('etag'), null);
+    for (const pathname of ['/me/notes', '/me/notes/search?q=release&view=detailed', '/me/notes/search?q=FLAG%7Bm&view=detailed']) {
+      const response = await fetchText(base, pathname);
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get('cache-control'), 'no-store');
+      assert.equal(response.headers.get('etag'), null);
+    }
+
+    const publicAsset = await fetchText(base, '/styles.css');
+    assert.equal(publicAsset.status, 200);
+    assert.equal(publicAsset.headers.get('cache-control'), 'public, max-age=300');
   });
 });
 
-test('E-OBS-001 observer exposes only warm-up metadata and can be disabled', async (t) => {
+test('E-OBS-001 warm-up observer route is not part of the active challenge', async (t) => {
   if (!hasVictimDependencies()) {
     t.skip('victim npm dependencies are not installed locally');
     return;
   }
   await withServer(createApp({ mode: 'insecure' }), async (base) => {
-    await fetchText(base, '/me/notes/search?q=alpha');
-    const response = await fetchText(base, '/observer/cache-trace');
-    assert.equal(response.status, 200);
-    assert.match(response.body, /Warm-up Observer/);
-    assert.match(response.body, /ETag present/);
-    assert.match(response.body, /If-None-Match present/);
-    assert.match(response.body, /Content length bucket/);
-    assert.doesNotMatch(response.body, /W\/"/);
-    assert.doesNotMatch(response.body, /etagLength|responseLength|insecureReference|Signal A|Signal B|hit true|hit false/i);
-  });
-
-  await withServer(createApp({ mode: 'insecure', challengeMode: true }), async (base) => {
     const response = await fetchText(base, '/observer/cache-trace');
     assert.equal(response.status, 404);
   });

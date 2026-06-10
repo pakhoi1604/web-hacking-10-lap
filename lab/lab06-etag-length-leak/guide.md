@@ -3,92 +3,86 @@
 - Run this lab only on localhost or in a private Docker network.
 - Do not expose any service from this lab to the public Internet.
 - Do not test these techniques on external systems without explicit written authorization.
-- Treat all flags/secrets as training data and focus on understanding and remediation.
+- Treat all training data as local class material and focus on understanding and remediation.
 
 # Lab06 - Cross-Site ETag Length Leak
 
 ## Scenario
 
-MangaVault is a private reading workspace. A signed-in user can open a dashboard, search private notes, browse collections, and view settings.
+MangaVault is a private reading workspace. A signed-in training user can search saved private notes and switch the search view between Compact and Detailed.
 
 Services:
 
 - Victim app: `http://localhost:5006`
 - Attacker harness: `http://localhost:5106`
-- CP1 warm-up observer: `http://localhost:5006/observer/cache-trace`
 
-The victim app is intentionally presented as a normal private web application. It does not display ETags, cache headers, oracle labels, challenge labels, answer mappings, or lab mode in the UI.
+The victim app is intentionally presented as a normal private web application. It does not display cache headers, challenge labels, answer mappings, or lab mode in the UI.
 
 ## Mission
 
-Your mission is to prove that private response metadata can leak a bounded private property even when Same-Origin Policy prevents reading the victim response body or headers.
+Show the lifecycle of a cross-site ETag length leak:
 
-You will complete three checkpoints:
+- CP1: use DevTools or Burp to calibrate private search metadata on known values.
+- CP2: use attacker-origin browser measurements to infer one bounded next-character property after `FLAG{`.
+- CP3: enable secure mode and prove that private validators are removed while public asset caching still works.
 
-- CP1: infer whether a private note search has a match.
-- CP2: infer whether a private collection/resource exists.
-- CP3: infer whether the dashboard/account state matches a bounded guess.
-
-Final proof must come from the attacker-origin harness and repeated blind observations. Direct victim HTTP metadata is warm-up evidence only.
+CP1 metadata is reconnaissance evidence, not final exploit proof. CP2 final proof must come from repeated attacker-origin browser measurements. CP3 proves the same private routes no longer expose private-state-dependent validators.
 
 ## MangaVault Walkthrough
 
 Use the victim app like a normal product:
 
 1. Open `http://localhost:5006`.
-2. Visit Dashboard, Private Notes, Collections, and Settings.
-3. Use Private Notes search with your own keywords.
-4. Use Collections to open collection slugs.
-5. Keep Browser DevTools or Burp Suite available for HTTP metadata observation.
+2. Open Private Notes and Settings.
+3. Search private notes with Compact and Detailed view modes.
+4. Use DevTools or Burp for CP1 metadata observation.
+5. Use the attacker harness only for CP2 browser-observable evidence.
 
 ## Allowed Tools
 
 - Browser DevTools Network tab.
 - Burp Suite or OWASP ZAP as a local proxy.
-- The CP1 warm-up observer.
 - The attacker harness at `http://localhost:5106`.
 - Local checkpoint scripts after you complete a run.
 
-Do not use direct victim response body/header reads as final proof.
+Do not use direct victim response body/header reads as final CP2 proof.
 
 ## Hints
 
-- Compare how private routes behave on first load and reload.
-- Watch `ETag`, `If-None-Match`, `Cache-Control`, status code, and content length in DevTools or Burp.
-- The attacker page should report only raw browser-observable fields such as `Attacker callback: script.onload`, `Raw browser event: event.type = load`, and `Original victim response: unavailable to attacker page`.
-- Use the attacker page's Probe Setup, Browser Action, Attacker Visibility, Repeated Behavior, Interpretation Prompt, and Comparison support sections to compare two challenge values.
-- `script.onload` and `script.onerror` are callbacks on the attacker-created script element; they are not victim response bodies, status codes, or headers.
-- A stable result requires repeated observations with the same browser event.
-- If repeated observations disagree, treat the behavior as inconclusive.
+- CP1: compare `/me/notes/search?q=release&view=detailed` with `/me/notes/search?q=no-such-volume&view=detailed`.
+- CP1: watch response size, ETag bucket, `If-None-Match`, `Cache-Control`, and status code in DevTools or Burp.
+- CP2: start from the public training prefix `FLAG{`.
+- CP2: test only the small candidate set provided by the checkpoint.
+- CP2: record raw browser history rows for each candidate route; the boundary comes from request size plus the one-byte validator difference.
+- CP2: infer one next-character property from repeated raw rows; do not submit a full value.
+- CP3: run secure mode and confirm private pages use `Cache-Control: no-store` with no private ETags.
 
 ## Evidence
 
-For each checkpoint, collect:
+Collect:
 
-- the victim product action you tested;
-- warm-up HTTP metadata notes from DevTools, Burp, or the observer;
-- attacker-origin output with repeated observations;
-- the final bounded inference;
-- a short explanation of why you did not rely on direct body/header reads as exploit proof.
+- CP1 metadata notes for the known detailed search hit and miss.
+- CP2 raw attacker-origin history rows for the bounded candidate set.
+- One bounded inference about the next character after `FLAG{`.
+- CP3 secure-mode evidence that private metadata no longer leaks and public asset caching still works.
 
 ## Submission
 
 Submit:
 
-- notes for CP1, CP2, and CP3;
-- attacker-origin evidence for each checkpoint;
-- the stable browser behavior or `unstable` result for each checkpoint;
-- the attacker-visible fields, such as `Attacker callback: script.onerror` and `Raw browser event: event.type = error`;
-- a comparison table row for at least two values on the same challenge surface;
-- your bounded inference for each checkpoint;
-- a short discussion of what cache behavior made the lab possible.
+- CP1 reconnaissance notes from DevTools or Burp.
+- CP2 raw browser measurement rows for the candidate routes.
+- A bounded inference such as: `the hidden private note appears to have next character <candidate> after FLAG{`.
+- A short statement that the attacker page did not read the victim response body, headers, status, ETag, or Content-Length.
+- CP3 remediation evidence from secure mode and regression tests.
+- A short discussion of why `no-store` and removing private validators break the comparison.
 
 ## Troubleshooting
 
 - If the victim page does not load, confirm Docker is running and the proxy exposes `localhost:5006`.
 - If the attacker page does not load, confirm the proxy exposes `localhost:5106`.
-- If browser events are mixed, rerun the observation and record `unstable` if it remains inconsistent.
-- If the observer has no data, perform a Private Notes search first, then reload `/observer/cache-trace`.
+- If browser measurement values are noisy, rerun the observation and explain the raw rows you used.
+- If secure mode still emits private ETags, rebuild with the secure compose overlay and rerun the regression tests.
 
 ## References
 

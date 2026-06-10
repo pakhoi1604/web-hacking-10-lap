@@ -1,19 +1,13 @@
 const {
-  ETAG_HEADER_LIMIT,
-  buildProbeResponse,
-  wouldTripHeaderLimit,
+  CP1_HIT_QUERY,
+  CP2_PREFIX,
+  TRAINING_FLAG,
+  buildPrivateMetadata,
+  isFlagPrefix,
+  normalizeQuery,
+  normalizeView,
+  searchNotes,
 } = require('./lab-model');
-
-const COLLECTIONS = {
-  'course-archive': {
-    name: 'Course Archive',
-    description: 'Reading references, draft notes, and saved class material.',
-  },
-  'lab-notes': {
-    name: 'Lab Notes',
-    description: 'Private annotations for upcoming reading sessions.',
-  },
-};
 
 function parseCookies(header) {
   return Object.fromEntries(
@@ -35,6 +29,74 @@ function makeSessionId() {
   return Math.random().toString(36).slice(2, 12);
 }
 
+function createSeedNotes() {
+  return [
+    {
+      body: [
+        'Release planning for the spring manga shelf is ready for review.',
+        'The translation circle finalized chapter-order notes, redraw reminders, proofing checkpoints, and upload timing for the next private reading group.',
+        'Detailed view keeps collection tags, quote context, continuity notes, editor reminders, and reading-room annotations together so the release coordinator can compare everything on one page before the weekly digest is sent.',
+      ].join(' '),
+      collection: 'Spring Reading Room',
+      detail: [
+        'Coordinator context: chapter six has a late redraw note, chapter seven needs the glossary term reviewed against the previous volume, and the release checklist keeps backup upload timing beside the translation reminders.',
+        'Reviewer context: the detailed card intentionally keeps discussion history, release timing, continuity checks, typography reminders, and saved reader feedback together because coordinators usually compare all of those fields before approving a private reading-room update.',
+        'Match context: this note is the normal place where MangaVault shows nearby text, collection metadata, tags, and editorial annotations so a search result can be understood without opening a separate editor view.',
+        'Reading-room context: the spring shelf has one translation pass, one proofing pass, one continuity pass, and a final upload review. Detailed mode keeps those notes visible for the private workspace owner.',
+        'Operations context: release planning also tracks digest copy, upload windows, announcement timing, and reviewer availability so the result card is intentionally richer than the compact scan view.',
+        'Private workspace context: coordinators keep translator availability, late redraw status, chapter-title alternatives, room digest copy, and upload fallback notes in the same detailed result because these fields are reviewed together during release preparation.',
+        'Continuity context: the detailed card keeps previous-volume references, naming decisions, honorific notes, editor follow-ups, and final-reader reminders visible so the release checklist remains understandable when it is reopened later.',
+        'Checklist context: final release review keeps a short sign-off trail beside the search result.',
+      ],
+      hidden: false,
+      id: 'release-plan',
+      summary: 'Release checklist for the spring reading room, including translation, proofing, and upload coordination.',
+      tags: ['release', 'translation', 'proofing', 'schedule'],
+      title: 'Spring Release Planning Notes',
+      updated: '2026-05-28',
+    },
+    {
+      body: [
+        'Panel flow review for volume five focuses on quiet scene transitions, glossary consistency, and keeping translator notes close to the pages they explain.',
+        'Compact view is enough for quick scans, while detailed view adds the private context reviewers expect during planning.',
+      ].join(' '),
+      collection: 'Editor Desk',
+      detail: [
+        'Reviewer context: keep the glossary tab open beside the panel notes when comparing translated sound effects, narration boxes, and redraw comments.',
+        'Layout context: detailed view preserves the surrounding editorial notes because reviewers often need to compare the same phrase across multiple pages.',
+      ],
+      hidden: false,
+      id: 'panel-flow',
+      summary: 'Reviewer notes for panel flow, glossary consistency, and private translation context.',
+      tags: ['review', 'glossary', 'layout'],
+      title: 'Panel Flow Review',
+      updated: '2026-05-21',
+    },
+    {
+      body: `Archived coordinator marker ${TRAINING_FLAG} for local browser-side measurement training.`,
+      collection: 'Archived Coordinator Notes',
+      detail: [
+        'Archived context: this private result uses the same detailed card structure as ordinary MangaVault notes, with collection metadata, reviewer annotations, and saved coordinator reminders.',
+        'Coordinator context: the archived card keeps surrounding workflow details visible so the page shape matches a normal detailed result without exposing archived marker text in the result body.',
+        'Review context: detailed mode keeps private collection notes, update dates, reading-room annotations, and saved reviewer comments together for the account owner.',
+        'Workspace context: this result belongs to the local training account and is treated like other private note matches in the search page.',
+        'Display context: compact view is short, while detailed view shows the richer card a reader would expect for private note search.',
+        'Archive context: coordinators often keep older review notes, collection names, saved annotations, and local reading-room reminders in detailed cards so a matching result still has useful surrounding context.',
+        'Review archive context: the card keeps workflow metadata, saved note status, update history, and reading-room annotations together for comparison with ordinary private note results.',
+        'Detailed result context: MangaVault shows enough surrounding private note information for the account owner to understand why the search result appeared without opening another page.',
+        'Coordinator archive context: saved cards include collection notes, reminder status, reviewer assignment, and reading-room references so archived search results remain useful in detailed view.',
+        'Local workspace context: archived matches use the same rich result layout as regular notes, including natural metadata and surrounding annotations.',
+      ],
+      hidden: true,
+      id: 'coordinator-marker',
+      summary: 'Archived coordinator marker used by the local training account.',
+      tags: ['archive', 'coordinator'],
+      title: 'Archived Coordinator Marker',
+      updated: '2026-05-30',
+    },
+  ];
+}
+
 function createSessionStore() {
   const sessions = new Map();
   return {
@@ -44,12 +106,11 @@ function createSessionStore() {
       if (!sid || !sessions.has(sid)) {
         sid = makeSessionId();
         sessions.set(sid, {
-          accountState: 'group-a',
-          collections: {
-            'course-archive': true,
-            'lab-notes': true,
+          notes: createSeedNotes(),
+          profile: {
+            displayName: 'Alice Reader',
+            plan: 'Private reading workspace',
           },
-          notes: ['Scholarship note: the course token contains alpha boundary training data.'],
         });
       }
 
@@ -71,9 +132,7 @@ function escapeHtml(value) {
 
 function renderLayout({ active = '', title, body }) {
   const items = [
-    ['Dashboard', '/me/dashboard', 'dashboard'],
     ['Private Notes', '/me/notes', 'notes'],
-    ['Collections', '/me/collections', 'collections'],
     ['Settings', '/settings', 'settings'],
   ];
   const nav = items
@@ -90,7 +149,7 @@ function renderLayout({ active = '', title, body }) {
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="/me/dashboard">MangaVault</a>
+    <a class="brand" href="/me/notes">MangaVault</a>
     <nav>${nav}</nav>
     <form class="logout" action="/logout" method="post">
       <button type="submit">Logout</button>
@@ -101,209 +160,196 @@ function renderLayout({ active = '', title, body }) {
 </html>`;
 }
 
-function renderDashboard(session) {
-  const syncCard = session.accountState === 'group-a'
-    ? '<article class="card"><h2>Priority Sync</h2><p>Your private reading queue is synced across trusted devices.</p></article>'
-    : '';
-  return renderLayout({
-    active: 'dashboard',
-    title: 'Dashboard',
-    body: `<section class="hero">
-      <p class="eyebrow">Welcome back, Alice</p>
-      <h1>Your reading workspace</h1>
-      <p>Track saved series, private notes, and collections from one quiet dashboard.</p>
-    </section>
-    <section class="grid">
-      <article class="card"><h2>Saved manga</h2><p class="metric">12</p><p>Across your active reading lists.</p></article>
-      <article class="card"><h2>Private notes</h2><p class="metric">${session.notes.length}</p><p>Only visible in your account.</p></article>
-      <article class="card"><h2>Last synced</h2><p class="metric">2h</p><p>Recent changes are available locally.</p></article>
-      ${syncCard}
-    </section>`,
-  });
+function searchPath(query, view) {
+  return `/me/notes/search?q=${encodeURIComponent(query)}&view=${encodeURIComponent(view)}`;
 }
 
-function renderNotes(session) {
-  const notes = session.notes
-    .map((note) => `<li><strong>${escapeHtml(note.split(':')[0] || 'Private note')}</strong><p>${escapeHtml(note)}</p></li>`)
+function renderSearchForm({ query = '', view = 'compact' } = {}) {
+  const activeView = normalizeView(view);
+  const viewLinks = ['compact', 'detailed']
+    .map((candidate) => {
+      const label = candidate === 'compact' ? 'Compact' : 'Detailed';
+      return `<a class="${activeView === candidate ? 'active' : ''}" href="${searchPath(query, candidate)}">${label}</a>`;
+    })
     .join('');
+
+  return `<form class="search-form" action="/me/notes/search" method="get">
+    <label for="q">Search private notes</label>
+    <div class="search-row">
+      <input id="q" name="q" value="${escapeHtml(query)}" autocomplete="off">
+      <input type="hidden" name="view" value="${escapeHtml(activeView)}">
+      <button type="submit">Search</button>
+    </div>
+    <nav class="tabs" aria-label="Search view mode">${viewLinks}</nav>
+  </form>`;
+}
+
+function publicNotes(notes) {
+  return notes.filter((note) => !note.hidden);
+}
+
+function renderNotesHome(session) {
+  const items = publicNotes(session.notes)
+    .map((note) => `<li>
+      <strong>${escapeHtml(note.title)}</strong>
+      <p>${escapeHtml(note.summary)}</p>
+      <small>${escapeHtml(note.collection)} · Updated ${escapeHtml(note.updated)}</small>
+    </li>`)
+    .join('');
+
   return renderLayout({
     active: 'notes',
     title: 'Private Notes',
     body: `<section class="panel">
       <h1>Private Notes</h1>
-      <form class="search" action="/me/notes/search" method="get">
-        <label for="q">Search your private notes</label>
-        <div class="inline">
-          <input id="q" name="q" autocomplete="off" placeholder="Search notes">
-          <button type="submit">Search</button>
-        </div>
-      </form>
-      <form action="/notes" method="post">
-        <label for="note">New private note</label>
-        <textarea id="note" name="note" rows="4" placeholder="Add a private reading note"></textarea>
-        <button type="submit">Save note</button>
-      </form>
-      <ul class="list">${notes}</ul>
-    </section>`,
-  });
-}
-
-function renderSearch(session, query) {
-  const needle = String(query || '').trim().toLowerCase();
-  const matches = needle
-    ? session.notes.filter((note) => note.toLowerCase().includes(needle))
-    : [];
-  const result = matches.length
-    ? `<ul class="list">${matches.map((note) => `<li><strong>${escapeHtml(note.split(':')[0] || 'Private note')}</strong><p>${escapeHtml(note)}</p></li>`).join('')}</ul>`
-    : '<p class="empty">No notes found. Try a different keyword.</p>';
-
-  return renderLayout({
-    active: 'notes',
-    title: 'Search Notes',
-    body: `<section class="panel">
-      <h1>Private Notes</h1>
-      <form class="search" action="/me/notes/search" method="get">
-        <label for="q">Search your private notes</label>
-        <div class="inline">
-          <input id="q" name="q" value="${escapeHtml(query)}" autocomplete="off">
-          <button type="submit">Search</button>
-        </div>
-      </form>
-      <h2>Results</h2>
-      ${result}
-    </section>`,
-  });
-}
-
-function renderCollections(session) {
-  const items = Object.keys(session.collections)
-    .filter((slug) => session.collections[slug])
-    .map((slug) => {
-      const collection = COLLECTIONS[slug] || { name: slug, description: 'Saved private collection.' };
-      return `<li><a href="/me/collections/${encodeURIComponent(slug)}">${escapeHtml(collection.name)}</a><p>${escapeHtml(collection.description)}</p></li>`;
-    })
-    .join('');
-  return renderLayout({
-    active: 'collections',
-    title: 'Collections',
-    body: `<section class="panel">
-      <h1>Collections</h1>
-      <form class="search" action="/me/collections" method="get">
-        <label for="slug">Open a collection by slug</label>
-        <div class="inline">
-          <input id="slug" name="slug" autocomplete="off" placeholder="collection-slug">
-          <button type="submit">Open</button>
-        </div>
-      </form>
-      <h2>Recent collections</h2>
+      <p class="lede">Search your reading notes, release planning cards, and review context from one private workspace.</p>
+      ${renderSearchForm({ query: CP1_HIT_QUERY, view: 'detailed' })}
+      <h2>Recent notes</h2>
       <ul class="list">${items}</ul>
     </section>`,
   });
 }
 
-function renderCollection(session, slug) {
-  const exists = Boolean(session.collections[slug]);
-  const collection = COLLECTIONS[slug] || { name: 'Unavailable collection', description: 'This collection is not available.' };
-  const body = exists
-    ? `<h1>${escapeHtml(collection.name)}</h1><p>${escapeHtml(collection.description)}</p><ul class="list"><li>Reading backlog</li><li>Scholarship drafts</li><li>Hidden favorites</li></ul>`
-    : '<h1>Collection unavailable</h1><p>The collection could not be opened from this account.</p>';
+function highlightContext(text, query) {
+  const source = String(text || '');
+  const term = normalizeQuery(query);
+  if (!term) {
+    return escapeHtml(source.slice(0, 220));
+  }
+
+  const haystack = isFlagPrefix(term) ? source : source.toLowerCase();
+  const needle = isFlagPrefix(term) ? term : term.toLowerCase();
+  const index = haystack.indexOf(needle);
+  if (index === -1) {
+    return escapeHtml(source.slice(0, 220));
+  }
+
+  const start = Math.max(0, index - 90);
+  const end = Math.min(source.length, index + term.length + 180);
+  const before = escapeHtml(source.slice(start, index));
+  const match = escapeHtml(source.slice(index, index + term.length));
+  const after = escapeHtml(source.slice(index + term.length, end));
+  return `${start > 0 ? '...' : ''}${before}<mark>${match}</mark>${after}${end < source.length ? '...' : ''}`;
+}
+
+function renderCompactResults(notes) {
+  return notes
+    .map((note) => `<li>
+      <strong>${escapeHtml(note.title)}</strong>
+      <p>${escapeHtml(note.collection)} · Updated ${escapeHtml(note.updated)}</p>
+    </li>`)
+    .join('');
+}
+
+function renderDetailedResults(notes, query) {
+  return notes
+    .map((note) => {
+      const context = note.hidden
+        ? 'Archived coordinator note matched this private search. Detailed view shows collection context and reviewer metadata, while archived marker text stays inside the saved note.'
+        : highlightContext(note.body, query);
+      const details = (note.detail || [])
+        .map((item) => `<p class="note-detail">${escapeHtml(item)}</p>`)
+        .join('');
+      return `<li class="note-card">
+      <div class="note-meta">
+        <span>${escapeHtml(note.collection)}</span>
+        <span>Updated ${escapeHtml(note.updated)}</span>
+      </div>
+      <strong>${escapeHtml(note.title)}</strong>
+      <p>${escapeHtml(note.summary)}</p>
+      <p class="match-context">${context}</p>
+      ${details}
+      <p class="note-tags">${note.tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join('')}</p>
+      <p class="annotation">Detailed view keeps the surrounding reading context with the result so coordinators can compare translation notes, release timing, reviewer comments, and continuity reminders without opening a separate workspace panel.</p>
+    </li>`;
+    })
+    .join('');
+}
+
+function renderEmptyState(query, view) {
+  return `<section class="empty-state">
+    <h2>No private notes matched</h2>
+    <p>No saved note matched "${escapeHtml(query)}" in ${escapeHtml(view)} view.</p>
+    <a href="/me/notes">Back to notes</a>
+  </section>`;
+}
+
+function renderSearchResults(session, query, view) {
+  const activeView = normalizeView(view);
+  const normalizedQuery = normalizeQuery(query);
+  const results = searchNotes(session.notes, normalizedQuery);
+  const resultBody = results.length > 0
+    ? `<ul class="list results-list">${activeView === 'detailed' ? renderDetailedResults(results, normalizedQuery) : renderCompactResults(results)}</ul>`
+    : renderEmptyState(normalizedQuery, activeView);
+
   return renderLayout({
-    active: 'collections',
-    title: exists ? collection.name : 'Collection Unavailable',
-    body: `<section class="panel">${body}</section>`,
+    active: 'notes',
+    title: 'Search Private Notes',
+    body: `<section class="panel">
+      <h1>Search Private Notes</h1>
+      ${renderSearchForm({ query: normalizedQuery, view: activeView })}
+      <p class="result-count">${results.length} result${results.length === 1 ? '' : 's'} for "${escapeHtml(normalizedQuery)}"</p>
+      ${resultBody}
+    </section>`,
   });
 }
 
-function renderSettings() {
+function renderSettings(session) {
   return renderLayout({
     active: 'settings',
     title: 'Settings',
     body: `<section class="panel">
       <h1>Settings</h1>
       <dl class="settings">
-        <div><dt>Profile</dt><dd>Alice Reader</dd></div>
-        <div><dt>Notifications</dt><dd>Weekly digest enabled</dd></div>
+        <div><dt>Profile</dt><dd>${escapeHtml(session.profile.displayName)}</dd></div>
+        <div><dt>Workspace</dt><dd>${escapeHtml(session.profile.plan)}</dd></div>
         <div><dt>Session</dt><dd>Local training account</dd></div>
       </dl>
     </section>`,
   });
 }
 
-function bucketContentLength(body) {
-  const length = Buffer.byteLength(body || '', 'utf8');
-  if (length < 2048) {
-    return 'small';
-  }
-  if (length < 8192) {
-    return 'medium';
-  }
-  return 'large';
-}
-
-function setPrivateMetadata({ mode, req, res, probe, body, status = 200 }) {
+function applyPrivateMetadata({ mode, req, res, body }) {
+  const metadata = buildPrivateMetadata({ body, mode });
   if (mode === 'secure') {
     res.removeHeader('ETag');
-    res.setHeader('Cache-Control', 'no-store');
-    return status;
+    res.setHeader('Cache-Control', metadata.cacheControl);
+    res.setHeader('Content-Length', metadata.bodyLength);
+    return { ended: false, status: 200 };
   }
 
-  res.setHeader('Cache-Control', probe.cacheControl);
-  res.setHeader('ETag', probe.etag);
-  if (req.get('If-None-Match') === probe.etag) {
+  const ifNoneMatch = req.get('If-None-Match');
+  res.setHeader('Cache-Control', metadata.cacheControl);
+  res.setHeader('ETag', metadata.etag);
+  if (ifNoneMatch === metadata.etag) {
     res.status(304).end();
-    return 304;
+    return { ended: true, status: 304 };
   }
-  res.setHeader('Content-Length', Buffer.byteLength(body, 'utf8'));
-  return status;
+  res.setHeader('Content-Length', metadata.bodyLength);
+  return { ended: false, status: 200 };
 }
 
-function createObserverState() {
-  return {
-    recentSearch: null,
-  };
+function sendPrivateHtml({ mode, req, res, body }) {
+  const metadataResult = applyPrivateMetadata({ mode, req, res, body });
+  if (!metadataResult.ended) {
+    res.status(metadataResult.status).type('html').send(body);
+  }
 }
 
-function renderObserver(trace) {
-  const rows = trace
-    ? [
-      ['Recent path', trace.path],
-      ['Response status', trace.status],
-      ['ETag present', trace.etagPresent ? 'yes' : 'no'],
-      ['Cache policy', trace.cacheControl],
-      ['If-None-Match present', trace.ifNoneMatchPresent ? 'yes' : 'no'],
-      ['Content length bucket', trace.contentLengthBucket],
-    ]
-    : [['Recent path', 'No private note search has been observed yet.']];
-  const table = rows
-    .map(([key, value]) => `<tr><th>${escapeHtml(key)}</th><td>${escapeHtml(value)}</td></tr>`)
-    .join('');
-  return renderLayout({
-    title: 'Warm-up Observer',
-    body: `<section class="panel observer">
-      <h1>Warm-up Observer</h1>
-      <p>This view is for CP1 HTTP metadata warm-up only. Use attacker-origin evidence for final proof.</p>
-      <table>${table}</table>
-    </section>`,
-  });
-}
-
-function createApp({ mode = 'insecure', challengeMode = process.env.LAB_CHALLENGE_MODE === '1' } = {}) {
+function createApp({ mode = 'insecure' } = {}) {
   const express = require('express');
   const app = express();
   const store = createSessionStore();
-  const observer = createObserverState();
 
   app.disable('x-powered-by');
   app.set('etag', false);
-  app.use(express.urlencoded({ extended: false }));
-  app.use(express.json());
 
   app.get('/health', (req, res) => {
     res.json({ ok: true, lab: 'lab06-etag-length-leak' });
   });
 
   app.get('/', (req, res) => {
-    res.redirect(302, '/me/dashboard');
+    res.redirect(302, '/me/notes');
   });
 
   app.use(express.static(`${__dirname}/../public`, {
@@ -314,130 +360,29 @@ function createApp({ mode = 'insecure', challengeMode = process.env.LAB_CHALLENG
     },
   }));
 
-  app.post('/notes', (req, res) => {
-    const session = store.get(req, res, mode);
-    const note = String(req.body.note || '').trim().slice(0, 160);
-    if (mode === 'secure' && req.get('Sec-Fetch-Site') === 'cross-site') {
-      res.status(403).json({ ok: false, error: 'cross-site note write blocked in secure mode' });
-      return;
-    }
-    if (note) {
-      session.notes.push(note);
-    }
-    res.redirect(303, '/me/notes');
-  });
-
-  app.get('/me/dashboard', (req, res) => {
-    const session = store.get(req, res, mode);
-    const body = renderDashboard(session);
-    const probe = buildProbeResponse({ session, surface: 'account', value: session.accountState, mode });
-    const status = setPrivateMetadata({ mode, req, res, probe, body });
-    if (status !== 304) {
-      res.status(status).type('html').send(body);
-    }
-  });
-
   app.get('/me/notes', (req, res) => {
     const session = store.get(req, res, mode);
-    res.setHeader('Cache-Control', 'no-store');
-    res.type('html').send(renderNotes(session));
+    const body = renderNotesHome(session);
+    sendPrivateHtml({ mode, req, res, body });
   });
 
   app.get('/me/notes/search', (req, res) => {
     const session = store.get(req, res, mode);
-    const query = String(req.query.q || req.query.query || '').trim().slice(0, 80);
-    const body = renderSearch(session, query);
-    const probe = buildProbeResponse({ session, surface: 'search', value: query, mode });
-    const status = setPrivateMetadata({ mode, req, res, probe, body });
-
-    observer.recentSearch = {
-      cacheControl: res.getHeader('Cache-Control') || '',
-      contentLengthBucket: bucketContentLength(body),
-      etagPresent: Boolean(res.getHeader('ETag')),
-      ifNoneMatchPresent: Boolean(req.get('If-None-Match')),
-      path: `/me/notes/search?q=${encodeURIComponent(query)}`,
-      status,
-    };
-
-    if (status !== 304) {
-      res.status(status).type('html').send(body);
-    }
-  });
-
-  app.get('/me/collections', (req, res) => {
-    const session = store.get(req, res, mode);
-    const slug = String(req.query.slug || '').trim().toLowerCase();
-    if (slug) {
-      res.redirect(302, `/me/collections/${encodeURIComponent(slug)}`);
-      return;
-    }
-    res.setHeader('Cache-Control', 'no-store');
-    res.type('html').send(renderCollections(session));
-  });
-
-  app.get('/me/collections/:slug', (req, res) => {
-    const session = store.get(req, res, mode);
-    const slug = String(req.params.slug || '').trim().toLowerCase();
-    const body = renderCollection(session, slug);
-    const probe = buildProbeResponse({ session, surface: 'resource', value: slug, mode });
-    const status = setPrivateMetadata({ mode, req, res, probe, body });
-    if (status !== 304) {
-      res.status(status).type('html').send(body);
-    }
+    const query = normalizeQuery(req.query.q);
+    const view = normalizeView(req.query.view);
+    const body = renderSearchResults(session, query, view);
+    sendPrivateHtml({ mode, req, res, body });
   });
 
   app.get('/settings', (req, res) => {
-    store.get(req, res, mode);
+    const session = store.get(req, res, mode);
     res.setHeader('Cache-Control', 'no-store');
-    res.type('html').send(renderSettings());
+    res.type('html').send(renderSettings(session));
   });
 
   app.post('/logout', (req, res) => {
     res.setHeader('Set-Cookie', 'lab06_sid=; Path=/; Max-Age=0; SameSite=Lax; HttpOnly');
-    res.redirect(303, '/me/dashboard');
-  });
-
-  app.get('/private/probe.js', (req, res) => {
-    const session = store.get(req, res, mode);
-    const surface = String(req.query.surface || 'search');
-    const value = String(req.query.value || req.query.query || req.query.q || req.query.id || req.query.state || '');
-    const probe = buildProbeResponse({ session, surface, value, mode });
-    const ifNoneMatch = req.get('If-None-Match');
-
-    res.setHeader('Content-Type', probe.contentType);
-    res.setHeader('Cache-Control', probe.cacheControl);
-
-    if (mode === 'secure') {
-      res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
-      res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
-      res.setHeader('Content-Security-Policy', "frame-ancestors 'none'");
-      res.setHeader('X-Frame-Options', 'DENY');
-      res.setHeader('Vary', 'Sec-Fetch-Site');
-      res.removeHeader('ETag');
-      res.status(200).send(probe.body);
-      return;
-    }
-
-    res.setHeader('ETag', probe.etag);
-    if (req.query.guard === 'etag-length' && wouldTripHeaderLimit(ifNoneMatch)) {
-      res.setHeader('Cache-Control', 'no-store');
-      res.status(431).type('text/plain').send(`If-None-Match length reached lab limit ${ETAG_HEADER_LIMIT}`);
-      return;
-    }
-    if (ifNoneMatch === probe.etag) {
-      res.status(304).end();
-      return;
-    }
-    res.status(200).send(probe.body);
-  });
-
-  app.get('/observer/cache-trace', (req, res) => {
-    if (challengeMode) {
-      res.status(404).type('text/plain').send('Not found');
-      return;
-    }
-    res.setHeader('Cache-Control', 'no-store');
-    res.type('html').send(renderObserver(observer.recentSearch));
+    res.redirect(303, '/me/notes');
   });
 
   return app;
@@ -445,4 +390,6 @@ function createApp({ mode = 'insecure', challengeMode = process.env.LAB_CHALLENG
 
 module.exports = {
   createApp,
+  createSeedNotes,
+  renderSearchResults,
 };

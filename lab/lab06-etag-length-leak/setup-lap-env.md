@@ -26,7 +26,6 @@ Then open:
 
 - victim: `http://localhost:5006`
 - attacker harness: `http://localhost:5106`
-- CP1 warm-up observer: `http://localhost:5006/observer/cache-trace`
 
 Checkpoint helper:
 
@@ -43,7 +42,18 @@ docker compose --profile test run --rm browser-runner
 
 ## Secure Mode
 
-Secure/defense mode is intentionally out of scope for this iteration.
+Secure mode is CP3 remediation and regression.
+
+```bash
+cd lab/lab06-etag-length-leak
+docker compose -f docker-compose.yml -f docker-compose.secure.yml up --build
+```
+
+Then run:
+
+```bash
+./tests/test_secure.sh
+```
 
 ## Reset
 

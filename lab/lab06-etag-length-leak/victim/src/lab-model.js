@@ -1,135 +1,78 @@
 const { etagLength, weakBodyEtag } = require('./etag');
 
-const ETAG_HEADER_LIMIT = 17;
-const TARGET_LENGTHS = {
-  miss: 4095,
-  hit: 4096,
-};
+const TRAINING_MAX_HEADER_SIZE = 1700;
+const NAV_COMPONENT_LENGTH = 520;
+const CACHEABLE_PRIVATE = 'private, max-age=0, must-revalidate';
+const NOTE_VIEW_MODES = ['compact', 'detailed'];
+const CP1_HIT_QUERY = 'release';
+const CP1_MISS_QUERY = 'no-such-volume';
+const CP2_PREFIX = 'FLAG{';
+const CP2_CANDIDATES = ['m', 'x', 'r', '7'];
+const TRAINING_FLAG = 'FLAG{manga_cache}';
 
-const SURFACES = {
-  search: {
-    label: 'private note search hit/miss',
-    parameter: 'q',
-  },
-  resource: {
-    label: 'private collection/resource existence',
-    parameter: 'id',
-  },
-  account: {
-    label: 'account/dashboard state',
-    parameter: 'state',
-  },
-};
-
-function normalizeSurface(surface) {
-  return Object.hasOwn(SURFACES, surface) ? surface : 'search';
+function normalizeView(value) {
+  const normalized = String(value || '').trim().toLowerCase();
+  return NOTE_VIEW_MODES.includes(normalized) ? normalized : 'compact';
 }
 
-function normalizeValue(value) {
-  return String(value || '').trim().toLowerCase();
+function normalizeQuery(value) {
+  return String(value || '').trim();
 }
 
-function hasSearchHit(session, value) {
-  const needle = normalizeValue(value);
-  if (!needle) {
+function isFlagPrefix(query) {
+  return normalizeQuery(query).startsWith(CP2_PREFIX);
+}
+
+function noteMatchesQuery(note, query) {
+  const normalizedQuery = normalizeQuery(query);
+  if (!normalizedQuery) {
     return false;
   }
-  return session.notes.some((note) => note.toLowerCase().includes(needle));
-}
-
-function hasResourceHit(session, value) {
-  const id = normalizeValue(value);
-  return Boolean(id && session.collections[id]);
-}
-
-function hasAccountHit(session, value) {
-  const state = normalizeValue(value);
-  return Boolean(state && state === session.accountState);
-}
-
-function evaluateSurface(session, { surface = 'search', value = '' } = {}) {
-  const normalizedSurface = normalizeSurface(surface);
-  const normalizedValue = normalizeValue(value);
-  const evaluators = {
-    search: hasSearchHit,
-    resource: hasResourceHit,
-    account: hasAccountHit,
-  };
-  const hit = evaluators[normalizedSurface](session, normalizedValue);
-  return {
-    hit,
-    label: SURFACES[normalizedSurface].label,
-    parameter: SURFACES[normalizedSurface].parameter,
-    surface: normalizedSurface,
-    value: normalizedValue,
-  };
-}
-
-function padToLength(prefix, targetLength) {
-  const prefixLength = Buffer.byteLength(prefix, 'utf8');
-  if (prefixLength > targetLength) {
-    throw new Error(`probe body prefix is ${prefixLength} bytes, above target ${targetLength}`);
+  const haystack = `${note.title}\n${note.body}`;
+  if (isFlagPrefix(normalizedQuery)) {
+    return haystack.includes(normalizedQuery);
   }
-  return `${prefix}${' '.repeat(targetLength - prefixLength)}`;
+  return haystack.toLowerCase().includes(normalizedQuery.toLowerCase());
 }
 
-function escapeScriptString(value) {
-  return String(value || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+function searchNotes(notes, query) {
+  const normalizedQuery = normalizeQuery(query);
+  return notes.filter((note) => noteMatchesQuery(note, normalizedQuery));
 }
 
-function buildProbeBody({ surface, value, hit }) {
-  const safeSurface = escapeScriptString(surface);
-  const safeValue = escapeScriptString(value);
-  const prefix = [
-    '/* Lab06 private script resource. */',
-    `window.__LAB06_LAST_SURFACE__ = '${safeSurface}';`,
-    `window.__LAB06_LAST_VALUE__ = '${safeValue}';`,
-    `window.__LAB06_LAST_BRANCH__ = '${hit ? 'branch-b' : 'branch-a'}';`,
-    '',
-  ].join('\n');
-  return padToLength(prefix, hit ? TARGET_LENGTHS.hit : TARGET_LENGTHS.miss);
-}
-
-function buildProbeResponse({ session, surface = 'search', value = '', mode = 'insecure' }) {
-  const evaluation = evaluateSurface(session, { surface, value });
-  const body = buildProbeBody(evaluation);
-
+function buildPrivateMetadata({ body, mode = 'insecure' }) {
   if (mode === 'secure') {
     return {
-      body,
+      bodyLength: Buffer.byteLength(body, 'utf8'),
       cacheControl: 'no-store',
-      contentType: 'application/javascript; charset=utf-8',
       etag: null,
-      ...evaluation,
-      responseLength: Buffer.byteLength(body, 'utf8'),
+      etagLength: 0,
     };
   }
 
   const etag = weakBodyEtag(body);
   return {
-    body,
-    cacheControl: 'private, max-age=0, must-revalidate',
-    contentType: 'application/javascript; charset=utf-8',
+    bodyLength: Buffer.byteLength(body, 'utf8'),
+    cacheControl: CACHEABLE_PRIVATE,
     etag,
     etagLength: etagLength(etag),
-    ...evaluation,
-    responseLength: Buffer.byteLength(body, 'utf8'),
   };
 }
 
-function wouldTripHeaderLimit(ifNoneMatchHeader) {
-  return etagLength(ifNoneMatchHeader) >= ETAG_HEADER_LIMIT;
-}
-
 module.exports = {
-  ETAG_HEADER_LIMIT,
-  SURFACES,
-  TARGET_LENGTHS,
-  buildProbeBody,
-  buildProbeResponse,
-  evaluateSurface,
-  hasSearchHit,
-  normalizeSurface,
-  normalizeValue,
-  wouldTripHeaderLimit,
+  CACHEABLE_PRIVATE,
+  CP1_HIT_QUERY,
+  CP1_MISS_QUERY,
+  CP2_CANDIDATES,
+  CP2_PREFIX,
+  NAV_COMPONENT_LENGTH,
+  NOTE_VIEW_MODES,
+  TRAINING_FLAG,
+  TRAINING_MAX_HEADER_SIZE,
+  buildPrivateMetadata,
+  isFlagPrefix,
+  normalizeQuery,
+  normalizeView,
+  noteMatchesQuery,
+  searchNotes,
 };

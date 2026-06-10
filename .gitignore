@@ -67,6 +67,7 @@ research.md
 .codex
 AGENTS.md
 .agents/
+context
 # beamer
 *.nav
 *.pre

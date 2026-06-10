@@ -17,7 +17,7 @@ body {
 }
 
 .panel {
-  width: min(780px, 100%);
+  width: min(1040px, 100%);
   padding: 24px;
   background: #ffffff;
   border: 1px solid #ddd6c8;
@@ -59,11 +59,24 @@ form {
 }
 
 input,
-select {
+select,
+textarea {
+  width: 100%;
   border: 1px solid #b8c4d9;
   border-radius: 6px;
   padding: 10px;
   font: inherit;
+}
+
+textarea {
+  min-height: 140px;
+  resize: vertical;
+}
+
+.form-error {
+  margin: 0;
+  color: #b42318;
+  font-weight: 650;
 }
 
 button {
@@ -74,6 +87,50 @@ button {
   background: #047857;
   color: white;
   font-weight: 700;
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.action-row button:first-child {
+  background: #2563eb;
+}
+
+.candidate-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.candidate-list span {
+  padding: 8px 10px;
+  border: 1px solid #b8c4d9;
+  border-radius: 6px;
+  background: #f8fafc;
+  font-weight: 650;
+}
+
+.observation-hint {
+  margin-bottom: 16px;
+}
+
+.observation-hint summary {
+  width: fit-content;
+  cursor: pointer;
+  color: #475569;
+  font-weight: 700;
+}
+
+.observation-hint[open] summary {
+  margin-bottom: 12px;
 }
 
 .learning-grid {
@@ -115,32 +172,7 @@ dd {
   overflow-wrap: anywhere;
 }
 
-.result-card {
-  display: grid;
-  gap: 10px;
-  padding: 14px;
-  background: #111827;
-  color: #ecfeff;
-  border-radius: 6px;
-}
-
-.result-row {
-  display: grid;
-  gap: 4px;
-}
-
-.result-row span {
-  color: #9fb3c8;
-  font-size: 13px;
-  font-weight: 700;
-  text-transform: uppercase;
-}
-
-.result-row strong {
-  font-size: 16px;
-}
-
-.probe-table {
+.observation-table {
   width: 100%;
   margin-top: 16px;
   border-collapse: collapse;
@@ -150,19 +182,21 @@ dd {
   color: #ecfeff;
 }
 
-.probe-table th,
-.probe-table td {
+.observation-table th,
+.observation-table td {
   padding: 9px;
   border-bottom: 1px solid #263244;
   text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
 }
 
-.probe-table th {
+.observation-table th {
   color: #9fb3c8;
   font-size: 13px;
 }
 
-.probe-table tr:last-child td {
+.observation-table tr:last-child td {
   border-bottom: 0;
 }
 

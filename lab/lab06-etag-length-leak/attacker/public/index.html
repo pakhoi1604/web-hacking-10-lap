@@ -3,115 +3,72 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lab06 Attacker-Origin Probe</title>
+  <title>Lab06 Attacker-Origin Measurements</title>
   <link rel="stylesheet" href="/styles.css">
   <script src="/app.js" defer></script>
 </head>
 <body>
   <main class="shell">
     <section class="panel">
-      <h1>Lab06 Attacker-Origin Probe</h1>
+      <h1>Lab06 Attacker-Origin Measurements</h1>
       <section class="explanation" aria-label="Attacker observation model">
         <p>This page runs from attacker origin.</p>
-        <p>It cannot read victim response body or response headers. It can only observe browser-side behavior such as load event, error event, timeout, or unstable behavior.</p>
-        <p>Your task is to compare behavior across challenge values and infer what private state is being leaked.</p>
+        <p>It cannot read victim response body, response headers, HTTP status, ETag, or Content-Length.</p>
+        <p>It records only raw browser history measurements for concrete victim paths.</p>
       </section>
-      <form id="probeForm">
-        <label for="surface">Challenge surface</label>
-        <select id="surface" name="surface">
-          <option value="search">CP1 private note search</option>
-          <option value="resource">CP2 private collection</option>
-          <option value="account">CP3 account state</option>
-        </select>
-        <label for="query">Challenge value A</label>
-        <input id="query" name="query" value="alpha">
-        <label for="queryB">Challenge value B optional comparison</label>
-        <input id="queryB" name="queryB" placeholder="missing">
-        <button type="submit">Run probe</button>
+      <form id="observationForm">
+        <label for="victimEndpoints">Victim paths copied from the victim app</label>
+        <textarea id="victimEndpoints" name="victimEndpoints" rows="6" required></textarea>
+        <p id="formError" class="form-error" role="alert" hidden></p>
+        <div class="action-row" aria-label="Measurement run controls">
+          <button type="submit" name="runCount" value="1">Run once</button>
+          <button type="submit" name="runCount" value="5">Run 5 times</button>
+        </div>
       </form>
-      <h2>Observation result</h2>
-      <section class="learning-grid">
-        <section class="learning-panel">
-          <h3>Probe Setup</h3>
-          <dl>
-            <dt>Surface</dt>
-            <dd id="setupSurface">No probe has run.</dd>
-            <dt>Challenge</dt>
-            <dd id="setupChallenge">No probe has run.</dd>
-            <dt>Victim route</dt>
-            <dd id="setupVictimRoute">No probe has run.</dd>
-          </dl>
+      <details class="observation-hint">
+        <summary>Show observation model</summary>
+        <section class="learning-grid">
+          <section class="learning-panel">
+            <h3>Route Setup</h3>
+            <p>Use concrete private notes search paths copied from the victim app.</p>
+          </section>
+          <section class="learning-panel">
+            <h3>Browser Action</h3>
+            <p>One controlled window is opened from the user action and reused for each victim path.</p>
+            <p>The window returns to attacker origin before each history-length read.</p>
+            <p>Primitive: browser history length measurement.</p>
+          </section>
+          <section class="learning-panel">
+            <h3>Attacker Visibility</h3>
+            <dl>
+              <dt>Can observe</dt>
+              <dd>candidate path, run number, history length values, elapsed milliseconds</dd>
+              <dt>Cannot observe</dt>
+              <dd>response body, response headers, HTTP status, ETag, Content-Length</dd>
+            </dl>
+          </section>
+          <section class="learning-panel">
+            <h3>Student Work</h3>
+            <p>Run a small candidate set, record the raw rows, and make one bounded inference in your notes.</p>
+          </section>
         </section>
-        <section class="learning-panel">
-          <h3>Browser Action</h3>
-          <p id="browserAction">A cross-origin browser probe will be created from attacker origin.</p>
-          <p id="probePrimitive">Primitive: script load probe.</p>
-        </section>
-        <section class="learning-panel">
-          <h3>Attacker Visibility</h3>
-          <dl>
-            <dt>Can observe</dt>
-            <dd id="canObserve">load, error, timeout, timing bucket</dd>
-            <dt>Cannot observe</dt>
-            <dd id="cannotObserve">response body, response headers, HTTP status, ETag, Content-Length</dd>
-          </dl>
-        </section>
-        <section class="learning-panel">
-          <h3>Interpretation Prompt</h3>
-          <p id="interpretationPrompt">Run two challenge values and compare stable behavior. Different stable behavior indicates a blind oracle candidate.</p>
-        </section>
-      </section>
-      <section id="summary" class="result-card" aria-live="polite">
-        <div class="result-row">
-          <span>Attacker callback</span>
-          <strong id="attackerCallback">Run a probe to collect browser events.</strong>
-        </div>
-        <div class="result-row">
-          <span>Raw browser event</span>
-          <strong id="rawBrowserEvent">No event yet.</strong>
-        </div>
-        <div class="result-row">
-          <span>Original victim response</span>
-          <strong id="victimResponse">Unavailable to attacker page.</strong>
-        </div>
-        <div class="result-row">
-          <span>Repeated observation</span>
-          <strong id="repeatedObservation">No probes have run.</strong>
-        </div>
-        <div class="result-row">
-          <span>Meaning</span>
-          <strong id="meaning">Compare stable browser messages across challenge values.</strong>
-        </div>
-      </section>
-      <h2>Repeated Behavior</h2>
-      <table class="probe-table" aria-label="Probe callback messages">
+      </details>
+      <h2>Raw Measurement Rows</h2>
+      <table class="observation-table" aria-label="Raw browser measurements">
         <thead>
           <tr>
-            <th>Probe</th>
-            <th>Attacker callback</th>
-            <th>Raw browser event</th>
-            <th>Original response</th>
+            <th>Path</th>
+            <th>Run</th>
+            <th>Initial history</th>
+            <th>Final history</th>
+            <th>Delta</th>
+            <th>Outcome</th>
+            <th>Elapsed ms</th>
           </tr>
         </thead>
-        <tbody id="probeRows">
+        <tbody id="observationRows">
           <tr>
-            <td colspan="4">No probe events yet.</td>
-          </tr>
-        </tbody>
-      </table>
-      <h2>Comparison support</h2>
-      <table class="probe-table" aria-label="Challenge value comparison">
-        <thead>
-          <tr>
-            <th>Value</th>
-            <th>Behavior</th>
-            <th>Stability</th>
-            <th>Student note</th>
-          </tr>
-        </thead>
-        <tbody id="comparisonRows">
-          <tr>
-            <td colspan="4">Run one or two values to compare behavior.</td>
+            <td colspan="7">No raw measurement rows yet.</td>
           </tr>
         </tbody>
       </table>

@@ -4,37 +4,37 @@
 
 An HTTP entity tag is a validator for a specific representation of a resource. In this lab, insecure mode uses a weak validator shaped like `W/"1000-digest"`, where the hexadecimal size field changes when the private response crosses a length boundary.
 
-Lab example: a search hit is 4096 bytes and starts with `1000`, while a miss is 4095 bytes and starts with `fff`.
+Lab example: a detailed private notes search hit uses the longer bucket, while the detailed miss uses the shorter bucket.
 
 ## Weak Validator
 
 A weak validator starts with `W/` and means two representations are semantically equivalent enough for cache validation, not necessarily byte-for-byte identical.
 
-Lab example: the vulnerable private script uses a weak ETag because the lesson is about validator shape, not content integrity.
+Lab example: the vulnerable private HTML routes use weak ETags because the lesson is about validator shape, not content integrity.
 
 ## Strong Validator
 
 A strong validator identifies a representation precisely enough for byte-range caching and exact comparison.
 
-Lab example: switching to a strong validator would not fix the issue if the value still depended on secret-specific response length.
+Lab example: switching to a strong validator would not fix the issue if the value still depended on private response shape.
 
 ## If-None-Match
 
 `If-None-Match` is a conditional request header. A browser can send a cached ETag back to the server to ask whether the resource changed.
 
-Lab example: the second script load sends `If-None-Match`; the lab guard shows how the header length itself can become observable.
+Lab example: the second browser navigation can send `If-None-Match`; the lab shows how the header length itself can become observable.
 
 ## Conditional Request
 
 A conditional request asks the server to apply a precondition before returning a full response.
 
-Lab example: if the private script ETag matches and the header stays below the lab limit, the server returns `304 Not Modified`.
+Lab example: if the private HTML route ETag matches and the header stays below the lab limit, the server returns `304 Not Modified`.
 
 ## 304 Not Modified
 
 `304 Not Modified` tells the browser to reuse its cached response body.
 
-Lab example: the attacker harness only observes that a cross-origin script load succeeded; it does not read the private body.
+Lab example: the attacker harness may observe a different browser history pattern for this path, but it does not read the private body.
 
 ## 431 Request Header Fields Too Large
 
@@ -64,73 +64,67 @@ Lab example: `Cache-Control: private` does not prevent the user's own browser fr
 
 Revalidation checks whether a cached response is still fresh or reusable.
 
-Lab example: the second script load revalidates and causes the browser to send `If-None-Match`.
+Lab example: a repeated browser navigation can revalidate and send `If-None-Match`.
 
 ## XS-Leak
 
 An XS-Leak is a cross-site leak where an attacker infers information through browser-visible side effects without reading the protected response body.
 
-Lab example: the attacker origin observes `script.onload` versus `script.onerror` from a cross-origin script element.
+Lab example: the attacker origin observes raw browser history measurements from cross-origin HTML navigations.
 
 ## Blind Oracle
 
 A side channel that returns only a limited signal, not the protected response body or headers.
 
-Lab example: the attacker probe reports only browser-observable fields such as `Attacker callback: script.onload`, `Raw browser event: event.type = load`, and `Original victim response: unavailable to attacker page`.
+Lab example: the attacker page reports only browser-observable fields: candidate path, run number, history length values, delta, outcome, and elapsed milliseconds.
 
-## Probe Setup
+## Private Notes Search
 
-Probe setup names the challenge surface, challenge value, and product route being tested.
+The MangaVault product surface used in this lab.
 
-Lab example: CP1 shows surface `CP1 private note search`, challenge `alpha`, and victim route `/me/notes/search?q=alpha`.
+Lab example: `/me/notes/search?q=release&view=detailed` is a normal private HTML page with Compact and Detailed view modes.
 
-## Comparison Support
+## Detailed View
 
-Comparison support places two challenge values side by side so students can reason from behavior differences.
+A search view that renders richer result cards, collection metadata, tags, and match context.
 
-Lab example: the attacker table compares value, stable behavior, stability, and a student note without revealing hit/miss answers.
+Lab example: the detailed hit naturally has a larger response body than the detailed miss.
 
-## Load Event
+## Compact View
 
-`load event` means the browser treated the cross-origin script load as completed and fired the attacker's `script.onload` callback.
+A search view that renders shorter result cards for quick scanning.
 
-Lab example: the shorter validator branch revalidates normally, so the attacker page can say `Attacker callback: script.onload` and `Raw browser event: event.type = load`.
+Lab example: Compact view is part of the normal product UI, but the checkpoint calibration uses Detailed view.
 
-## Error Event
+## Bounded Prefix Property
 
-`error event` means the browser treated the cross-origin script load as failed and fired the attacker's `script.onerror` callback.
+A limited inference about one candidate character after a known prefix.
 
-Lab example: the longer validator branch reaches the lab header-boundary behavior, so the attacker page can say `Attacker callback: script.onerror` and `Raw browser event: event.type = error`.
+Lab example: CP2 asks which one candidate appears to follow `FLAG{`; it does not require full value recovery.
 
-## Timeout
+## Manual Comparison
 
-`timeout` means the attacker page did not receive either `script.onload` or `script.onerror` within the bounded observation window.
+Manual comparison means comparing candidate values and reasoning from raw rows in your notes.
 
-Lab example: timeout is recorded as browser-observable behavior, but mixed timeout/load/error observations should be treated as inconclusive.
+Lab example: one candidate may repeatedly form a distinct history-length cluster while the others do not.
 
-## Unstable
+## Noisy Measurement
 
-An inconclusive result when repeated probes disagree.
+An inconclusive result when repeated raw rows do not show a clear pattern.
 
-Lab example: the attacker scaffold repeats each observation 5 times and reports `unstable` if the browser events are mixed.
-
-## Challenge Surface
-
-The victim behavior students target with the oracle.
-
-Lab example: CP1 uses private note search hit/miss, CP2 uses resource existence, and CP3 uses account state.
+Lab example: the attacker scaffold repeats each observation 5 times and leaves the interpretation to the student.
 
 ## Side Channel
 
 A side channel leaks information through metadata or behavior rather than direct data access.
 
-Lab example: the leaked signal is ETag header length, not note content.
+Lab example: the leaked signal is ETag header length, not private note content.
 
 ## Same-Origin Policy
 
 The same-origin policy blocks one origin from reading another origin's protected responses.
 
-Lab example: `http://localhost:5106` cannot read `http://localhost:5006` response headers or body, but it can observe script load events.
+Lab example: `http://localhost:5106` cannot read `http://localhost:5006` response headers or body, but it can observe browser-visible navigation behavior.
 
 ## Same-Site
 
@@ -148,13 +142,13 @@ Lab example: insecure mode uses a permissive training setup; secure mode moves t
 
 Fetch Metadata request headers such as `Sec-Fetch-Site` describe request context.
 
-Lab example: secure mode rejects cross-site note writes when the browser marks them as cross-site.
+Lab example: secure deployments can use these headers as defense-in-depth for unwanted cross-site actions.
 
 ## Cross-Origin-Resource-Policy
 
 CORP lets a resource state which origins may load it.
 
-Lab example: secure mode adds `Cross-Origin-Resource-Policy: same-origin` to the private script endpoint.
+Lab example: secure mode removes private validators and uses `Cache-Control: no-store` so the navigation measurement loses its cached validator.
 
 ## Cross-Origin-Opener-Policy
 
@@ -166,10 +160,10 @@ Lab example: the guide includes it as a defense-in-depth header for XS-Leak redu
 
 The `frame-ancestors` directive controls which pages may frame a response.
 
-Lab example: secure mode documents framing restrictions as part of the broader XS-Leak defense model.
+Lab example: framing restrictions are part of the broader XS-Leak defense model.
 
-## Browser History Oracle
+## Browser History Measurement
 
-A browser history oracle infers whether a navigation or resource state changed by observing browser-visible behavior.
+Browser history measurement infers whether navigation behavior changed by observing browser-visible history length values.
 
-Lab example: this lab uses script load/error rather than reading history entries directly, but both are XS-Leak-style observable side effects.
+Lab example: CP2 records initial history length, final history length, and delta for a small candidate set.
