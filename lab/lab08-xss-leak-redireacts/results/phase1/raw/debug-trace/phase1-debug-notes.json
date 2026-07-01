@@ -1,0 +1,110 @@
+[
+  {
+    "mode": "insecure",
+    "state": "guest",
+    "sample": 0,
+    "note": "Playwright was used only to execute page JavaScript and is not an inference source."
+  },
+  {
+    "mode": "insecure",
+    "state": "guest",
+    "sample": 1,
+    "note": "Playwright was used only to execute page JavaScript and is not an inference source."
+  },
+  {
+    "mode": "insecure",
+    "state": "guest",
+    "sample": 2,
+    "note": "Playwright was used only to execute page JavaScript and is not an inference source."
+  },
+  {
+    "mode": "insecure",
+    "state": "user",
+    "sample": 0,
+    "note": "Playwright was used only to execute page JavaScript and is not an inference source."
+  },
+  {
+    "mode": "insecure",
+    "state": "user",
+    "sample": 1,
+    "note": "Playwright was used only to execute page JavaScript and is not an inference source."
+  },
+  {
+    "mode": "insecure",
+    "state": "user",
+    "sample": 2,
+    "note": "Playwright was used only to execute page JavaScript and is not an inference source."
+  },
+  {
+    "mode": "insecure",
+    "state": "admin",
+    "sample": 0,
+    "note": "Playwright was used only to execute page JavaScript and is not an inference source."
+  },
+  {
+    "mode": "insecure",
+    "state": "admin",
+    "sample": 1,
+    "note": "Playwright was used only to execute page JavaScript and is not an inference source."
+  },
+  {
+    "mode": "insecure",
+    "state": "admin",
+    "sample": 2,
+    "note": "Playwright was used only to execute page JavaScript and is not an inference source."
+  },
+  {
+    "mode": "control",
+    "state": "guest",
+    "sample": 0,
+    "note": "Playwright was used only to execute page JavaScript and is not an inference source."
+  },
+  {
+    "mode": "control",
+    "state": "guest",
+    "sample": 1,
+    "note": "Playwright was used only to execute page JavaScript and is not an inference source."
+  },
+  {
+    "mode": "control",
+    "state": "guest",
+    "sample": 2,
+    "note": "Playwright was used only to execute page JavaScript and is not an inference source."
+  },
+  {
+    "mode": "control",
+    "state": "user",
+    "sample": 0,
+    "note": "Playwright was used only to execute page JavaScript and is not an inference source."
+  },
+  {
+    "mode": "control",
+    "state": "user",
+    "sample": 1,
+    "note": "Playwright was used only to execute page JavaScript and is not an inference source."
+  },
+  {
+    "mode": "control",
+    "state": "user",
+    "sample": 2,
+    "note": "Playwright was used only to execute page JavaScript and is not an inference source."
+  },
+  {
+    "mode": "control",
+    "state": "admin",
+    "sample": 0,
+    "note": "Playwright was used only to execute page JavaScript and is not an inference source."
+  },
+  {
+    "mode": "control",
+    "state": "admin",
+    "sample": 1,
+    "note": "Playwright was used only to execute page JavaScript and is not an inference source."
+  },
+  {
+    "mode": "control",
+    "state": "admin",
+    "sample": 2,
+    "note": "Playwright was used only to execute page JavaScript and is not an inference source."
+  }
+]

@@ -1,0 +1,65 @@
+services:
+  victim:
+    build: ./victim
+    container_name: lab08-victim
+    environment:
+      - PORT=3000
+      - LAB_MODE=${LAB_MODE:-insecure}
+    networks:
+      - lab08_net
+
+  redirect-targets:
+    build: ./redirect-targets
+    container_name: lab08-redirect-targets
+    environment:
+      - PORT=3000
+    networks:
+      - lab08_net
+
+  attacker:
+    build: ./attacker
+    container_name: lab08-attacker
+    environment:
+      - PORT=3000
+    networks:
+      - lab08_net
+
+  proxy:
+    build: ./infra
+    container_name: lab08-proxy
+    ports:
+      - "127.0.0.1:5008:8080"
+    depends_on:
+      - victim
+      - redirect-targets
+      - attacker
+    networks:
+      lab08_net:
+        aliases:
+          - victim.lab08.test
+          - attacker.lab08.test
+          - guest.lab08.test
+          - user.lab08.test
+          - admin.lab08.test
+          - landing.lab08.test
+
+  browser-runner:
+    build: ./browser-runner
+    container_name: lab08-browser-runner
+    profiles:
+      - runner
+    environment:
+      - ATTACKER_ORIGIN=http://attacker.lab08.test:8080
+      - VICTIM_ORIGIN=http://victim.lab08.test:8080
+      - SAMPLE_COUNT=${SAMPLE_COUNT:-30}
+      - HEADLESS=${HEADLESS:-true}
+    volumes:
+      - ./results:/work/results
+    depends_on:
+      - proxy
+    networks:
+      - lab08_net
+
+networks:
+  lab08_net:
+    driver: bridge

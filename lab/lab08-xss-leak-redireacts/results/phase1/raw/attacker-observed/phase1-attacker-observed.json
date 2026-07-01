@@ -1,0 +1,2342 @@
+[
+  {
+    "mode": "insecure",
+    "state": "guest",
+    "sample": 0,
+    "allow": "guest",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=guest",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "resolved",
+      "errorName": null,
+      "violations": [],
+      "elapsedMs": 82.39999999850988
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "guest",
+    "sample": 0,
+    "allow": "user",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=user",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=insecure-guest-0-1782893771594-csp-user",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://user.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 4.399999998509884
+        }
+      ],
+      "elapsedMs": 79.29999999701977
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "guest",
+    "sample": 0,
+    "allow": "admin",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=admin",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=insecure-guest-0-1782893771594-csp-admin",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://admin.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 2.899999998509884
+        }
+      ],
+      "elapsedMs": 77.89999999850988
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "guest",
+    "sample": 0,
+    "allow": "landing",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=landing",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=insecure-guest-0-1782893771594-csp-landing",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://landing.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 3
+        }
+      ],
+      "elapsedMs": 77.90000000223517
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "guest",
+    "sample": 0,
+    "surface": "resource-image-event",
+    "attackerPage": "http://attacker.lab08.test:8080/probe.html",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "resource-image-event",
+      "browserAction": "Image() load through redirect",
+      "eventName": "error",
+      "elapsedMs": 5.900000002235174
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "guest",
+    "sample": 0,
+    "surface": "navigation-popup-window",
+    "attackerPage": "http://attacker.lab08.test:8080/probe.html",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "navigation-popup-window",
+      "browserAction": "window.open to victim redirect endpoint",
+      "closed": false,
+      "openerReadable": true,
+      "locationReadable": false,
+      "locationError": "SecurityError",
+      "elapsedMs": 504
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "guest",
+    "sample": 1,
+    "allow": "guest",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=guest",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "resolved",
+      "errorName": null,
+      "violations": [],
+      "elapsedMs": 79.5
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "guest",
+    "sample": 1,
+    "allow": "user",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=user",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=insecure-guest-1-1782893772598-csp-user",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://user.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 2.899999998509884
+        }
+      ],
+      "elapsedMs": 77.80000000074506
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "guest",
+    "sample": 1,
+    "allow": "admin",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=admin",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=insecure-guest-1-1782893772598-csp-admin",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://admin.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 3
+        }
+      ],
+      "elapsedMs": 77.89999999850988
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "guest",
+    "sample": 1,
+    "allow": "landing",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=landing",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=insecure-guest-1-1782893772598-csp-landing",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://landing.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 2.399999998509884
+        }
+      ],
+      "elapsedMs": 77.39999999850988
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "guest",
+    "sample": 1,
+    "surface": "resource-image-event",
+    "attackerPage": "http://attacker.lab08.test:8080/probe.html",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "resource-image-event",
+      "browserAction": "Image() load through redirect",
+      "eventName": "error",
+      "elapsedMs": 3.699999999254942
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "guest",
+    "sample": 1,
+    "surface": "navigation-popup-window",
+    "attackerPage": "http://attacker.lab08.test:8080/probe.html",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "navigation-popup-window",
+      "browserAction": "window.open to victim redirect endpoint",
+      "closed": false,
+      "openerReadable": true,
+      "locationReadable": false,
+      "locationError": "SecurityError",
+      "elapsedMs": 505.5
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "guest",
+    "sample": 2,
+    "allow": "guest",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=guest",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "resolved",
+      "errorName": null,
+      "violations": [],
+      "elapsedMs": 80.19999999925494
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "guest",
+    "sample": 2,
+    "allow": "user",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=user",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=insecure-guest-2-1782893773601-csp-user",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://user.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 2.7000000029802322
+        }
+      ],
+      "elapsedMs": 77.70000000298023
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "guest",
+    "sample": 2,
+    "allow": "admin",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=admin",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=insecure-guest-2-1782893773601-csp-admin",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://admin.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 3
+        }
+      ],
+      "elapsedMs": 78.19999999925494
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "guest",
+    "sample": 2,
+    "allow": "landing",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=landing",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=insecure-guest-2-1782893773601-csp-landing",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://landing.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 3.099999997764826
+        }
+      ],
+      "elapsedMs": 78.09999999776483
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "guest",
+    "sample": 2,
+    "surface": "resource-image-event",
+    "attackerPage": "http://attacker.lab08.test:8080/probe.html",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "resource-image-event",
+      "browserAction": "Image() load through redirect",
+      "eventName": "error",
+      "elapsedMs": 4
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "guest",
+    "sample": 2,
+    "surface": "navigation-popup-window",
+    "attackerPage": "http://attacker.lab08.test:8080/probe.html",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "navigation-popup-window",
+      "browserAction": "window.open to victim redirect endpoint",
+      "closed": false,
+      "openerReadable": true,
+      "locationReadable": false,
+      "locationError": "SecurityError",
+      "elapsedMs": 504.29999999701977
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "user",
+    "sample": 0,
+    "allow": "guest",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=guest",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=insecure-user-0-1782893774645-csp-guest",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 3
+        }
+      ],
+      "elapsedMs": 78.20000000298023
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "user",
+    "sample": 0,
+    "allow": "user",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=user",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "resolved",
+      "errorName": null,
+      "violations": [],
+      "elapsedMs": 78.80000000074506
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "user",
+    "sample": 0,
+    "allow": "admin",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=admin",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=insecure-user-0-1782893774645-csp-admin",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://admin.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 3.5
+        }
+      ],
+      "elapsedMs": 78.60000000149012
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "user",
+    "sample": 0,
+    "allow": "landing",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=landing",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=insecure-user-0-1782893774645-csp-landing",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://landing.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 2.5
+        }
+      ],
+      "elapsedMs": 77.69999999925494
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "user",
+    "sample": 0,
+    "surface": "resource-image-event",
+    "attackerPage": "http://attacker.lab08.test:8080/probe.html",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "resource-image-event",
+      "browserAction": "Image() load through redirect",
+      "eventName": "error",
+      "elapsedMs": 4.300000000745058
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "user",
+    "sample": 0,
+    "surface": "navigation-popup-window",
+    "attackerPage": "http://attacker.lab08.test:8080/probe.html",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "navigation-popup-window",
+      "browserAction": "window.open to victim redirect endpoint",
+      "closed": false,
+      "openerReadable": true,
+      "locationReadable": false,
+      "locationError": "SecurityError",
+      "elapsedMs": 504
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "user",
+    "sample": 1,
+    "allow": "guest",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=guest",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=insecure-user-1-1782893775677-csp-guest",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 3
+        }
+      ],
+      "elapsedMs": 78
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "user",
+    "sample": 1,
+    "allow": "user",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=user",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "resolved",
+      "errorName": null,
+      "violations": [],
+      "elapsedMs": 79.19999999925494
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "user",
+    "sample": 1,
+    "allow": "admin",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=admin",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=insecure-user-1-1782893775677-csp-admin",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://admin.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 2.300000000745058
+        }
+      ],
+      "elapsedMs": 77.40000000223517
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "user",
+    "sample": 1,
+    "allow": "landing",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=landing",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=insecure-user-1-1782893775677-csp-landing",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://landing.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 2.199999999254942
+        }
+      ],
+      "elapsedMs": 77.40000000223517
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "user",
+    "sample": 1,
+    "surface": "resource-image-event",
+    "attackerPage": "http://attacker.lab08.test:8080/probe.html",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "resource-image-event",
+      "browserAction": "Image() load through redirect",
+      "eventName": "error",
+      "elapsedMs": 4.200000002980232
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "user",
+    "sample": 1,
+    "surface": "navigation-popup-window",
+    "attackerPage": "http://attacker.lab08.test:8080/probe.html",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "navigation-popup-window",
+      "browserAction": "window.open to victim redirect endpoint",
+      "closed": false,
+      "openerReadable": true,
+      "locationReadable": false,
+      "locationError": "SecurityError",
+      "elapsedMs": 503.69999999925494
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "user",
+    "sample": 2,
+    "allow": "guest",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=guest",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=insecure-user-2-1782893776683-csp-guest",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 3
+        }
+      ],
+      "elapsedMs": 78.09999999776483
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "user",
+    "sample": 2,
+    "allow": "user",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=user",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "resolved",
+      "errorName": null,
+      "violations": [],
+      "elapsedMs": 78.69999999925494
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "user",
+    "sample": 2,
+    "allow": "admin",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=admin",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=insecure-user-2-1782893776683-csp-admin",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://admin.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 3
+        }
+      ],
+      "elapsedMs": 78.10000000149012
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "user",
+    "sample": 2,
+    "allow": "landing",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=landing",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=insecure-user-2-1782893776683-csp-landing",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://landing.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 2.5
+        }
+      ],
+      "elapsedMs": 77.70000000298023
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "user",
+    "sample": 2,
+    "surface": "resource-image-event",
+    "attackerPage": "http://attacker.lab08.test:8080/probe.html",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "resource-image-event",
+      "browserAction": "Image() load through redirect",
+      "eventName": "error",
+      "elapsedMs": 4.100000001490116
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "user",
+    "sample": 2,
+    "surface": "navigation-popup-window",
+    "attackerPage": "http://attacker.lab08.test:8080/probe.html",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "navigation-popup-window",
+      "browserAction": "window.open to victim redirect endpoint",
+      "closed": false,
+      "openerReadable": true,
+      "locationReadable": false,
+      "locationError": "SecurityError",
+      "elapsedMs": 504.80000000074506
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "admin",
+    "sample": 0,
+    "allow": "guest",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=guest",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=insecure-admin-0-1782893777699-csp-guest",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 2.7000000029802322
+        }
+      ],
+      "elapsedMs": 77.70000000298023
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "admin",
+    "sample": 0,
+    "allow": "user",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=user",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=insecure-admin-0-1782893777699-csp-user",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://user.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 4
+        }
+      ],
+      "elapsedMs": 78.90000000223517
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "admin",
+    "sample": 0,
+    "allow": "admin",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=admin",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "resolved",
+      "errorName": null,
+      "violations": [],
+      "elapsedMs": 78.90000000223517
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "admin",
+    "sample": 0,
+    "allow": "landing",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=landing",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=insecure-admin-0-1782893777699-csp-landing",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://landing.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 2.600000001490116
+        }
+      ],
+      "elapsedMs": 77.80000000074506
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "admin",
+    "sample": 0,
+    "surface": "resource-image-event",
+    "attackerPage": "http://attacker.lab08.test:8080/probe.html",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "resource-image-event",
+      "browserAction": "Image() load through redirect",
+      "eventName": "error",
+      "elapsedMs": 3.699999999254942
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "admin",
+    "sample": 0,
+    "surface": "navigation-popup-window",
+    "attackerPage": "http://attacker.lab08.test:8080/probe.html",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "navigation-popup-window",
+      "browserAction": "window.open to victim redirect endpoint",
+      "closed": false,
+      "openerReadable": true,
+      "locationReadable": false,
+      "locationError": "SecurityError",
+      "elapsedMs": 503.5
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "admin",
+    "sample": 1,
+    "allow": "guest",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=guest",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=insecure-admin-1-1782893778711-csp-guest",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 3.100000001490116
+        }
+      ],
+      "elapsedMs": 78.19999999925494
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "admin",
+    "sample": 1,
+    "allow": "user",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=user",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=insecure-admin-1-1782893778711-csp-user",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://user.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 2.5
+        }
+      ],
+      "elapsedMs": 77.5
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "admin",
+    "sample": 1,
+    "allow": "admin",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=admin",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "resolved",
+      "errorName": null,
+      "violations": [],
+      "elapsedMs": 79.30000000074506
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "admin",
+    "sample": 1,
+    "allow": "landing",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=landing",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=insecure-admin-1-1782893778711-csp-landing",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://landing.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 3.300000000745058
+        }
+      ],
+      "elapsedMs": 78.5
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "admin",
+    "sample": 1,
+    "surface": "resource-image-event",
+    "attackerPage": "http://attacker.lab08.test:8080/probe.html",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "resource-image-event",
+      "browserAction": "Image() load through redirect",
+      "eventName": "error",
+      "elapsedMs": 3.7999999970197678
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "admin",
+    "sample": 1,
+    "surface": "navigation-popup-window",
+    "attackerPage": "http://attacker.lab08.test:8080/probe.html",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "navigation-popup-window",
+      "browserAction": "window.open to victim redirect endpoint",
+      "closed": false,
+      "openerReadable": true,
+      "locationReadable": false,
+      "locationError": "SecurityError",
+      "elapsedMs": 504.1000000014901
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "admin",
+    "sample": 2,
+    "allow": "guest",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=guest",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=insecure-admin-2-1782893779709-csp-guest",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 2.5
+        }
+      ],
+      "elapsedMs": 77.60000000149012
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "admin",
+    "sample": 2,
+    "allow": "user",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=user",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=insecure-admin-2-1782893779709-csp-user",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://user.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 3.199999999254942
+        }
+      ],
+      "elapsedMs": 78.19999999925494
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "admin",
+    "sample": 2,
+    "allow": "admin",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=admin",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "resolved",
+      "errorName": null,
+      "violations": [],
+      "elapsedMs": 78.80000000074506
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "admin",
+    "sample": 2,
+    "allow": "landing",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=landing",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=insecure-admin-2-1782893779709-csp-landing",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://landing.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 2.5
+        }
+      ],
+      "elapsedMs": 77.5
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "admin",
+    "sample": 2,
+    "surface": "resource-image-event",
+    "attackerPage": "http://attacker.lab08.test:8080/probe.html",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "resource-image-event",
+      "browserAction": "Image() load through redirect",
+      "eventName": "error",
+      "elapsedMs": 3.899999998509884
+    }
+  },
+  {
+    "mode": "insecure",
+    "state": "admin",
+    "sample": 2,
+    "surface": "navigation-popup-window",
+    "attackerPage": "http://attacker.lab08.test:8080/probe.html",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "navigation-popup-window",
+      "browserAction": "window.open to victim redirect endpoint",
+      "closed": false,
+      "openerReadable": true,
+      "locationReadable": false,
+      "locationError": "SecurityError",
+      "elapsedMs": 503.6000000014901
+    }
+  },
+  {
+    "mode": "control",
+    "state": "guest",
+    "sample": 0,
+    "allow": "guest",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=guest",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=control-guest-0-1782893780748-csp-guest",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 2.100000001490116
+        }
+      ],
+      "elapsedMs": 77.20000000298023
+    }
+  },
+  {
+    "mode": "control",
+    "state": "guest",
+    "sample": 0,
+    "allow": "user",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=user",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=control-guest-0-1782893780748-csp-user",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://user.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 2.699999999254942
+        }
+      ],
+      "elapsedMs": 77.69999999925494
+    }
+  },
+  {
+    "mode": "control",
+    "state": "guest",
+    "sample": 0,
+    "allow": "admin",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=admin",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=control-guest-0-1782893780748-csp-admin",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://admin.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 2.699999999254942
+        }
+      ],
+      "elapsedMs": 77.69999999925494
+    }
+  },
+  {
+    "mode": "control",
+    "state": "guest",
+    "sample": 0,
+    "allow": "landing",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=landing",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "resolved",
+      "errorName": null,
+      "violations": [],
+      "elapsedMs": 79.09999999776483
+    }
+  },
+  {
+    "mode": "control",
+    "state": "guest",
+    "sample": 0,
+    "surface": "resource-image-event",
+    "attackerPage": "http://attacker.lab08.test:8080/probe.html",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "resource-image-event",
+      "browserAction": "Image() load through redirect",
+      "eventName": "error",
+      "elapsedMs": 3.800000000745058
+    }
+  },
+  {
+    "mode": "control",
+    "state": "guest",
+    "sample": 0,
+    "surface": "navigation-popup-window",
+    "attackerPage": "http://attacker.lab08.test:8080/probe.html",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "navigation-popup-window",
+      "browserAction": "window.open to victim redirect endpoint",
+      "closed": false,
+      "openerReadable": true,
+      "locationReadable": false,
+      "locationError": "SecurityError",
+      "elapsedMs": 504.1000000014901
+    }
+  },
+  {
+    "mode": "control",
+    "state": "guest",
+    "sample": 1,
+    "allow": "guest",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=guest",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=control-guest-1-1782893781747-csp-guest",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 3.300000000745058
+        }
+      ],
+      "elapsedMs": 78.40000000223517
+    }
+  },
+  {
+    "mode": "control",
+    "state": "guest",
+    "sample": 1,
+    "allow": "user",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=user",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=control-guest-1-1782893781747-csp-user",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://user.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 2.399999998509884
+        }
+      ],
+      "elapsedMs": 77.59999999776483
+    }
+  },
+  {
+    "mode": "control",
+    "state": "guest",
+    "sample": 1,
+    "allow": "admin",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=admin",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=control-guest-1-1782893781747-csp-admin",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://admin.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 2.5
+        }
+      ],
+      "elapsedMs": 77.60000000149012
+    }
+  },
+  {
+    "mode": "control",
+    "state": "guest",
+    "sample": 1,
+    "allow": "landing",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=landing",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "resolved",
+      "errorName": null,
+      "violations": [],
+      "elapsedMs": 78.69999999925494
+    }
+  },
+  {
+    "mode": "control",
+    "state": "guest",
+    "sample": 1,
+    "surface": "resource-image-event",
+    "attackerPage": "http://attacker.lab08.test:8080/probe.html",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "resource-image-event",
+      "browserAction": "Image() load through redirect",
+      "eventName": "error",
+      "elapsedMs": 3.600000001490116
+    }
+  },
+  {
+    "mode": "control",
+    "state": "guest",
+    "sample": 1,
+    "surface": "navigation-popup-window",
+    "attackerPage": "http://attacker.lab08.test:8080/probe.html",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "navigation-popup-window",
+      "browserAction": "window.open to victim redirect endpoint",
+      "closed": false,
+      "openerReadable": true,
+      "locationReadable": false,
+      "locationError": "SecurityError",
+      "elapsedMs": 504
+    }
+  },
+  {
+    "mode": "control",
+    "state": "guest",
+    "sample": 2,
+    "allow": "guest",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=guest",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=control-guest-2-1782893782775-csp-guest",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 3.100000001490116
+        }
+      ],
+      "elapsedMs": 77.80000000074506
+    }
+  },
+  {
+    "mode": "control",
+    "state": "guest",
+    "sample": 2,
+    "allow": "user",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=user",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=control-guest-2-1782893782775-csp-user",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://user.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 3.5
+        }
+      ],
+      "elapsedMs": 78.40000000223517
+    }
+  },
+  {
+    "mode": "control",
+    "state": "guest",
+    "sample": 2,
+    "allow": "admin",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=admin",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=control-guest-2-1782893782775-csp-admin",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://admin.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 3.800000000745058
+        }
+      ],
+      "elapsedMs": 78.70000000298023
+    }
+  },
+  {
+    "mode": "control",
+    "state": "guest",
+    "sample": 2,
+    "allow": "landing",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=landing",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "resolved",
+      "errorName": null,
+      "violations": [],
+      "elapsedMs": 79.5
+    }
+  },
+  {
+    "mode": "control",
+    "state": "guest",
+    "sample": 2,
+    "surface": "resource-image-event",
+    "attackerPage": "http://attacker.lab08.test:8080/probe.html",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "resource-image-event",
+      "browserAction": "Image() load through redirect",
+      "eventName": "error",
+      "elapsedMs": 3.5
+    }
+  },
+  {
+    "mode": "control",
+    "state": "guest",
+    "sample": 2,
+    "surface": "navigation-popup-window",
+    "attackerPage": "http://attacker.lab08.test:8080/probe.html",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "navigation-popup-window",
+      "browserAction": "window.open to victim redirect endpoint",
+      "closed": false,
+      "openerReadable": true,
+      "locationReadable": false,
+      "locationError": "SecurityError",
+      "elapsedMs": 504.5
+    }
+  },
+  {
+    "mode": "control",
+    "state": "user",
+    "sample": 0,
+    "allow": "guest",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=guest",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=control-user-0-1782893783794-csp-guest",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 2.5
+        }
+      ],
+      "elapsedMs": 77.69999999925494
+    }
+  },
+  {
+    "mode": "control",
+    "state": "user",
+    "sample": 0,
+    "allow": "user",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=user",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=control-user-0-1782893783794-csp-user",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://user.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 2.600000001490116
+        }
+      ],
+      "elapsedMs": 77.69999999925494
+    }
+  },
+  {
+    "mode": "control",
+    "state": "user",
+    "sample": 0,
+    "allow": "admin",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=admin",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=control-user-0-1782893783794-csp-admin",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://admin.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 3.300000000745058
+        }
+      ],
+      "elapsedMs": 78.30000000074506
+    }
+  },
+  {
+    "mode": "control",
+    "state": "user",
+    "sample": 0,
+    "allow": "landing",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=landing",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "resolved",
+      "errorName": null,
+      "violations": [],
+      "elapsedMs": 79.80000000074506
+    }
+  },
+  {
+    "mode": "control",
+    "state": "user",
+    "sample": 0,
+    "surface": "resource-image-event",
+    "attackerPage": "http://attacker.lab08.test:8080/probe.html",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "resource-image-event",
+      "browserAction": "Image() load through redirect",
+      "eventName": "error",
+      "elapsedMs": 3.300000000745058
+    }
+  },
+  {
+    "mode": "control",
+    "state": "user",
+    "sample": 0,
+    "surface": "navigation-popup-window",
+    "attackerPage": "http://attacker.lab08.test:8080/probe.html",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "navigation-popup-window",
+      "browserAction": "window.open to victim redirect endpoint",
+      "closed": false,
+      "openerReadable": true,
+      "locationReadable": false,
+      "locationError": "SecurityError",
+      "elapsedMs": 503.8999999985099
+    }
+  },
+  {
+    "mode": "control",
+    "state": "user",
+    "sample": 1,
+    "allow": "guest",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=guest",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=control-user-1-1782893784819-csp-guest",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 3.699999999254942
+        }
+      ],
+      "elapsedMs": 78.69999999925494
+    }
+  },
+  {
+    "mode": "control",
+    "state": "user",
+    "sample": 1,
+    "allow": "user",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=user",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=control-user-1-1782893784819-csp-user",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://user.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 4.600000001490116
+        }
+      ],
+      "elapsedMs": 79.70000000298023
+    }
+  },
+  {
+    "mode": "control",
+    "state": "user",
+    "sample": 1,
+    "allow": "admin",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=admin",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=control-user-1-1782893784819-csp-admin",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://admin.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 2.599999997764826
+        }
+      ],
+      "elapsedMs": 77.69999999925494
+    }
+  },
+  {
+    "mode": "control",
+    "state": "user",
+    "sample": 1,
+    "allow": "landing",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=landing",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "resolved",
+      "errorName": null,
+      "violations": [],
+      "elapsedMs": 78.69999999925494
+    }
+  },
+  {
+    "mode": "control",
+    "state": "user",
+    "sample": 1,
+    "surface": "resource-image-event",
+    "attackerPage": "http://attacker.lab08.test:8080/probe.html",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "resource-image-event",
+      "browserAction": "Image() load through redirect",
+      "eventName": "error",
+      "elapsedMs": 3.5
+    }
+  },
+  {
+    "mode": "control",
+    "state": "user",
+    "sample": 1,
+    "surface": "navigation-popup-window",
+    "attackerPage": "http://attacker.lab08.test:8080/probe.html",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "navigation-popup-window",
+      "browserAction": "window.open to victim redirect endpoint",
+      "closed": false,
+      "openerReadable": true,
+      "locationReadable": false,
+      "locationError": "SecurityError",
+      "elapsedMs": 504.19999999925494
+    }
+  },
+  {
+    "mode": "control",
+    "state": "user",
+    "sample": 2,
+    "allow": "guest",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=guest",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=control-user-2-1782893785848-csp-guest",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 2.300000000745058
+        }
+      ],
+      "elapsedMs": 77.30000000074506
+    }
+  },
+  {
+    "mode": "control",
+    "state": "user",
+    "sample": 2,
+    "allow": "user",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=user",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=control-user-2-1782893785848-csp-user",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://user.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 2.599999997764826
+        }
+      ],
+      "elapsedMs": 77.79999999701977
+    }
+  },
+  {
+    "mode": "control",
+    "state": "user",
+    "sample": 2,
+    "allow": "admin",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=admin",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=control-user-2-1782893785848-csp-admin",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://admin.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 2.2000000029802322
+        }
+      ],
+      "elapsedMs": 77.30000000074506
+    }
+  },
+  {
+    "mode": "control",
+    "state": "user",
+    "sample": 2,
+    "allow": "landing",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=landing",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "resolved",
+      "errorName": null,
+      "violations": [],
+      "elapsedMs": 78.40000000223517
+    }
+  },
+  {
+    "mode": "control",
+    "state": "user",
+    "sample": 2,
+    "surface": "resource-image-event",
+    "attackerPage": "http://attacker.lab08.test:8080/probe.html",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "resource-image-event",
+      "browserAction": "Image() load through redirect",
+      "eventName": "error",
+      "elapsedMs": 3.699999999254942
+    }
+  },
+  {
+    "mode": "control",
+    "state": "user",
+    "sample": 2,
+    "surface": "navigation-popup-window",
+    "attackerPage": "http://attacker.lab08.test:8080/probe.html",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "navigation-popup-window",
+      "browserAction": "window.open to victim redirect endpoint",
+      "closed": false,
+      "openerReadable": true,
+      "locationReadable": false,
+      "locationError": "SecurityError",
+      "elapsedMs": 503.69999999925494
+    }
+  },
+  {
+    "mode": "control",
+    "state": "admin",
+    "sample": 0,
+    "allow": "guest",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=guest",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=control-admin-0-1782893786865-csp-guest",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 2.199999999254942
+        }
+      ],
+      "elapsedMs": 77.40000000223517
+    }
+  },
+  {
+    "mode": "control",
+    "state": "admin",
+    "sample": 0,
+    "allow": "user",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=user",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=control-admin-0-1782893786865-csp-user",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://user.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 2.300000000745058
+        }
+      ],
+      "elapsedMs": 77.39999999850988
+    }
+  },
+  {
+    "mode": "control",
+    "state": "admin",
+    "sample": 0,
+    "allow": "admin",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=admin",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=control-admin-0-1782893786865-csp-admin",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://admin.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 2.2999999970197678
+        }
+      ],
+      "elapsedMs": 77.39999999850988
+    }
+  },
+  {
+    "mode": "control",
+    "state": "admin",
+    "sample": 0,
+    "allow": "landing",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=landing",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "resolved",
+      "errorName": null,
+      "violations": [],
+      "elapsedMs": 78.10000000149012
+    }
+  },
+  {
+    "mode": "control",
+    "state": "admin",
+    "sample": 0,
+    "surface": "resource-image-event",
+    "attackerPage": "http://attacker.lab08.test:8080/probe.html",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "resource-image-event",
+      "browserAction": "Image() load through redirect",
+      "eventName": "error",
+      "elapsedMs": 3
+    }
+  },
+  {
+    "mode": "control",
+    "state": "admin",
+    "sample": 0,
+    "surface": "navigation-popup-window",
+    "attackerPage": "http://attacker.lab08.test:8080/probe.html",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "navigation-popup-window",
+      "browserAction": "window.open to victim redirect endpoint",
+      "closed": false,
+      "openerReadable": true,
+      "locationReadable": false,
+      "locationError": "SecurityError",
+      "elapsedMs": 503.80000000074506
+    }
+  },
+  {
+    "mode": "control",
+    "state": "admin",
+    "sample": 1,
+    "allow": "guest",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=guest",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=control-admin-1-1782893787876-csp-guest",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 2.2999999970197678
+        }
+      ],
+      "elapsedMs": 77.5
+    }
+  },
+  {
+    "mode": "control",
+    "state": "admin",
+    "sample": 1,
+    "allow": "user",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=user",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=control-admin-1-1782893787876-csp-user",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://user.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 2.600000001490116
+        }
+      ],
+      "elapsedMs": 77.60000000149012
+    }
+  },
+  {
+    "mode": "control",
+    "state": "admin",
+    "sample": 1,
+    "allow": "admin",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=admin",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=control-admin-1-1782893787876-csp-admin",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://admin.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 3.100000001490116
+        }
+      ],
+      "elapsedMs": 78.39999999850988
+    }
+  },
+  {
+    "mode": "control",
+    "state": "admin",
+    "sample": 1,
+    "allow": "landing",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=landing",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "resolved",
+      "errorName": null,
+      "violations": [],
+      "elapsedMs": 78.10000000149012
+    }
+  },
+  {
+    "mode": "control",
+    "state": "admin",
+    "sample": 1,
+    "surface": "resource-image-event",
+    "attackerPage": "http://attacker.lab08.test:8080/probe.html",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "resource-image-event",
+      "browserAction": "Image() load through redirect",
+      "eventName": "error",
+      "elapsedMs": 3.199999999254942
+    }
+  },
+  {
+    "mode": "control",
+    "state": "admin",
+    "sample": 1,
+    "surface": "navigation-popup-window",
+    "attackerPage": "http://attacker.lab08.test:8080/probe.html",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "navigation-popup-window",
+      "browserAction": "window.open to victim redirect endpoint",
+      "closed": false,
+      "openerReadable": true,
+      "locationReadable": false,
+      "locationError": "SecurityError",
+      "elapsedMs": 504.30000000074506
+    }
+  },
+  {
+    "mode": "control",
+    "state": "admin",
+    "sample": 2,
+    "allow": "guest",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=guest",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=control-admin-2-1782893788899-csp-guest",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 2.300000000745058
+        }
+      ],
+      "elapsedMs": 77.5
+    }
+  },
+  {
+    "mode": "control",
+    "state": "admin",
+    "sample": 2,
+    "allow": "user",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=user",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=control-admin-2-1782893788899-csp-user",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://user.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 2.7000000029802322
+        }
+      ],
+      "elapsedMs": 77.80000000074506
+    }
+  },
+  {
+    "mode": "control",
+    "state": "admin",
+    "sample": 2,
+    "allow": "admin",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=admin",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "rejected",
+      "errorName": "TypeError",
+      "violations": [
+        {
+          "blockedURI": "http://victim.lab08.test:8080/redirect?rid=control-admin-2-1782893788899-csp-admin",
+          "effectiveDirective": "connect-src",
+          "violatedDirective": "connect-src",
+          "disposition": "enforce",
+          "originalPolicy": "default-src 'self'; connect-src 'self' http://victim.lab08.test:8080 http://admin.lab08.test:8080; img-src 'self' http://victim.lab08.test:8080 http://guest.lab08.test:8080 http://user.lab08.test:8080 http://admin.lab08.test:8080 http://landing.lab08.test:8080; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+          "elapsedMs": 2.599999997764826
+        }
+      ],
+      "elapsedMs": 77.80000000074506
+    }
+  },
+  {
+    "mode": "control",
+    "state": "admin",
+    "sample": 2,
+    "allow": "landing",
+    "surface": "csp-fetch-connect-src",
+    "attackerPage": "http://attacker.lab08.test:8080/probe-csp.html?allow=landing",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "csp-fetch-connect-src",
+      "directive": "connect-src",
+      "browserAction": "fetch no-cors with redirect follow",
+      "fetchOutcome": "resolved",
+      "errorName": null,
+      "violations": [],
+      "elapsedMs": 78.39999999850988
+    }
+  },
+  {
+    "mode": "control",
+    "state": "admin",
+    "sample": 2,
+    "surface": "resource-image-event",
+    "attackerPage": "http://attacker.lab08.test:8080/probe.html",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "resource-image-event",
+      "browserAction": "Image() load through redirect",
+      "eventName": "error",
+      "elapsedMs": 3.399999998509884
+    }
+  },
+  {
+    "mode": "control",
+    "state": "admin",
+    "sample": 2,
+    "surface": "navigation-popup-window",
+    "attackerPage": "http://attacker.lab08.test:8080/probe.html",
+    "victimEndpoint": "/redirect",
+    "signal": {
+      "surface": "navigation-popup-window",
+      "browserAction": "window.open to victim redirect endpoint",
+      "closed": false,
+      "openerReadable": true,
+      "locationReadable": false,
+      "locationError": "SecurityError",
+      "elapsedMs": 503.5
+    }
+  }
+]

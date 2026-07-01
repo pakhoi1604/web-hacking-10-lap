@@ -1,0 +1,14 @@
+{
+  "timestamp": "2026-07-01T08:16:11.590Z",
+  "sampleCount": 3,
+  "headless": true,
+  "attackerOrigin": "http://attacker.lab08.test:8080",
+  "victimOrigin": "http://victim.lab08.test:8080",
+  "browserName": "chromium",
+  "browserVersion": "149.0.7827.55",
+  "playwrightVersion": "1.61.0",
+  "platform": "linux",
+  "release": "7.0.12-arch1-1",
+  "arch": "x64",
+  "containerImage": "mcr.microsoft.com/playwright:v1.61.0-noble"
+}
