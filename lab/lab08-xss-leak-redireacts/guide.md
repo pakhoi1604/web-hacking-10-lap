@@ -44,3 +44,15 @@ Forbidden use:
   proxy logs, Playwright network APIs, HAR, or server logs
 
 The CP2 result must be based only on browser-exposed attacker-origin signals.
+
+## CP1 Implementation Prepared In Phase 3
+
+Phase 3 prepares the implementation needed for CP1. It is an implementation
+stage for the lab designer and agent, not a standalone student-facing lesson.
+
+For CP1 setup, use the victim page at `http://127.0.0.1:5008/` to set fake
+state to `guest`, `user`, or `admin`, then trigger `/redirect`.
+
+For CP1 verification, inspect the redirect `Location` header and compare it
+with `/debug/events` or observer ground truth after the experiment. Attacker
+inference remains out of scope for Phase 3.

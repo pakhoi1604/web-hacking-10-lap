@@ -10,6 +10,24 @@ const state = {
   events: []
 };
 
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function sendHtml(res, status, body) {
+  res.writeHead(status, {
+    "Content-Type": "text/html; charset=utf-8",
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff"
+  });
+  res.end(body);
+}
+
 function sendJson(res, status, body) {
   const data = JSON.stringify(body, null, 2);
   res.writeHead(status, {
@@ -40,6 +58,58 @@ function targetFor(mode, victimState) {
     return "landing.lab08.test";
   }
   return `${victimState}.lab08.test`;
+}
+
+function renderHome() {
+  const target = targetFor(state.mode, state.current);
+  const options = ["guest", "user", "admin"].map((name) => {
+    const checked = state.current === name ? " checked" : "";
+    return `<label><input type="radio" name="state" value="${name}"${checked}> ${name}</label>`;
+  }).join("\n            ");
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Lab08 CP1 Redirect Topology Setup</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 860px; margin: 32px auto; line-height: 1.5; }
+      code, pre { background: #f4f4f4; padding: 2px 4px; border-radius: 4px; }
+      .panel { border: 1px solid #ddd; border-radius: 6px; padding: 16px; margin: 16px 0; }
+      button, a.button { display: inline-block; margin-top: 8px; padding: 8px 12px; border: 1px solid #333; border-radius: 4px; background: #fff; color: #111; text-decoration: none; cursor: pointer; }
+      label { display: block; margin: 6px 0; }
+    </style>
+  </head>
+  <body>
+    <h1>Lab08 CP1 Redirect Topology Setup</h1>
+    <div class="panel">
+      <p><strong>Current state:</strong> <code>${escapeHtml(state.current)}</code></p>
+      <p><strong>Current mode:</strong> <code>${escapeHtml(state.mode)}</code></p>
+      <p><strong>Expected insecure target:</strong> <code>${escapeHtml(target)}</code></p>
+    </div>
+    <div class="panel">
+      <form method="post" action="/session/state">
+        <fieldset>
+          <legend>Set fake victim state</legend>
+          ${options}
+        </fieldset>
+        <input type="hidden" name="mode" value="insecure">
+        <input type="hidden" name="returnTo" value="/">
+        <button type="submit">Set state</button>
+      </form>
+    </div>
+    <div class="panel">
+      <a class="button" href="/redirect">Trigger /redirect</a>
+      <p>For CP1 verification, inspect the <code>Location</code> response header and compare it with <code>/debug/events</code> or observer ground truth after the experiment.</p>
+    </div>
+    <div class="panel">
+      <a href="/debug/events">View victim debug events</a>
+      <form method="post" action="/debug/reset">
+        <input type="hidden" name="returnTo" value="/">
+        <button type="submit">Reset victim debug events</button>
+      </form>
+    </div>
+  </body>
+</html>`;
 }
 
 function record(event) {
@@ -82,6 +152,11 @@ function sendObserverEvent(event) {
 async function handle(req, res) {
   const url = new URL(req.url, "http://victim.lab08.test");
 
+  if (req.method === "GET" && url.pathname === "/") {
+    sendHtml(res, 200, renderHome());
+    return;
+  }
+
   if (req.method === "GET" && url.pathname === "/health") {
     sendJson(res, 200, {
       ok: true,
@@ -112,12 +187,34 @@ async function handle(req, res) {
       state: state.current,
       mode: state.mode
     });
+    if (params.get("returnTo")) {
+      res.writeHead(303, {
+        Location: params.get("returnTo") || "/",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff"
+      });
+      res.end();
+      return;
+    }
     sendJson(res, 200, { ok: true, state: state.current, mode: state.mode });
     return;
   }
 
   if (req.method === "POST" && url.pathname === "/debug/reset") {
     state.events = [];
+    if (req.headers["content-type"] && req.headers["content-type"].includes("application/x-www-form-urlencoded")) {
+      const body = await readBody(req);
+      const params = new URLSearchParams(body);
+      if (params.get("returnTo")) {
+        res.writeHead(303, {
+          Location: params.get("returnTo") || "/",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        });
+        res.end();
+        return;
+      }
+    }
     sendJson(res, 200, { ok: true });
     return;
   }
@@ -155,10 +252,22 @@ async function handle(req, res) {
   sendJson(res, 404, { ok: false, error: "not found" });
 }
 
-http.createServer((req, res) => {
-  handle(req, res).catch((error) => {
-    sendJson(res, 500, { ok: false, error: error.message });
+function createServer() {
+  return http.createServer((req, res) => {
+    handle(req, res).catch((error) => {
+      sendJson(res, 500, { ok: false, error: error.message });
+    });
   });
-}).listen(PORT, () => {
-  console.log(`lab08 victim listening on ${PORT}`);
-});
+}
+
+if (require.main === module) {
+  createServer().listen(PORT, () => {
+    console.log(`lab08 victim listening on ${PORT}`);
+  });
+}
+
+module.exports = {
+  createServer,
+  handle,
+  targetFor
+};

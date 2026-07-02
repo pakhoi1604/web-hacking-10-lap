@@ -67,6 +67,13 @@ test("guide documents debug endpoint boundaries", () => {
   assert.match(guide, /browser-exposed attacker-origin signals/);
 });
 
+test("victim documents CP1 setup without adding attacker inference workflow", () => {
+  const victim = read("victim/server.js");
+  assert.match(victim, /Lab08 CP1 Redirect Topology Setup/);
+  assert.match(victim, /Trigger \/redirect/);
+  assert.doesNotMatch(victim, /connection-pool reproduction/i);
+});
+
 test("phase2 proxy routes localhost ports without exposing observer", () => {
   const proxy = read("infra/server.js");
   assert.match(proxy, /127\.0\.0\.1:5008/);

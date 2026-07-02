@@ -68,6 +68,17 @@ function handle(req, res) {
   res.end("Lab08 redirect target reached.\n");
 }
 
-http.createServer(handle).listen(PORT, () => {
-  console.log(`lab08 redirect targets listening on ${PORT}`);
-});
+function createServer() {
+  return http.createServer(handle);
+}
+
+if (require.main === module) {
+  createServer().listen(PORT, () => {
+    console.log(`lab08 redirect targets listening on ${PORT}`);
+  });
+}
+
+module.exports = {
+  createServer,
+  handle
+};
