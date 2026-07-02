@@ -23,6 +23,13 @@ test("compose defines required lab08 host aliases", () => {
   }
 });
 
+test("compose defines phase2 observer and localhost attacker port", () => {
+  const compose = read("docker-compose.yml");
+  assert.match(compose, /\bobserver:/);
+  assert.match(compose, /127\.0\.0\.1:5008:8080/);
+  assert.match(compose, /127\.0\.0\.1:5108:8080/);
+});
+
 test("runner writes the required phase1 output files", () => {
   const runner = read("browser-runner/phase1.js");
   for (const expected of [
@@ -38,14 +45,33 @@ test("runner writes the required phase1 output files", () => {
 
 test("attacker probe code does not use known forbidden inference APIs", () => {
   const attacker = read("attacker/server.js");
+  const probeCode = attacker.split("function handle")[0];
   for (const forbidden of [
     "response.url",
     "redirectedFrom",
     "getResponseHeader",
-    "XMLHttpRequest"
+    "XMLHttpRequest",
+    "observer",
+    "/debug/events",
+    "/health"
   ]) {
-    assert.doesNotMatch(attacker, new RegExp(forbidden.replaceAll(".", "\\.")));
+    assert.doesNotMatch(probeCode, new RegExp(forbidden.replaceAll(".", "\\.")));
   }
+});
+
+test("guide documents debug endpoint boundaries", () => {
+  const guide = read("guide.md");
+  assert.match(guide, /Debug and Ground Truth Endpoints/);
+  assert.match(guide, /They are not part of the attacker model/);
+  assert.match(guide, /using debug endpoints as the CP2 oracle/);
+  assert.match(guide, /browser-exposed attacker-origin signals/);
+});
+
+test("phase2 proxy routes localhost ports without exposing observer", () => {
+  const proxy = read("infra/server.js");
+  assert.match(proxy, /127\.0\.0\.1:5008/);
+  assert.match(proxy, /127\.0\.0\.1:5108/);
+  assert.doesNotMatch(proxy, /observer\.lab08\.test/);
 });
 
 test("runner summary separates attacker, ground truth, and excluded data", () => {

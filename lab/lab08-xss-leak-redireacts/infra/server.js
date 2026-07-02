@@ -10,15 +10,27 @@ const ROUTES = new Map([
   ["landing.lab08.test", { host: "redirect-targets", port: 3000 }]
 ]);
 
+function routeFor(hostHeader) {
+  const normalized = String(hostHeader || "").toLowerCase();
+  const hostname = normalized.split(":")[0];
+  if (normalized === "127.0.0.1:5008" || normalized === "localhost:5008") {
+    return { host: "victim", port: 3000 };
+  }
+  if (normalized === "127.0.0.1:5108" || normalized === "localhost:5108") {
+    return { host: "attacker", port: 3000 };
+  }
+  return ROUTES.get(hostname);
+}
+
 function proxy(req, res) {
-  const hostname = String(req.headers.host || "").split(":")[0];
-  const upstream = ROUTES.get(hostname);
+  const hostHeader = req.headers.host || "";
+  const upstream = routeFor(hostHeader);
   if (!upstream) {
     res.writeHead(502, {
       "Content-Type": "text/plain; charset=utf-8",
       "Cache-Control": "no-store"
     });
-    res.end(`unknown lab08 host: ${hostname}\n`);
+    res.end(`unknown lab08 host: ${hostHeader}\n`);
     return;
   }
 

@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-07-01T08:16:11.590Z",
-  "sampleCount": 3,
+  "timestamp": "2026-07-02T01:59:37.388Z",
+  "sampleCount": 30,
   "headless": true,
   "attackerOrigin": "http://attacker.lab08.test:8080",
   "victimOrigin": "http://victim.lab08.test:8080",

@@ -5,6 +5,9 @@ services:
     environment:
       - PORT=3000
       - LAB_MODE=${LAB_MODE:-insecure}
+      - OBSERVER_URL=http://observer:3000/events
+    depends_on:
+      - observer
     networks:
       - lab08_net
 
@@ -13,6 +16,9 @@ services:
     container_name: lab08-redirect-targets
     environment:
       - PORT=3000
+      - OBSERVER_URL=http://observer:3000/events
+    depends_on:
+      - observer
     networks:
       - lab08_net
 
@@ -24,15 +30,25 @@ services:
     networks:
       - lab08_net
 
+  observer:
+    build: ./observer
+    container_name: lab08-observer
+    environment:
+      - PORT=3000
+    networks:
+      - lab08_net
+
   proxy:
     build: ./infra
     container_name: lab08-proxy
     ports:
       - "127.0.0.1:5008:8080"
+      - "127.0.0.1:5108:8080"
     depends_on:
       - victim
       - redirect-targets
       - attacker
+      - observer
     networks:
       lab08_net:
         aliases:
@@ -57,6 +73,7 @@ services:
       - ./results:/work/results
     depends_on:
       - proxy
+      - observer
     networks:
       - lab08_net
 

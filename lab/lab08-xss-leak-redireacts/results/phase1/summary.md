@@ -1,6 +1,6 @@
 # Lab08 Phase 1 Feasibility Summary
 
-Generated: 2026-07-01T08:16:11.590Z
+Generated: 2026-07-02T01:59:37.388Z
 
 ## Candidate Surfaces
 
@@ -24,67 +24,67 @@ If CSP passes, this is only a browser policy side-effect baseline for cross-orig
     "key": "insecure:guest",
     "inferredTarget": "guest",
     "scores": {
-      "guest": 3,
+      "guest": 30,
       "user": 0,
       "admin": 0,
       "landing": 0
     },
-    "samples": 12
+    "samples": 120
   },
   {
     "key": "insecure:user",
     "inferredTarget": "user",
     "scores": {
-      "user": 3,
+      "user": 30,
       "guest": 0,
       "admin": 0,
       "landing": 0
     },
-    "samples": 12
+    "samples": 120
   },
   {
     "key": "insecure:admin",
     "inferredTarget": "admin",
     "scores": {
-      "admin": 3,
+      "admin": 30,
       "guest": 0,
       "user": 0,
       "landing": 0
     },
-    "samples": 12
+    "samples": 120
   },
   {
     "key": "control:guest",
     "inferredTarget": "landing",
     "scores": {
-      "landing": 3,
+      "landing": 30,
       "guest": 0,
       "user": 0,
       "admin": 0
     },
-    "samples": 12
+    "samples": 120
   },
   {
     "key": "control:user",
     "inferredTarget": "landing",
     "scores": {
-      "landing": 3,
+      "landing": 30,
       "guest": 0,
       "user": 0,
       "admin": 0
     },
-    "samples": 12
+    "samples": 120
   },
   {
     "key": "control:admin",
     "inferredTarget": "landing",
     "scores": {
-      "landing": 3,
+      "landing": 30,
       "guest": 0,
       "user": 0,
       "admin": 0
     },
-    "samples": 12
+    "samples": 120
   }
 ]
 ```

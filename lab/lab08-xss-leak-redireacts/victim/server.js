@@ -2,6 +2,7 @@ const http = require("http");
 const { randomUUID } = require("crypto");
 
 const PORT = Number(process.env.PORT || 3000);
+const OBSERVER_URL = process.env.OBSERVER_URL || "";
 const STATES = new Set(["guest", "user", "admin"]);
 const state = {
   current: "guest",
@@ -42,12 +43,39 @@ function targetFor(mode, victimState) {
 }
 
 function record(event) {
-  state.events.push({
+  const entry = {
     timestamp: new Date().toISOString(),
+    service: "victim",
     ...event
-  });
+  };
+  state.events.push(entry);
   if (state.events.length > 1000) {
     state.events.shift();
+  }
+  sendObserverEvent(entry);
+}
+
+function sendObserverEvent(event) {
+  if (!OBSERVER_URL) return;
+  try {
+    const observerUrl = new URL(OBSERVER_URL);
+    const data = JSON.stringify(event);
+    const request = http.request({
+      method: "POST",
+      hostname: observerUrl.hostname,
+      port: observerUrl.port || 80,
+      path: `${observerUrl.pathname}${observerUrl.search}`,
+      headers: {
+        "Content-Type": "application/json",
+        "Content-Length": Buffer.byteLength(data)
+      },
+      timeout: 500
+    });
+    request.on("error", () => {});
+    request.on("timeout", () => request.destroy());
+    request.end(data);
+  } catch (error) {
+    // Observer delivery must not affect victim behavior.
   }
 }
 
