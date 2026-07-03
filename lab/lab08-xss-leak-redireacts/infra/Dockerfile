@@ -1,7 +1,5 @@
-FROM node:22-bookworm
+FROM nginx:1.27-alpine
 
-WORKDIR /app
-COPY server.js ./server.js
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 
-EXPOSE 8080
-CMD ["node", "server.js"]
+EXPOSE 8080 5008 5108 5208 5308 5408 5508

@@ -4,10 +4,29 @@ const { randomUUID } = require("crypto");
 const PORT = Number(process.env.PORT || 3000);
 const OBSERVER_URL = process.env.OBSERVER_URL || "";
 const STATES = new Set(["guest", "user", "admin"]);
+const ACCOUNTS = new Map([
+  ["maya", { password: "maya123", role: "guest" }],
+  ["alex", { password: "alex123", role: "user" }],
+  ["sam", { password: "sam123", role: "admin" }]
+]);
+const LOCAL_TARGETS = {
+  guest: "http://127.0.0.1:5208",
+  user: "http://127.0.0.1:5308",
+  admin: "http://127.0.0.1:5408",
+  landing: "http://127.0.0.1:5508"
+};
+const SECURITY_HEADERS = {
+  "Cache-Control": "no-store",
+  "Referrer-Policy": "no-referrer",
+  "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+  "Cross-Origin-Opener-Policy": "same-origin",
+  "X-Content-Type-Options": "nosniff"
+};
 const state = {
   current: "guest",
   mode: process.env.LAB_MODE || "insecure",
-  events: []
+  events: [],
+  sessions: new Map()
 };
 
 function escapeHtml(value) {
@@ -21,9 +40,8 @@ function escapeHtml(value) {
 
 function sendHtml(res, status, body) {
   res.writeHead(status, {
+    ...SECURITY_HEADERS,
     "Content-Type": "text/html; charset=utf-8",
-    "Cache-Control": "no-store",
-    "X-Content-Type-Options": "nosniff"
   });
   res.end(body);
 }
@@ -31,11 +49,58 @@ function sendHtml(res, status, body) {
 function sendJson(res, status, body) {
   const data = JSON.stringify(body, null, 2);
   res.writeHead(status, {
+    ...SECURITY_HEADERS,
     "Content-Type": "application/json; charset=utf-8",
-    "Cache-Control": "no-store",
-    "X-Content-Type-Options": "nosniff"
   });
   res.end(data);
+}
+
+function showDebugUi() {
+  return ["1", "true", "yes"].includes(String(process.env.SHOW_DEBUG_UI || "").toLowerCase());
+}
+
+function parseCookies(header) {
+  const cookies = new Map();
+  for (const part of String(header || "").split(";")) {
+    const index = part.indexOf("=");
+    if (index === -1) continue;
+    const name = part.slice(0, index).trim();
+    const value = part.slice(index + 1).trim();
+    if (name) cookies.set(name, decodeURIComponent(value));
+  }
+  return cookies;
+}
+
+function sessionCookie(token) {
+  return `lab08_session=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax`;
+}
+
+function expiredSessionCookie() {
+  return "lab08_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0";
+}
+
+function createSession(role, username = "debug") {
+  const token = randomUUID();
+  state.sessions.set(token, {
+    role,
+    username,
+    createdAt: new Date().toISOString()
+  });
+  return token;
+}
+
+function getSession(req) {
+  const cookies = parseCookies(req.headers.cookie);
+  const token = cookies.get("lab08_session");
+  if (!token) return null;
+  const session = state.sessions.get(token);
+  if (!session || !STATES.has(session.role)) return null;
+  return { token, ...session };
+}
+
+function roleFromRequest(req) {
+  const session = getSession(req);
+  return session ? session.role : state.current;
 }
 
 function readBody(req) {
@@ -60,7 +125,90 @@ function targetFor(mode, victimState) {
   return `${victimState}.lab08.test`;
 }
 
-function renderHome() {
+function localTargetKey(mode, victimState) {
+  if (mode === "control" || mode === "secure") {
+    return "landing";
+  }
+  return victimState;
+}
+
+function isLocalhostVictimRequest(req) {
+  const host = String(req.headers.host || "").toLowerCase();
+  return host === "127.0.0.1:5008" || host === "localhost:5008";
+}
+
+function targetLocationForRequest(req, mode, victimState, requestId) {
+  if (isLocalhostVictimRequest(req)) {
+    const key = localTargetKey(mode, victimState);
+    return {
+      location: `${LOCAL_TARGETS[key]}/landing?rid=${encodeURIComponent(requestId)}`,
+      targetHostname: new URL(LOCAL_TARGETS[key]).hostname,
+      targetOrigin: LOCAL_TARGETS[key]
+    };
+  }
+  const targetHostname = targetFor(mode, victimState);
+  const targetOrigin = `http://${targetHostname}:8080`;
+  return {
+    location: `${targetOrigin}/landing?rid=${encodeURIComponent(requestId)}`,
+    targetHostname,
+    targetOrigin
+  };
+}
+
+function roleFor(victimState) {
+  return {
+    guest: "Read-only training area",
+    user: "Authenticated user training area",
+    admin: "Administrative training area"
+  }[victimState] || "Unknown training area";
+}
+
+function renderLogin(error = "") {
+  const errorBlock = error ? `<p class="error">${escapeHtml(error)}</p>` : "";
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Lab08 Login</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 760px; margin: 32px auto; line-height: 1.5; }
+      code { background: #f4f4f4; padding: 2px 4px; border-radius: 4px; }
+      .panel { border: 1px solid #ddd; border-radius: 6px; padding: 16px; margin: 16px 0; }
+      .error { color: #9b1c1c; font-weight: 600; }
+      button, input { font: inherit; padding: 8px 10px; }
+      label { display: block; margin: 10px 0; }
+      input { width: min(320px, 100%); box-sizing: border-box; display: block; }
+    </style>
+  </head>
+  <body>
+    <h1>Lab08 Victim Login</h1>
+    <div class="panel">
+      ${errorBlock}
+      <form method="post" action="/login" autocomplete="on">
+        <label>
+          Username
+          <input name="username" autocomplete="username" required>
+        </label>
+        <label>
+          Password
+          <input name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <button type="submit">Log in</button>
+      </form>
+    </div>
+    <div class="panel">
+      <p>Training accounts:</p>
+      <ul>
+        <li><code>maya</code> / <code>maya123</code></li>
+        <li><code>alex</code> / <code>alex123</code></li>
+        <li><code>sam</code> / <code>sam123</code></li>
+      </ul>
+    </div>
+  </body>
+</html>`;
+}
+
+function renderDebugSetup() {
   const target = targetFor(state.mode, state.current);
   const options = ["guest", "user", "admin"].map((name) => {
     const checked = state.current === name ? " checked" : "";
@@ -70,7 +218,7 @@ function renderHome() {
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <title>Lab08 CP1 Redirect Topology Setup</title>
+    <title>Lab08 Debug Setup</title>
     <style>
       body { font-family: system-ui, sans-serif; max-width: 860px; margin: 32px auto; line-height: 1.5; }
       code, pre { background: #f4f4f4; padding: 2px 4px; border-radius: 4px; }
@@ -80,7 +228,7 @@ function renderHome() {
     </style>
   </head>
   <body>
-    <h1>Lab08 CP1 Redirect Topology Setup</h1>
+    <h1>Lab08 Debug Setup</h1>
     <div class="panel">
       <p><strong>Current state:</strong> <code>${escapeHtml(state.current)}</code></p>
       <p><strong>Current mode:</strong> <code>${escapeHtml(state.mode)}</code></p>
@@ -98,8 +246,12 @@ function renderHome() {
       </form>
     </div>
     <div class="panel">
-      <a class="button" href="/redirect">Trigger /redirect</a>
+      <a class="button" href="/">Open victim entrypoint</a>
       <p>For CP1 verification, inspect the <code>Location</code> response header and compare it with <code>/debug/events</code> or observer ground truth after the experiment.</p>
+    </div>
+    <div class="panel">
+      <a class="button" href="/role-area">Open role area after landing</a>
+      <p>In secure mode, role-specific behavior belongs after the common landing redirect, not in the redirect target hostname.</p>
     </div>
     <div class="panel">
       <a href="/debug/events">View victim debug events</a>
@@ -123,6 +275,13 @@ function record(event) {
     state.events.shift();
   }
   sendObserverEvent(entry);
+}
+
+function redirectHeaders(extra = {}) {
+  return {
+    ...SECURITY_HEADERS,
+    ...extra
+  };
 }
 
 function sendObserverEvent(event) {
@@ -153,7 +312,97 @@ async function handle(req, res) {
   const url = new URL(req.url, "http://victim.lab08.test");
 
   if (req.method === "GET" && url.pathname === "/") {
-    sendHtml(res, 200, renderHome());
+    const session = getSession(req);
+    if (!session) {
+      res.writeHead(302, {
+        ...redirectHeaders(),
+        Location: "/login"
+      });
+      res.end();
+      return;
+    }
+    const requestId = url.searchParams.get("rid") || randomUUID();
+    const redirectTarget = targetLocationForRequest(req, state.mode, session.role, requestId);
+    record({
+      type: "redirect",
+      requestId,
+      victimState: session.role,
+      mode: state.mode,
+      redirectSource: "victim.lab08.test",
+      redirectTarget: redirectTarget.location,
+      targetHostname: redirectTarget.targetHostname,
+      targetOrigin: redirectTarget.targetOrigin,
+      entrypoint: "/",
+      secFetchSite: req.headers["sec-fetch-site"] || null,
+      secFetchMode: req.headers["sec-fetch-mode"] || null,
+      secFetchDest: req.headers["sec-fetch-dest"] || null
+    });
+    res.writeHead(302, {
+      ...redirectHeaders(),
+      Location: redirectTarget.location,
+    });
+    res.end();
+    return;
+  }
+
+  if (req.method === "GET" && url.pathname === "/login") {
+    sendHtml(res, 200, renderLogin());
+    return;
+  }
+
+  if (req.method === "POST" && url.pathname === "/login") {
+    const body = await readBody(req);
+    const params = new URLSearchParams(body);
+    const username = String(params.get("username") || "").trim();
+    const password = String(params.get("password") || "");
+    const account = ACCOUNTS.get(username);
+    if (!account || account.password !== password) {
+      sendHtml(res, 401, renderLogin("Invalid username or password."));
+      return;
+    }
+    const token = createSession(account.role, username);
+    state.current = account.role;
+    record({
+      type: "login",
+      username,
+      role: account.role,
+      mode: state.mode
+    });
+    res.writeHead(302, {
+      ...redirectHeaders(),
+      Location: "/",
+      "Set-Cookie": sessionCookie(token)
+    });
+    res.end();
+    return;
+  }
+
+  if (req.method === "POST" && url.pathname === "/logout") {
+    const session = getSession(req);
+    if (session) {
+      state.sessions.delete(session.token);
+      record({
+        type: "logout",
+        username: session.username,
+        role: session.role,
+        mode: state.mode
+      });
+    }
+    res.writeHead(302, {
+      ...redirectHeaders(),
+      Location: "/login",
+      "Set-Cookie": expiredSessionCookie()
+    });
+    res.end();
+    return;
+  }
+
+  if (req.method === "GET" && url.pathname === "/debug/setup") {
+    if (!showDebugUi()) {
+      sendJson(res, 404, { ok: false, error: "not found" });
+      return;
+    }
+    sendHtml(res, 200, renderDebugSetup());
     return;
   }
 
@@ -182,6 +431,7 @@ async function handle(req, res) {
     }
     state.current = nextState;
     state.mode = nextMode;
+    const token = createSession(nextState, "debug");
     record({
       type: "state-set",
       state: state.current,
@@ -189,27 +439,33 @@ async function handle(req, res) {
     });
     if (params.get("returnTo")) {
       res.writeHead(303, {
+        ...redirectHeaders(),
         Location: params.get("returnTo") || "/",
-        "Cache-Control": "no-store",
-        "X-Content-Type-Options": "nosniff"
+        "Set-Cookie": sessionCookie(token)
       });
       res.end();
       return;
     }
-    sendJson(res, 200, { ok: true, state: state.current, mode: state.mode });
+    const data = JSON.stringify({ ok: true, state: state.current, mode: state.mode }, null, 2);
+    res.writeHead(200, {
+      ...SECURITY_HEADERS,
+      "Content-Type": "application/json; charset=utf-8",
+      "Set-Cookie": sessionCookie(token)
+    });
+    res.end(data);
     return;
   }
 
   if (req.method === "POST" && url.pathname === "/debug/reset") {
     state.events = [];
+    state.sessions.clear();
     if (req.headers["content-type"] && req.headers["content-type"].includes("application/x-www-form-urlencoded")) {
       const body = await readBody(req);
       const params = new URLSearchParams(body);
       if (params.get("returnTo")) {
         res.writeHead(303, {
+          ...redirectHeaders(),
           Location: params.get("returnTo") || "/",
-          "Cache-Control": "no-store",
-          "X-Content-Type-Options": "nosniff"
         });
         res.end();
         return;
@@ -224,28 +480,20 @@ async function handle(req, res) {
     return;
   }
 
-  if (req.method === "GET" && url.pathname === "/redirect") {
-    const requestId = url.searchParams.get("rid") || randomUUID();
-    const redirectTarget = targetFor(state.mode, state.current);
-    const location = `http://${redirectTarget}:8080/landing?rid=${encodeURIComponent(requestId)}`;
-    record({
-      type: "redirect",
-      requestId,
-      victimState: state.current,
-      mode: state.mode,
-      redirectSource: "victim.lab08.test",
-      redirectTarget: location,
-      targetHostname: redirectTarget,
-      secFetchSite: req.headers["sec-fetch-site"] || null,
-      secFetchMode: req.headers["sec-fetch-mode"] || null,
-      secFetchDest: req.headers["sec-fetch-dest"] || null
-    });
-    res.writeHead(302, {
-      Location: location,
-      "Cache-Control": "no-store",
-      "X-Content-Type-Options": "nosniff"
-    });
-    res.end();
+  if (req.method === "GET" && url.pathname === "/role-area") {
+    const role = roleFromRequest(req);
+    sendHtml(res, 200, `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Lab08 Role Area</title>
+  </head>
+  <body>
+    <h1>Lab08 Role Area</h1>
+    <p><strong>Training area:</strong> ${escapeHtml(roleFor(role))}</p>
+    <p>This page is reached after the common landing step; it does not choose a redirect target.</p>
+  </body>
+</html>`);
     return;
   }
 
@@ -269,5 +517,6 @@ if (require.main === module) {
 module.exports = {
   createServer,
   handle,
-  targetFor
+  targetFor,
+  targetLocationForRequest
 };

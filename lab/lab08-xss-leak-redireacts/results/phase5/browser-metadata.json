@@ -1,0 +1,16 @@
+{
+  "runId": "f166c09f-8ce7-407c-b708-7fbb0a38b8ef",
+  "timestamp": "2026-07-03T05:53:34.730Z",
+  "sampleCount": 3,
+  "headless": true,
+  "headed": false,
+  "attackerOrigin": "http://attacker.lab08.test:8080",
+  "victimOrigin": "http://victim.lab08.test:8080",
+  "browserName": "chromium",
+  "browserVersion": "149.0.7827.55",
+  "playwrightVersion": "1.61.0",
+  "platform": "linux",
+  "release": "7.0.12-arch1-1",
+  "arch": "x64",
+  "containerImage": "mcr.microsoft.com/playwright:v1.61.0-noble"
+}

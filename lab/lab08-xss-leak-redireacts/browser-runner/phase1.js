@@ -61,10 +61,12 @@ async function waitForService(url, attempts = 60) {
   throw new Error(`service did not become ready: ${url}`);
 }
 
-async function setVictimState(state, mode) {
-  const response = await request("POST", `${VICTIM_ORIGIN}/session/state`, { state, mode });
-  if (response.status !== 200) {
-    throw new Error(`failed to set state ${state}/${mode}: ${response.body}`);
+async function prepareVictimSession(context, state, mode) {
+  const response = await context.request.post(`${VICTIM_ORIGIN}/session/state`, {
+    form: { state, mode }
+  });
+  if (response.status() !== 200) {
+    throw new Error(`failed to set state ${state}/${mode}: ${await response.text()}`);
   }
 }
 
@@ -145,15 +147,15 @@ async function main() {
 
   for (const mode of MODES) {
     for (const state of STATES) {
-      await setVictimState(state, mode);
       for (let sample = 0; sample < SAMPLE_COUNT; sample += 1) {
         const ridBase = `${mode}-${state}-${sample}-${Date.now()}`;
         for (const allow of CSP_ALLOW) {
           const context = await browser.newContext();
+          await prepareVictimSession(context, state, mode);
           const page = await context.newPage();
           const pageUrl = `${ATTACKER_ORIGIN}/probe-csp.html?allow=${allow}`;
           await page.goto(pageUrl, { waitUntil: "domcontentloaded" });
-          const victimUrl = `${VICTIM_ORIGIN}/redirect?rid=${encodeURIComponent(`${ridBase}-csp-${allow}`)}`;
+          const victimUrl = `${VICTIM_ORIGIN}/?rid=${encodeURIComponent(`${ridBase}-csp-${allow}`)}`;
           const signal = await page.evaluate((url) => window.runCspProbe(url), victimUrl);
           attackerRows.push({
             mode,
@@ -162,18 +164,19 @@ async function main() {
             allow,
             surface: signal.surface,
             attackerPage: pageUrl,
-            victimEndpoint: "/redirect",
+            victimEndpoint: "/",
             signal
           });
           await context.close();
         }
 
         const context = await browser.newContext();
+        await prepareVictimSession(context, state, mode);
         const page = await context.newPage();
         await page.goto(`${ATTACKER_ORIGIN}/probe.html`, { waitUntil: "domcontentloaded" });
         const resourceSignal = await page.evaluate(
           (url) => window.runResourceProbe(url),
-          `${VICTIM_ORIGIN}/redirect?rid=${encodeURIComponent(`${ridBase}-resource`)}`
+          `${VICTIM_ORIGIN}/?rid=${encodeURIComponent(`${ridBase}-resource`)}`
         );
         attackerRows.push({
           mode,
@@ -181,13 +184,13 @@ async function main() {
           sample,
           surface: resourceSignal.surface,
           attackerPage: `${ATTACKER_ORIGIN}/probe.html`,
-          victimEndpoint: "/redirect",
+          victimEndpoint: "/",
           signal: resourceSignal
         });
 
         const popupSignal = await page.evaluate(
           (url) => window.runPopupProbe(url),
-          `${VICTIM_ORIGIN}/redirect?rid=${encodeURIComponent(`${ridBase}-popup`)}`
+          `${VICTIM_ORIGIN}/?rid=${encodeURIComponent(`${ridBase}-popup`)}`
         );
         attackerRows.push({
           mode,
@@ -195,7 +198,7 @@ async function main() {
           sample,
           surface: popupSignal.surface,
           attackerPage: `${ATTACKER_ORIGIN}/probe.html`,
-          victimEndpoint: "/redirect",
+          victimEndpoint: "/",
           signal: popupSignal
         });
         await context.close();
@@ -204,7 +207,7 @@ async function main() {
           mode,
           state,
           sample,
-          note: "Playwright was used only to execute page JavaScript and is not an inference source."
+          note: "The harness prepared the victim session in the same browser context before opening attacker origin; Playwright network data was not used for inference."
         });
       }
     }
