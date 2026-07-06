@@ -13,7 +13,13 @@ const LOCAL_TARGETS = {
   admin: "http://127.0.0.1:5408",
   landing: "http://127.0.0.1:5508"
 };
-const TARGET_KEYS = Object.keys(TARGETS);
+const PROBES = [
+  { probeId: "probe-a", allow: "guest" },
+  { probeId: "probe-b", allow: "user" },
+  { probeId: "probe-c", allow: "admin" },
+  { probeId: "probe-d", allow: "landing" }
+];
+const PROBE_BY_ID = new Map(PROBES.map((probe) => [probe.probeId, probe]));
 
 function html(body, extraHeaders = {}) {
   return {
@@ -142,36 +148,8 @@ function probeScript() {
   `;
 }
 
-function summarizeCp2Rows(rows) {
-  const scores = Object.fromEntries(TARGET_KEYS.map((key) => [key, 0]));
-  const raw = Array.isArray(rows) ? rows : [];
-  for (const row of raw) {
-    if (!TARGET_KEYS.includes(row.allow)) continue;
-    const signal = row.signal || {};
-    const violations = Array.isArray(signal.violations) ? signal.violations : [];
-    if (violations.length === 0) {
-      scores[row.allow] += 1;
-    }
-  }
-  const ranked = Object.entries(scores).sort((a, b) => b[1] - a[1]);
-  const winner = ranked[0] || ["unknown", 0];
-  const runnerUp = ranked[1] || ["unknown", 0];
-  const totalRounds = raw.filter((row) => row.allow === "guest").length || 0;
-  const confident = winner[1] > 0 && winner[1] > runnerUp[1];
-  return {
-    inferredTarget: confident ? winner[0] : "unknown",
-    confidence: totalRounds > 0 ? winner[1] / totalRounds : 0,
-    noise: totalRounds > 0 ? Math.max(0, totalRounds - winner[1]) / totalRounds : 1,
-    scores,
-    samples: totalRounds,
-    rows: raw.length
-  };
-}
-
 function cp2Page() {
-  const targetsJson = JSON.stringify(TARGET_KEYS);
-  const localTargetsJson = JSON.stringify(LOCAL_TARGETS);
-  const internalTargetsJson = JSON.stringify(TARGETS);
+  const probesJson = JSON.stringify(PROBES.map((probe) => ({ probeId: probe.probeId })));
   return html(`<!doctype html>
     <html>
       <head>
@@ -193,65 +171,50 @@ function cp2Page() {
         <div class="panel">
           <label for="samples">Samples</label>
           <input id="samples" type="number" min="1" max="50" value="10">
-          <button id="run" type="button">Run attacker experiment</button>
-          <p class="muted">Sign in on the victim site first. This attacker page only probes the victim entrypoint with browser credentials and observes browser-exposed signals.</p>
+          <button id="run" type="button">Run raw measurement</button>
+          <button id="copy-json" type="button">Copy raw JSON</button>
+          <button id="download-json" type="button">Download raw JSON</button>
+          <p class="muted">Sign in on the victim site first. This attacker page only probes the victim entrypoint with browser credentials and records browser-exposed signals. It does not infer the answer or filter rows.</p>
         </div>
         <div class="panel">
-          <h2>Attacker-observed result</h2>
-          <p><strong>Inferred target:</strong> <code id="inferred">not run</code></p>
-          <p><strong>Confidence:</strong> <code id="confidence">0</code></p>
-          <p><strong>Noise:</strong> <code id="noise">0</code></p>
-          <pre id="scores">{}</pre>
-        </div>
-        <div class="panel">
-          <h2>Raw attacker-observed signals</h2>
+          <h2>Raw Observations Only</h2>
           <table>
             <thead>
-              <tr><th>Sample</th><th>Policy allows</th><th>Fetch</th><th>Violations</th><th>Blocked URI</th></tr>
+              <tr>
+                <th>Sample</th>
+                <th>Probe ID</th>
+                <th>CSP event</th>
+                <th>Fetch</th>
+                <th>Elapsed ms</th>
+                <th>Blocked URI count</th>
+                <th>Blocked URI</th>
+                <th>Raw note</th>
+              </tr>
             </thead>
             <tbody id="rows"></tbody>
           </table>
+          <pre id="raw-json">[]</pre>
         </div>
         <div class="panel">
           <h2>Validation / not attacker-visible</h2>
           <p>Ground truth must be checked separately after the experiment. This page does not read observer logs, server logs, debug events, HAR, proxy logs, or Playwright network data.</p>
         </div>
         <script>
-          const TARGETS = ${targetsJson};
-          const LOCAL_TARGET_URLS = ${localTargetsJson};
-          const INTERNAL_TARGET_URLS = ${internalTargetsJson};
-          const targetUrls = location.hostname === "127.0.0.1" || location.hostname === "localhost"
-            ? LOCAL_TARGET_URLS
-            : INTERNAL_TARGET_URLS;
+          const PROBES = ${probesJson};
           const victimUrl = location.hostname === "127.0.0.1" || location.hostname === "localhost"
             ? "http://127.0.0.1:5008/"
             : "http://victim.lab08.test:8080/";
+          let latestRows = [];
 
-          function summarize(rows) {
-            const scores = Object.fromEntries(TARGETS.map((key) => [key, 0]));
-            for (const row of rows) {
-              const violations = Array.isArray(row.signal.violations) ? row.signal.violations : [];
-              if (violations.length === 0) {
-                scores[row.allow] += 1;
-              }
-            }
-            const ranked = Object.entries(scores).sort((a, b) => b[1] - a[1]);
-            const winner = ranked[0] || ["unknown", 0];
-            const runnerUp = ranked[1] || ["unknown", 0];
-            const sampleCount = rows.filter((row) => row.allow === "guest").length;
-            const confident = winner[1] > 0 && winner[1] > runnerUp[1];
-            return {
-              inferredTarget: confident ? winner[0] : "unknown",
-              confidence: sampleCount > 0 ? winner[1] / sampleCount : 0,
-              noise: sampleCount > 0 ? Math.max(0, sampleCount - winner[1]) / sampleCount : 1,
-              scores
-            };
+          function cspEventStatus(signal) {
+            const violations = Array.isArray(signal.violations) ? signal.violations : [];
+            return violations.length > 0 ? "present" : "missing";
           }
 
-          async function runSingleProbe(allow, rid) {
+          async function runSingleProbe(probeId, rid) {
             const frame = document.createElement("iframe");
             frame.hidden = true;
-            frame.src = "/probe-csp.html?allow=" + encodeURIComponent(allow);
+            frame.src = "/probe-csp.html?probe=" + encodeURIComponent(probeId);
             document.body.appendChild(frame);
             await new Promise((resolve, reject) => {
               frame.onload = resolve;
@@ -263,24 +226,31 @@ function cp2Page() {
             return signal;
           }
 
-          function render(rows, summary) {
-            document.getElementById("inferred").textContent = summary.inferredTarget;
-            document.getElementById("confidence").textContent = summary.confidence.toFixed(2);
-            document.getElementById("noise").textContent = summary.noise.toFixed(2);
-            document.getElementById("scores").textContent = JSON.stringify(summary.scores, null, 2);
+          function render(rows) {
+            latestRows = rows;
             const tbody = document.getElementById("rows");
             tbody.textContent = "";
             for (const row of rows) {
               const tr = document.createElement("tr");
               const violations = Array.isArray(row.signal.violations) ? row.signal.violations : [];
               const blocked = violations.map((violation) => violation.blockedURI || "").join(", ");
-              for (const value of [row.sample, row.allow, row.signal.fetchOutcome, violations.length, blocked]) {
+              for (const value of [
+                row.sampleId,
+                row.probeId,
+                row.cspEventStatus,
+                row.signal.fetchOutcome,
+                Math.round(Number(row.signal.elapsedMs || 0)),
+                violations.length,
+                blocked,
+                row.rawNote
+              ]) {
                 const td = document.createElement("td");
                 td.textContent = String(value);
                 tr.appendChild(td);
               }
               tbody.appendChild(tr);
             }
+            document.getElementById("raw-json").textContent = JSON.stringify(rows, null, 2);
           }
 
           document.getElementById("run").addEventListener("click", async () => {
@@ -289,16 +259,37 @@ function cp2Page() {
             document.getElementById("run").disabled = true;
             try {
               for (let sample = 0; sample < count; sample += 1) {
-                for (const allow of TARGETS) {
-                  const rid = "cp2-" + sample + "-" + allow + "-" + Date.now();
-                  const signal = await runSingleProbe(allow, rid);
-                  rows.push({ sample, allow, signal });
-                  render(rows, summarize(rows));
+                for (const probe of PROBES) {
+                  const sampleId = "sample-" + String(sample + 1).padStart(3, "0");
+                  const rid = "cp2-" + sampleId + "-" + probe.probeId + "-" + Date.now();
+                  const signal = await runSingleProbe(probe.probeId, rid);
+                  rows.push({
+                    sampleId,
+                    probeId: probe.probeId,
+                    requestId: rid,
+                    cspEventStatus: cspEventStatus(signal),
+                    rawNote: "raw browser-observed row; no inference or filtering applied",
+                    signal
+                  });
+                  render(rows);
                 }
               }
             } finally {
               document.getElementById("run").disabled = false;
             }
+          });
+
+          document.getElementById("copy-json").addEventListener("click", async () => {
+            await navigator.clipboard.writeText(JSON.stringify(latestRows, null, 2));
+          });
+
+          document.getElementById("download-json").addEventListener("click", () => {
+            const blob = new Blob([JSON.stringify(latestRows, null, 2) + "\\n"], { type: "application/json" });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = "lab08-cp2-raw-observations.json";
+            link.click();
+            URL.revokeObjectURL(link.href);
           });
         </script>
       </body>
@@ -325,7 +316,12 @@ function handle(req, res) {
   }
 
   if (url.pathname === "/probe-csp.html") {
-    const allow = url.searchParams.get("allow") || "landing";
+    const allowParam = url.searchParams.get("allow");
+    const requestedProbeId = url.searchParams.get("probe")
+      || (allowParam ? (PROBES.find((candidate) => candidate.allow === allowParam) || {}).probeId : null)
+      || "probe-d";
+    const probe = PROBE_BY_ID.get(requestedProbeId) || PROBE_BY_ID.get("probe-d");
+    const allow = probe.allow;
     const allowedTargets = [
       TARGETS[allow] || TARGETS.landing,
       LOCAL_TARGETS[allow] || LOCAL_TARGETS.landing
@@ -391,5 +387,5 @@ if (require.main === module) {
 module.exports = {
   createServer,
   handle,
-  summarizeCp2Rows
+  PROBES
 };

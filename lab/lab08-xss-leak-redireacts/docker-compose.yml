@@ -71,6 +71,7 @@ services:
     environment:
       - ATTACKER_ORIGIN=http://attacker.lab08.test:8080
       - VICTIM_ORIGIN=http://victim.lab08.test:8080
+      - PHASE=${PHASE:-phase5}
       - SAMPLE_COUNT=${SAMPLE_COUNT:-30}
       - HEADLESS=${HEADLESS:-true}
     volumes:

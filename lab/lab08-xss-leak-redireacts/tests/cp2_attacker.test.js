@@ -50,10 +50,33 @@ test("CP2 attacker page exposes experiment controls and labeled validation secti
   assert.equal(response.status, 200);
   assert.match(response.body, /Lab08 CP2 Attacker/);
   assert.match(response.body, /Samples/);
-  assert.match(response.body, /Run attacker experiment/);
-  assert.match(response.body, /Attacker-observed result/);
-  assert.match(response.body, /Raw attacker-observed signals/);
+  assert.match(response.body, /Run raw measurement/);
+  assert.match(response.body, /Copy raw JSON/);
+  assert.match(response.body, /Download raw JSON/);
+  assert.match(response.body, /Raw Observations Only/);
   assert.match(response.body, /Validation \/ not attacker-visible/);
+});
+
+test("CP2 attacker page does not expose inference labels or target names", async () => {
+  const response = await invoke(attacker.handle, { url: "/cp2" });
+  for (const forbidden of [
+    "Inferred target",
+    "Confidence",
+    "Noise",
+    "Candidate hypotheses",
+    "Policy allows",
+    "support-case",
+    "guest",
+    "user",
+    "admin",
+    "landing"
+  ]) {
+    assert.doesNotMatch(response.body, new RegExp(forbidden, "i"));
+  }
+  assert.match(response.body, /probe-a/);
+  assert.match(response.body, /probe-b/);
+  assert.match(response.body, /probe-c/);
+  assert.match(response.body, /probe-d/);
 });
 
 test("CP2 attacker page does not set victim state or read ground truth", async () => {
@@ -74,35 +97,4 @@ test("CP2 attacker page does not set victim state or read ground truth", async (
   assert.match(response.body, /Playwright network data/);
   assert.match(response.body, /credentials/);
   assert.match(response.body, /victim entrypoint/);
-});
-
-test("CP2 inference uses attacker-observed CSP rows", () => {
-  const rows = [
-    { allow: "guest", signal: { fetchOutcome: "rejected", violations: [{ blockedURI: "http://user.lab08.test:8080" }] } },
-    { allow: "user", signal: { fetchOutcome: "rejected", violations: [] } },
-    { allow: "admin", signal: { fetchOutcome: "rejected", violations: [{ blockedURI: "http://user.lab08.test:8080" }] } },
-    { allow: "landing", signal: { fetchOutcome: "rejected", violations: [{ blockedURI: "http://user.lab08.test:8080" }] } },
-    { allow: "guest", signal: { fetchOutcome: "rejected", violations: [{ blockedURI: "http://user.lab08.test:8080" }] } },
-    { allow: "user", signal: { fetchOutcome: "resolved", violations: [] } },
-    { allow: "admin", signal: { fetchOutcome: "rejected", violations: [{ blockedURI: "http://user.lab08.test:8080" }] } },
-    { allow: "landing", signal: { fetchOutcome: "rejected", violations: [{ blockedURI: "http://user.lab08.test:8080" }] } }
-  ];
-  const summary = attacker.summarizeCp2Rows(rows);
-  assert.equal(summary.inferredTarget, "user");
-  assert.equal(summary.confidence, 1);
-  assert.equal(summary.noise, 0);
-  assert.deepEqual(summary.scores, {
-    guest: 0,
-    user: 2,
-    admin: 0,
-    landing: 0
-  });
-});
-
-test("CP2 inference returns unknown for ties or no clean winner", () => {
-  const summary = attacker.summarizeCp2Rows([
-    { allow: "guest", signal: { fetchOutcome: "resolved", violations: [] } },
-    { allow: "user", signal: { fetchOutcome: "resolved", violations: [] } }
-  ]);
-  assert.equal(summary.inferredTarget, "unknown");
 });

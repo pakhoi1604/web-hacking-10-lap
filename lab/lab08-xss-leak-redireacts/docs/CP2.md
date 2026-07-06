@@ -1,12 +1,20 @@
-# CP2 - Attacker-Observed CSP Baseline
+# CP2 - Raw Measurement And Noise Audit
 
-CP2 measures whether an attacker-origin page can infer the redirect target using
-only browser-exposed side effects.
+CP2 measures whether an attacker-origin page can collect browser-exposed
+side-channel rows from the victim entrypoint `/`. The runtime page is a
+measurement tool only. It does not infer the answer, rank candidates, calculate
+confidence, or filter rows.
+
+No synthetic noise is added before measurement. This checkpoint records natural
+browser/runtime variance first; filtering rules are deferred until after the raw
+data has been inspected.
 
 ## Predict
 
 Before you run the attacker page, classify which evidence should be allowed and
-which evidence should be forbidden.
+which evidence should be forbidden. Also predict what a stable raw distribution
+would look like if one opaque probe corresponds to the victim's first redirect
+target.
 
 ## Run
 
@@ -16,11 +24,6 @@ Start the insecure services:
 cd /home/khoipham/Projects/web-hacking-10-lap/lab/lab08-xss-leak-redireacts
 docker compose up --build victim redirect-targets attacker observer proxy
 ```
-
-The lab uses different localhost ports to create different origins while
-keeping cookie behavior simple for the logged-in victim model.
-In this local setup the browser traffic is same-site but cross-origin by port.
-That keeps cookie behavior easy to observe without changing the XS-Leak lesson.
 
 Open the victim UI first and log in with one training account:
 
@@ -36,24 +39,37 @@ alex / alex123
 sam  / sam123
 ```
 
-Then open the attacker UI and run the experiment:
+Then open the attacker UI and run repeated raw measurements:
 
 ```text
 http://127.0.0.1:5108/
 ```
 
+The attacker page shows `Raw Observations Only`. It uses opaque probe IDs such
+as `probe-a`, `probe-b`, `probe-c`, and `probe-d`; those IDs are not semantic
+labels.
+
+For a larger noise audit, use the harness:
+
+```bash
+PHASE=phase8 SAMPLE_COUNT=100 docker compose --profile runner run --rm browser-runner
+```
+
+Phase 8 writes raw attacker rows under `results/phase8/raw/attacker-observed/`
+and validation-only diagnostics under `results/phase8/validation/`.
+
 ## Attacker-Visible Signals
 
 The attacker page uses a CSP `connect-src` browser policy side-effect baseline.
-For each candidate redirect target, it probes the victim app entrypoint `/`
-with a normal attacker-origin fetch and listens for `securitypolicyviolation`
-events.
+For each opaque probe policy, it probes the victim app entrypoint `/` with a
+normal attacker-origin fetch and listens for `securitypolicyviolation` events.
 
 The attacker may use:
 
-- CSP violation event data exposed to attacker-origin JavaScript.
+- CSP event status exposed to attacker-origin JavaScript: present or missing.
 - Fetch resolution or rejection exposed to attacker-origin JavaScript.
-- Repeated sample rows and local scoring.
+- Elapsed time reported by attacker-origin JavaScript.
+- Repeated raw rows grouped by sample ID and probe ID.
 
 The attacker must not use:
 
@@ -67,19 +83,12 @@ The attacker must not use:
 - `response.url()` or `request.redirectedFrom()`
 - cross-origin body, header, DOM, cookie, or CORS-protected data
 
-## Expected Result
-
-In insecure mode, repeated samples should infer the redirect target associated
-with the logged-in browser session. Validation data may be checked separately,
-but it must remain labeled as not attacker-visible.
+Ground truth may be checked after the experiment in a section labeled
+`Validation / not attacker-visible`. It must not be used as the CP2 oracle.
 
 Harness setup may create a compatible victim session before opening attacker
 origin in the same Playwright browser context. That setup is not an attacker
 capability and is not part of the CP2 oracle.
-
-In this local setup the browser can include the victim session cookie on the
-cross-origin request because the request is same-site but cross-origin by port.
-The attacker still cannot read the cross-origin response.
 
 This checkpoint is a CSP browser policy side-effect baseline. It is not a claim
 that Chrome connection-pool prioritization was reproduced.
@@ -88,11 +97,16 @@ that Chrome connection-pool prioritization was reproduced.
 
 Capture:
 
-- the raw attacker-observed rows,
-- the inferred target,
-- confidence and noise,
-- a one-sentence limitation note saying this is a CSP baseline, not a browser
-  connection-pool claim.
+- raw rows exported from `Raw Observations Only`,
+- sample ID and probe ID for each row,
+- CSP event status,
+- fetch outcome,
+- elapsed time,
+- blocked URI count/value,
+- raw notes,
+- a written grouping of rows by probe ID,
+- observed noise or variance, without dropping rows,
+- a note that filtering rules are deferred.
 
 ## Explain
 
@@ -100,4 +114,7 @@ Write a short note answering:
 
 - What attacker JavaScript can observe.
 - What it cannot observe.
+- Which probe IDs form stable raw distributions.
+- Which rows look inconsistent or runtime-dependent.
 - Why ground truth is not allowed in CP2 inference.
+- Why no filtering rule should be chosen until natural noise has been observed.

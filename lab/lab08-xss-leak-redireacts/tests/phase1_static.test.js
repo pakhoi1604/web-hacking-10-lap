@@ -17,7 +17,9 @@ test("phase7 student documentation set exists", () => {
     "docs/CP1.md",
     "docs/CP2.md",
     "docs/CP3.md",
-    "docs/defense.md"
+    "docs/defense.md",
+    "cp/cp2_guide.md",
+    "report.md"
   ]) {
     assert.ok(fs.existsSync(path.join(root, relativePath)), `${relativePath} should exist`);
     assert.ok(read(relativePath).trim().length > 0, `${relativePath} should not be empty`);
@@ -119,7 +121,7 @@ test("attacker probe code does not use known forbidden inference APIs", () => {
   const attacker = read("attacker/server.js");
   const probeCode = attacker.slice(
     attacker.indexOf("function probeScript"),
-    attacker.indexOf("function summarizeCp2Rows")
+    attacker.indexOf("function cp2Page")
   );
   for (const forbidden of [
     "response.url",
@@ -132,6 +134,43 @@ test("attacker probe code does not use known forbidden inference APIs", () => {
   ]) {
     assert.doesNotMatch(probeCode, new RegExp(forbidden.replaceAll(".", "\\.")));
   }
+});
+
+test("phase8 runner writes measurement-first noise audit outputs", () => {
+  const runner = read("browser-runner/phase8.js");
+  for (const expected of [
+    "results\", \"phase8",
+    "phase8-attacker-observed.json",
+    "phase8-ground-truth.json",
+    "phase8-debug-notes.json",
+    "phase8-noise-audit.json",
+    "validation",
+    "summary.md",
+    "artificialNoise: false",
+    "filteringApplied: false",
+    "MYSTERY_STATE"
+  ]) {
+    assert.match(runner, new RegExp(expected.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  }
+});
+
+test("phase8 raw rows include required measurement fields", () => {
+  const runner = read("browser-runner/phase8.js");
+  for (const required of [
+    "sampleId",
+    "probeId",
+    "requestId",
+    "cspEventStatus",
+    "fetchOutcome",
+    "elapsedMs",
+    "blockedUriCount",
+    "rawNote"
+  ]) {
+    assert.match(runner, new RegExp(required));
+  }
+  assert.match(runner, /validationOnly: true/);
+  assert.doesNotMatch(runner, /Math\.random/);
+  assert.doesNotMatch(runner, /synthetic/i);
 });
 
 test("CP2 attacker source keeps state setup and ground truth out of attacker code", () => {
@@ -151,6 +190,10 @@ test("CP2 attacker source keeps state setup and ground truth out of attacker cod
   }
   assert.match(attacker, /CSP/);
   assert.match(attacker, /Validation \/ not attacker-visible/);
+  assert.match(attacker, /Raw Observations Only/);
+  assert.doesNotMatch(attacker, /Inferred target/);
+  assert.doesNotMatch(attacker, /Confidence/);
+  assert.doesNotMatch(attacker, /Noise/);
 });
 
 test("guide documents debug endpoint boundaries", () => {
@@ -208,6 +251,23 @@ test("CP2 doc preserves attacker-visible and forbidden-source boundaries", () =>
     assert.match(cp2, new RegExp(pattern, "i"));
   }
   assert.match(cp2, /not a claim\s+that Chrome connection-pool prioritization was reproduced/i);
+  assert.match(cp2, /Raw Observations Only/);
+  assert.match(cp2, /no synthetic noise is added/i);
+  assert.match(cp2, /filtering rules are deferred/i);
+});
+
+test("CP2 guide and report require raw distribution reasoning", () => {
+  const guide = read("cp/cp2_guide.md");
+  const report = read("report.md");
+  assert.match(guide, /raw distributions/i);
+  assert.match(guide, /no synthetic noise is added/i);
+  assert.match(guide, /filtering rules are deferred/i);
+  assert.doesNotMatch(guide, /mystery.*admin/i);
+  assert.match(report, /CP2 raw signal summary/i);
+  assert.match(report, /grouped distributions/i);
+  assert.match(report, /observed noise/i);
+  assert.match(report, /Filtering decision/i);
+  assert.match(report, /CP3 secure collapse comparison/i);
 });
 
 test("CP3 and defense docs require secure redirects to landing", () => {
@@ -241,8 +301,10 @@ test("setup and helper script document local commands without auto-starting serv
     assert.match(content, /docker compose up --build victim redirect-targets attacker observer proxy/);
     assert.match(content, /docker-compose\.secure\.yml/);
     assert.match(content, /SAMPLE_COUNT=3 docker compose --profile runner run --rm browser-runner/);
+    assert.match(content, /PHASE=phase8 SAMPLE_COUNT=100 docker compose --profile runner run --rm browser-runner/);
     assert.match(content, /results\/phase5\/summary\.md/);
   }
+  assert.match(setup, /results\/phase8\/summary\.md/);
   assert.match(script, /prints commands only/i);
 });
 
@@ -259,14 +321,17 @@ test("attacker and runners use victim entrypoint for probes", () => {
   const attacker = read("attacker/server.js");
   const phase1 = read("browser-runner/phase1.js");
   const phase5 = read("browser-runner/phase5.js");
-  for (const content of [attacker, phase1, phase5]) {
+  const phase8 = read("browser-runner/phase8.js");
+  for (const content of [attacker, phase1, phase5, phase8]) {
     assert.doesNotMatch(content, /\/redirect\?rid/);
   }
   assert.match(attacker, /victimUrl[\s\S]*5008\/"/);
   assert.match(phase1, /victimEndpoint: "\/"/);
   assert.match(phase5, /victimEndpoint: "\/"/);
+  assert.match(phase8, /victimEndpoint: "\/"/);
   assert.match(phase1, /prepareVictimSession\(context/);
   assert.match(phase5, /prepareVictimSession\(context/);
+  assert.match(phase8, /prepareVictimSession\(context/);
 });
 
 test("phase2 proxy routes localhost ports without exposing observer", () => {

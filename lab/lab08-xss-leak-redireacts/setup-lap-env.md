@@ -91,6 +91,31 @@ Inspect the summary with:
 sed -n '1,220p' results/phase5/summary.md
 ```
 
+## Phase 8 Noise Audit
+
+Use Phase 8 when redesigning CP2 as a measurement-first exercise. This mode
+does not add synthetic noise and does not filter rows. It records natural
+browser/runtime variance so filtering rules can be decided later.
+
+```bash
+PHASE=phase8 SAMPLE_COUNT=100 docker compose --profile runner run --rm browser-runner
+```
+
+Expected Phase 8 outputs:
+
+- `results/phase8/raw/attacker-observed/phase8-attacker-observed.json`
+- `results/phase8/raw/ground-truth/phase8-ground-truth.json`
+- `results/phase8/raw/debug-trace/phase8-debug-notes.json`
+- `results/phase8/validation/phase8-noise-audit.json`
+- `results/phase8/browser-metadata.json`
+- `results/phase8/summary.md`
+
+Inspect the validation-only noise audit with:
+
+```bash
+sed -n '1,220p' results/phase8/summary.md
+```
+
 ## Common Path Mistakes
 
 - Running `docker compose up` from the repository root without `-f` points at

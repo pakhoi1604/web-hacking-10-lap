@@ -106,20 +106,24 @@ CP1 may use victim debug events or observer ground truth for validation after
 the redirect. Those sources prove what the server did; they are not attacker
 signals.
 
-## CP2 - Attacker-Observed CSP Baseline
+## CP2 - Raw Measurement And Noise Audit
 
 Open the attacker UI after logging in on the victim UI. The attacker page probes
 the victim entrypoint `/` with browser credentials and records only
 browser-exposed attacker-origin signals.
 
-Predict first: which evidence should be allowed for CP2, and which evidence
-should be forbidden?
+Predict first: which evidence should be allowed for CP2, which evidence should
+be forbidden, and what a stable raw distribution would look like?
 
-The implemented baseline uses CSP `connect-src` behavior. For each candidate
-target policy, the attacker page runs a normal page JavaScript fetch with
+The implemented baseline uses CSP `connect-src` behavior. For each opaque probe
+policy, the attacker page runs a normal page JavaScript fetch with
 `mode: "no-cors"` and `redirect: "follow"`, then listens for
-`securitypolicyviolation` events. A candidate with no CSP violation is treated
-as the allowed redirect target signal.
+`securitypolicyviolation` events. The UI displays `Raw Observations Only`; it
+does not compute an answer, rank probes, calculate confidence, or filter rows.
+
+No synthetic noise is added before measurement. CP2 records natural
+browser/runtime variance first, and filtering rules are deferred until the raw
+data has been inspected.
 
 The browser-runner may create a compatible victim session before opening
 attacker origin in the same Playwright browser context. That harness setup is
@@ -129,13 +133,14 @@ In this local setup the browser can include the victim session cookie on the
 cross-origin request because the request is same-site but cross-origin by port.
 The attacker still cannot read the cross-origin response.
 
-Allowed CP2 inference sources:
+Allowed CP2 evidence:
 
-- `securitypolicyviolation` event fields exposed to attacker-origin JavaScript.
+- `securitypolicyviolation` event status exposed to attacker-origin JavaScript.
 - Fetch resolution or rejection as observed by attacker-origin JavaScript.
-- Repeated samples and local scoring computed in the attacker page.
+- Elapsed time measured by attacker-origin JavaScript.
+- Repeated raw rows grouped by sample ID and opaque probe ID.
 
-Forbidden CP2 inference sources:
+Forbidden CP2 evidence:
 
 - `/debug/events`
 - `/debug/setup`
@@ -157,16 +162,13 @@ Chrome connection-pool prioritization was reproduced.
 Evidence to capture:
 
 - The raw attacker-observed rows.
-- The inferred target.
-- Confidence and noise.
-- A one-sentence limitation note saying this is a CSP baseline, not a browser
-  connection-pool claim.
+- Sample ID and opaque probe ID.
+- CSP event status, fetch outcome, elapsed time, and blocked URI count.
+- A grouped distribution table.
+- Observed noise or variance, without dropping rows.
+- A note that filtering is deferred.
 
-Explain:
-
-- What attacker JavaScript can observe.
-- What it cannot observe.
-- Why ground truth is not allowed in CP2 inference.
+Use `cp/cp2_guide.md` and `report.md` to write the reasoning after collection.
 
 ## CP3 - Defended Topology
 
