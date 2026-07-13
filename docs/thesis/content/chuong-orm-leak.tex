@@ -294,10 +294,6 @@ Chương này tập trung vào ORM Leak trên Django ORM với oracle dạng bod
 
 Khả năng phân biệt chữ hoa/chữ thường không được suy ra chỉ từ tên DBMS hoặc ``default collation''. PostgreSQL hỗ trợ \texttt{LIKE}, \texttt{ILIKE}, case-insensitive collation và nondeterministic collation. Lab sử dụng PostgreSQL image mặc định; regression test cần xác nhận trực tiếp rằng các prefix chỉ khác hoa/thường được phân loại theo đúng ground truth dự kiến.
 
-\subsection{Đạo đức và pháp lý}
-
-Mọi thí nghiệm ORM Leak được giới hạn trong Docker network cục bộ. Lab chỉ cung cấp script cố định cho endpoint, schema và dữ liệu giả lập của môi trường cục bộ; không cung cấp scanner hoặc exploit framework có khả năng nhắm vào hệ thống bên ngoài. Dữ liệu nhạy cảm (password hash, reset token) là giả lập và chỉ tồn tại trong môi trường lab.
-
 \subsection{Hướng hoàn thiện tiếp theo}
 
 \begin{enumerate}[label=\arabic*.]

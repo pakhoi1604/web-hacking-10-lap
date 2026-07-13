@@ -136,10 +136,6 @@ Biện pháp rate limiting/throttling và CAPTCHA chủ yếu làm tăng chi ph�
 
 Bài học quan trọng nhất là phải xem lỗi, timing và side effect như một phần của bề mặt tấn công, không phải là chi tiết vận hành thứ yếu. Khi thiết kế endpoint nhạy cảm, đặc biệt là login, password recovery, đăng ký, giải mã, xác minh token và mọi API trả trạng thái xác thực, nhóm phát triển phải tự hỏi: ``Một người không được phép có thể học được gì chỉ bằng cách thay đổi đầu vào và quan sát đầu ra không?'' Cách đặt câu hỏi này bám rất sát tinh thần của CWE-203, CWE-209 và OWASP. \cite{ref14}, \cite{ref15}, \cite{ref18}, \cite{ref19}, \cite{ref20}
 
-Khuyến nghị thứ hai là kiểm thử security nên đi theo cặp đối chứng chứ không chỉ fuzzing vô hướng. Nếu một endpoint có predicate an ninh nhị phân, hãy tạo các cặp đầu vào chỉ khác nhau ở predicate đó, sau đó so message, HTTP code, redirect, body length và timing. Đây là cách thực nghiệm hóa trực tiếp định nghĩa Observable Discrepancy và thường hiệu quả hơn việc chỉ chạy scanner lỗi chung.
-
-\cite{ref14}
-
 Khuyến nghị thứ hai là kiểm thử security nên đi theo cặp đối chứng chứ không chỉ fuzzing vô hướng. Nếu một endpoint có predicate an ninh nhị phân, hãy tạo các cặp đầu vào chỉ khác nhau ở predicate đó, sau đó so message, HTTP code, redirect, body length và timing. Đây là cách thực nghiệm hóa trực tiếp định nghĩa Observable Discrepancy và thường hiệu quả hơn việc chỉ chạy scanner lỗi chung. \cite{ref14}
 
 Khuyến nghị thứ ba là coi safe compare, global error handling và rate limiting là những điều kiện tối thiểu, không phải ``nâng cao''. OWASP và NIST đều xem các biện pháp này là baseline cho xác thực hiện đại. Nếu hệ thống chưa có chúng, successful-errors không còn là rủi ro lý thuyết mà là lỗi thiết kế có thể đo và tái hiện được. \cite{ref18}, \cite{ref20}, \cite{ref21}
@@ -147,10 +143,6 @@ Khuyến nghị thứ ba là coi safe compare, global error handling và rate li
 \subsection{Giới hạn của chương \cite{ref14}, \cite{ref15}, \cite{ref18}, \cite{ref19}, \cite{ref20}}
 
 Giới hạn lớn nhất của chương này là thiếu quyền truy xuất nội dung xác thực từ các tệp lab bạn đã tải lên trong phiên hiện tại. Vì vậy, các chi tiết vốn rất quan trọng cho chuẩn luận văn như sơ đồ triển khai thật, cấu hình máy chủ, bộ dữ liệu chạy thật, số đo thời gian thật, log thật, commit hash, phiên bản framework, và kết quả định lượng của riêng đề tài đều đang ở trạng thái không xác định. Chương này vì thế đóng vai trò một khung học thuật và kỹ thuật chặt chẽ, nhưng chưa thể thay thế hoàn toàn phần ``kết quả thực nghiệm của riêng đề tài'' nếu bạn không cung cấp các hiện vật gốc.
-
-\subsection{Đạo đức và pháp lý}
-
-Về đạo đức nghiên cứu, mọi thí nghiệm successful-errors nên được giới hạn trong môi trường được ủy quyền, vì bản thân hành vi gửi truy vấn lặp lại để suy diễn trạng thái nội bộ là hành vi có thể chuyển thành enumeration, flooding hoặc khai thác thực sự nếu thực hiện trên hệ sản xuất. Các nguồn kỹ thuật được dùng trong chương này không đưa ra một chuẩn pháp lý thống nhất theo từng quốc gia, vì vậy chương không đưa ra kết luận pháp lý cụ thể; điều có thể khẳng định là nghiên cứu loại này cần kiểm thử trong lab, staging hoặc hệ thống có sự cho phép rõ ràng.
 
 \subsection{Hướng hoàn thiện tiếp theo}
 

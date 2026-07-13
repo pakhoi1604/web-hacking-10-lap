@@ -260,14 +260,6 @@
   pages = {1167--1178}
 }
 
-@misc{ref40,
-  author = {Ji, Y. and Dai, T. and Zhou, Z. and Tang, Y. and He, J.},
-  title = {Artemis: Toward Accurate Detection of Server-Side Request Forgeries through LLM-Assisted Inter-Procedural Path-Sensitive Taint Analysis},
-  howpublished = {arXiv:2502.21026},
-  year = {2025},
-  url = {https://arxiv.org/abs/2502.21026}
-}
-
 @misc{ref59,
   author = {{OWASP Cheat Sheet Series}},
   title = {Server-Side Request Forgery Prevention Cheat Sheet},
@@ -281,6 +273,14 @@
   howpublished = {RFC 9110},
   year = {2022},
   url = {https://www.rfc-editor.org/rfc/rfc9110.html}
+}
+
+@misc{ref61,
+  author = {Shah, Shubham},
+  title = {Novel {SSRF} Technique Involving {HTTP} Redirect Loops},
+  howpublished = {Searchlight Cyber Research},
+  year = {2025},
+  url = {https://slcyber.io/research-center/novel-ssrf-technique-involving-http-redirect-loops/}
 }
 
 @misc{ref41,
@@ -401,4 +401,228 @@
   author = {{MITRE}},
   title = {{CWE}-202: Exposure of Sensitive Information Through Data Queries},
   howpublished = {MITRE Common Weakness Enumeration}
+}
+
+% Chapter 6 -- Unicode normalization
+@manual{lab04-manual,
+  author = {{HCMUS Web Hacking Lab Suite}},
+  title = {Lab 04 -- Unicode Normalization},
+  organization = {Local course material},
+  year = {2026},
+  note = {Available in this repository at \texttt{docs/Lab04/main.pdf}}
+}
+
+@techreport{unicode-uax15,
+  author = {{Unicode Consortium}},
+  title = {Unicode Standard Annex \#15: Unicode Normalization Forms},
+  institution = {Unicode Consortium},
+  year = {2025},
+  url = {https://www.unicode.org/reports/tr15/}
+}
+
+@techreport{unicode-uts39,
+  author = {{Unicode Consortium}},
+  title = {Unicode Technical Standard \#39: Unicode Security Mechanisms},
+  institution = {Unicode Consortium},
+  year = {2025},
+  url = {https://www.unicode.org/reports/tr39/}
+}
+
+@misc{rfc8264,
+  author = {Saint-Andre, Peter and Blanchet, Marc},
+  title = {PRECIS Framework: Preparation, Enforcement, and Comparison of Internationalized Strings in Application Protocols},
+  howpublished = {RFC 8264},
+  year = {2017},
+  url = {https://www.rfc-editor.org/rfc/rfc8264.html}
+}
+
+@misc{rfc8265,
+  author = {Saint-Andre, Peter and Melnikov, Alexey},
+  title = {Preparation, Enforcement, and Comparison of Internationalized Strings Representing Usernames and Passwords},
+  howpublished = {RFC 8265},
+  year = {2017},
+  url = {https://www.rfc-editor.org/rfc/rfc8265.html}
+}
+
+@misc{whatwg-url,
+  author = {{WHATWG}},
+  title = {{URL} Standard},
+  year = {2026},
+  url = {https://url.spec.whatwg.org/}
+}
+
+@article{suzuki-shamfinder,
+  author = {Suzuki, Hiroaki and Chiba, Daiki and Yoneya, Yoshiro and Mori, Tatsuya and Goto, Shigeki},
+  title = {ShamFinder: An Automated Framework for Detecting IDN Homographs},
+  journal = {arXiv preprint arXiv:1909.07539},
+  year = {2019},
+  url = {https://arxiv.org/abs/1909.07539}
+}
+
+@misc{barnett-blackhat-2025,
+  author = {Barnett, Ryan and Barnett, Isabella},
+  title = {Lost in Translation: Exploiting Unicode Normalization},
+  howpublished = {Black Hat USA 2025 Briefing},
+  year = {2025},
+  url = {https://www.blackhat.com/us-25/briefings/schedule/\#lost-in-translation-exploiting-unicode-normalization-44923}
+}
+
+@misc{cwe-180,
+  author = {{MITRE}},
+  title = {{CWE}-180: Incorrect Behavior Order: Validate Before Canonicalize},
+  howpublished = {Common Weakness Enumeration},
+  year = {2026},
+  url = {https://cwe.mitre.org/data/definitions/180.html}
+}
+
+% Chapter 7 -- SOAPwn
+@online{soapwn-watchtowr-2025,
+  author       = {Bazydło, Piotr},
+  title        = {{SOAPwn}: Pwning .{NET} Framework Applications Through {HTTP} Client Proxies and {WSDL}},
+  organization = {watchTowr Labs},
+  date         = {2025-12-10},
+  url          = {https://labs.watchtowr.com/soapwn-pwning-net-framework-applications-through-http-client-proxies-and-wsdl/},
+  urldate      = {2026-07-13}
+}
+
+@online{soapwn-blackhat-2025,
+  author       = {Bazydło, Piotr},
+  title        = {{SOAPwn}: Pwning .{NET} Framework Applications Through {HTTP} Client Proxies and {WSDL}},
+  organization = {Black Hat Europe},
+  date         = {2025-12},
+  version      = {1.02},
+  url          = {https://i.blackhat.com/BH-EU-25/eu-25-Bazydlo-SOAPwn-wp.pdf},
+  urldate      = {2026-07-13}
+}
+
+@online{ms-servicedescriptionimporter,
+  author       = {{Microsoft}},
+  title        = {ServiceDescriptionImporter Class},
+  organization = {Microsoft Learn},
+  url          = {https://learn.microsoft.com/en-us/dotnet/api/system.web.services.description.servicedescriptionimporter?view=netframework-4.8.1},
+  urldate      = {2026-07-13}
+}
+
+@online{ms-webrequest-create,
+  author       = {{Microsoft}},
+  title        = {WebRequest.Create Method ({System.Net})},
+  organization = {Microsoft Learn},
+  url          = {https://learn.microsoft.com/en-us/dotnet/api/system.net.webrequest.create?view=netframework-4.8.1},
+  urldate      = {2026-07-13}
+}
+
+@online{ms-filewebrequest,
+  author       = {{Microsoft}},
+  title        = {FileWebRequest.GetRequestStream Method ({System.Net})},
+  organization = {Microsoft Learn},
+  url          = {https://learn.microsoft.com/en-us/dotnet/api/system.net.filewebrequest.getrequeststream?view=netframework-4.8.1},
+  urldate      = {2026-07-13}
+}
+
+@online{ms-dotnetframework-windows,
+  author       = {{Microsoft}},
+  title        = {Install .{NET} Framework on Windows and Windows Server},
+  organization = {Microsoft Learn},
+  url          = {https://learn.microsoft.com/en-us/dotnet/framework/install/on-windows-and-server},
+  urldate      = {2026-07-13}
+}
+
+@online{docker-compose-docs,
+  author       = {{Docker Inc.}},
+  title        = {Docker Compose},
+  organization = {Docker Docs},
+  url          = {https://docs.docker.com/compose/},
+  urldate      = {2026-07-13}
+}
+
+@online{docker-compose-networking,
+  author       = {{Docker Inc.}},
+  title        = {Networking in Compose},
+  organization = {Docker Docs},
+  url          = {https://docs.docker.com/compose/how-tos/networking/},
+  urldate      = {2026-07-13}
+}
+
+@online{owasp-wstg-v42,
+  author       = {{OWASP Foundation}},
+  title        = {OWASP Web Security Testing Guide},
+  organization = {OWASP},
+  version      = {4.2},
+  date         = {2020-12-03},
+  url          = {https://owasp.org/www-project-web-security-testing-guide/v42/},
+  urldate      = {2026-07-13}
+}
+
+@online{nvd-cve-2025-34392,
+  author       = {{National Vulnerability Database}},
+  title        = {{CVE}-2025-34392},
+  organization = {National Institute of Standards and Technology},
+  url          = {https://nvd.nist.gov/vuln/detail/CVE-2025-34392},
+  urldate      = {2026-07-13}
+}
+
+@online{zaproxy-soap-support,
+  author       = {{ZAP Dev Team}},
+  title        = {ZAP SOAP Support},
+  organization = {ZAP by Checkmarx},
+  url          = {https://www.zaproxy.org/docs/desktop/addons/soap-support/},
+  urldate      = {2026-07-13}
+}
+
+@online{vs-community-license,
+  author       = {{Microsoft}},
+  title        = {Visual Studio Community},
+  organization = {Microsoft Visual Studio},
+  url          = {https://visualstudio.microsoft.com/vs/community/},
+  urldate      = {2026-07-13}
+}
+
+@online{ms-servicedescriptionimporter-protocolname,
+  author       = {{Microsoft}},
+  title        = {ServiceDescriptionImporter.ProtocolName Property},
+  organization = {Microsoft Learn},
+  url          = {https://learn.microsoft.com/en-us/dotnet/api/system.web.services.description.servicedescriptionimporter.protocolname?view=netframework-4.8.1},
+  urldate      = {2026-07-13}
+}
+
+@techreport{rfc2606,
+  author       = {Eastlake, Donald E. and Panitz, Aliza},
+  title        = {Reserved Top Level DNS Names},
+  institution  = {Internet Engineering Task Force},
+  number       = {RFC 2606},
+  date         = {1999-06},
+  url          = {https://www.rfc-editor.org/rfc/rfc2606.html},
+  urldate      = {2026-07-13}
+}
+
+@online{ms-windows-acl,
+  author       = {{Microsoft}},
+  title        = {Access-Control Lists},
+  organization = {Microsoft Learn},
+  url          = {https://learn.microsoft.com/en-us/windows/win32/secauthz/access-control-lists},
+  urldate      = {2026-07-13}
+}
+
+@online{ms-reference-source-clientprotocol,
+  author       = {{Microsoft}},
+  title        = {ClientProtocol.cs (.NET Framework Reference Source)},
+  organization = {Microsoft Reference Source},
+  url          = {https://github.com/microsoft/referencesource/blob/ec9fa9ae770d522a5b5f0607898044b7478574a3/System.Web.Services/System/Web/Services/Protocols/ClientProtocol.cs},
+  urldate      = {2026-07-13}
+}
+
+@online{ms-reference-source-soapclientprotocol,
+  author       = {{Microsoft}},
+  title        = {SoapClientProtocol.cs (.NET Framework Reference Source)},
+  organization = {Microsoft Reference Source},
+  url          = {https://github.com/microsoft/referencesource/blob/ec9fa9ae770d522a5b5f0607898044b7478574a3/System.Web.Services/System/Web/Services/Protocols/SoapClientProtocol.cs},
+  urldate      = {2026-07-13}
+}
+
+@online{ms-procmon,
+  author       = {{Microsoft}},
+  title        = {Process Monitor},
+  organization = {Microsoft Sysinternals},
+  url          = {https://learn.microsoft.com/en-us/sysinternals/downloads/procmon},
+  urldate      = {2026-07-13}
 }

@@ -14,9 +14,9 @@
 \usepackage{indentfirst}
 \usepackage{amsmath}
 \usepackage{graphicx}
-\usepackage{float} 
+\usepackage{float}
 \usepackage{tikz}
-\usepackage{titlesec} 
+\usepackage{titlesec}
 \usepackage{subcaption}
 \usepackage{enumitem}
 \usepackage{lipsum}
@@ -49,7 +49,7 @@
 }
 \renewcommand{\cftsecfont}{\bfseries}
 
-\setcounter{secnumdepth}{2} 
+\setcounter{secnumdepth}{2}
 \setcounter{tocdepth}{2}
 
 \addbibresource{references/REF.bib}
@@ -65,7 +65,7 @@
 \fancyhf{}
 \cfoot{\thepage}
 
-\begin{titlepage} 
+\begin{titlepage}
 
 \begin{center}
 
@@ -82,7 +82,7 @@
 
 {\LARGE\bf \textbf{}}\\[1cm]
 
-{\large\bf {\it Chủ đề:} XÂY DỰNG BỘ LAB THỰC HÀNH 
+{\large\bf {\it Chủ đề:} XÂY DỰNG BỘ LAB THỰC HÀNH
 VỀ CÁC KỸ THUẬT WEB HACKING CHUYÊN SÂU}\\
 \hrulefill\\[2cm]
 
@@ -99,31 +99,29 @@ VỀ CÁC KỸ THUẬT WEB HACKING CHUYÊN SÂU}\\
 \pagestyle{fancy}
 \fancyhf{}
 \cfoot{\thepage}
-\lhead{\it Khóa luận tốt nghiệp} 
+\lhead{\it Khóa luận tốt nghiệp}
 \rhead{\it Trường Đại học Khoa học Tự nhiên - Đại học Quốc gia TP.HCM}
 
 \tableofcontents
 
 \newpage
 
-\addcontentsline{toc}{chapter}{Danh mục bảng}
 \input{content/danhmucbang.tex}
 
 \newpage
 
-\addcontentsline{toc}{chapter}{Danh mục chữ viết tắt}
 \input{content/danhmucviettat.tex}
 
 \newpage
 
-\input{content/chuong1.tex}
-\input{content/chuong2.tex}
-\input{content/chuong3.tex}
-\input{content/chuong4.tex}
-\input{content/chuong5.tex}
-\input{content/chuong6.tex}
+\input{content/chuong-mo-dau.tex}
+\input{content/chuong-nen-tang-ky-thuat.tex}
+\input{content/chuong-successful-errors.tex}
+\input{content/chuong-orm-leak.tex}
+\input{content/chuong-ssrf-redirect-loop.tex}
+\input{content/chuong-unicode-normalization.tex}
+\input{content/chuong-soapwn.tex}
 
-\addcontentsline{toc}{chapter}{Tài liệu tham khảo}
 \nocite{*}
 \printbibliography[heading=bibintoc, title = {Tài liệu tham khảo}]
 

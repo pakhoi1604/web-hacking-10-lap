@@ -4,15 +4,15 @@
 
 \subsection{Phạm vi kỹ thuật}
 
-Server-Side Request Forgery (SSRF) xảy ra khi dữ liệu do client kiểm soát khiến ứng dụng phía server tạo kết nối tới một đích mà client không được phép gọi trực tiếp. Điểm phân biệt quan trọng là request thứ hai xuất phát từ năng lực mạng, DNS, định danh và quyền của server, chứ không phải từ trình duyệt của attacker. CWE-918 mô tả hậu quả điển hình gồm truy cập dịch vụ nội bộ, localhost hoặc metadata endpoint của cloud; OWASP cũng nhấn mạnh các chức năng tải tài nguyên theo URL, webhook và callback là các bề mặt đầu vào phổ biến \cite{ref38,ref59}.
+Server-Side Request Forgery (SSRF) xảy ra khi dữ liệu chịu ảnh hưởng của attacker khiến ứng dụng phía server gửi request tới một đích ngoài ý định hoặc ngoài policy của ứng dụng. Đích đó có thể là dịch vụ nội bộ, external destination không được nghiệp vụ cho phép, dịch vụ đối tác hoặc endpoint do attacker kiểm soát. Điểm phân biệt quan trọng là request phát sinh từ năng lực mạng, DNS, định danh và quyền của server, chứ không phải từ trình duyệt của attacker. CWE-918 mô tả hậu quả điển hình gồm truy cập dịch vụ nội bộ, localhost hoặc metadata endpoint của cloud \cite{ref38}.
 
-Tên ``SSRF qua Redirect Loop'' trong chương là tên mô tả của Lab 03, không phải taxonomy học thuật độc lập. Lab không cố chứng minh mọi vòng redirect đều gây SSRF. Nó mô hình hóa một chuỗi điều kiện cụ thể: URL ban đầu qua được kiểm tra, HTTP client của server tự follow \texttt{Location}, đích ở hop sau không được kiểm tra lại, và diagnostic response trả body nội bộ cho client. Redirect loop được dùng để tạo đủ hop cho state machine của ứng dụng rơi vào trạng thái lỗi; primitive bảo mật nền tảng vẫn là SSRF.
+Tên ``SSRF qua Redirect Loop'' trong chương là tên mô tả của Lab 03, không phải taxonomy học thuật độc lập. Lab không cố chứng minh mọi vòng redirect đều gây SSRF. Nó mô hình hóa một chuỗi điều kiện cụ thể: URL ban đầu qua được kiểm tra, ứng dụng phía server tiếp tục xử lý các \texttt{Location} header và tự tạo request cho từng redirect hop, đích ở hop sau không được kiểm tra lại, và diagnostic response trả body nội bộ cho client. Redirect loop được dùng để tạo đủ hop cho state machine của ứng dụng rơi vào trạng thái lỗi; primitive bảo mật nền tảng vẫn là SSRF. Cách xây dựng chuỗi redirect tăng dần status để kích hoạt một nhánh lỗi rồi làm lộ response chain có nguồn gốc từ nghiên cứu thực hành của Shah; Lab 03 chỉ tái tạo có kiểm soát cơ chế đó với dữ liệu giả lập \cite{ref61}.
 
 HTTP định nghĩa ngữ nghĩa riêng cho các status redirect. RFC 9110 mô tả 301, 302, 303, 307 và 308 là các status có thể cung cấp URI thay thế qua \texttt{Location}; 305 (Use Proxy) đã bị deprecate. Vì vậy, không thể suy từ ``3xx'' rằng một status luôn an toàn để auto-follow, cũng không nên suy từ status 305 rằng nó là một redirect chuẩn trong mọi client \cite{ref60}. Trong Lab 03, status 305 là dữ liệu do \texttt{redirect-server} tạo nhằm kiểm tra cách state machine xử lý transition chưa định nghĩa, không phải mô hình của trình duyệt hay một khuyến nghị HTTP.
 
 \subsection{Mô hình đe dọa của Lab 03}
 
-Attacker có thể gọi \nolinkurl{/auth/callback} trên MangaSync tại \nolinkurl{127.0.0.1:5003}, kiểm soát \texttt{return\_url}, đọc JSON response, và lặp lại request trong Docker lab cục bộ. Attacker không có shell trong container, không truy cập trực tiếp network \texttt{cloud\_internal}, không gọi trực tiếp địa chỉ metadata \nolinkurl{169.254.169.254}, và không có quyền sẵn có với MinIO. Các role, token, access key, secret key và flag đều là dữ liệu giả lập.
+Attacker có thể gọi \nolinkurl{/auth/callback} trên MangaSync tại \nolinkurl{127.0.0.1:5003}, kiểm soát \texttt{return\_url}, đọc JSON response, và lặp lại request trong Docker lab cục bộ. Attacker có thể cung cấp URL chứa địa chỉ IMDS cho endpoint victim để kiểm tra direct block, nhưng không có route mạng trực tiếp từ host hoặc browser tới \texttt{cloud\_internal}; mọi request tới IMDS chỉ có thể phát sinh từ container \texttt{victim}. Attacker cũng không có shell trong container hay quyền sẵn có với MinIO. Các role, token, access key, secret key và flag đều là dữ liệu giả lập.
 
 Tài sản cần bảo vệ gồm metadata path, role runtime, credential mô phỏng và object storage. Giá trị của mô hình này là tách rõ ba khả năng thường bị trộn lẫn. Thứ nhất, SSRF là server chạm được tài nguyên nội bộ. Thứ hai, data disclosure là client đọc được kết quả của request đó. Thứ ba, impact phụ thuộc quyền của credential bị lộ. Một bản vá chỉ ẩn body có thể giảm disclosure nhưng vẫn để blind SSRF; một bản vá chỉ cô lập mạng có thể chặn IMDS mock nhưng không tự động sửa URL policy.
 
@@ -27,18 +27,16 @@ HTTP input & Kiểm soát \texttt{return\_url} qua GET hoặc POST tới \nolink
 \hline
 Quan sát & Đọc status và JSON mà Victim Service trả về, kể cả diagnostic chain trong insecure mode. \\
 \hline
-Năng lực mạng & Chỉ server \texttt{victim} có đường đi từ \texttt{lab\_public} sang \texttt{cloud\_internal} ở insecure mode. \\
-\hline
-Ngoài phạm vi & Không quét Internet, không dùng credential thật, không tấn công cloud metadata service thật. \\
+Năng lực mạng & Container \texttt{victim} có route tới \texttt{cloud\_internal} ở insecure mode; host và browser không có route trực tiếp tới IMDS mock. \\
 \hline
 \end{tabularx}
 \end{table}
 
-\subsection{Cơ sở nghiên cứu và thực hành}
+\subsection{Cơ sở nghiên cứu và nguồn gốc kỹ thuật}
 
-Nghiên cứu của Mladenov, Mainka và Schwenk về OpenID Connect chỉ ra rằng endpoint do bên ngoài cung cấp có thể được lưu rồi dùng trong thao tác bảo mật ở bước sau, tạo điều kiện cho SSRF \cite{ref39}. Bài báo không phân tích Lab 03 hay status 305; nó được dùng để củng cố nguyên tắc tổng quát rằng endpoint chịu ảnh hưởng từ bên ngoài phải được xem là dữ liệu không tin cậy khi server sử dụng nó. Artemis tiếp cận SSRF ở góc độ phát hiện đường dữ liệu source--sink, cho thấy việc đánh giá phải theo luồng đi qua hàm và điều kiện đường đi, thay vì chỉ tìm chuỗi URL trong source \cite{ref40}.
+Công trình nghiên cứu của Mladenov, Mainka và Schwenk về OpenID Connect cho thấy endpoint do bên ngoài cung cấp có thể được lưu rồi dùng trong thao tác bảo mật ở bước sau, từ đó tạo điều kiện cho SSRF \cite{ref39}. Bài báo không phân tích Lab 03 hay status 305; nó được dùng để củng cố nguyên tắc tổng quát rằng endpoint chịu ảnh hưởng từ bên ngoài phải được xem là dữ liệu không tin cậy khi server sử dụng nó. Ở tầng kỹ thuật, bài viết của Searchlight Cyber mô tả một trường hợp blind SSRF mà redirect loop làm ứng dụng chuyển sang error path và trả lại full response chain; đây là cơ sở trực tiếp cho lựa chọn status-transition và diagnostic oracle trong kịch bản Lab 03 \cite{ref61}. Lab giữ primitive của nghiên cứu gốc là dùng redirect chain để chuyển một SSRF khó quan sát thành response disclosure, nhưng thay hệ thống thực bằng state machine xác định, giới hạn 12 hop và IMDS mock để bảo đảm an toàn và khả năng tái lập.
 
-Từ hai nguồn này và CWE-918, chương dùng mô hình: \emph{source} là \texttt{return\_url}; \emph{sink} là lệnh \texttt{curl} thực thi trong container; \emph{sanitizer} là kiểm tra URL; và \emph{observable output} là diagnostic report. Một sanitizer chỉ chạy ở hop đầu không bảo vệ sink ở hop sau. Đây là suy luận từ source Lab 03 kết hợp nguyên tắc SSRF, không phải kết luận rằng bất kỳ callback URL nào cũng có lỗ hổng \cite{ref38,ref39,ref40}.
+Từ hai nguồn này và CWE-918, chương dùng mô hình: \emph{source} là \texttt{return\_url}; \emph{sink} là lệnh \texttt{curl} thực thi trong container; \emph{sanitizer} là kiểm tra URL; và \emph{observable output} là diagnostic report. Một sanitizer chỉ chạy ở hop đầu không bảo vệ sink ở hop sau. Đây là suy luận từ source Lab 03 kết hợp nguyên tắc SSRF, không phải kết luận rằng bất kỳ callback URL nào cũng có lỗ hổng \cite{ref38,ref39}.
 
 \section{Cơ chế kỹ thuật}
 
@@ -67,7 +65,7 @@ currentUrl = new URL(response.headers.location, currentUrl).toString();
 continue; // khong co per-hop validation
 \end{verbatim}
 
-Đây là logic gap trung tâm. URL đầu \nolinkurl{http://redirect-server:5000/redir?...} hợp lệ theo policy cục bộ. Sau một số hop, redirect server có thể trả \texttt{Location} trỏ IMDS mock. Request tới IMDS vì thế được tạo bởi \texttt{victim}, một container đồng thời có mặt trên \texttt{lab\_public} và \texttt{cloud\_internal}. OWASP khuyến nghị không follow redirect tự động khi không cần; nếu nghiệp vụ phải follow, policy phải kiểm soát URL thực sự được fetch sau redirect \cite{ref59}.
+Đây là logic gap trung tâm. URL đầu \nolinkurl{http://redirect-server:5000/redir?...} hợp lệ theo policy cục bộ. Sau một số hop, redirect server có thể trả \texttt{Location} trỏ IMDS mock. Request tới IMDS vì thế được tạo bởi \texttt{victim}, một container đồng thời có mặt trên \texttt{lab\_public} và \texttt{cloud\_internal}.
 
 \subsection{State machine fail-open và diagnostic oracle}
 
@@ -84,7 +82,7 @@ Mỗi \texttt{chainEntry} ở insecure mode chứa hop, URL, status, header, bod
 \hline
 URL ban đầu hợp lệ & Cho \texttt{redirect-server} đi qua kiểm tra ở hop đầu. \\
 \hline
-Auto-follow 3xx & Biến \texttt{Location} thành request mới của server. \\
+Ứng dụng tiếp tục xử lý response redirect-like & Biến \texttt{Location} thành request mới của server; không phải \texttt{curl} tự follow. \\
 \hline
 Không validate từng hop & Cho phép đích cuối thay đổi sang \nolinkurl{169.254.169.254}. \\
 \hline
@@ -99,7 +97,7 @@ Reachability và quyền & Cho victim chạm IMDS mock; credential giả lập t
 
 \subsection{Metadata service và tác động credential}
 
-IMDS mock mô phỏng hai request: directory \nolinkurl{/latest/meta-data/iam/security-credentials/} trả role, còn path có role trả JSON credential. CP3 chứng minh role discovery; CP4 chứng minh \texttt{SecretAccessKey} giả lập xuất hiện trong body diagnostic. AWS ghi nhận metadata service là nơi instance lấy metadata và credential; IMDSv2 bổ sung token session và là lớp giảm thiểu SSRF, nhưng không thay thế egress policy hoặc URL validation \cite{ref37,ref59}.
+IMDS mock mô phỏng hai request: directory \nolinkurl{/latest/meta-data/iam/security-credentials/} trả role, còn path có role trả JSON credential. CP3 chứng minh role discovery; CP4 chứng minh \texttt{SecretAccessKey} giả lập xuất hiện trong body diagnostic. AWS ghi nhận metadata service là nơi instance lấy metadata và credential; IMDSv2 yêu cầu token session cho các request metadata \cite{ref37}. Trong mô hình phòng thủ của chương, cơ chế này là một lớp bổ sung, không thay thế URL validation và egress control.
 
 MinIO Console ở \nolinkurl{127.0.0.1:9001} là impact stage có chủ ý. Việc credential giả lập đăng nhập được console không mô tả cấu hình cloud an toàn; nó cho thấy leak từ web tier có thể mở rộng theo quyền gắn với credential. Kết luận thực tế là least privilege quyết định blast radius sau SSRF, không phải rằng mọi IMDS credential đều tự động có quyền object storage.
 
@@ -126,7 +124,7 @@ Hình thể hiện luồng insecure. Ở secure mode, cạnh từ Victim tới I
 
 \subsection{Checkpoint và bằng chứng}
 
-CP1 xác định \nolinkurl{/auth/callback} là endpoint nhận \texttt{return\_url}, phân biệt local/browser redirect với server-side fetch, và cho thấy direct IMDS bị chặn. CP2 dùng \texttt{redirect-server} để xác định giới hạn 12 hop qua HTTP 508. Kết quả CP2 không phải secret leak; nó là bằng chứng về pipeline và ràng buộc payload.
+CP1 xác định \nolinkurl{/auth/callback} là endpoint nhận \texttt{return\_url}, phân biệt local/browser redirect với server-side fetch, và cho thấy direct IMDS bị chặn. CP2 dùng \texttt{redirect-server} để xác định giới hạn 12 hop qua HTTP 508. HTTP 508 trong CP2 là mã lỗi do implementation Lab 03 lựa chọn để biểu diễn việc vượt \texttt{MAX\_HOPS}; nó là oracle cấu hình của lab, không phải response bắt buộc của HTTP hoặc \texttt{curl} cho mọi redirect loop. Kết quả CP2 không phải secret leak; nó là bằng chứng về pipeline và ràng buộc payload.
 
 CP3 dùng một chain dưới giới hạn hop, đi qua 305 để tạo \texttt{errorState}, rồi đến directory credential của IMDS mock. Diagnostic response phải chứa role flag giả lập. CP4 thay target bằng path chứa role đã lấy để đọc JSON credential giả lập. CP5 chạy secure compose và regression để chứng minh cùng loại chain không còn trả \texttt{FLAG\{}, \texttt{AccessKeyId}, \texttt{SecretAccessKey} hay địa chỉ IMDS. Điểm cộng MinIO chỉ đánh giá impact; không phải điều kiện để kết luận SSRF hoặc data disclosure.
 
@@ -159,7 +157,7 @@ Lab cũng không đo sự khác biệt giữa các HTTP client ngoài \texttt{cu
 
 Một lỗi phân tích phổ biến là thấy tham số \texttt{return\_url} rồi kết luận ngay SSRF. Trong Lab 03, local path được chuyển thành HTTP 303 cho browser, còn external demo \nolinkurl{https://example.com/} cũng là browser redirect. Với hai nhánh này, browser của người dùng tự tạo request tiếp theo; server không kết nối tới đích và không có quyền mạng đặc biệt nào bị dùng.
 
-Ngược lại, absolute URL ngoài danh sách demo được đưa vào \texttt{fetchInsecure} hoặc \texttt{fetchSecure}. Hàm này chạy lệnh \texttt{curl} bên trong container victim. Đây mới là SSRF sink. Việc tách hai nhánh giúp checkpoint không dựa vào một test open redirect đơn thuần: CP1 phải chỉ ra request đi vào fetcher server-side, CP2 phải chứng minh fetcher có redirect pipeline, và CP3/CP4 mới chứng minh data từ network nội bộ quay lại response. Cách phân tích theo source--sink phù hợp với hướng tiếp cận taint/path-sensitive của Artemis \cite{ref40}.
+Ngược lại, absolute URL ngoài danh sách demo được đưa vào \texttt{fetchInsecure} hoặc \texttt{fetchSecure}. Hàm này chạy lệnh \texttt{curl} bên trong container victim. Đây mới là SSRF sink. Việc tách hai nhánh giúp checkpoint không dựa vào một test open redirect đơn thuần: CP1 phải chỉ ra request đi vào fetcher server-side, CP2 phải chứng minh fetcher có redirect pipeline, và CP3/CP4 mới chứng minh data từ network nội bộ quay lại response. Cách đọc source--sink ở đây là mô hình phân tích của chương, được khóa vào implementation thay vì kết quả của một công cụ SAST.
 
 \begin{table}[H]
 \centering
@@ -179,7 +177,7 @@ URL absolute khác & Victim gọi fetcher và \texttt{curlOnce}. & Server-side f
 
 \subsection{Điều kiện thành công và điều kiện thất bại}
 
-Payload CP3 hoặc CP4 chỉ thành công khi đồng thời có tất cả điều kiện sau: URL đầu được phép; redirect chain chưa vượt \texttt{MAX\_HOPS}; một hop tạo \texttt{errorState}; transition sau đó dẫn tới IMDS mock; victim có route tới \texttt{cloud\_internal}; và diagnostic report vẫn trả \texttt{ctx.chain}. Nếu thiếu một điều kiện, kết quả có thể khác: direct IMDS bị chặn ở CP1; quá 12 hop trả 508 ở CP2; không có error state thì response đi qua \texttt{parseManifestSafely}; hoặc không có network route thì request tới IMDS thất bại.
+Payload CP3 hoặc CP4 chỉ thành công khi đồng thời có tất cả điều kiện sau: URL đầu được phép; redirect chain chưa vượt \texttt{MAX\_HOPS}; một hop tạo \texttt{errorState}; transition sau đó dẫn tới IMDS mock; victim có route tới \texttt{cloud\_internal}; và diagnostic report vẫn trả \texttt{ctx.chain}. Tham số \texttt{to} có thể dùng Base64 URL-safe để vận chuyển target chứa ký tự đặc biệt. Encoding này không tạo bypass bảo mật; root cause vẫn là thiếu per-hop validation và diagnostic disclosure. Nếu thiếu một điều kiện, kết quả có thể khác: direct IMDS bị chặn ở CP1; quá 12 hop trả 508 ở CP2; không có error state thì response đi qua \texttt{parseManifestSafely}; hoặc không có network route thì request tới IMDS thất bại.
 
 Việc liệt kê điều kiện này ngăn suy luận quá mức từ một flag. Ví dụ, status 502 có thể là diagnostic leak, manifest invalid hoặc network failure; một mình status 502 không chứng minh credential disclosure. Ngược lại, flag trong body chain chứng minh output disclosure trong môi trường lab, nhưng không chứng minh credential đó có quyền ngoài những gì MinIO mock cấu hình. Tách bằng chứng theo từng bước là cách tái lập phù hợp cho một lab bảo mật.
 
@@ -187,7 +185,7 @@ Việc liệt kê điều kiện này ngăn suy luận quá mức từ một fla
 
 Regression secure cần dùng cùng entry point và cùng redirect server, thay vì chỉ đổi payload rồi quan sát lỗi khác. Nhóm test đầu kiểm tra direct metadata target vẫn bị chặn. Nhóm thứ hai kiểm tra redirect chain trỏ IMDS bị chặn khi URL sau \texttt{Location} được validate. Nhóm thứ ba gửi chain có 305 để xác nhận secure mode dừng bằng lỗi chung và không trả \texttt{chain}, header, body hoặc địa chỉ nội bộ. Nhóm cuối quét response để bảo đảm không có role flag, \texttt{AccessKeyId}, \texttt{SecretAccessKey} hay fake session token.
 
-Các kiểm tra trên đối chiếu hai thuộc tính khác nhau: \emph{prevention} là không fetch target bị cấm; \emph{non-disclosure} là không trả dữ liệu nhạy cảm khi upstream hoặc state machine có lỗi. OWASP khuyến nghị kết hợp application validation và network layer cho SSRF, nên regression của Lab 03 cũng cần kiểm tra secure compose đã tách victim khỏi \texttt{cloud\_internal}, thay vì chỉ unit test hàm parse URL \cite{ref59}.
+Các kiểm tra trên đối chiếu hai thuộc tính khác nhau: \emph{prevention} là không fetch target bị cấm; \emph{non-disclosure} là không trả dữ liệu nhạy cảm khi upstream hoặc state machine có lỗi. Vì vậy regression của Lab 03 kiểm tra cả per-hop policy lẫn việc secure compose đã tách victim khỏi \texttt{cloud\_internal}, thay vì chỉ unit test hàm parse URL.
 
 \subsection{Ánh xạ source tới điểm kiểm soát}
 
@@ -216,7 +214,7 @@ Compose insecure/secure & Chỉ insecure gắn victim vào \texttt{cloud\_intern
 
 \subsection{Per-hop policy và redirect allowlist}
 
-Secure \texttt{fetchSecure} gọi \texttt{assertUrlAllowedEveryHop} cho URL đầu và ngay sau khi resolve mỗi \texttt{Location}. Hàm này giới hạn scheme \texttt{http}/\texttt{https}, dùng allowlist \texttt{ALLOWED\_FETCH\_HOSTS} cho host nghiệp vụ của lab, và kiểm tra IP literal hoặc DNS result với private, loopback, link-local và IPv6 local ranges. URL mới sau redirect được coi là input mới. Đây là điểm sửa root cause, không chỉ là thêm 305 vào bảng trạng thái \cite{ref59}.
+Secure \texttt{fetchSecure} gọi \texttt{assertUrlAllowedEveryHop} cho URL đầu và ngay sau khi resolve mỗi \texttt{Location}. Hàm này giới hạn scheme \texttt{http}/\texttt{https}, dùng allowlist \texttt{ALLOWED\_FETCH\_HOSTS} cho host nghiệp vụ của lab, và kiểm tra IP literal hoặc DNS result với private, loopback, link-local và IPv6 local ranges. URL mới sau redirect được coi là input mới. Đây là điểm sửa root cause, không chỉ là thêm 305 vào bảng trạng thái.
 
 Secure mode chỉ auto-follow 301, 302, 303, 307 và 308. Status khác dẫn đến HTTP 502 chung và dừng fetch. Allowlist status bảo vệ state machine khỏi default-follow các transition không được ứng dụng định nghĩa. Tuy vậy, allowlist status không đủ để chống SSRF nếu 302 hợp lệ vẫn trỏ private IP; do đó nó phải đi cùng per-hop URL policy.
 
@@ -226,14 +224,14 @@ Secure mode chỉ auto-follow 301, 302, 303, 307 và 308. Status khác dẫn đ�
 
 \subsection{Cô lập mạng, IMDSv2 và least privilege}
 
-Secure compose bỏ victim khỏi \texttt{cloud\_internal}. Đây là egress control có hiệu lực ngay cả khi application validation bị bypass. Trong production, biện pháp tương ứng là network policy, firewall egress, security group hoặc service-mesh policy: web workload không nên gọi metadata hoặc subnet quản trị nếu nghiệp vụ không yêu cầu \cite{ref59}.
+Secure compose bỏ victim khỏi \texttt{cloud\_internal}. Đây là egress control có hiệu lực ngay cả khi application validation bị bypass. Trong production, biện pháp tương ứng là network policy, firewall egress, security group hoặc service-mesh policy: web workload không nên gọi metadata hoặc subnet quản trị nếu nghiệp vụ không yêu cầu. Các lớp application validation, redirect policy và network egress này tương ứng với defense-in-depth cho SSRF mà OWASP khuyến nghị \cite{ref59}.
 
-Nếu workload AWS cần metadata, IMDSv2 và cấu hình yêu cầu token làm giảm rủi ro SSRF đơn giản. Nó không phải lý do để cho phép unrestricted outbound fetch, vì ứng dụng có thể vẫn chạm dịch vụ nội bộ khác hoặc có thể bị lạm dụng trong flow phức tạp. Credential runtime cũng cần quyền tối thiểu; impact stage của Lab 03 minh họa chính xác lý do này \cite{ref37}.
+Nếu workload AWS cần metadata, IMDSv2 yêu cầu lấy và gửi session token trong các request metadata \cite{ref37}. Trong mô hình phòng thủ của chương, đây là một lớp bổ sung làm tăng điều kiện khai thác, không thay thế URL validation hoặc egress control. Credential runtime cũng cần quyền tối thiểu; impact stage của Lab 03 minh họa chính xác lý do này.
 
 \section{Bài học cho thực tế}
 
-Lab 03 cho thấy redirect không phải là chi tiết transport có thể bỏ qua trong authorization policy. Khi HTTP client follow \texttt{Location}, mỗi hop là một request mới bằng identity và network của server. Validation chỉ ở URL ban đầu là insufficient enforcement; code phải validate URL thực tế trước mỗi fetch hoặc không follow redirect nếu nghiệp vụ không yêu cầu \cite{ref59,ref60}.
+Lab 03 cho thấy redirect không phải là chi tiết transport có thể bỏ qua trong authorization policy. Khi ứng dụng phía server tiếp tục xử lý \texttt{Location}, mỗi hop dẫn tới một request mới được thực hiện bằng năng lực mạng của server. Validation chỉ ở URL ban đầu là insufficient enforcement; code phải validate URL thực tế trước mỗi fetch hoặc không tiếp tục redirect nếu nghiệp vụ không yêu cầu \cite{ref59}.
 
 Lỗi cũng minh họa tầm quan trọng của fail closed. State machine gặp input không có transition phải dừng side effect thay vì ghi lỗi rồi tiếp tục. Diagnostic body có thể biến một SSRF khó quan sát thành credential leak đọc trực tiếp, nhưng che diagnostic body không loại bỏ SSRF gốc. Bản vá cần đồng thời kiểm soát URL, redirect status, output, route mạng và quyền credential.
 
-Mọi kết quả của chương chỉ áp dụng cho Docker lab. Không suy rộng status 305, giới hạn 12 hop, IMDS mock hoặc MinIO credential thành hành vi của mọi HTTP client hay cloud deployment. Bài thực hành chỉ nên chạy trong môi trường được cấp quyền; mục tiêu là nhận diện data flow, thiết kế policy per-hop và kiểm chứng regression, không phải áp dụng payload lên hệ thống bên ngoài.
+Các giới hạn mô hình cần được giữ rõ khi diễn giải kết quả: status 305, giới hạn 12 hop, IMDS mock và MinIO credential là lựa chọn xác định của Lab 03, không đại diện cho hành vi của mọi HTTP client hay cloud deployment. Ranh giới vận hành và an toàn chung của bộ lab được quy định tại Mục~\ref{sec:lab-safety}.

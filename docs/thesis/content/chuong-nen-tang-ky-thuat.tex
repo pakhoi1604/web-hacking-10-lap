@@ -79,7 +79,7 @@ Dữ liệu web thường đi qua nhiều bước encoding và decoding: URL per
 
 Canonicalization là quá trình đưa input về một biểu diễn chuẩn trước khi áp dụng logic bảo mật. Quy tắc quan trọng là canonicalize trước, validate sau. Nếu ứng dụng validate input ở dạng raw, sau đó decode hoặc normalize rồi mới sử dụng, attacker có thể đưa vào chuỗi vượt qua validation ban đầu nhưng mang ý nghĩa khác sau transformation \cite{ref4,ref12}.
 
-Ví dụ phổ biến là URL path. Proxy có thể kiểm tra path trước khi decode, còn app decode rồi route. Nếu một ký tự tương đương với slash sau normalization nhưng không bị proxy xem là slash, request có thể pass policy ở proxy nhưng đi đến route khác ở app. Tương tự, username có thể nhìn giống nhau nhưng khác code point; nếu uniqueness check và login lookup dùng hai biểu diễn khác nhau, identity trở nên mơ hồ.
+Ví dụ phổ biến là URL path. Proxy có thể kiểm tra path trước khi decode, còn app decode rồi route. Nếu transformation sau đó tạo ra route control mà policy ban đầu chưa xét, request có thể pass policy ở proxy nhưng đi đến route khác ở app. Tương tự, identity trở nên mơ hồ khi uniqueness check và login lookup dùng hai biểu diễn khác nhau.
 
 Trong thiết kế lab, encoding bug cần được trình bày theo pipeline. Người học phải trả lời:
 
@@ -109,7 +109,7 @@ Rủi ro bảo mật của Unicode normalization thường nằm ở ba nhóm:
 
 Phòng thủ không đơn giản là cấm Unicode. Với ứng dụng phục vụ người dùng quốc tế, cấm Unicode có thể không thực tế. Biện pháp phù hợp hơn là xác định rõ loại dữ liệu. Với identifier nhạy cảm như username, role, tenant slug hoặc path segment bảo mật, ứng dụng nên canonicalize theo chính sách đã chọn, kiểm tra mixed-script/confusable nếu cần, giới hạn tập ký tự trong ngữ cảnh phù hợp, và đảm bảo mọi tầng dùng cùng biểu diễn canonical cho security logic \cite{ref4,ref12}.
 
-Lab Unicode Normalization trong đề tài dùng bối cảnh course portal để minh họa hai lớp vấn đề: lookalike username gây mơ hồ identity và proxy/app policy mismatch trong path. Bài học chính là normalize/canonicalize phải được đặt trước security decision, và tất cả thành phần tham gia decision phải thống nhất biểu diễn.
+Các chương kỹ thuật sau áp dụng nguyên tắc này cho từng bề mặt cụ thể; phân tích đầy đủ về identity key, confusable và route boundary nằm ở chương Unicode Normalization.
 
 \section{Proxy và intermediary}
 
@@ -117,11 +117,11 @@ Proxy là thành phần trung gian nhận request từ client và chuyển tiế
 
 Trong bảo mật, proxy vừa là điểm phòng thủ vừa là nguồn lỗi. Proxy có thể terminate TLS, normalize path, thêm header, strip header, enforce access control, cache response hoặc route theo Host. Nếu proxy và backend không thống nhất về URL, header hoặc encoding, attacker có thể khai thác khoảng lệch. Nếu forward proxy cho phép CONNECT tới đích tùy ý, nó có thể trở thành tunnel vào mạng nội bộ. Nếu reverse proxy cache response với key thiếu thành phần phân biệt, nó có thể gây cache poisoning.
 
-Các lab trong đề tài dùng proxy theo hai vai trò. Vai trò thứ nhất là hạ tầng mô phỏng: proxy giúp tạo fake domains, route đến service nội bộ và giữ lab local-only. Vai trò thứ hai là đối tượng học tập: proxy xuất hiện trong các lab về SSRF redirect loop, Unicode mismatch, Next.js cache, HTTP/2 CONNECT và parser differentials. Nguyên tắc thiết kế proxy trong lab gồm:
+Các lab trong đề tài dùng proxy theo hai vai trò. Vai trò thứ nhất là hạ tầng mô phỏng: proxy giúp định tuyến giữa các service và phân tách các miền logic. Vai trò thứ hai là đối tượng học tập: proxy xuất hiện trong các lab về SSRF redirect loop, Unicode mismatch, Next.js cache, HTTP/2 CONNECT và parser differentials. Nguyên tắc thiết kế proxy trong lab gồm:
 
 \begin{enumerate}[label=\arabic*.]
-\item Máy chủ chỉ công bố các port cần thiết; service nhạy cảm ở Docker network.
-\item Tên miền giả resolve trong network hoặc qua proxy, không yêu cầu domain thật.
+\item Boundary giữa port host và service network phải được khai báo rõ.
+\item Tên miền logic phải có cơ chế resolve/routing xác định trong môi trường thí nghiệm.
 \item Policy của proxy phải được ghi rõ: route theo Host, path, header nào; có normalize không; có strip internal header không.
 \item Secure mode phải chứng minh proxy và backend thống nhất về policy \cite{ref5}.
 \end{enumerate}
@@ -207,7 +207,7 @@ Thứ sáu, kiểm thử bản vá bằng regression. Secure mode không chỉ l
 
 \section{Nền tảng công cụ cho môi trường tái lập}
 
-Docker Compose là công cụ phù hợp để tổ chức bộ lab vì nó cho phép định nghĩa nhiều service, network và volume trong một file. Theo tài liệu Docker, Compose tạo network mặc định cho ứng dụng, service có thể tìm nhau bằng service name, và host port chỉ dùng khi truy cập từ bên ngoài network. Điều này phù hợp với yêu cầu local-only và fake internal services \cite{ref5}.
+Docker Compose là công cụ phù hợp để tổ chức bộ lab vì nó cho phép định nghĩa nhiều service, network và volume trong một file. Theo tài liệu Docker, Compose tạo network mặc định cho ứng dụng, service có thể tìm nhau bằng service name, và host port chỉ dùng khi truy cập từ bên ngoài network \cite{ref5}. Các ràng buộc vận hành và an toàn của bộ lab được quy định tại Mục~\ref{sec:lab-safety}.
 
 Mỗi lab nên có các thành phần tối thiểu:
 

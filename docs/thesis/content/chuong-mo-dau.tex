@@ -30,7 +30,7 @@ Mục tiêu tổng quát của đề tài là thiết kế và xây dựng một
 
 Hai sản phẩm đầu ra chính của đề tài là báo cáo khoa học và bộ lab Dockerized. Báo cáo trình bày nền tảng, cơ chế kỹ thuật, thiết kế lab, kết quả thực nghiệm và phòng thủ. Bộ lab cung cấp mã nguồn, Docker Compose, dữ liệu mẫu, hướng dẫn checkpoint và test. Hai sản phẩm này bổ trợ cho nhau: báo cáo giải thích "vì sao" và "dựa trên cơ sở nào", còn bộ lab chứng minh "có thể tái hiện và kiểm chứng ra sao".
 
-\section{Đối tượng và phạm vi nghiên cứu}
+\section{Đối tượng và phạm vi nghiên cứu}\label{sec:thesis-scope}
 
 Đối tượng nghiên cứu của đề tài là các kỹ thuật web hacking chuyên sâu liên quan đến cách ứng dụng web, trình duyệt, framework, proxy và giao thức HTTP tương tác với nhau. Danh sách kỹ thuật được chọn từ tổng hợp Top 10 Web Hacking Techniques of 2025 của PortSwigger Research \cite{ref10} gồm:
 
@@ -106,7 +106,7 @@ Thứ tư, các lab được chạy trong Docker Compose với nguyên tắc loc
 
 Thứ năm, đề tài dùng kiểm thử tự động để xác nhận hai trạng thái: insecure mode phải tái hiện được lỗi trong phạm vi lab, secure mode phải loại bỏ hoặc làm mất oracle. Với các lab phụ thuộc trình duyệt, metadata như phiên bản Chromium, chế độ headless/headed, sample count và thời gian chạy phải được ghi lại vì chúng là một phần của điều kiện thực nghiệm.
 
-\section{Ranh giới đạo đức và an toàn}
+\section{Ranh giới đạo đức và an toàn}\label{sec:lab-safety}
 
 Đề tài thuộc lĩnh vực web hacking, vì vậy ranh giới đạo đức phải được đặt ra từ đầu. Bộ lab chỉ được sử dụng trong môi trường lớp học, máy cá nhân hoặc hạ tầng kiểm thử do người học sở hữu. Không có phần nào của lab được thiết kế để quét, tấn công hoặc thu thập dữ liệu từ hệ thống thật.
 
