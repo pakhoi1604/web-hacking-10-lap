@@ -1,0 +1,20 @@
+{
+  "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+  "timestamp": "2026-07-10T05:06:35.172Z",
+  "sampleCount": 30,
+  "headless": true,
+  "headed": false,
+  "attackerOrigin": "https://attacker.evil.test",
+  "victimOrigin": "https://victim.lab08.test",
+  "browserName": "chromium",
+  "browserVersion": "149.0.7827.55",
+  "playwrightVersion": "1.61.0",
+  "platform": "linux",
+  "release": "7.1.2-arch3-1",
+  "arch": "x64",
+  "containerImage": "mcr.microsoft.com/playwright:v1.61.0-noble",
+  "mode": "navigation-audit",
+  "navMode": "insecure",
+  "oracleUnderTest": "csp-form-action-top-level-navigation",
+  "classifierVersion": "2026-07-10.1"
+}

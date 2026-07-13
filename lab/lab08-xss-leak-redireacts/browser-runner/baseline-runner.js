@@ -8,7 +8,7 @@ const ATTACKER_ORIGIN = process.env.ATTACKER_ORIGIN || "http://attacker.lab08.te
 const VICTIM_ORIGIN = process.env.VICTIM_ORIGIN || "http://victim.lab08.test:8080";
 const SAMPLE_COUNT = Number(process.env.SAMPLE_COUNT || 30);
 const HEADLESS = process.env.HEADLESS !== "false";
-const OUT_DIR = path.join(process.cwd(), "results", "phase1");
+const OUT_DIR = path.join(process.cwd(), "results", "baseline");
 const STATES = ["guest", "user", "admin"];
 const MODES = ["insecure", "control"];
 const CSP_ALLOW = ["guest", "user", "admin", "landing"];
@@ -219,12 +219,12 @@ async function main() {
   const cspSummary = summarizeCsp(attackerRows);
   const feasibility = classifyFeasibility(cspSummary);
 
-  await writeJson(path.join(OUT_DIR, "raw", "attacker-observed", "phase1-attacker-observed.json"), attackerRows);
-  await writeJson(path.join(OUT_DIR, "raw", "ground-truth", "phase1-ground-truth.json"), groundTruth);
-  await writeJson(path.join(OUT_DIR, "raw", "debug-trace", "phase1-debug-notes.json"), debugRows);
+  await writeJson(path.join(OUT_DIR, "raw", "attacker-observed", "baseline-attacker-observed.json"), attackerRows);
+  await writeJson(path.join(OUT_DIR, "raw", "ground-truth", "baseline-ground-truth.json"), groundTruth);
+  await writeJson(path.join(OUT_DIR, "raw", "debug-trace", "baseline-debug-notes.json"), debugRows);
   await writeJson(path.join(OUT_DIR, "browser-metadata.json"), metadata);
 
-  const summary = `# Lab08 Phase 1 Feasibility Summary
+  const summary = `# Lab08 Baseline Feasibility Summary
 
 Generated: ${metadata.timestamp}
 
@@ -273,9 +273,9 @@ ${JSON.stringify(cspSummary, null, 2)}
 
 ## Output Files
 
-- \`raw/attacker-observed/phase1-attacker-observed.json\`
-- \`raw/ground-truth/phase1-ground-truth.json\`
-- \`raw/debug-trace/phase1-debug-notes.json\`
+- \`raw/attacker-observed/baseline-attacker-observed.json\`
+- \`raw/ground-truth/baseline-ground-truth.json\`
+- \`raw/debug-trace/baseline-debug-notes.json\`
 - \`browser-metadata.json\`
 `;
   await fs.writeFile(path.join(OUT_DIR, "summary.md"), summary);

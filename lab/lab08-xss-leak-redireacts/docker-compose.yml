@@ -1,4 +1,12 @@
 services:
+  certs:
+    build: ./certs
+    container_name: lab08-certs
+    volumes:
+      - lab08_certs:/certs
+    networks:
+      - lab08_net
+
   victim:
     build: ./victim
     container_name: lab08-victim
@@ -41,14 +49,10 @@ services:
   proxy:
     build: ./infra
     container_name: lab08-proxy
-    ports:
-      - "127.0.0.1:5008:5008"
-      - "127.0.0.1:5108:5108"
-      - "127.0.0.1:5208:5208"
-      - "127.0.0.1:5308:5308"
-      - "127.0.0.1:5408:5408"
-      - "127.0.0.1:5508:5508"
+    volumes:
+      - lab08_certs:/etc/lab08-certs:ro
     depends_on:
+      - certs
       - victim
       - redirect-targets
       - attacker
@@ -57,11 +61,26 @@ services:
       lab08_net:
         aliases:
           - victim.lab08.test
+          - attacker.evil.test
           - attacker.lab08.test
           - guest.lab08.test
           - user.lab08.test
           - admin.lab08.test
           - landing.lab08.test
+
+  browser:
+    build: ./browser
+    container_name: lab08-browser
+    ports:
+      - "127.0.0.1:6080:6080"
+      - "127.0.0.1:9222:9222"
+    volumes:
+      - lab08_certs:/certs:ro
+    depends_on:
+      - certs
+      - proxy
+    networks:
+      - lab08_net
 
   browser-runner:
     build: ./browser-runner
@@ -71,7 +90,8 @@ services:
     environment:
       - ATTACKER_ORIGIN=http://attacker.lab08.test:8080
       - VICTIM_ORIGIN=http://victim.lab08.test:8080
-      - PHASE=${PHASE:-phase5}
+      - RUNNER_MODE=${RUNNER_MODE:-fetch-matrix}
+      - NAV_MODE=${NAV_MODE:-insecure}
       - SAMPLE_COUNT=${SAMPLE_COUNT:-30}
       - HEADLESS=${HEADLESS:-true}
     volumes:
@@ -85,3 +105,6 @@ services:
 networks:
   lab08_net:
     driver: bridge
+
+volumes:
+  lab08_certs:

@@ -10,7 +10,7 @@ const VICTIM_ORIGIN = process.env.VICTIM_ORIGIN || "http://victim.lab08.test:808
 const SAMPLE_COUNT = Number(process.env.SAMPLE_COUNT || 100);
 const HEADLESS = process.env.HEADLESS !== "false";
 const MYSTERY_STATE = process.env.MYSTERY_STATE || "admin";
-const OUT_DIR = path.join(process.cwd(), "results", "phase8");
+const OUT_DIR = path.join(process.cwd(), "results", "fetch-audit");
 const CONTAINER_IMAGE = "mcr.microsoft.com/playwright:v1.61.0-noble";
 const PROBES = [
   { probeId: "probe-a", allow: "guest" },
@@ -78,7 +78,7 @@ async function prepareVictimSession(context, state) {
     form: { state, mode: "insecure" }
   });
   if (response.status() !== 200) {
-    throw new Error(`failed to set phase8 state ${state}: ${await response.text()}`);
+    throw new Error(`failed to set fetch-audit state ${state}: ${await response.text()}`);
   }
 }
 
@@ -176,7 +176,7 @@ async function main() {
     release: os.release(),
     arch: os.arch(),
     containerImage: CONTAINER_IMAGE,
-    phase: "phase8",
+    mode: "fetch-audit",
     artificialNoise: false,
     filteringApplied: false
   };
@@ -245,8 +245,8 @@ async function main() {
   const groundTruth = await getGroundTruth();
   const diagnostics = summarizeDiagnostics(attackerRows, validationRows);
 
-  await writeJson(path.join(OUT_DIR, "raw", "attacker-observed", "phase8-attacker-observed.json"), attackerRows);
-  await writeJson(path.join(OUT_DIR, "raw", "ground-truth", "phase8-ground-truth.json"), {
+  await writeJson(path.join(OUT_DIR, "raw", "attacker-observed", "fetch-audit-attacker-observed.json"), attackerRows);
+  await writeJson(path.join(OUT_DIR, "raw", "ground-truth", "fetch-audit-ground-truth.json"), {
     validationOnly: true,
     probeMapping,
     mystery: {
@@ -256,8 +256,8 @@ async function main() {
     },
     events: groundTruth.events || []
   });
-  await writeJson(path.join(OUT_DIR, "raw", "debug-trace", "phase8-debug-notes.json"), debugRows);
-  await writeJson(path.join(OUT_DIR, "validation", "phase8-noise-audit.json"), {
+  await writeJson(path.join(OUT_DIR, "raw", "debug-trace", "fetch-audit-debug-notes.json"), debugRows);
+  await writeJson(path.join(OUT_DIR, "validation", "fetch-audit-noise-audit.json"), {
     validationOnly: true,
     artificialNoise: false,
     filteringApplied: false,
@@ -265,7 +265,7 @@ async function main() {
   });
   await writeJson(path.join(OUT_DIR, "browser-metadata.json"), metadata);
 
-  const summary = `# Lab08 Phase 8 Noise Audit Summary
+  const summary = `# Lab08 Fetch Audit Noise Audit Summary
 
 Generated: ${metadata.timestamp}
 
@@ -277,9 +277,9 @@ Run ID: \`${runId}\`
 - Sample count per scenario: ${SAMPLE_COUNT}
 - Artificial noise added: false
 - Filtering applied: false
-- Validation-only diagnostics: \`validation/phase8-noise-audit.json\`
+- Validation-only diagnostics: \`validation/fetch-audit-noise-audit.json\`
 
-This phase records natural browser/runtime variance first. Filtering rules are intentionally deferred.
+This run records natural browser/runtime variance first. Filtering rules are intentionally deferred.
 
 ## Validation-Only Diagnostics
 
@@ -309,10 +309,10 @@ ${JSON.stringify(diagnostics, null, 2)}
 
 ## Output Files
 
-- \`raw/attacker-observed/phase8-attacker-observed.json\`
-- \`raw/ground-truth/phase8-ground-truth.json\`
-- \`raw/debug-trace/phase8-debug-notes.json\`
-- \`validation/phase8-noise-audit.json\`
+- \`raw/attacker-observed/fetch-audit-attacker-observed.json\`
+- \`raw/ground-truth/fetch-audit-ground-truth.json\`
+- \`raw/debug-trace/fetch-audit-debug-notes.json\`
+- \`validation/fetch-audit-noise-audit.json\`
 - \`browser-metadata.json\`
 `;
   await fs.writeFile(path.join(OUT_DIR, "summary.md"), summary);

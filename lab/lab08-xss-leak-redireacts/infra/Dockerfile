@@ -1,5 +1,9 @@
 FROM nginx:1.27-alpine
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY entrypoint.sh /usr/local/bin/lab08-nginx-entrypoint.sh
+RUN chmod +x /usr/local/bin/lab08-nginx-entrypoint.sh
 
-EXPOSE 8080 5008 5108 5208 5308 5408 5508
+EXPOSE 443 8080
+
+ENTRYPOINT ["/usr/local/bin/lab08-nginx-entrypoint.sh"]

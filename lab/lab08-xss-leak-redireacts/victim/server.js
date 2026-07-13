@@ -22,6 +22,10 @@ const SECURITY_HEADERS = {
   "Cross-Origin-Opener-Policy": "same-origin",
   "X-Content-Type-Options": "nosniff"
 };
+const LOGIN_HEADERS = {
+  ...SECURITY_HEADERS,
+  "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'"
+};
 const state = {
   current: "guest",
   mode: process.env.LAB_MODE || "insecure",
@@ -38,9 +42,9 @@ function escapeHtml(value) {
     .replaceAll("'", "&#39;");
 }
 
-function sendHtml(res, status, body) {
+function sendHtml(res, status, body, headers = SECURITY_HEADERS) {
   res.writeHead(status, {
-    ...SECURITY_HEADERS,
+    ...headers,
     "Content-Type": "text/html; charset=utf-8",
   });
   res.end(body);
@@ -75,8 +79,26 @@ function sessionCookie(token) {
   return `lab08_session=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax`;
 }
 
+function secureSessionCookie(token) {
+  return `lab08_session=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Lax`;
+}
+
 function expiredSessionCookie() {
   return "lab08_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0";
+}
+
+function secureExpiredSessionCookie() {
+  return "lab08_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0";
+}
+
+function cookieForRequest(req, token) {
+  const scheme = String(req.headers["x-forwarded-proto"] || "").toLowerCase();
+  return scheme === "https" ? secureSessionCookie(token) : sessionCookie(token);
+}
+
+function expiredCookieForRequest(req) {
+  const scheme = String(req.headers["x-forwarded-proto"] || "").toLowerCase();
+  return scheme === "https" ? secureExpiredSessionCookie() : expiredSessionCookie();
 }
 
 function createSession(role, username = "debug") {
@@ -137,6 +159,10 @@ function isLocalhostVictimRequest(req) {
   return host === "127.0.0.1:5008" || host === "localhost:5008";
 }
 
+function isHttpsVictimRequest(req) {
+  return String(req.headers["x-forwarded-proto"] || "").toLowerCase() === "https";
+}
+
 function targetLocationForRequest(req, mode, victimState, requestId) {
   if (isLocalhostVictimRequest(req)) {
     const key = localTargetKey(mode, victimState);
@@ -147,7 +173,9 @@ function targetLocationForRequest(req, mode, victimState, requestId) {
     };
   }
   const targetHostname = targetFor(mode, victimState);
-  const targetOrigin = `http://${targetHostname}:8080`;
+  const targetOrigin = isHttpsVictimRequest(req)
+    ? `https://${targetHostname}`
+    : `http://${targetHostname}:8080`;
   return {
     location: `${targetOrigin}/landing?rid=${encodeURIComponent(requestId)}`,
     targetHostname,
@@ -203,6 +231,34 @@ function renderLogin(error = "") {
         <li><code>alex</code> / <code>alex123</code></li>
         <li><code>sam</code> / <code>sam123</code></li>
       </ul>
+    </div>
+  </body>
+</html>`;
+}
+
+function renderSessionHome(session) {
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Lab08 Victim Session</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 760px; margin: 32px auto; line-height: 1.5; }
+      code { background: #f4f4f4; padding: 2px 4px; border-radius: 4px; }
+      .panel { border: 1px solid #ddd; border-radius: 6px; padding: 16px; margin: 16px 0; }
+      a.button, button { display: inline-block; margin: 8px 8px 0 0; padding: 8px 12px; border: 1px solid #333; border-radius: 4px; background: #fff; color: #111; text-decoration: none; cursor: pointer; font: inherit; }
+      form { display: inline; }
+    </style>
+  </head>
+  <body>
+    <h1>Lab08 Victim Session</h1>
+    <div class="panel">
+      <p>Signed in as <code>${escapeHtml(session.username)}</code>.</p>
+      <a class="button" href="/">Open victim entrypoint</a>
+      <a class="button" href="/role-area">Open role area</a>
+      <form method="post" action="/logout">
+        <button type="submit">Log out</button>
+      </form>
     </div>
   </body>
 </html>`;
@@ -327,6 +383,9 @@ async function handle(req, res) {
       type: "redirect",
       requestId,
       victimState: session.role,
+      sessionCookiePresent: Boolean(parseCookies(req.headers.cookie).get("lab08_session")),
+      sessionRole: session.role,
+      sessionUsername: session.username,
       mode: state.mode,
       redirectSource: "victim.lab08.test",
       redirectTarget: redirectTarget.location,
@@ -346,7 +405,21 @@ async function handle(req, res) {
   }
 
   if (req.method === "GET" && url.pathname === "/login") {
-    sendHtml(res, 200, renderLogin());
+    sendHtml(res, 200, renderLogin(), LOGIN_HEADERS);
+    return;
+  }
+
+  if (req.method === "GET" && url.pathname === "/session") {
+    const session = getSession(req);
+    if (!session) {
+      res.writeHead(302, {
+        ...redirectHeaders(),
+        Location: "/login"
+      });
+      res.end();
+      return;
+    }
+    sendHtml(res, 200, renderSessionHome(session));
     return;
   }
 
@@ -357,7 +430,7 @@ async function handle(req, res) {
     const password = String(params.get("password") || "");
     const account = ACCOUNTS.get(username);
     if (!account || account.password !== password) {
-      sendHtml(res, 401, renderLogin("Invalid username or password."));
+      sendHtml(res, 401, renderLogin("Invalid username or password."), LOGIN_HEADERS);
       return;
     }
     const token = createSession(account.role, username);
@@ -369,9 +442,9 @@ async function handle(req, res) {
       mode: state.mode
     });
     res.writeHead(302, {
-      ...redirectHeaders(),
+      ...redirectHeaders(LOGIN_HEADERS),
       Location: "/",
-      "Set-Cookie": sessionCookie(token)
+      "Set-Cookie": cookieForRequest(req, token)
     });
     res.end();
     return;
@@ -391,7 +464,7 @@ async function handle(req, res) {
     res.writeHead(302, {
       ...redirectHeaders(),
       Location: "/login",
-      "Set-Cookie": expiredSessionCookie()
+      "Set-Cookie": expiredCookieForRequest(req)
     });
     res.end();
     return;
@@ -441,7 +514,7 @@ async function handle(req, res) {
       res.writeHead(303, {
         ...redirectHeaders(),
         Location: params.get("returnTo") || "/",
-        "Set-Cookie": sessionCookie(token)
+        "Set-Cookie": cookieForRequest(req, token)
       });
       res.end();
       return;
@@ -450,7 +523,7 @@ async function handle(req, res) {
     res.writeHead(200, {
       ...SECURITY_HEADERS,
       "Content-Type": "application/json; charset=utf-8",
-      "Set-Cookie": sessionCookie(token)
+      "Set-Cookie": cookieForRequest(req, token)
     });
     res.end(data);
     return;

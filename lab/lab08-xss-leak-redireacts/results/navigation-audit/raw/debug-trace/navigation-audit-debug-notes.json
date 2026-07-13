@@ -1,0 +1,5402 @@
+[
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 0,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s0__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 0,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s0__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 0,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s0__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 0,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s0__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 1,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s1__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 1,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s1__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 1,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s1__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 1,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s1__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 2,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s2__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 2,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s2__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 2,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s2__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 2,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s2__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 3,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s3__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 3,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s3__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 3,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s3__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 3,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s3__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 4,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s4__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 4,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s4__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 4,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s4__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 4,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s4__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 5,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s5__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 5,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s5__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 5,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s5__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 5,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s5__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 6,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s6__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 6,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s6__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 6,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s6__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 6,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s6__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 7,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s7__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 7,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s7__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 7,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s7__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 7,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s7__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 8,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s8__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 8,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s8__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 8,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s8__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 8,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s8__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 9,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s9__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 9,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s9__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 9,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s9__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 9,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s9__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 10,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s10__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 10,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s10__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 10,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s10__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 10,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s10__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 11,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s11__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 11,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s11__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 11,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s11__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 11,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s11__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 12,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s12__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 12,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s12__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 12,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s12__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 12,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s12__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 13,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s13__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 13,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s13__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 13,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s13__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 13,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s13__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 14,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s14__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 14,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s14__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 14,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s14__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 14,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s14__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 15,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s15__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 15,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s15__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 15,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s15__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 15,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s15__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 16,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s16__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 16,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s16__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 16,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s16__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 16,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s16__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 17,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s17__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 17,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s17__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 17,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s17__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 17,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s17__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 18,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s18__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 18,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s18__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 18,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s18__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 18,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s18__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 19,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s19__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 19,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s19__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 19,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s19__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 19,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s19__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 20,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s20__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 20,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s20__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 20,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s20__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 20,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s20__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 21,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s21__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 21,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s21__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 21,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s21__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 21,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s21__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 22,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s22__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 22,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s22__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 22,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s22__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 22,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s22__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 23,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s23__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 23,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s23__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 23,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s23__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 23,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s23__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 24,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s24__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 24,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s24__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 24,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s24__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 24,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s24__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 25,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s25__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 25,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s25__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 25,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s25__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 25,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s25__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 26,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s26__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 26,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s26__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 26,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s26__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 26,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s26__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 27,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s27__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 27,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s27__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 27,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s27__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 27,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s27__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 28,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s28__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 28,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s28__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 28,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s28__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 28,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s28__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 29,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s29__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 29,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s29__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 29,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s29__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "guest",
+    "sampleIndex": 29,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-guest__s29__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "guest",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 0,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s0__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 0,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s0__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 0,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s0__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 0,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s0__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 1,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s1__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 1,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s1__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 1,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s1__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 1,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s1__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 2,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s2__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 2,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s2__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 2,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s2__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 2,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s2__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 3,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s3__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 3,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s3__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 3,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s3__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 3,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s3__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 4,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s4__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 4,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s4__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 4,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s4__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 4,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s4__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 5,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s5__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 5,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s5__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 5,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s5__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 5,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s5__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 6,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s6__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 6,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s6__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 6,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s6__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 6,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s6__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 7,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s7__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 7,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s7__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 7,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s7__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 7,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s7__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 8,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s8__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 8,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s8__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 8,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s8__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 8,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s8__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 9,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s9__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 9,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s9__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 9,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s9__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 9,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s9__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 10,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s10__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 10,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s10__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 10,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s10__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 10,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s10__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 11,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s11__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 11,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s11__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 11,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s11__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 11,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s11__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 12,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s12__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 12,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s12__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 12,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s12__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 12,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s12__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 13,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s13__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 13,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s13__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 13,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s13__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 13,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s13__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 14,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s14__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 14,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s14__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 14,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s14__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 14,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s14__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 15,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s15__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 15,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s15__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 15,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s15__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 15,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s15__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 16,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s16__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 16,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s16__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 16,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s16__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 16,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s16__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 17,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s17__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 17,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s17__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 17,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s17__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 17,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s17__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 18,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s18__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 18,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s18__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 18,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s18__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 18,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s18__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 19,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s19__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 19,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s19__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 19,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s19__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 19,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s19__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 20,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s20__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 20,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s20__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 20,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s20__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 20,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s20__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 21,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s21__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 21,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s21__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 21,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s21__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 21,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s21__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 22,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s22__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 22,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s22__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 22,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s22__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 22,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s22__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 23,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s23__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 23,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s23__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 23,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s23__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 23,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s23__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 24,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s24__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 24,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s24__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 24,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s24__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 24,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s24__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 25,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s25__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 25,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s25__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 25,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s25__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 25,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s25__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 26,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s26__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 26,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s26__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 26,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s26__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 26,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s26__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 27,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s27__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 27,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s27__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 27,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s27__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 27,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s27__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 28,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s28__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 28,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s28__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 28,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s28__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 28,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s28__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 29,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s29__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 29,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s29__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 29,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s29__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "user",
+    "sampleIndex": 29,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-user__s29__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "user",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 0,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s0__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 0,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s0__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 0,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s0__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 0,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s0__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 1,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s1__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 1,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s1__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 1,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s1__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 1,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s1__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 2,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s2__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 2,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s2__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 2,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s2__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 2,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s2__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 3,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s3__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 3,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s3__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 3,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s3__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 3,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s3__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 4,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s4__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 4,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s4__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 4,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s4__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 4,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s4__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 5,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s5__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 5,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s5__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 5,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s5__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 5,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s5__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 6,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s6__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 6,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s6__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 6,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s6__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 6,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s6__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 7,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s7__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 7,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s7__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 7,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s7__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 7,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s7__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 8,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s8__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 8,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s8__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 8,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s8__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 8,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s8__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 9,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s9__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 9,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s9__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 9,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s9__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 9,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s9__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 10,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s10__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 10,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s10__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 10,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s10__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 10,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s10__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 11,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s11__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 11,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s11__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 11,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s11__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 11,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s11__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 12,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s12__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 12,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s12__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 12,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s12__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 12,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s12__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 13,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s13__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 13,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s13__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 13,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s13__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 13,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s13__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 14,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s14__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 14,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s14__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 14,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s14__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 14,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s14__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 15,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s15__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 15,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s15__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 15,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s15__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 15,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s15__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 16,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s16__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 16,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s16__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 16,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s16__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 16,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s16__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 17,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s17__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 17,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s17__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 17,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s17__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 17,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s17__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 18,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s18__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 18,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s18__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 18,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s18__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 18,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s18__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 19,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s19__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 19,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s19__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 19,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s19__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 19,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s19__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 20,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s20__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 20,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s20__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 20,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s20__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 20,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s20__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 21,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s21__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 21,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s21__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 21,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s21__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 21,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s21__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 22,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s22__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 22,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s22__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 22,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s22__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 22,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s22__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 23,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s23__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 23,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s23__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 23,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s23__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 23,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s23__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 24,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s24__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 24,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s24__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 24,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s24__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 24,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s24__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 25,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s25__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 25,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s25__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 25,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s25__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 25,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s25__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 26,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s26__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 26,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s26__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 26,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s26__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 26,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s26__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 27,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s27__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 27,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s27__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 27,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s27__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 27,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s27__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 28,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s28__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 28,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s28__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 28,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s28__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 28,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s28__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 29,
+    "probeId": "probe-a",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s29__probe-a",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 29,
+    "probeId": "probe-b",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s29__probe-b",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 29,
+    "probeId": "probe-c",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s29__probe-c",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  },
+  {
+    "runId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0",
+    "state": "admin",
+    "sampleIndex": 29,
+    "probeId": "probe-d",
+    "requestId": "9af505ff-d20a-48c4-b40b-3a1795d5d3d0__navigation-admin__s29__probe-d",
+    "sessionValidation": {
+      "validationOnly": true,
+      "expectedState": "admin",
+      "sessionEndpointStatus": 200,
+      "preparedSessionExists": true
+    },
+    "validationOnly": true,
+    "note": "Harness prepared the victim session; Playwright network events were not used as attacker evidence."
+  }
+]

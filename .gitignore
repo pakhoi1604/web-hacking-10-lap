@@ -65,6 +65,8 @@ context
 deprecated
 research.md
 .codex
+.claude
+.opencode
 AGENTS.md
 .agents/
 context

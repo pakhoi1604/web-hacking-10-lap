@@ -9,7 +9,7 @@ const ATTACKER_ORIGIN = process.env.ATTACKER_ORIGIN || "http://attacker.lab08.te
 const VICTIM_ORIGIN = process.env.VICTIM_ORIGIN || "http://victim.lab08.test:8080";
 const SAMPLE_COUNT = Number(process.env.SAMPLE_COUNT || 30);
 const HEADLESS = process.env.HEADLESS !== "false";
-const OUT_DIR = path.join(process.cwd(), "results", "phase5");
+const OUT_DIR = path.join(process.cwd(), "results", "fetch-matrix");
 const STATES = ["guest", "user", "admin"];
 const MODES = ["insecure", "secure"];
 const CSP_ALLOW = ["guest", "user", "admin", "landing"];
@@ -240,12 +240,12 @@ async function main() {
   const scenarioSummary = summarizeRows(attackerRows);
   const allPassed = scenarioSummary.every((row) => row.passed);
 
-  await writeJson(path.join(OUT_DIR, "raw", "attacker-observed", "phase5-attacker-observed.json"), attackerRows);
-  await writeJson(path.join(OUT_DIR, "raw", "ground-truth", "phase5-ground-truth.json"), groundTruth);
-  await writeJson(path.join(OUT_DIR, "raw", "debug-trace", "phase5-debug-notes.json"), debugRows);
+  await writeJson(path.join(OUT_DIR, "raw", "attacker-observed", "fetch-matrix-attacker-observed.json"), attackerRows);
+  await writeJson(path.join(OUT_DIR, "raw", "ground-truth", "fetch-matrix-ground-truth.json"), groundTruth);
+  await writeJson(path.join(OUT_DIR, "raw", "debug-trace", "fetch-matrix-debug-notes.json"), debugRows);
   await writeJson(path.join(OUT_DIR, "browser-metadata.json"), metadata);
 
-  const summary = `# Lab08 Phase 5 Harness Summary
+  const summary = `# Lab08 Fetch Matrix Harness Summary
 
 Generated: ${metadata.timestamp}
 
@@ -297,9 +297,9 @@ Every attacker-observed and debug sample row includes:
 
 ## Output Files
 
-- \`raw/attacker-observed/phase5-attacker-observed.json\`
-- \`raw/ground-truth/phase5-ground-truth.json\`
-- \`raw/debug-trace/phase5-debug-notes.json\`
+- \`raw/attacker-observed/fetch-matrix-attacker-observed.json\`
+- \`raw/ground-truth/fetch-matrix-ground-truth.json\`
+- \`raw/debug-trace/fetch-matrix-debug-notes.json\`
 - \`browser-metadata.json\`
 `;
   await fs.writeFile(path.join(OUT_DIR, "summary.md"), summary);

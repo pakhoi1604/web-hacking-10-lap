@@ -8,7 +8,7 @@ lab tập trung vào kịch bản \textbf{ORM Leak} --- trường hợp các API
 xây dựng trên ORM \emph{không} giới hạn danh sách trường được phép lọc, khiến kẻ tấn công
 có thể truy vấn các trường nhạy cảm mà không cần khai thác SQL injection truyền thống.
 Mục tiêu là chứng minh rằng cơ chế \textbf{Boolean Oracle} (phân biệt phản hồi có/không có
-bản ghi) đủ để tái tạo toàn bộ giá trị của một trường bí mật chỉ qua HTTP GET thông thường. \cite{}
+bản ghi) đủ để tái tạo toàn bộ giá trị của một trường bí mật chỉ qua HTTP GET thông thường. \cite{ORMLeak,CrossSiteSearch,MassAssignmentREST}
 
 \medskip
 Báo cáo này trình bày \textbf{Victim Service} (ứng dụng FastAPI + Django ORM, chạy tại

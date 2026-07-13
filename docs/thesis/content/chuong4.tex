@@ -1,0 +1,308 @@
+\chapter{ORM LEAK}
+
+Trong literature hiện nay, ``ORM Leak'' là một thuật ngữ đang hình thành trong cộng đồng nghiên cứu bảo mật thực hành. Thuật ngữ này đã xuất hiện trong chuỗi nghiên cứu kỹ thuật của Alex Brown trên Django, Prisma và các ORM khác \cite{ref47,ref48,ref49}. Hai trường hợp thực tế tiêu biểu được sử dụng trong chương là Label Studio (CVE-2023-47117), một lỗi Django ORM cho phép phục hồi password hash qua relational filtering \cite{ref50}, và Harbor (CVE-2025-30086), một lỗi Beego ORM minh họa rủi ro của việc kiểm tra không đầy đủ field và operator trong filter expression \cite{ref49,ref51}. Tuy nhiên, tại thời điểm khảo sát, ORM Leak chưa được chuẩn hóa thành một nhóm độc lập trong OWASP hoặc CWE, và chưa có một taxonomy peer-reviewed trưởng thành coi đây là một lớp lỗ hổng độc lập. Vì vậy, chương sử dụng tên kỹ thuật từ bài nghiên cứu của Brown làm tên Lab 02, đồng thời ánh xạ từng cơ chế con sang CWE-202 (Exposure of Sensitive Information Through Data Queries), CWE-200 (Exposure of Sensitive Information to an Unauthorized Actor), CWE-203 (Observable Discrepancy), CWE-204 (Observable Response Discrepancy), CWE-208 (Observable Timing Discrepancy) và OWASP API3:2023 BOPLA \cite{ref35,ref55,ref14,ref56,ref57,ref58}.
+
+\section{Mô tả vấn đề và mô hình đe dọa}
+
+\subsection{Định nghĩa vấn đề}
+
+ORM (Object--Relational Mapping) là abstraction phổ biến trong các ứng dụng web dựa trên cơ sở dữ liệu, cho phép developer thao tác với dữ liệu quan hệ thông qua object và API ở tầng ngôn ngữ lập trình \cite{ref27}. ORM che giấu chi tiết SQL và cho phép developer tập trung vào application logic thay vì viết truy vấn thô. Tuy nhiên, chính sự tiện lợi này có thể trở thành lỗ hổng khi developer cho phép người dùng điều khiển filter field mà không kiểm tra sensitive fields.
+
+Trong nghiên cứu minh họa của mình, Alex Brown đề xuất bốn điều kiện cấu trúc cho ORM Leak \cite{ref47}. Để mô hình hóa Lab 02 đầy đủ hơn, chương tổng quát hóa thành năm điều kiện sau:
+
+\begin{enumerate}[label=\arabic*.]
+\item Attacker có thể lựa chọn hoặc ảnh hưởng tới field/relation path dùng để lọc.
+\item Endpoint cung cấp một operator đủ mạnh để phân biệt giá trị, dù operator được attacker lựa chọn hay được server cố định.
+\item Attacker có thể kiểm soát giá trị so sánh.
+\item Field nhạy cảm có thể được tiếp cận từ model gốc thông qua quan hệ ORM.
+\item Kết quả predicate ảnh hưởng đến body, status hoặc thời gian phản hồi.
+\end{enumerate}
+
+Security advisory của Label Studio (CVE-2023-47117) gọi trực tiếp lỗi này là ``Object Relational Mapper Leak Vulnerability'' và ánh xạ sang CWE-202: Exposure of Sensitive Information Through Data Queries. Advisory mô tả attacker xây filter chain qua quan hệ Django và phục hồi password hash từng ký tự, đồng thời khuyến nghị allowlist trước khi tạo ORM query \cite{ref50}. MITRE ghi chú rằng CWE-202 đang được xem xét deprecation do mô tả chưa thật rõ và một số trường hợp có thể phù hợp hơn với authorization weakness; vì vậy chương không dùng CWE-202 như taxonomy duy nhất mà kết hợp với CWE-200, CWE-203, CWE-204 và CWE-208 \cite{ref58}.
+
+Harbor CVE-2025-30086 là một trường hợp ORM Leak thực tế khác trên Beego ORM, trong đó việc chỉ validate field đầu tiên của filter expression đã dẫn đến nhiều lần bypass trước khi bản vá cuối cùng áp dụng allowlist cho cả field và operator \cite{ref51,ref49}.
+
+\subsection{Mô hình đe dọa}
+
+Trong cấu hình triển khai của Lab 02, REST Framework không cấu hình authentication hoặc permission class riêng cho endpoint tìm kiếm; attacker có thể gọi endpoint, gửi HTTP GET với \texttt{filter\_field} và \texttt{filter\_value}, rồi đọc body/status của response. Attacker không có quyền đọc log server, không có quyền quản trị, và không có quyền truy cập trực tiếp vào database.
+
+Mô hình này khác với XS-Search attack. Boolean oracle trong Lab 02 có cùng cấu trúc suy luận cơ bản với cross-site search attack: attacker lựa chọn một predicate trên dữ liệu riêng tư và quan sát một khác biệt hit/miss \cite{ref30}. Tuy nhiên, Lab 02 không phải một XS-Search attack. Attacker gọi API và đọc trực tiếp response, trong khi XS-Search dựa vào browser của nạn nhân và side-channel cross-origin để vượt qua giới hạn same-origin policy \cite{ref54}.
+
+\subsection{Tài sản cần bảo vệ}
+
+Tài sản cần bảo vệ trong Lab 02 gồm các sensitive field trên model \texttt{User} và \texttt{UserSecret}: \texttt{password\_hash}, \texttt{reset\_token}, \texttt{api\_secret}, \texttt{mfa\_secret}, \texttt{session\_token}, và \texttt{email} khi API policy xác định chúng là không công khai. Trong hai case study được chọn, Label Studio cho phép suy luận password hash qua relational filtering \cite{ref50}, còn Harbor expose khả năng lọc theo password và salt thông qua filter expression không được giới hạn đầy đủ \cite{ref49,ref51}.
+
+\subsection{Năng lực của đối thủ}
+
+Attacker có thể:
+\begin{enumerate}[label=\arabic*.]
+\item Gửi HTTP GET request đến endpoint \texttt{/api/stories/search/} không yêu cầu xác thực.
+\item Kiểm soát tham số \texttt{filter\_field} và \texttt{filter\_value} trong query string.
+\item Đọc response body (JSON array) và HTTP status code để quan sát khác biệt.
+\item Lặp lại truy vấn nhiều lần để trích xuất dữ liệu từng ký tự.
+\item Khai thác relational mapping của Django ORM để traverse từ model gốc (\texttt{Story}) đến sensitive field ở model khác (\texttt{User}, \texttt{UserSecret}).
+\item Quan sát timing side-channel qua endpoint \texttt{/api/stories/search/timing/} của Victim Service.
+\end{enumerate}
+
+\section{Cơ chế kỹ thuật}
+
+\subsection{Mô hình tham chiếu trong nghiên cứu kỹ thuật của Brown (related work)}
+
+Bài nghiên cứu ``plORMbing your Django ORM'' của Alex Brown \cite{ref47} sử dụng một schema minh họa gồm năm model: \texttt{Article} (entry point, FK \texttt{created\_by} $\rightarrow$ \texttt{Author}), \texttt{Author} (one-to-one \texttt{user} $\rightarrow$ \texttt{User}, many-to-many \texttt{departments} $\rightarrow$ \texttt{Department}), \texttt{User} (built-in Django, có \texttt{password}, \texttt{groups}, \texttt{user\_permissions}), \texttt{Department} (many-to-many \texttt{employees} $\rightarrow$ \texttt{Author}), và \texttt{Category} (many-to-many \texttt{articles} $\rightarrow$ \texttt{Article}). Schema này được thiết kế để minh họa toàn bộ các kỹ thuật relational filtering: one-to-one traversal (\texttt{created\_by\_\_user\_\_\allowbreak password}), many-to-many traversal (\texttt{created\_by\_\_departments\_\_\allowbreak employees\_\_user\_\_\allowbreak password}), loop-back trên many-to-many, và dùng built-in Django models (\texttt{groups\_\_user}, \texttt{user\_permissions\_\_user}).
+
+Mặc dù schema này là nền tảng lý thuyết cho ORM Leak, Lab 02 sử dụng một schema đơn giản hơn, phù hợp với mục tiêu giảng dạy và tái lập cục bộ. Phần tiếp theo mô tả hiện thực cụ thể của Lab 02.
+
+\subsection{Oracle và observable discrepancy}
+
+ORM Leak khai thác một filter oracle: response thay đổi tùy theo việc predicate filter có khớp với dữ liệu bí mật hay không. MITRE định nghĩa CWE-203 là tình huống sản phẩm có hành vi khác nhau dưới các điều kiện khác nhau theo cách observable bởi unauthorized actor \cite{ref14}. Oracle trong Lab 02 có ba dạng:
+
+\begin{itemize}
+\item \textbf{Result oracle} (CWE-204): response rỗng (predicate không khớp) hoặc không rỗng (predicate khớp). Đây là oracle chính để trích xuất secret \cite{ref56}.
+\item \textbf{Schema/error oracle}: status code hoặc error shape khác nhau cho biết lookup path có hợp lệ hay không. Oracle này hỗ trợ field và relation enumeration, nhưng không tự động chứng minh giá trị secret.
+\item \textbf{Timing oracle} (CWE-208): insecure mode sử dụng \texttt{pg\_sleep(0.5)} khi có kết quả, tạo ra khác biệt thời gian nhân tạo khoảng 500ms giữa hit và miss \cite{ref57}. Defense mode loại bỏ nhánh delay này.
+\end{itemize}
+
+\subsection{Relational filtering và operator trong Lab 02}
+
+Django ORM sử dụng cú pháp double underscore (\texttt{\_\_}) để traverse quan hệ và áp dụng lookup operator. Trong Lab 02, Victim Service lấy \texttt{filter\_field} từ query string, đóng gói thành dictionary, rồi truyền trực tiếp dictionary đó cho Django QuerySet:
+
+\begin{verbatim}
+filter_kwargs = {filter_field: filter_value}
+queryset = Story.objects.select_related("author").filter(**filter_kwargs)
+\end{verbatim}
+
+Vì vậy, primitive của Lab 02 là \emph{untrusted ORM lookup}: attacker không cần đưa fragment SQL vào request mà chỉ cần chọn tên field, relation path và lookup hợp lệ theo cú pháp Django. Khi path hợp lệ, ORM sinh SQL có tham số cho \texttt{filter\_value}; vấn đề là quyền chọn \emph{điều kiện truy vấn}, không phải việc nối chuỗi SQL thô.
+
+Operators được dùng trong Lab 02 gồm:
+\begin{itemize}
+\item \texttt{\_\_startswith} --- Oracle chính để brute-force prefix. Mỗi truy vấn chỉ xác nhận một prefix cụ thể, chiến lược trích xuất tự nhiên là thử tuyến tính các ký tự. Không thể áp dụng binary search với \texttt{startswith} đơn thuần \cite{ref36}.
+\item \texttt{\_\_icontains} --- Dùng để xác nhận sự tồn tại của chuỗi con (ví dụ: kiểm tra \texttt{reset\_token} có chứa \texttt{FLAG\{} không).
+\item \texttt{\_\_iexact} --- So khớp chính xác không phân biệt hoa thường, dùng trong defense whitelist cho các field như \texttt{genre}.
+\end{itemize}
+
+\subsection{So sánh với SQL injection}
+
+ORM lookup abuse không phải SQL injection. Trong SQL injection, attacker làm input được interpreter hiểu như cú pháp SQL. Trong ORM Leak, \texttt{filter\_field} và \texttt{filter\_value} được dùng theo cú pháp ORM hợp lệ; framework vẫn sinh truy vấn hợp lệ nhưng client được trao quyền chọn field path ngoài filter contract. Hiện thực Lab 02 không dùng \texttt{RawSQL}, \texttt{extra()} hay API chèn SQL thô. Cơ chế khai thác của lab là traversal và boolean oracle, không phải injection payload. Mức tác động thực tế phụ thuộc object graph, operator, quyền database và dữ liệu reachable \cite{ref34,ref36}.
+
+Các request ORM Leak có thể không khớp với các rule chỉ tìm dấu hiệu SQL injection truyền thống, vì attacker gửi filter parameter hợp lệ về cú pháp thay vì fragment SQL thô. Tuy nhiên, request vẫn có thể xuất hiện trong access log, application log, API gateway hoặc WAF log. Khả năng phát hiện phụ thuộc vào việc hệ thống có giám sát field path, relation traversal và pattern truy vấn lặp lại hay không \cite{ref34}.
+
+\subsection{So sánh với mass assignment}
+
+Lab 02 không phải mass assignment theo nghĩa write-side truyền thống. Mass assignment cho phép tham số HTTP ghi vào các thuộc tính nội bộ ngoài dự kiến \cite{ref28,ref29,ref52}, trong khi ORM Leak cho phép tham số bên ngoài lựa chọn field path hoặc operator được dùng làm điều kiện truy vấn. Hai lỗi có nguyên nhân thiết kế tương đồng: convention nội bộ của framework và object model được expose quá rộng cho client. Vì vậy, ORM Leak có thể được xem là một read-side query-authority failure tương đồng với mass assignment, nhưng không nên đồng nhất hai nhóm.
+
+\section{Thiết kế lab}
+
+\subsection{Nguyên tắc thiết kế}
+
+Lab 02 là ứng dụng Django 5.2 kết hợp Django REST Framework và PostgreSQL, mô phỏng API tìm kiếm story. Victim Service lắng nghe cổng host 5002; trong cấu hình triển khai đối chiếu của báo cáo Lab 02, Defense Service được kiểm chứng tại cổng 5003. Hai service nhận hai tham số GET \texttt{filter\_field} và \texttt{filter\_value}. Victim không có allowlist; Defense là ứng dụng tách riêng nhưng cùng model/schema, áp dụng allowlist và các kiểm soát bổ sung.
+
+Báo cáo tiến độ ban đầu mô tả HTTP layer là FastAPI và dùng URL timing dạng \texttt{search-timing}. Tuy nhiên, dependency manifest và source được khóa cho luận văn cho thấy Django 5.2, Django REST Framework 3.16, cùng route \nolinkurl{/api/stories/search/timing/}; chương này lấy source cuối làm ground truth cho implementation.
+
+Nguyên tắc thiết kế:
+\begin{enumerate}[label=\arabic*.]
+\item Victim service phải có ít nhất một sensitive field trên model quan hệ (password hash, reset token) và cho phép filter trên mọi field mà không có whitelist.
+\item Model phải có quan hệ foreign key để minh họa relational filtering qua nhiều bảng.
+\item Oracle phải observable qua response body (JSON array rỗng/không rỗng).
+\item Defense service phải dùng whitelist theo nguyên tắc ``chỉ cho phép những gì được biết là an toàn''.
+\end{enumerate}
+
+\subsection{Kiến trúc lab}
+
+Lab 02 gồm các thành phần:
+
+\begin{itemize}
+\item \textbf{victim/}: Django REST Framework, endpoint \texttt{GET /api/stories/search/} và endpoint timing \nolinkurl{GET /api/stories/search/timing/}; mọi lookup expression hợp lệ mà Django ORM chấp nhận từ model gốc \texttt{Story}, trong phạm vi object graph và database backend của lab, đều có thể được chuyển vào QuerySet.
+\item \textbf{defense/}: Ứng dụng Django REST Framework có model/schema tương đương, nhưng kiểm tra allowlist, rate limit theo IP, bỏ \texttt{pg\_sleep}, và ghi log theo nhánh xử lý.
+\item \textbf{Database}: PostgreSQL 16 với ba bảng \texttt{stories}, \texttt{users}, \texttt{user\_secrets}.
+\item \textbf{infra/nginx/}: Có cấu hình reverse proxy và access log JSON phục vụ quan sát; Compose của Lab 02 chỉ khai báo database cùng Victim hoặc Defense, nên Nginx không phải thành phần bắt buộc của lần chạy checkpoint.
+\item \textbf{tests/}: Script \texttt{fuzzing.py} và \texttt{wordlist.txt} cho field enumeration.
+\end{itemize}
+
+Cấu trúc thư mục:
+
+\begin{verbatim}
+lab02-orm-leak/
+|-- docker-compose.yml
+|-- docker-compose.secure.yml
+|-- victim/
+|   |-- Dockerfile
+|   |-- manage.py
+|   `-- userapi/
+|       |-- models.py    # Story, User, UserSecret
+|       `-- views.py     # search va search/timing
+|-- defense/
+|   `-- userapi/
+|       |-- models.py
+|       |-- serializers.py
+|       `-- views.py     # ALLOWED_FILTER_FIELDS whitelist
+`-- tests/
+    |-- fuzzing.py
+    `-- wordlist.txt
+\end{verbatim}
+
+\subsection{Schema và dữ liệu thí nghiệm}
+
+Lab 02 sử dụng ba model chính với quan hệ foreign key:
+
+\begin{itemize}
+\item \texttt{Story}: model gốc (entry point), có field public \texttt{title}, \texttt{description}, \texttt{genre}, \texttt{author}, \texttt{published\_at}; các field không serialize là \texttt{view\_count}, \texttt{is\_published}, \texttt{internal\_note}. Field \texttt{author} là ForeignKey sang \texttt{User}.
+\item \texttt{User}: chứa \texttt{username}, \texttt{email}, \texttt{role}, \texttt{is\_active}, \texttt{created\_at} và \texttt{password\_hash}. Serializer chỉ trả về \texttt{id}, \texttt{username}, \texttt{role} của author; \texttt{password\_hash} không nằm trong response schema.
+\item \texttt{UserSecret}: quan hệ một-một với \texttt{User}, khai báo \texttt{related\_name="secrets"}. Model chứa \texttt{reset\_token}, \texttt{api\_secret}, \texttt{mfa\_secret}, và \texttt{session\_token}.
+\end{itemize}
+
+Các quan hệ cho phép attacker traverse từ \texttt{Story} đến sensitive field:
+
+\begin{itemize}
+\item \texttt{author\_\_password\_hash\_\_startswith} --- lọc story theo password hash của tác giả.
+\item \texttt{author\_\_secrets\_\_reset\_token\_\_startswith} --- lọc story theo reset token của bản ghi \texttt{UserSecret} liên kết một-một với tác giả.
+\item \texttt{author\_\_secrets\_\_\allowbreak api\_secret}, \texttt{author\_\_secrets\_\_\allowbreak mfa\_secret}, và \texttt{author\_\_secrets\_\_\allowbreak session\_token} --- các trường nhạy cảm khác có thể bị enumerate.
+\end{itemize}
+
+Dữ liệu seed gồm bốn user \texttt{alice\_writer}, \texttt{bob\_novelist}, \texttt{charlie\_manga}, \texttt{diana\_mod}, bốn bản ghi \texttt{UserSecret} và mười một story. Flag thứ nhất nằm trong \texttt{password\_hash} giả lập của Alice; flag thứ hai nằm trong \texttt{reset\_token} của Alice. Các bản ghi còn lại mang giá trị giả lập khác hoặc \texttt{NULL}; dữ liệu được seed khi container khởi động.
+
+\subsection{Checkpoint thực hành}
+
+Lab 02 có bốn checkpoint tương ứng với bốn task trong bảng điểm:
+
+\begin{enumerate}[label=\textbf{CP\arabic*.}]
+\item \textbf{Field Enumeration} (15đ): Dùng \texttt{ffuf} với wordlist để fuzz tên trường ORM, phát hiện các trường có thể lọc được, bao gồm cả trường nhạy cảm \texttt{author\_\_password\_hash}.
+\item \textbf{Over-permissive Filtering} (25đ): Xác nhận \texttt{author\_\_password\_hash} là lookup hợp lệ, sau đó trích xuất giá trị bằng brute-force prefix qua \texttt{\_\_startswith}. Flag 1: \texttt{FLAG\{1st\_flag\_orm\_user\_leak\}} nằm trong \texttt{password\_hash} của \texttt{alice\_writer}.
+\item \textbf{Second-table Discovery} (25đ): Fuzz để phát hiện quan hệ \texttt{author\_\_secrets\_\_} dẫn đến bảng \texttt{user\_secrets}, sau đó enumerate các cột nhạy cảm.
+\item \textbf{Flag Extraction từ reset\_token} (35đ): Trích xuất \texttt{reset\_token} bằng \texttt{\_\_icontains} để xác nhận sự tồn tại của \texttt{FLAG\{} và \texttt{\_\_startswith} để trích xuất toàn bộ. Flag 2: \texttt{FLAG\{2nd\_flag\_orm\_secret\_leak\}}.
+\end{enumerate}
+
+Phương pháp trích xuất: brute-force tuyến tính trên từng vị trí ký tự, charset 66 ký tự ưu tiên theo tần suất (\texttt{\$0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ./\_\{\}}). Nếu vị trí ký tự đúng phân bố đều theo thứ tự thử, số request kỳ vọng mỗi ký tự là $(|\Sigma|+1)/2=33.5$; số request thực tế phụ thuộc phân bố ký tự và thứ tự ưu tiên của charset. Script dùng biến \texttt{done\_ids} để theo dõi user đã extract, tránh trùng lặp khi nhiều user có cùng prefix hash.
+
+\subsection{Instrumentation và ngăn xếp phần mềm}
+
+Lab sử dụng Django 5.2, Django REST Framework 3.16, \texttt{psycopg2-binary} và PostgreSQL 16. Insecure path dùng chính API \texttt{Story.objects.filter(**filter\_kwargs)} của Django ORM; không có FastAPI hay SQLAlchemy trong dependency của lab. Attacker-visible test dùng HTTP client trực tiếp (\texttt{httpx}, \texttt{curl}) và \texttt{ffuf}; lab không cần browser automation vì oracle nằm trong HTTP response hoặc thời gian phản hồi.
+
+\subsection{Kết quả thực nghiệm}
+
+\begin{table}[H]
+\centering
+\caption{Tóm tắt kết quả Lab 02 trên Victim và Defense}
+\begin{tabularx}{\textwidth}{|l|X|c|c|}
+\hline
+\textbf{Chỉ số} & \textbf{Mô tả} & \textbf{Victim} & \textbf{Defense} \\
+\hline
+Public field filter (\texttt{title}) & Lọc story theo tiêu đề & Có & Có \\
+\hline
+Sensitive direct field & \texttt{author\_\_password\_hash} & Có & 403 \\
+\hline
+Sensitive relation path & \texttt{author\_\_secrets\_\_\allowbreak reset\_token} & Có & 403 \\
+\hline
+Prefix extraction thành công & Trích xuất toàn bộ hash/token & Có & Không \\
+\hline
+Timing oracle & \texttt{pg\_sleep(0.5)} khi có kết quả & $\approx$500ms & Không có độ trễ nhân tạo \\
+\hline
+Rate limiting & 30 req/60s mỗi IP & Không & Có (429) \\
+\hline
+Security alert log & Ghi log blocked field và rate-limit event & Không & Có \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Phòng thủ và giảm thiểu}
+
+\subsection{Nguyên tắc chung}
+
+Phòng thủ ORM Leak trong Lab 02 xoay quanh nguyên tắc: không cho phép client điều khiển filter field không được phê duyệt. Trong source hiện thực, rate limit được kiểm tra trước, sau đó allowlist được kiểm tra trước khi tạo QuerySet; logging được ghi tại các nhánh blocked, rate-limited, query-error và search-success. Đây là các kiểm soát bổ sung cho nhau, không phải bốn microservice hay bốn middleware độc lập.
+
+\subsection{Lớp 1 --- Whitelist \texttt{ALLOWED\_FILTER\_FIELDS}}
+
+Đây là lớp phòng thủ cốt lõi. Toàn bộ tên trường có thể dùng làm filter được khai báo tường minh trong một tập hợp bất biến:
+
+\begin{verbatim}
+ALLOWED_FILTER_FIELDS = {
+    "title", "title__icontains",
+    "genre", "genre__iexact",
+    "is_published",
+    "author__username", "author__username__icontains",
+    "author__role",
+}
+\end{verbatim}
+
+Bất kỳ \texttt{filter\_field} nào không có trong tập hợp đều bị từ chối với HTTP 403 trước khi chạm tới ORM. Whitelist đảo ngược logic so với blacklist: chỉ cho phép những gì được biết là an toàn, mọi thứ còn lại đều bị từ chối mặc định. Blacklist đòi hỏi developer liệt kê các tên trường nguy hiểm; cơ chế này khó bảo đảm đầy đủ và dễ trở nên lỗi thời khi schema, relation graph hoặc operator thay đổi.
+
+\subsection{Lớp 2 --- Rate Limiting}
+
+Kỹ thuật brute-force prefix đòi hỏi hàng trăm request liên tiếp. Defense Service giới hạn tối đa 30 request mỗi 60 giây cho mỗi IP, bằng bộ nhớ tiến trình. Khi vượt ngưỡng, server trả về HTTP 429. Với giả định ký tự đúng phân bố đều trong charset 66 ký tự, số thử nghiệm kỳ vọng mỗi vị trí là khoảng 33--33.5; theo mô hình lý tưởng này, thời gian extract kỳ vọng cho chuỗi 60 ký tự vào khoảng 66--67 phút. Đây là ước lượng, không phải cận dưới, và chưa tính độ trễ mạng, cửa sổ rate-limit, retry hoặc request lỗi. Rate limit là biện pháp làm chậm, không thay thế allowlist và cũng không phải rate limiter phân tán cho production.
+
+\subsection{Lớp 3 --- Vô hiệu hóa Timing Oracle}
+
+Insecure service gọi \texttt{pg\_sleep(0.5)} khi có kết quả, tạo ra timing oracle nhân tạo với biên độ khoảng 500ms giữa hit và miss. Defense service loại bỏ nhánh delay này, vì vậy timing oracle chính được thiết kế trong lab không còn tồn tại. Sai khác thời gian tự nhiên do số row, serialization, cache, query plan, I/O hoặc network vẫn có thể tồn tại; cần đo nhiều mẫu nếu muốn kết luận thống kê về residual side-channel.
+
+\subsection{Lớp 4 --- Logging phân tầng}
+
+Defense service ghi log theo ba mức:
+\begin{itemize}
+\item \texttt{WARNING}: field bị từ chối bởi whitelist hoặc IP vượt rate limit --- phát hiện pattern fuzz và brute-force.
+\item \texttt{INFO}: query hợp lệ thành công --- ghi IP, field, số bản ghi.
+\item \texttt{ERROR}: query hợp lệ nhưng ORM lỗi --- ghi exception (server-side only).
+\end{itemize}
+
+\subsection{Mapping sang taxonomy bảo mật}
+
+\begin{table}[H]
+\centering
+\caption{Ánh xạ các thành phần của ORM Leak sang taxonomy bảo mật}
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\textbf{Thành phần} & \textbf{Mapping} \\
+\hline
+Rò rỉ qua truy vấn dữ liệu & CWE-202: Exposure of Sensitive Information Through Data Queries \cite{ref58} \\
+\hline
+Tác động bí mật tổng quát & CWE-200: Exposure of Sensitive Information to an Unauthorized Actor \cite{ref55} \\
+\hline
+Oracle tổng quát & CWE-203: Observable Discrepancy \cite{ref14} \\
+\hline
+Result oracle (hit/miss) & CWE-204: Observable Response Discrepancy \cite{ref56} \\
+\hline
+Timing oracle & CWE-208: Observable Timing Discrepancy \cite{ref57} \\
+\hline
+Khung authorization gần nhất & OWASP API3:2023 Broken Object Property Level Authorization \cite{ref35} \\
+\hline
+Họ lỗi có nguyên nhân tương đồng & Mass assignment, nhưng ở phía truy vấn thay vì phía ghi \\
+\hline
+Primitive cụ thể & Untrusted control over ORM field, relation path và operator \\
+\hline
+\end{tabularx}
+\end{table}
+
+OWASP API3:2023 là khung authorization gần nhất với Lab 02, vì API cho phép client tác động tới property nhạy cảm ngoài quyền của họ. Tuy nhiên, tài liệu OWASP chủ yếu mô tả property exposure và property modification; việc mở rộng nguyên tắc này sang filter predicate là phân tích của chương, không phải một phân loại ORM Leak chính thức của OWASP \cite{ref35}. CWE-202 là mapping trực tiếp đã được advisory của Label Studio sử dụng, nhưng MITRE ghi chú rằng entry này có thể chưa mô tả rõ mọi trường hợp và đang được xem xét deprecation; vì vậy chương không dùng CWE-202 như taxonomy duy nhất \cite{ref58}.
+
+\section{Bài học cho thực tế}
+
+\subsection{Khuyến nghị triển khai}
+
+Từ hai case study Label Studio và Harbor \cite{ref49,ref50,ref51}, có thể rút ra các khuyến nghị:
+
+\begin{enumerate}[label=\arabic*.]
+\item Không cho phép client trực tiếp quyết định tên field, relation path hoặc lookup operator được dùng làm key của ORM filter. Giá trị tìm kiếm vẫn có thể đến từ user input, nhưng cần được kiểm tra type, độ dài và semantic trước khi được truyền cho ORM dưới dạng giá trị truy vấn.
+\item Dùng whitelist tường minh cho toàn bộ filter field được phép. Blacklist luôn có nguy cơ bỏ sót.
+\item Giới hạn operator được dùng cho từng field. Harbor CVE-2025-30086 minh họa việc không kiểm soát operator dẫn đến nhiều lần bypass \cite{ref49,ref51}.
+\item Validate toàn bộ filter expression, không chỉ segment đầu tiên.
+\item Triển khai rate limiting để làm chậm brute-force extraction.
+\item Giám sát filter pattern bất thường: field path dài, relation traversal không mong đợi, truy vấn lặp lại với prefix tăng dần.
+\item Tránh các nhánh xử lý tốn kém phụ thuộc vào predicate nhạy cảm, loại bỏ delay hoặc workload amplification có chủ ý, và đo phân bố timing sau bản vá để kiểm tra residual side-channel.
+\end{enumerate}
+
+\subsection{Giới hạn của chương}
+
+Chương này tập trung vào ORM Leak trên Django ORM với oracle dạng body/status và timing. Lab 02 sử dụng \texttt{pg\_sleep(0.5)} như một timing oracle nhân tạo để phục vụ giảng dạy --- biến thể này không tái hiện phương pháp time-based của Brown trên Prisma (dùng query-cost amplification và pairwise timing comparison) \cite{ref48}. Các biến thể khác như expression parser bypass trên Beego hoặc OData/Entity Framework filtering \cite{ref49} không được tái hiện trong lab nhưng được tham khảo trong phân tích.
+
+Khả năng phân biệt chữ hoa/chữ thường không được suy ra chỉ từ tên DBMS hoặc ``default collation''. PostgreSQL hỗ trợ \texttt{LIKE}, \texttt{ILIKE}, case-insensitive collation và nondeterministic collation. Lab sử dụng PostgreSQL image mặc định; regression test cần xác nhận trực tiếp rằng các prefix chỉ khác hoa/thường được phân loại theo đúng ground truth dự kiến.
+
+\subsection{Đạo đức và pháp lý}
+
+Mọi thí nghiệm ORM Leak được giới hạn trong Docker network cục bộ. Lab chỉ cung cấp script cố định cho endpoint, schema và dữ liệu giả lập của môi trường cục bộ; không cung cấp scanner hoặc exploit framework có khả năng nhắm vào hệ thống bên ngoài. Dữ liệu nhạy cảm (password hash, reset token) là giả lập và chỉ tồn tại trong môi trường lab.
+
+\subsection{Hướng hoàn thiện tiếp theo}
+
+\begin{enumerate}[label=\arabic*.]
+\item Thêm kịch bản many-to-many traversal với Django built-in \texttt{groups} và \texttt{user\_permissions}.
+\item Mở rộng lab sang time-based ORM Leak trên Prisma, sử dụng query-cost amplification và pairwise timing comparison theo nghiên cứu của Brown \cite{ref48}.
+\item So sánh hành vi giữa các database backend (PostgreSQL, MySQL, SQLite) về case sensitivity và ảnh hưởng của collation đến logical operator attacks.
+\item Tích hợp \texttt{semgrep} rules để phát hiện ORM Leak pattern trong source code \cite{ref49}.
+\end{enumerate}

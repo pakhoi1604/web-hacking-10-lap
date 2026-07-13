@@ -1,7 +1,7 @@
 # CP1 - Insecure Redirect Topology
 
 CP1 proves that the insecure victim endpoint leaks logged-in victim state
-through the `Location` header. This checkpoint is local-only and uses
+through the redirect `Location`. This checkpoint is local-only and uses
 validation data after the redirect to understand what happened.
 
 ## Predict
@@ -13,17 +13,20 @@ land on the same redirect origin.
 
 ```bash
 cd /home/khoipham/Projects/web-hacking-10-lap/lab/lab08-xss-leak-redireacts
-docker compose up --build victim redirect-targets attacker observer proxy
+docker compose up --build victim redirect-targets attacker observer proxy browser
 ```
 
-Open:
+Open noVNC:
 
 ```text
-http://127.0.0.1:5008/
+http://127.0.0.1:6080
 ```
 
-The lab uses different localhost ports to create different origins while
-keeping cookie behavior simple for the logged-in victim model.
+Inside Docker Chromium, open:
+
+```text
+https://victim.lab08.test/
+```
 
 Use these training accounts:
 
@@ -33,8 +36,9 @@ alex / alex123
 sam  / sam123
 ```
 
-Log in with each provided account. After login, observe where the app sends
-you.
+Log in with each provided account. The browser should automatically follow the
+post-login redirect chain through the victim entrypoint and land on the selected
+redirect target.
 
 ## Verify
 
@@ -61,7 +65,7 @@ The vulnerability is that secret state selects a different redirect topology.
 Record at least one of the following:
 
 - A redirect-chain screenshot or Burp history showing `POST /login` followed by
-  `GET /` and the resulting `Location`.
+  `GET /` and the resulting cross-origin `Location`.
 - Your completed account -> observed `Location` origin table.
 
 ## Explain

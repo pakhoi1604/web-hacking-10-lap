@@ -1,42 +1,39 @@
 # Lab08 Environment Setup
 
-Lab08 is designed for local Docker Compose use. Run commands from the lab
-directory unless a command explicitly starts from the repository root.
+Lab08 primary mode runs entirely inside Docker. The host exposes only noVNC and
+Chrome DevTools Protocol for the pinned Chromium browser.
 
-## From The Repository Root
-
-```bash
-cd /home/khoipham/Projects/web-hacking-10-lap
-node --test lab/lab08-xss-leak-redireacts/tests/*.test.js
-docker compose -f lab/lab08-xss-leak-redireacts/docker-compose.yml config
-docker compose \
-  -f lab/lab08-xss-leak-redireacts/docker-compose.yml \
-  -f lab/lab08-xss-leak-redireacts/docker-compose.secure.yml \
-  config
-```
-
-For service startup and the browser runner, use the lab directory so relative
-build contexts and result mounts resolve correctly:
+Run service commands from the lab directory:
 
 ```bash
 cd /home/khoipham/Projects/web-hacking-10-lap/lab/lab08-xss-leak-redireacts
 ```
 
-## Insecure Services
+## Primary Insecure Services
 
 ```bash
-docker compose up --build victim redirect-targets attacker observer proxy
+docker compose up --build victim redirect-targets attacker observer proxy browser
 ```
 
-Local URLs:
+Host URLs:
 
-- Victim: `http://127.0.0.1:5008/`
-- Attacker: `http://127.0.0.1:5108/`
-- Redirect targets: `http://127.0.0.1:5208/`, `http://127.0.0.1:5308/`,
-  `http://127.0.0.1:5408/`, and `http://127.0.0.1:5508/`
+- noVNC browser UI: `http://127.0.0.1:6080`
+- Chrome DevTools Protocol: `http://127.0.0.1:9222/json`
 
-The lab uses different localhost ports to create different origins while
-keeping cookie behavior simple for the logged-in victim model.
+Inside Docker Chromium, use:
+
+- Victim: `https://victim.lab08.test/`
+- Attacker: `https://attacker.evil.test/`
+- Redirect targets:
+  - `https://guest.lab08.test/`
+  - `https://user.lab08.test/`
+  - `https://admin.lab08.test/`
+  - `https://landing.lab08.test/`
+
+No host `/etc/hosts` changes are required. The fake domains resolve inside the
+Docker network through the proxy aliases. The lab CA and server certificate are
+generated into a Docker volume at startup and are trusted by the browser
+container.
 
 Training victim accounts:
 
@@ -46,24 +43,20 @@ alex / alex123
 sam  / sam123
 ```
 
-Use insecure mode for CP1 and CP2. The victim entrypoint `/` sends different
-logged-in sessions to different redirect target origins. Docker-internal DNS
-aliases remain available for containers, but the host browser follows
-localhost-port redirects and does not need `/etc/hosts` changes.
-
 ## Secure Overlay
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.secure.yml \
-  up --build victim redirect-targets attacker observer proxy
+  up --build victim redirect-targets attacker observer proxy browser
 ```
 
 The secure overlay sets `LAB_MODE=secure` for the victim. Use it for CP3. All
-training accounts should redirect to `http://127.0.0.1:5508/`.
+training accounts should redirect to `https://landing.lab08.test/`.
 
 ## Browser Runner
 
-The default browser-runner command executes the Phase 5 matrix:
+The default browser-runner command preserves the older fetch comparison
+matrix:
 
 ```bash
 SAMPLE_COUNT=3 docker compose --profile runner run --rm browser-runner
@@ -74,55 +67,90 @@ Useful knobs:
 ```bash
 SAMPLE_COUNT=30 docker compose --profile runner run --rm browser-runner
 HEADLESS=false docker compose --profile runner run --rm browser-runner
-PHASE=phase1 docker compose --profile runner run --rm browser-runner
+RUNNER_MODE=baseline docker compose --profile runner run --rm browser-runner
+RUNNER_MODE=fetch-audit SAMPLE_COUNT=100 docker compose --profile runner run --rm browser-runner
 ```
 
-Expected Phase 5 outputs:
-
-- `results/phase5/raw/attacker-observed/phase5-attacker-observed.json`
-- `results/phase5/raw/ground-truth/phase5-ground-truth.json`
-- `results/phase5/raw/debug-trace/phase5-debug-notes.json`
-- `results/phase5/browser-metadata.json`
-- `results/phase5/summary.md`
-
-Inspect the summary with:
+Inspect fetch matrix output with:
 
 ```bash
-sed -n '1,220p' results/phase5/summary.md
+sed -n '1,220p' results/fetch-matrix/summary.md
 ```
 
-## Phase 8 Noise Audit
-
-Use Phase 8 when redesigning CP2 as a measurement-first exercise. This mode
-does not add synthetic noise and does not filter rows. It records natural
-browser/runtime variance so filtering rules can be decided later.
+Inspect fetch audit output with:
 
 ```bash
-PHASE=phase8 SAMPLE_COUNT=100 docker compose --profile runner run --rm browser-runner
+sed -n '1,220p' results/fetch-audit/summary.md
 ```
 
-Expected Phase 8 outputs:
+## Navigation Oracle Validation
 
-- `results/phase8/raw/attacker-observed/phase8-attacker-observed.json`
-- `results/phase8/raw/ground-truth/phase8-ground-truth.json`
-- `results/phase8/raw/debug-trace/phase8-debug-notes.json`
-- `results/phase8/validation/phase8-noise-audit.json`
-- `results/phase8/browser-metadata.json`
-- `results/phase8/summary.md`
-
-Inspect the validation-only noise audit with:
+Use the navigation audit to validate the primary CP2 popup top-level navigation oracle in
+pinned Chromium:
 
 ```bash
-sed -n '1,220p' results/phase8/summary.md
+RUNNER_MODE=navigation-audit SAMPLE_COUNT=30 docker compose --profile runner run --rm browser-runner
 ```
+
+For secure-mode validation:
+
+```bash
+RUNNER_MODE=navigation-audit NAV_MODE=secure SAMPLE_COUNT=30 docker compose --profile runner run --rm browser-runner
+```
+
+The browser container starts Chromium with `--disable-popup-blocking` so popup probes
+are not silently blocked. The navigation audit requires exact probe mapping
+(guest->probe-a, user->probe-b, admin->probe-c) for insecure mode. Secure mode must
+collapse the role-specific signal to a common landing baseline or equivalent
+no-signal distribution. Any `popup-blocked`, `all-probes-present`, or
+`all-probes-missing` result causes the audit to fail.
+
+Expected navigation audit outputs:
+
+- `results/navigation-audit/raw/attacker-observed/navigation-audit-attacker-observed.json`
+- `results/navigation-audit/raw/debug-trace/navigation-audit-debug-notes.json`
+- `results/navigation-audit/validation/navigation-audit-navigation-diagnostics.json`
+- `results/navigation-audit/browser-metadata.json`
+- `results/navigation-audit/summary.md`
+
+If the navigation audit fails, do not treat the navigation/form oracle as validated primary
+behavior. Record the failure, classifier reason code, browser metadata, raw
+attacker rows, and validation-only correlation summary in
+`context/research/job018/validate.md`.
 
 ## Common Path Mistakes
 
-- Running `docker compose up` from the repository root without `-f` points at
-  the wrong Compose context. Use the lab directory for service startup.
-- Running the browser runner from the wrong directory can mount results in the
-  wrong place. Use `lab/lab08-xss-leak-redireacts`.
+- Opening `https://victim.lab08.test/` in a host browser will not work without
+  host DNS changes. Use noVNC.
 - The observer is not exposed on localhost. It is intentionally
   Docker-network-only.
-- Host browsers use localhost ports only. The `*.lab08.test` aliases are
-  Docker-network names for containers and the browser runner.
+- The legacy localhost `5xx8` ports are not exposed in primary mode.
+
+## Common Startup Warnings
+
+These browser container messages are expected in the minimal Docker desktop
+environment and are not fatal by themselves:
+
+- `Could not resolve keysym ...`
+- `Failed to connect to the bus: ... /run/dbus/system_bus_socket`
+- `Registration response error message: DEPRECATED_ENDPOINT`
+- `vkCreateInstance: Found no drivers`
+
+Treat the browser as started when the log contains `Launching Chromium from ...`
+and `DevTools listening on ...`. Chromium logs the internal debugging port used
+inside the container; the host-facing endpoint remains `127.0.0.1:9222`. Verify
+from the host:
+
+```bash
+curl http://127.0.0.1:9222/json/version
+```
+
+Open the UI through:
+
+```text
+http://127.0.0.1:6080
+```
+
+If Chromium logs `net_error -202`, that is `ERR_CERT_AUTHORITY_INVALID`. Rebuild
+the browser image so the lab CA is imported into Chromium's NSS profile as well
+as the OS trust store.

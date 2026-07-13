@@ -1,0 +1,96 @@
+\documentclass[a4paper,13pt]{extreport}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{mathptmx}
+\else
+  \usepackage{fontspec}
+  \setmainfont{Times New Roman}
+\fi
+
+\usepackage[top=3cm,bottom=3.5cm,left=3.5cm,right=2cm]{geometry}
+\usepackage{setspace}
+\usepackage{indentfirst}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{calc}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\onehalfspacing
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+
+\renewcommand{\chaptername}{CHƯƠNG}
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\centering}
+  {CHƯƠNG \thechapter}
+  {0.5em}
+  {\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{0pt}{1.5em}
+\titleformat{\section}{\normalfont\bfseries}{\thesection.}{0.75em}{}
+\titleformat{\subsection}{\normalfont\bfseries}{\thesubsection.}{0.75em}{}
+\titleformat{\subsubsection}{\normalfont\bfseries}{\thesubsubsection.}{0.75em}{}
+
+\setlist{itemsep=0pt,topsep=0.25\baselineskip}
+\pagestyle{fancy}
+\fancyhf{}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=black
+}
+
+\begin{document}
+
+\begin{titlepage}
+\begin{center}
+{\large\bfseries ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH}\\
+{\large\bfseries TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN}\\
+{\large\bfseries KHOA CÔNG NGHỆ THÔNG TIN}\\[0.5cm]
+
+{———————o0o——————–}\\[0.5cm]
+
+\includegraphics[width=0.35\textwidth]{images/logo_KHTN.png}\\[0.5cm]
+
+\hrulefill\\[0.35cm]
+{\large\bfseries KHÓA LUẬN TỐT NGHIỆP}\\[0.35cm]
+{\Large\bfseries XÂY DỰNG BỘ LAB THỰC HÀNH VỀ CÁC KỸ THUẬT WEB HACKING CHUYÊN SÂU}\\[0.35cm]
+\hrulefill\\[2cm]
+
+\begin{tabular}{r l}
+{\large\itshape Giảng viên hướng dẫn:} & {\large\bfseries Đỗ Hoàng Cường}\\[0.5cm]
+{\large\itshape Người thực hiện:} & {\large\bfseries Phạm Anh Khôi}\\[0.5cm]
+{\large\itshape MSSV:} & {\large\bfseries 22127210}\\[0.1cm]
+\end{tabular}
+
+\vfill
+{\large Thành phố Hồ Chí Minh, \MakeLowercase{\today}}
+\end{center}
+\end{titlepage}
+
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\listoftables
+\clearpage
+\pagenumbering{arabic}
+
+\input{content/content.tex}
+
+\end{document}

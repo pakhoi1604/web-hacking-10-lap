@@ -1,75 +1,47 @@
-# Lab08 Student Report
+# Lab08 Report Template
 
-## CP1 Calibration Observations
+## CP1 Redirect Topology
 
 - Account tested:
-- Redirect-chain evidence:
-- `Location` origin observed:
-- Workflow/risk profile learned during calibration:
-- Why portal content is not the proof:
+- Observed `Location` origin:
+- Evidence captured:
+- Explanation:
 
 ## CP2 Raw Signal Summary
 
-- Measurement date:
-- Browser:
+- Victim account used:
 - Sample count:
-- Attacker URL:
-- Victim URL:
-- Raw export file or pasted JSON location:
+- Probe IDs tested:
+- Raw fields captured:
 
 ## CP2 Grouped Distributions
 
-Group by opaque probe ID. Do not remove rows.
-
-| Probe ID | Total rows | CSP present | CSP missing | Fetch outcomes | Elapsed notes |
-| --- | ---: | ---: | ---: | --- | --- |
-| probe-a | | | | | |
-| probe-b | | | | | |
-| probe-c | | | | | |
-| probe-d | | | | | |
+```text
+probe id | CSP event present | CSP event missing | navigation outcome | popup opened | event count | report count | notes
+---------|-------------------|-------------------|--------------------|--------------|-------------|--------------|------
+         |                   |                   |                    |              |             |              |
+```
 
 ## Observed Noise
 
-- Rows that looked inconsistent:
-- Fetch outcome variance:
+- Inconsistent rows:
 - Timing variance:
-- Missing or delayed CSP events:
-- Unresolved observations:
+- Browser/runtime notes:
 
 ## Filtering Decision
 
-Filtering rules are deferred for this checkpoint. Record what you would want to
-measure again before deciding which rows can be filtered.
+Filtering rules are deferred unless justified by observed natural variance.
+No synthetic noise is added.
 
-## CP2 Hypothesis
+## Validation / Not Attacker-Visible
 
-- Likely opaque probe match:
-- Inferred workflow/risk profile:
-- Confidence reasoning:
-- Alternative hypotheses considered:
-- Evidence that ruled them out:
-
-## Forbidden Evidence Check
-
-Confirm that the CP2 hypothesis did not use:
-
-- victim debug events
-- observer events
-- server or proxy logs
-- Playwright network events
-- HAR or DevTools Protocol data
-- cross-origin body, header, DOM, cookie, or CORS-protected data
+- Ground truth checked after raw inference:
+- Why this was not used as the CP2 oracle:
 
 ## CP3 Secure Collapse Comparison
 
+- Insecure-mode redirect target:
 - Secure-mode redirect target:
-- Raw CP2 pattern after secure mode:
-- What changed from insecure mode:
-- Why common landing removes the state-dependent redirect topology:
-
-## Final Reflection
-
-- Why CSP side effects can leak despite Same-Origin Policy:
-- Why repeated sampling matters:
-- Why one request is insufficient:
-- Why topology unification fixes the root cause:
+- Evidence that secure mode collapses to `https://landing.lab08.test/`:
+- Explanation of why the core fix is removing secret-dependent redirect
+  topology:

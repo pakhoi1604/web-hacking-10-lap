@@ -122,6 +122,35 @@ test("CP1 internal runner requests keep Docker-network target hostnames", async 
   );
 });
 
+test("CP1 HTTPS primary requests use secure Lax cookies and HTTPS targets", async () => {
+  const loginResponse = await invoke(victim.handle, {
+    method: "POST",
+    url: "/login",
+    headers: { "content-type": "application/x-www-form-urlencoded", "x-forwarded-proto": "https" },
+    body: new URLSearchParams({ username: "alex", password: "alex123" }).toString()
+  });
+  assert.equal(loginResponse.status, 302);
+  assert.equal(loginResponse.headers.Location, "/");
+  assert.match(cookieFrom(loginResponse), /Secure/);
+  assert.match(cookieFrom(loginResponse), /SameSite=Lax/);
+  assert.match(cookieFrom(loginResponse), /HttpOnly/);
+
+  const redirectResponse = await invoke(victim.handle, {
+    method: "GET",
+    url: "/?rid=https-primary",
+    headers: {
+      cookie: cookieFrom(loginResponse),
+      host: "victim.lab08.test",
+      "x-forwarded-proto": "https"
+    }
+  });
+  assert.equal(redirectResponse.status, 302);
+  assert.equal(
+    redirectResponse.headers.Location,
+    "https://user.lab08.test/landing?rid=https-primary"
+  );
+});
+
 test("CP1 student UI uses login flow and does not reveal state or target", async () => {
   const home = await invoke(victim.handle, { method: "GET", url: "/" });
   assert.equal(home.status, 302);
@@ -131,6 +160,8 @@ test("CP1 student UI uses login flow and does not reveal state or target", async
   assert.equal(loginPage.status, 200);
   assert.match(loginPage.body, /Lab08 Victim Login/);
   assert.match(loginPage.body, /maya/);
+  assert.doesNotMatch(loginPage.headers["Content-Security-Policy"], /form-action 'self'/);
+  assert.match(loginPage.headers["Content-Security-Policy"], /frame-ancestors 'none'/);
   assert.doesNotMatch(loginPage.body, /Current state/);
   assert.doesNotMatch(loginPage.body, /Current mode/);
   assert.doesNotMatch(loginPage.body, /Expected insecure target/);
@@ -139,6 +170,20 @@ test("CP1 student UI uses login flow and does not reveal state or target", async
   assert.doesNotMatch(loginPage.body, /admin\.lab08\.test/);
 
   const loginResponse = await login("maya", "maya123");
+  assert.equal(loginResponse.headers.Location, "/");
+  assert.doesNotMatch(loginResponse.headers["Content-Security-Policy"], /form-action 'self'/);
+  const sessionPage = await invoke(victim.handle, {
+    method: "GET",
+    url: "/session",
+    headers: { cookie: cookieFrom(loginResponse), host: "127.0.0.1:5008" }
+  });
+  assert.equal(sessionPage.status, 200);
+  assert.match(sessionPage.body, /Lab08 Victim Session/);
+  assert.match(sessionPage.body, /Open victim entrypoint/);
+  assert.doesNotMatch(sessionPage.body, /guest\.lab08\.test/);
+  assert.doesNotMatch(sessionPage.body, /user\.lab08\.test/);
+  assert.doesNotMatch(sessionPage.body, /admin\.lab08\.test/);
+
   const signedInEntrypoint = await invoke(victim.handle, {
     method: "GET",
     url: "/?rid=student-ui",
@@ -155,6 +200,7 @@ test("CP1 login rejects invalid credentials and logout expires session", async (
   const invalidResponse = await login("maya", "wrong");
   assert.equal(invalidResponse.status, 401);
   assert.doesNotMatch(cookieFrom(invalidResponse), /lab08_session=/);
+  assert.doesNotMatch(invalidResponse.headers["Content-Security-Policy"], /form-action 'self'/);
 
   const loginResponse = await login("alex", "alex123");
   const logoutResponse = await invoke(victim.handle, {

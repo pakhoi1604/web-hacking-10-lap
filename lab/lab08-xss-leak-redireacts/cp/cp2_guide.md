@@ -1,71 +1,34 @@
-# CP2 Guide - Reason From Raw Distributions
+# CP2 Reasoning Guide
 
-Use this guide after collecting CP2 raw rows. The attacker page is only a
-measurement surface. It does not compute the answer.
+Use this guide after collecting raw rows from the CP2 attacker page.
 
-No synthetic noise is added in this phase. Your job is to observe natural
-browser/runtime variance first. Filtering rules are deferred until you can
-justify them from the measured rows.
+## Raw Distributions
 
-## 1. Separate Allowed And Forbidden Evidence
+Group rows by opaque probe ID. For each group, count:
 
-Allowed evidence:
+- CSP event present/missing,
+- navigation outcome (csp-violation-before-navigation, csp-report-received, popup-blocked, timeout),
+- raw schema fields (`navigation`, `cspEvent`, `cspReport`, `timing`),
+- popup opened,
+- event count and report count,
+- violation count,
+- elapsed time range,
+- inconsistent rows.
 
-- sample ID
-- probe ID
-- CSP event status
-- fetch outcome
-- elapsed time
-- blocked URI count/value
-- raw notes produced by attacker-origin JavaScript
+No synthetic noise is added. Filtering rules are deferred until you can explain
+the natural browser/runtime variance you observed.
 
-Forbidden evidence:
+If every probe is present, or every probe is missing, record a no-signal
+failure. Those matrices do not identify a role.
 
-- victim debug events
-- observer events
-- server or proxy logs
-- Playwright network events
-- HAR or DevTools Protocol data
-- cross-origin response body, headers, DOM, cookies, or CORS-protected data
+## Boundaries
 
-## 2. Group Raw Rows
+Do not use debug endpoints, observer events, server logs, proxy logs, DevTools
+Protocol, HAR, Playwright network events, response URLs, response headers,
+response bodies, victim DOM, or cookies as CP2 evidence.
 
-Group rows by opaque probe ID. For each probe, count:
+## Comparison
 
-- total rows
-- rows with CSP event present
-- rows with CSP event missing
-- fetch outcomes
-- elapsed min, median, and visibly unusual values
-
-Do not remove rows during this pass. Mark surprising rows as observations, not
-as errors.
-
-## 3. Compare Raw Distributions
-
-Look for one probe whose rows are consistently different from the others. In
-this lab's CSP baseline, a stable missing-event pattern is useful only if it
-appears repeatedly and the other probes show a different pattern.
-
-Avoid single-row conclusions. A one-sample result is not enough evidence for a
-side-channel claim.
-
-## 4. Discuss Observed Noise
-
-Describe natural variance before proposing any filter:
-
-- Did fetch outcomes vary?
-- Did elapsed time spread noticeably?
-- Did a probe produce mixed CSP event status?
-- Did repeated samples remain stable across the run?
-
-If you cannot explain a row, keep it in the report and label it as unresolved.
-
-## 5. Form A Hypothesis
-
-State the likely workflow/risk profile only after comparing raw distributions.
-Your confidence should come from repeated measurements and alternatives ruled
-out by the data, not from a label shown by the attacker page.
-
-Keep validation ground truth separate. Use it only after the written reasoning
-is complete.
+The `/cp2-reference` page and fetch audit harness preserve the older
+fetch/connect-src comparison. Use them only to compare subrequest behavior with
+the primary top-level navigation behavior.

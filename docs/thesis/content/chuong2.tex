@@ -1,0 +1,229 @@
+\chapter{NỀN TẢNG KỸ THUẬT}
+
+Chương này trình bày các nền tảng kỹ thuật được sử dụng xuyên suốt bộ lab: mô hình HTTP, caching và ETag, redirect, encoding và Unicode normalization, proxy, HTTP/2, caching trong framework hiện đại và XS-Leaks. Mục tiêu của chương không phải là thay thế tài liệu chuẩn, mà là xây dựng một lớp kiến thức đủ dùng để phân tích mười kỹ thuật web hacking chuyên sâu ở các chương sau.
+
+\section{HTTP như lớp nền của ứng dụng web}
+
+HTTP là giao thức ứng dụng dạng request/response, được thiết kế để truyền tải tài nguyên giữa client và server. RFC 9110 mô tả HTTP như một giao thức stateless ở tầng ứng dụng, có các khái niệm chung như resource, representation, message, field, method, status code, origin server, intermediary và cache. Tính stateless làm HTTP đơn giản và mở rộng được, nhưng ứng dụng web thực tế lại cần trạng thái người dùng. Trạng thái đó thường được ghép vào HTTP thông qua cookie, session token, authorization header, cache validator, URL parameter hoặc dữ liệu lưu phía trình duyệt \cite{ref1}.
+
+Trong bảo mật web, cần phân biệt ít nhất bốn lớp ý nghĩa của một request:
+
+\begin{enumerate}[label=\arabic*.]
+\item Ý nghĩa giao thức: method, target URI, header field, body, status code.
+\item Ý nghĩa định tuyến: request được proxy, cache, load balancer và backend route đến đâu.
+\item Ý nghĩa ứng dụng: request tương ứng với hành động nghiệp vụ nào.
+\item Ý nghĩa bảo mật: request có mang credential không, có vượt qua authorization không, có làm lộ state không.
+\end{enumerate}
+
+Nhiều lỗi chuyên sâu xuất hiện khi các lớp này không thống nhất. Một proxy có thể route theo Host header, backend route theo path đã decode, cache route theo cache key, còn ứng dụng kiểm tra quyền theo một biểu diễn khác. Nếu một request đi qua nhiều tầng xử lý, câu hỏi quan trọng không chỉ là ``request này hợp lệ không'', mà là ``mỗi tầng hiểu request này như thế nào''.
+
+HTTP cũng có đặc điểm tự mô tả thông qua header field. Header như \textit{Content-Type}, \textit{Cache-Control}, \textit{ETag}, \textit{Location}, \textit{Vary}, \textit{Cookie}, \textit{Set-Cookie}, \textit{Authorization}, \textit{Forwarded} hoặc \textit{Host} không chỉ là metadata; chúng điều khiển cache, redirect, session, routing và policy. Vì vậy, một lab web hacking chuyên sâu cần buộc người học quan sát request/response đầy đủ, không chỉ nhìn UI cuối cùng \cite{ref1}.
+
+\section{Origin và same-origin policy}
+
+Trình duyệt áp dụng các chính sách bảo mật dựa trên khái niệm origin. Một origin thường được xác định bởi scheme, host và port. Hai URL chỉ cùng origin khi ba thành phần này giống nhau. Same-origin policy ngăn một trang ở origin này đọc nội dung nhạy cảm từ origin khác. Đây là nền tảng bảo mật của web client-side \cite{ref1,ref7}. Tuy nhiên, same-origin policy không có nghĩa là các origin không thể tương tác. Trình duyệt vẫn cho phép một trang tạo navigation, submit form, tải image, script, stylesheet, iframe hoặc thực hiện một số request cross-origin tùy theo loại tài nguyên và chính sách CORS. Trong nhiều trường hợp, trang attacker không đọc được body hoặc header của response cross-origin, nhưng vẫn quan sát được một số side effect như sự kiện load/error, thời gian phản hồi, thay đổi history, số lượng frame, lỗi CSP hoặc hành vi cache \cite{ref7}.
+
+Điểm này là nền tảng của các lab XSS-Leaks. Root cause không phải lúc nào cũng là browser bug. Nhiều XS-Leaks xuất hiện vì web platform phải cho phép các website liên kết và tương tác, trong khi ứng dụng lại để trạng thái nhạy cảm ảnh hưởng đến một side effect có thể quan sát được. Ví dụ, nếu một endpoint cross-site trả status khác nhau theo dữ liệu private, attacker có thể không đọc được status trực tiếp nhưng có thể biến status thành sự kiện load/error. Nếu một redirect target phụ thuộc role, attacker có thể không đọc được response nhưng có thể suy luận target qua policy violation hoặc side-channel phù hợp.
+
+Khi thiết kế lab, cần tách rõ ba mức quan sát:
+
+\begin{enumerate}[label=\arabic*.]
+\item Attacker-visible: những gì attacker page thật sự quan sát được trong trình duyệt.
+\item Browser/internal validation: thông tin dùng để kiểm chứng thí nghiệm như DevTools, Playwright trace hoặc network log.
+\item Server ground truth: log nội bộ của victim, observer hoặc proxy.
+\end{enumerate}
+
+Chỉ mức thứ nhất được dùng làm bằng chứng tấn công trong checkpoint. Hai mức còn lại dùng để giảng viên xác nhận hoặc để phân tích sau thí nghiệm.
+
+\section{HTTP caching}
+
+Caching là cơ chế lưu lại response để tái sử dụng cho request tương đương trong tương lai. RFC 9111 định nghĩa HTTP cache và các header điều khiển hành vi cache. Cache có thể nằm ở trình duyệt, proxy, CDN, reverse proxy hoặc framework. Mục tiêu ban đầu của cache là giảm latency và băng thông, nhưng trong bảo mật web, cache thường trở thành nguồn lỗi vì nó tái sử dụng dữ liệu trong một ngữ cảnh khác với ngữ cảnh tạo ra dữ liệu đó \cite{ref2}.
+
+Một cache cần trả lời ba câu hỏi:
+
+\begin{enumerate}[label=\arabic*.]
+\item Response này có được lưu không?
+\item Request hiện tại có khớp với response đã lưu không?
+\item Response đã lưu còn fresh hay cần revalidation?
+\end{enumerate}
+
+Cache key là thông tin dùng để chọn response đã lưu. Theo RFC 9111, cache key tối thiểu thường dựa trên method và target URI, nhưng có thể mở rộng bằng \textit{Vary} hoặc cơ chế riêng của cache. Nếu cache key thiếu thành phần phân biệt người dùng, ngôn ngữ, host, header hoặc trạng thái cần thiết, response của ngữ cảnh này có thể bị dùng cho ngữ cảnh khác. Đây là nền tảng của cache poisoning và cache deception \cite{ref2}.
+
+Trong các lab của đề tài, caching xuất hiện ở ít nhất hai hướng. Lab Cross-Site ETag Length Leak dùng validator và cache-related metadata như một nguồn side-channel. Lab Next.js cache chain phân tích cách caching trong framework có thể làm response động bị xử lý như response cacheable trong điều kiện nhất định. Cả hai đều dạy một bài học chung: cache không chỉ là tối ưu hiệu năng, mà là một phần của boundary bảo mật \cite{ref6,ref7,ref10}.
+
+\section{ETag và conditional request}
+
+ETag là một validator đại diện cho một phiên bản của resource representation. Khi server trả response có \textit{ETag}, client hoặc cache có thể dùng \textit{If-None-Match} trong request sau để hỏi server liệu representation đã thay đổi chưa. Nếu ETag còn khớp, server có thể trả \textit{304 Not Modified} thay vì gửi lại toàn bộ body \cite{ref1,ref2}.
+
+ETag có thể là strong validator hoặc weak validator. Strong validator yêu cầu representation giống nhau ở mức byte phù hợp cho các thao tác như range request. Weak validator chỉ thể hiện sự tương đương về mặt ngữ nghĩa trong một số ngữ cảnh. Trong cả hai trường hợp, ETag nên được thiết kế sao cho không mã hóa thông tin private không cần thiết \cite{ref1}.
+
+Vấn đề bảo mật phát sinh khi ETag phụ thuộc vào bí mật người dùng hoặc trạng thái private. Một ứng dụng có thể vô tình sinh ETag từ toàn bộ nội dung private page, từ số lượng kết quả tìm kiếm, hoặc từ serialized object chứa dữ liệu nhạy cảm. Nếu attacker có cách đo một thuộc tính của ETag, như độ dài, sự tồn tại, hoặc hành vi revalidation, ETag có thể trở thành oracle \cite{ref2,ref7,ref10}.
+
+Trong lab ETag length leak, mục tiêu không phải là dạy người học đánh cắp toàn bộ bí mật. Mục tiêu là cho thấy một metadata tưởng như vô hại có thể tạo ra side-channel khi nó phụ thuộc vào private state và được trình duyệt xử lý trong bối cảnh cross-site. Biện pháp phòng thủ phù hợp là không để validator của private resource phụ thuộc bí mật có thể quan sát, dùng \textit{Cache-Control: no-store} cho nội dung riêng tư, và kiểm tra lại rằng public asset caching vẫn hoạt động để tránh ``vá bằng cách tắt toàn bộ cache'' một cách cực đoan \cite{ref2,ref7}.
+
+\section{Redirect và redirect topology}
+
+Redirect là cơ chế server yêu cầu client truy cập một URL khác. Trong HTTP, redirect thường được biểu diễn bằng status code 3xx và header \textit{Location}. Redirect có nhiều mục đích hợp lệ: chuyển HTTP sang HTTPS, chuẩn hóa URL, điều hướng sau đăng nhập, chuyển user tới trang phù hợp theo vai trò, hoặc hỗ trợ flow OAuth/OIDC \cite{ref1}.
+
+Từ góc nhìn bảo mật, redirect có hai lớp rủi ro chính. Lớp thứ nhất là open redirect: ứng dụng cho phép attacker điều khiển target và dùng domain tin cậy làm bàn đạp lừa người dùng hoặc phá chính sách. Lớp thứ hai tinh vi hơn: redirect target hoặc redirect chain phụ thuộc vào trạng thái bí mật. Ngay cả khi target không do attacker chọn, việc target khác nhau theo user state vẫn có thể làm lộ thông tin \cite{ref7,ref13}.
+
+Khái niệm redirect topology trong khóa luận chỉ cấu trúc các destination mà một endpoint có thể dẫn đến. Nếu người dùng guest được redirect tới \textit{guest.example}, user được redirect tới \textit{user.example}, admin được redirect tới \textit{admin.example}, topology đó đã mã hóa role vào đích đến. Same-origin policy có thể ngăn attacker đọc response ở từng domain, nhưng không nhất thiết ngăn attacker suy luận domain nào đã được điều hướng nếu có một side effect browser-observable \cite{ref7}.
+
+Lab XSS-Leak về redirect dùng ý tưởng này để dạy root cause: private state ảnh hưởng redirect destination. Biện pháp phòng thủ phù hợp là collapse topology, tức đưa các state nhạy cảm về cùng một redirect destination public hoặc trung lập, rồi xử lý authorization sau đó ở server-side. Cookie hardening, SameSite, CSP, COOP hoặc CORP có thể là biện pháp hỗ trợ, nhưng không thay thế việc loại bỏ phân nhánh redirect phụ thuộc bí mật \cite{ref7,ref10}.
+
+Redirect cũng đóng vai trò trong SSRF. Nhiều HTTP client mặc định follow redirect. Nếu ứng dụng kiểm tra URL ban đầu nhưng không kiểm tra URL sau redirect, attacker có thể dùng redirect server để dẫn request đến internal service. Nếu response sau đó được parse theo giả định sai, lỗi parse hoặc redirect loop có thể tạo oracle cho blind SSRF. Vì vậy, redirect policy của server-side HTTP client là một phần của thiết kế bảo mật, không chỉ là chi tiết thư viện \cite{ref13}.
+
+\section{Encoding, decoding và canonicalization}
+
+Dữ liệu web thường đi qua nhiều bước encoding và decoding: URL percent-encoding, HTML entity, JSON escaping, form encoding, Unicode encoding, filesystem encoding và database collation. Một chuỗi có thể có nhiều biểu diễn byte khác nhau nhưng hiển thị giống nhau hoặc được ứng dụng xem là tương đương sau một bước normalize.
+
+Canonicalization là quá trình đưa input về một biểu diễn chuẩn trước khi áp dụng logic bảo mật. Quy tắc quan trọng là canonicalize trước, validate sau. Nếu ứng dụng validate input ở dạng raw, sau đó decode hoặc normalize rồi mới sử dụng, attacker có thể đưa vào chuỗi vượt qua validation ban đầu nhưng mang ý nghĩa khác sau transformation \cite{ref4,ref12}.
+
+Ví dụ phổ biến là URL path. Proxy có thể kiểm tra path trước khi decode, còn app decode rồi route. Nếu một ký tự tương đương với slash sau normalization nhưng không bị proxy xem là slash, request có thể pass policy ở proxy nhưng đi đến route khác ở app. Tương tự, username có thể nhìn giống nhau nhưng khác code point; nếu uniqueness check và login lookup dùng hai biểu diễn khác nhau, identity trở nên mơ hồ.
+
+Trong thiết kế lab, encoding bug cần được trình bày theo pipeline. Người học phải trả lời:
+
+\begin{enumerate}[label=\arabic*.]
+\item Input ban đầu ở dạng byte hoặc text nào?
+\item Tầng nào decode hoặc normalize?
+\item Tầng nào kiểm tra policy?
+\item Tầng nào dùng kết quả để route, lookup hoặc authorize?
+\item Hai tầng nào có diễn giải khác nhau?
+\end{enumerate}
+
+Cách hỏi này giúp sinh viên hiểu lỗi là lỗi hệ thống, không chỉ là ``ký tự lạ''.
+
+\section{Unicode normalization}
+
+Unicode cho phép biểu diễn nhiều ngôn ngữ và hệ chữ viết, nhưng cũng tạo ra thách thức bảo mật vì nhiều chuỗi có thể tương đương về mặt hiển thị hoặc ngữ nghĩa nhưng khác biểu diễn mã. Unicode Standard Annex \#15 định nghĩa các normalization forms như NFC, NFD, NFKC và NFKD. Khi chuỗi được giữ ở dạng normalized, các chuỗi tương đương có thể có biểu diễn nhị phân duy nhất hơn trong phạm vi mục tiêu của normalization \cite{ref4}.
+
+NFC thường dùng canonical decomposition rồi canonical composition. NFD dùng canonical decomposition. NFKC và NFKD xử lý thêm compatibility equivalence, nên có thể biến một số ký tự tương thích về dạng phổ thông hơn. Điều này hữu ích cho tìm kiếm, so sánh và identifier policy, nhưng cũng nguy hiểm nếu áp dụng sai thời điểm hoặc không nhất quán giữa các tầng \cite{ref4}.
+
+Rủi ro bảo mật của Unicode normalization thường nằm ở ba nhóm:
+
+\begin{enumerate}[label=\arabic*.]
+\item Identity confusion: hai account nhìn giống nhau nhưng hệ thống xem khác hoặc ngược lại.
+\item Policy bypass: tầng kiểm tra và tầng thực thi normalize khác nhau.
+\item Parser differential: parser hoặc thư viện xử lý Unicode khác nhau tạo cấu trúc khác nhau.
+\end{enumerate}
+
+Phòng thủ không đơn giản là cấm Unicode. Với ứng dụng phục vụ người dùng quốc tế, cấm Unicode có thể không thực tế. Biện pháp phù hợp hơn là xác định rõ loại dữ liệu. Với identifier nhạy cảm như username, role, tenant slug hoặc path segment bảo mật, ứng dụng nên canonicalize theo chính sách đã chọn, kiểm tra mixed-script/confusable nếu cần, giới hạn tập ký tự trong ngữ cảnh phù hợp, và đảm bảo mọi tầng dùng cùng biểu diễn canonical cho security logic \cite{ref4,ref12}.
+
+Lab Unicode Normalization trong đề tài dùng bối cảnh course portal để minh họa hai lớp vấn đề: lookalike username gây mơ hồ identity và proxy/app policy mismatch trong path. Bài học chính là normalize/canonicalize phải được đặt trước security decision, và tất cả thành phần tham gia decision phải thống nhất biểu diễn.
+
+\section{Proxy và intermediary}
+
+Proxy là thành phần trung gian nhận request từ client và chuyển tiếp đến server khác. Trong web deployment, proxy có thể là reverse proxy, forward proxy, load balancer, CDN, API gateway hoặc service mesh sidecar. RFC 9110 xem intermediary là một phần của kiến trúc HTTP. Docker Compose cũng làm nổi bật vai trò network nội bộ: các service có thể tìm nhau bằng service name trong network và host port chỉ dùng khi truy cập từ bên ngoài \cite{ref1,ref5}.
+
+Trong bảo mật, proxy vừa là điểm phòng thủ vừa là nguồn lỗi. Proxy có thể terminate TLS, normalize path, thêm header, strip header, enforce access control, cache response hoặc route theo Host. Nếu proxy và backend không thống nhất về URL, header hoặc encoding, attacker có thể khai thác khoảng lệch. Nếu forward proxy cho phép CONNECT tới đích tùy ý, nó có thể trở thành tunnel vào mạng nội bộ. Nếu reverse proxy cache response với key thiếu thành phần phân biệt, nó có thể gây cache poisoning.
+
+Các lab trong đề tài dùng proxy theo hai vai trò. Vai trò thứ nhất là hạ tầng mô phỏng: proxy giúp tạo fake domains, route đến service nội bộ và giữ lab local-only. Vai trò thứ hai là đối tượng học tập: proxy xuất hiện trong các lab về SSRF redirect loop, Unicode mismatch, Next.js cache, HTTP/2 CONNECT và parser differentials. Nguyên tắc thiết kế proxy trong lab gồm:
+
+\begin{enumerate}[label=\arabic*.]
+\item Máy chủ chỉ công bố các port cần thiết; service nhạy cảm ở Docker network.
+\item Tên miền giả resolve trong network hoặc qua proxy, không yêu cầu domain thật.
+\item Policy của proxy phải được ghi rõ: route theo Host, path, header nào; có normalize không; có strip internal header không.
+\item Secure mode phải chứng minh proxy và backend thống nhất về policy \cite{ref5}.
+\end{enumerate}
+
+\section{HTTP/2 fundamentals}
+
+HTTP/2 giữ nguyên semantics của HTTP nhưng tối ưu cách biểu diễn trên connection. RFC 9113 mô tả HTTP/2 như một mapping hiệu quả hơn của HTTP semantics, cho phép field compression và nhiều trao đổi đồng thời trên cùng một connection. Khái niệm quan trọng nhất với bảo mật là stream multiplexing: nhiều request/response có thể chia sẻ một connection \cite{ref3}.
+
+HTTP/1.1 thường cần nhiều connection để đạt concurrency và có thể làm các trao đổi bị xếp tuần tự ở tầng ứng dụng. HTTP/2 sử dụng frame, stream, multiplexing, flow control và field compression để cho phép nhiều trao đổi đồng thời trên cùng connection; cơ chế này không loại bỏ head-of-line blocking ở tầng TCP. Điều này cải thiện hiệu năng, nhưng cũng khiến giả định cũ về ``một connection tương ứng một request tuần tự'' không còn đúng \cite{ref3}.
+
+CONNECT là method dùng để thiết lập tunnel. Trong HTTP/1.1, CONNECT thường gắn với proxy HTTPS. Trong HTTP/2, CONNECT được biểu diễn trong mô hình stream. Nếu forward proxy hỗ trợ HTTP/2 CONNECT nhưng policy đích đến lỏng lẻo, attacker trong phạm vi có quyền dùng proxy có thể tunnel đến service nội bộ. Multiplexing làm việc giám sát theo connection trở nên khó hơn nếu log không theo stream và destination \cite{ref1,ref3}.
+
+Lab HTTP/2 CONNECT của đề tài nên nhấn mạnh ba ý:
+
+\begin{enumerate}[label=\arabic*.]
+\item HTTP/2 không chỉ là HTTP/1.1 nhanh hơn; nó thay đổi mô hình connection/stream.
+\item Proxy policy phải được thiết kế theo destination và stream, không chỉ theo connection.
+\item Nếu không cần CONNECT, nên tắt hoặc giới hạn chặt bằng allowlist.
+\end{enumerate}
+
+Vì HTTP/2 và proxy có thể dễ bị biến thành công cụ tunnel thật, lab phải giữ internal services giả lập trong Docker network và không cung cấp utility quét tổng quát.
+
+\section{Framework caching và Next.js}
+
+Framework hiện đại như Next.js đưa caching lên tầng ứng dụng. Caching không chỉ nằm ở browser hoặc CDN mà còn nằm trong runtime, data fetching, route rendering và build output. Tài liệu Next.js mô tả các cơ chế như route segment \textit{revalidate}, \textit{fetch} cache options, tag-based revalidation và path-based revalidation. Điều này giúp developer tối ưu hiệu năng nhưng cũng tạo thêm bề mặt cấu hình \cite{ref6}. Tài liệu tham khảo trong mục này là trang ``Caching (Previous Model)'' của Next.js; do đó các chương thực nghiệm phải khóa phiên bản framework và đối chiếu hành vi với phiên bản được chọn cho lab \cite{ref6}.
+
+Trong mô hình truyền thống, developer thường nghĩ ``response dynamic thì không cache''. Với framework, dynamic/static có thể phụ thuộc vào cách route dùng API request-time, cách \textit{fetch} được gọi, giá trị \textit{cache}, \textit{revalidate}, hoặc header nội bộ. Nếu một route chứa dữ liệu user-specific nhưng bị framework hoặc proxy xem là cacheable, dữ liệu có thể bị phục vụ sai ngữ cảnh. Nếu attacker có thể ảnh hưởng cache key hoặc header nội bộ, rủi ro có thể chuyển thành cache poisoning hoặc stored response bug.
+
+Lab Next.js cache chain cần làm rõ hai lớp cache:
+
+\begin{enumerate}[label=\arabic*.]
+\item Cache HTTP bên ngoài: CDN, browser, reverse proxy, \textit{Cache-Control}, \textit{Vary}.
+\item Cache framework bên trong: route rendering, data cache, revalidation, tag/path invalidation.
+\end{enumerate}
+
+Phòng thủ vì vậy cũng gồm hai lớp. Ở tầng framework, cần cấu hình route dynamic đúng, dùng \textit{no-store} hoặc \textit{revalidate = 0} cho dữ liệu riêng tư, và upgrade phiên bản khi có advisory. Ở tầng proxy/CDN, cần strip header nội bộ, cấu hình cache key đúng và không cache response có dữ liệu user-specific. Một bản vá chỉ ở proxy có thể chưa đủ nếu framework vẫn sinh response sai; ngược lại, upgrade framework nhưng để CDN cache key sai cũng chưa đủ \cite{ref6}.
+
+\section{Side-channel và oracle}
+
+Side-channel là kênh suy luận thông tin không dựa trên việc đọc trực tiếp dữ liệu bí mật, mà dựa trên tác dụng phụ có thể quan sát. Trong web, side-channel có thể là timing, event load/error, kích thước response gián tiếp, cache hit/miss, history length, CSP violation, số frame, connection behavior hoặc redirect side effect \cite{ref7}. Oracle là một phép đo biến câu hỏi bí mật thành câu trả lời quan sát được. Trong nhiều lab, oracle chỉ trả lời nhị phân: có/không, đúng/sai, blocked/not blocked, hit/miss. Attacker có thể lặp lại oracle nhiều lần để suy luận thông tin lớn hơn. Vì vậy, khi đánh giá rủi ro, không nên xem một bit rò rỉ là vô hại nếu attacker có thể tự động hóa nhiều câu hỏi \cite{ref7}.
+
+Một oracle tốt cho lab cần thỏa các điều kiện:
+
+\begin{enumerate}[label=\arabic*.]
+\item Attacker thật sự quan sát được trong mô hình đe dọa.
+\item Không dựa vào debug endpoint hoặc log nội bộ.
+\item Có thể đo lặp lại với noise chấp nhận được.
+\item Có ground truth riêng để validation nhưng không lộ cho attacker.
+\item Secure mode làm oracle biến mất hoặc trở về baseline.
+\end{enumerate}
+
+Các lab ETag và XSS-Leak dùng oracle rõ ràng nhất. Lab ORM leak cũng có oracle dạng boolean dựa trên số lượng kết quả hoặc response shape. Lab Successful Errors dùng error behavior như oracle. Lab SSRF redirect loop dùng error/parse behavior để biến blind SSRF thành observable. Lab parser differential dùng khác biệt AST hoặc policy decision làm oracle \cite{ref7,ref10}.
+
+\section{Threat model cho bộ lab}
+
+Threat model là mô tả attacker có quyền gì, biết gì, không biết gì và mục tiêu là gì. Nếu không có threat model, lab dễ trở thành bài giải dựa trên thông tin mà attacker ngoài đời không có.
+
+Bộ lab dùng một số mẫu threat model:
+
+\begin{enumerate}[label=\arabic*.]
+\item Attacker là người dùng web bình thường: có tài khoản thường, gửi request đến public endpoint, không có quyền đọc log server.
+\item Attacker là cross-site origin: điều khiển một trang khác domain, có thể làm trình duyệt victim gửi request có credential, nhưng không đọc được response cross-origin.
+\item Attacker điều khiển URL đầu vào: cung cấp URL cho server-side HTTP client, nhưng không điều khiển network nội bộ.
+\item Attacker điều khiển tài liệu hoặc payload parse: cung cấp input cho một parser, nhưng không có quyền sửa code.
+\item Attacker điều khiển proxy client trong lab: dùng proxy được cấu hình sai để quan sát rủi ro HTTP/2 CONNECT, nhưng chỉ trong Docker network.
+\end{enumerate}
+
+Mỗi lab phải ghi rõ threat model trước checkpoint. Ví dụ, trong lab XSS-Leak, nếu người học dùng DevTools network của victim để đọc redirect target thì đó là validation, không phải bằng chứng attacker. Trong lab SSRF, nếu người học gọi thẳng fake metadata service từ host thì đó không phải đường khai thác SSRF. Trong lab Unicode, nếu người học sửa database thủ công để tạo trạng thái lỗi thì không còn phản ánh bug ở pipeline input.
+
+\section{Mô hình phòng thủ chung}
+
+Dù mười kỹ thuật khác nhau, một số nguyên tắc phòng thủ xuất hiện lặp lại.
+
+Thứ nhất, giảm phụ thuộc vào dữ liệu bí mật trong các side effect có thể quan sát. Không để private state ảnh hưởng redirect target, cache validator, response cacheability, error shape hoặc URL public nếu không cần thiết.
+
+Thứ hai, canonicalize trước khi kiểm tra bảo mật. Dữ liệu phải được decode và normalize theo một pipeline thống nhất trước khi dùng cho authorization, routing hoặc identity \cite{ref4,ref12}.
+
+Thứ ba, dùng allowlist thay vì blocklist cho các bề mặt nguy hiểm. Filter field trong ORM, redirect destination, SSRF target, CONNECT destination, WSDL source và parser feature đều nên có allowlist rõ \cite{ref12,ref13}.
+
+Thứ tư, tách lỗi nội bộ khỏi phản hồi client. Error detail cần vào log nội bộ, không trở thành oracle cho attacker. Tuy nhiên, chỉ che lỗi chưa đủ nếu root cause vẫn còn. Thứ năm, cấu hình cache và proxy theo dữ liệu thực tế. Route chứa dữ liệu user-specific phải có cache policy rõ; proxy phải strip header nội bộ; cache key phải bao gồm các thành phần cần thiết hoặc không cache \cite{ref2,ref5,ref6}.
+
+Thứ sáu, kiểm thử bản vá bằng regression. Secure mode không chỉ là cấu hình ``đẹp hơn''; nó phải chứng minh lỗi không còn tái hiện trong cùng điều kiện đo.
+
+\section{Nền tảng công cụ cho môi trường tái lập}
+
+Docker Compose là công cụ phù hợp để tổ chức bộ lab vì nó cho phép định nghĩa nhiều service, network và volume trong một file. Theo tài liệu Docker, Compose tạo network mặc định cho ứng dụng, service có thể tìm nhau bằng service name, và host port chỉ dùng khi truy cập từ bên ngoài network. Điều này phù hợp với yêu cầu local-only và fake internal services \cite{ref5}.
+
+Mỗi lab nên có các thành phần tối thiểu:
+
+\begin{enumerate}[label=\arabic*.]
+\item \textit{victim}: ứng dụng có lỗi hoặc có hai mode insecure/secure.
+\item \textit{infra}: proxy, cache, redirect server hoặc helper network service.
+\item \textit{observer}: log hoặc metrics nếu cần, nhưng không lộ cho attacker checkpoint.
+\item \textit{attacker} hoặc \textit{browser-runner}: chỉ dùng cho lab cần cross-origin hoặc browser side effect.
+\item \textit{tests}: kiểm thử insecure/secure và kiểm tra cấu hình an toàn.
+\item \textit{guide.md} và \textit{setup-lab-env.md}: hướng dẫn học và hướng dẫn chạy.
+\end{enumerate}
+
+Với các lab phụ thuộc browser, môi trường cần ghi metadata trình duyệt. Browser behavior có thể thay đổi theo phiên bản Chromium, chế độ headless/headed hoặc chính sách cookie mới. Vì vậy, kết quả đo side-channel không nên được trình bày như chân lý tuyệt đối nếu không kèm metadata.
+
+\section{Kết luận chương}
+
+Các kỹ thuật web hacking chuyên sâu trong đề tài không thể hiểu đầy đủ nếu chỉ nhìn ở mức payload. Chúng dựa trên cơ chế nền tảng của web: HTTP message, cache, redirect, origin policy, Unicode normalization, proxy routing, HTTP/2 stream, framework caching và side-channel. Chương này đã đặt các khái niệm đó vào một khung thống nhất để các chương kỹ thuật tiếp theo có thể tập trung vào từng lỗi cụ thể.
+
+Điểm chung quan trọng nhất là tính đa tầng của ứng dụng web. Mỗi request đi qua nhiều thành phần, mỗi thành phần có thể diễn giải dữ liệu khác nhau, và mỗi sự khác biệt đều có thể trở thành lỗ hổng nếu nó ảnh hưởng đến security decision hoặc tạo ra side effect quan sát được. Vì vậy, bộ lab không chỉ dạy ``tấn công'', mà dạy cách đặt câu hỏi đúng: ai quan sát được gì, tầng nào quyết định gì, dữ liệu được canonicalize khi nào, cache key gồm gì, redirect target phụ thuộc vào đâu, và bản vá có loại bỏ root cause hay chỉ che dấu triệu chứng.
