@@ -1,0 +1,787 @@
+% =====================================================================
+% chuong-etag-length-leak.tex
+%
+% Ghi chú tích hợp:
+% - File này là nội dung chapter "drop-in", không phải tài liệu LaTeX độc lập.
+% - Preamble của syllabus nên nạp ít nhất các gói:
+%   booktabs, longtable, tabularx, array, multirow, listings, xcolor,
+%   float, tikz, enumitem, hyperref
+% - TikZ libraries nên có:
+%   arrows.meta, positioning, shapes.geometric, fit
+% - Khuyến nghị biên dịch bằng XeLaTeX hoặc LuaLaTeX để hỗ trợ tiếng Việt UTF-8.
+% =====================================================================
+
+\chapter{Lab về Cross-Site ETag Length Leak}
+\label{chap:etag-length-leak}
+
+\section{Tóm tắt điều hành}
+
+Lab này mô phỏng một lớp tấn công XS-Leak trong đó kẻ tấn công không đọc được nội dung phản hồi khác nguồn gốc, nhưng vẫn suy luận được một thuộc tính của trạng thái bí mật thông qua khác biệt về cơ chế xác thực bộ nhớ đệm, ETag, tải tài nguyên và hành vi trình duyệt. Mục tiêu của lab không phải là khẳng định mọi trình duyệt hiện đại đều còn khai thác được theo cùng một cách, mà là cung cấp một môi trường có kiểm soát để sinh viên hiểu rõ cách một \emph{oracle} rò rỉ thông tin có thể hình thành từ các chi tiết tưởng như vô hại ở tầng HTTP và trình duyệt.
+
+Để đáp ứng yêu cầu “\texttt{docker compose up} là sử dụng được ngay”, lab sử dụng kiến trúc trình duyệt đóng gói trong container, giao diện \texttt{noVNC}, DNS nội bộ, hai hostname thật \texttt{victim.test} và \texttt{attacker.test}, HTTPS với CA cục bộ được trình duyệt tin cậy, cùng hồ sơ Chromium sạch và có thể reset được. Kiến trúc này làm giảm cấu hình thủ công trên máy sinh viên, đồng thời tăng tính tái lập giữa các máy và giữa các lần chạy.
+
+Về mặt sư phạm, lab được chia thành ba checkpoint. CP1 chứng minh tài nguyên riêng tư sinh ra ETag biến thiên theo trạng thái bí mật. CP2 xây dựng một oracle dùng khác biệt quan sát được ở phía trình duyệt để suy ra một thuộc tính của bí mật ở mức khái niệm, ví dụ độ dài hoặc lớp ký tự. CP3 vá hệ thống bằng cách loại bỏ phụ thuộc của ETag vào bí mật, vô hiệu lưu đệm cho tài nguyên riêng tư và bổ sung các header giảm rủi ro XS-Leak.
+
+\section{Mục tiêu học tập}
+
+Sau khi hoàn thành lab, sinh viên phải có thể:
+
+\begin{enumerate}[label=\textbf{LO\arabic*:}, leftmargin=2.2cm]
+    \item giải thích vai trò của \texttt{ETag}, \texttt{If-None-Match} và \texttt{Cache-Control} trong cơ chế xác thực bộ nhớ đệm của HTTP
+    \item phân biệt \emph{same-origin}, \emph{same-site} và \emph{cross-site} trong ngữ cảnh trình duyệt hiện đại
+    \item mô tả vì sao “không đọc được response body” không đồng nghĩa với “không rò rỉ thông tin”
+    \item nhận diện một thiết kế sai: ETag hoặc tín hiệu cache phụ thuộc dữ liệu bí mật hoặc trạng thái người dùng
+    \item triển khai và quan sát một oracle XS-Leak ở mức micro-lab, có thể tái lập bằng Docker Compose
+    \item áp dụng các biện pháp phòng thủ phù hợp theo từng lớp: cookie, framing, CORP, Fetch Metadata, cache policy, và chuẩn hóa phản hồi
+\end{enumerate}
+
+\section{Mô hình đe dọa và phạm vi}
+
+\subsection{Mô hình đe dọa}
+
+Lab giả định nạn nhân đã đăng nhập vào \texttt{victim.test}. Sau đó nạn nhân truy cập \texttt{attacker.test}, một site do đối thủ kiểm soát. Đối thủ có khả năng buộc trình duyệt phát sinh yêu cầu chéo site đến nạn nhân thông qua các cơ chế nhúng hoặc tải tài nguyên cho phép theo chính sách trình duyệt. Đối thủ không đọc được body của phản hồi do cùng chính sách nguồn gốc, nhưng có thể quan sát tín hiệu phụ như thời gian, trạng thái tải, thứ tự sự kiện hoặc khác biệt giữa truy cập có cache và không có cache.
+
+Phạm vi của lab là \textbf{môi trường trình duyệt cục bộ có kiểm soát}. Lab không mô hình hóa toàn bộ Internet, CDN công cộng hay các heuristics chống theo dõi khác nhau giữa các trình duyệt. Đây là một lựa chọn có chủ đích để giảm biến số và giữ trọng tâm ở cơ chế rò rỉ.
+
+\subsection{Ngoài phạm vi}
+
+Các nội dung sau \textbf{không} phải trọng tâm của lab này:
+
+\begin{itemize}
+    \item khác biệt vi kiến trúc CPU hoặc cache phần cứng
+    \item bypass phòng thủ cụ thể của các phiên bản trình duyệt mới ngoài phạm vi đã ghim
+    \item khai thác thực chiến trên dịch vụ Internet công cộng
+    \item chứng minh rò rỉ toàn bộ bí mật ở băng thông cao
+\end{itemize}
+
+\subsection{Lý do chọn hai hostname thật}
+
+Lab bắt buộc dùng hai hostname thật, ví dụ \texttt{victim.test} và \texttt{attacker.test}, thay vì chỉ dùng \texttt{localhost} với các port khác nhau. Cách chọn này giúp sinh viên quan sát hành vi \emph{cross-site} đúng nghĩa trong trình duyệt, đồng thời tránh nhập nhằng với các xử lý đặc biệt của \texttt{.localhost}. Tên miền \texttt{.test} cũng phù hợp với mục đích thử nghiệm cục bộ.
+
+\section{Kiến trúc lab và skeleton thư mục}
+
+\subsection{Skeleton bắt buộc của repository}
+
+Lab này tuân thủ skeleton chuẩn của repository môn học:
+
+\begin{lstlisting}[basicstyle=\ttfamily\small, frame=single]
+lab10-parser-differentials/
+├── docker-compose.yml
+├── victim/
+│   ├── Dockerfile
+│   └── src/
+├── infra/
+│   ├── attacker/
+│   │   ├── Dockerfile
+│   │   └── src/
+│   ├── gateway/
+│   │   ├── Dockerfile
+│   │   ├── nginx.conf
+│   │   └── conf.d/
+│   ├── dns/
+│   │   ├── Corefile
+│   │   └── zones/
+│   ├── browser/
+│   │   ├── Dockerfile
+│   │   ├── entrypoint.sh
+│   │   ├── chromium-version.txt
+│   │   └── policies/
+│   ├── novnc/
+│   │   └── Dockerfile
+│   ├── pki/
+│   │   ├── Dockerfile
+│   │   ├── Makefile
+│   │   └── out/
+│   └── zap/
+│       └── zap.yaml
+├── guide.md
+├── defense/
+│   ├── nginx-secure.conf
+│   ├── victim-secure.diff
+│   └── README.md
+├── tests/
+│   ├── playwright/
+│   │   ├── package.json
+│   │   ├── playwright.config.ts
+│   │   └── cp.spec.ts
+│   ├── smoke/
+│   └── regression/
+├── docs/
+│   ├── glossary.md
+│   └── setup-lab-env.md
+└── scripts/
+    ├── up.sh
+    ├── down.sh
+    ├── reset.sh
+    ├── clean.sh
+    └── seed.sh
+\end{lstlisting}
+
+\subsection{Vai trò các service}
+
+\begin{table}[H]
+\centering
+\caption{Vai trò các service trong lab}
+\label{tab:etag-services}
+\begin{tabularx}{\textwidth}{>{\ttfamily}p{2.2cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.4cm}}
+\toprule
+Service & Vai trò & Ghi chú triển khai \\
+\midrule
+victim & Ứng dụng nạn nhân, có tài nguyên riêng tư và chế độ dễ tổn thương / an toàn & Trả ETag phụ thuộc bí mật ở vulnerable mode \\
+attacker & Ứng dụng đối thủ, sinh tải chéo site và hiển thị oracle & Không đọc body chéo nguồn gốc \\
+gateway & Reverse proxy, terminate TLS, định tuyến theo hostname & Phục vụ \texttt{victim.test} và \texttt{attacker.test} \\
+dns & DNS nội bộ cho browser container & Phân giải \texttt{victim.test} và \texttt{attacker.test} \\
+browser & Chromium đã ghim phiên bản, profile sạch, VNC server & Là môi trường trình duyệt chuẩn cho sinh viên \\
+novnc & Giao diện web để điều khiển browser container & Expose ra host qua \texttt{127.0.0.1:<LAB\_PORT\_NOVNC>} \\
+pki & Tạo CA cục bộ và chứng thư cho lab & CA được cài vào trust store của Chromium \\
+zap & Tùy chọn quét hỗ trợ / demo proxy & Không phải đường thực hành chính \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Lưu đồ mạng và DNS}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=8mm and 11mm,
+    box/.style={draw, rounded corners, align=center, inner sep=4pt, minimum width=24mm},
+    line/.style={-{Latex[length=2mm]}, thick}
+]
+\node[box] (student) {Sinh viên\\trên host};
+\node[box, below=of student] (novnc) {noVNC\\\texttt{127.0.0.1:<LAB\_PORT\_NOVNC>}};
+\node[box, below left=12mm and 15mm of novnc] (browser) {Pinned Chromium\\profile sạch\\VNC server};
+\node[box, below right=12mm and 15mm of novnc] (dns) {DNS nội bộ\\\texttt{victim.test}\\\texttt{attacker.test}};
+\node[box, below=22mm of browser] (gateway) {Gateway TLS};
+\node[box, below left=10mm and 15mm of gateway] (victim) {victim app};
+\node[box, below right=10mm and 15mm of gateway] (attacker) {attacker app};
+\node[box, right=20mm of gateway] (pki) {Local CA\\certificates};
+
+\draw[line] (student) -- (novnc);
+\draw[line] (novnc) -- (browser);
+\draw[line] (browser) -- (dns);
+\draw[line] (browser) -- (gateway);
+\draw[line] (dns) -- (gateway);
+\draw[line] (gateway) -- (victim);
+\draw[line] (gateway) -- (attacker);
+\draw[line] (pki) -- (gateway);
+\draw[line] (pki) -- (browser);
+\end{tikzpicture}
+\caption{Kiến trúc một-lệnh của lab ETag Length Leak}
+\label{fig:etag-network}
+\end{figure}
+
+\subsection{Tại sao noVNC là mặc định thay vì tùy chọn}
+
+Nếu dùng browser trên máy sinh viên, giảng viên phải chấp nhận nhiều biến số: sửa file hosts, cài CA cục bộ, extension sẵn có, chính sách công ty, sự khác nhau giữa Chrome/Edge/Firefox, profile bẩn, cache cũ và lịch sử trước đó. Điều này đi ngược mục tiêu tái lập. Vì vậy, với lab này, \texttt{noVNC} không chỉ là giao diện tiện lợi mà là phần của đường thực hành chuẩn.
+
+\subsection{Ví dụ \texttt{docker-compose.yml}}
+
+Ví dụ rút gọn dưới đây minh họa cách đóng gói toàn bộ lab thành một lệnh khởi động. Các tag và port cụ thể để trống dưới dạng placeholder để đồng bộ với repository chính.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, frame=single]
+version: "3.9"
+
+networks:
+  labnet:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+
+volumes:
+  browser-profile:
+  victim-data:
+
+services:
+  pki:
+    build:
+      context: ./infra/pki
+    networks: [labnet]
+    volumes:
+      - ./infra/pki/out:/out
+
+  dns:
+    image: coredns/coredns:<COREDNS_TAG>
+    command: -conf /etc/coredns/Corefile
+    volumes:
+      - ./infra/dns/Corefile:/etc/coredns/Corefile:ro
+      - ./infra/dns/zones:/zones:ro
+    networks:
+      labnet:
+        ipv4_address: 172.28.0.53
+
+  victim:
+    build:
+      context: ./victim
+    environment:
+      APP_MODE: vulnerable
+      SECRET_FORMAT: "<SECRET_FORMAT_PLACEHOLDER>"
+      SESSION_COOKIE_POLICY: "None"
+    volumes:
+      - victim-data:/var/lib/lab
+    networks: [labnet]
+
+  attacker:
+    build:
+      context: ./infra/attacker
+    environment:
+      ORACLE_MODE: etag-length
+    networks: [labnet]
+
+  gateway:
+    build:
+      context: ./infra/gateway
+    depends_on:
+      - pki
+      - victim
+      - attacker
+    volumes:
+      - ./infra/pki/out:/certs:ro
+      - ./infra/gateway/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/gateway/conf.d:/etc/nginx/conf.d:ro
+    networks: [labnet]
+    expose:
+      - "443"
+
+  browser:
+    build:
+      context: ./infra/browser
+      args:
+        CHROMIUM_VERSION: "<PINNED_CHROMIUM_TAG>"
+    depends_on:
+      - dns
+      - gateway
+      - pki
+    environment:
+      DISPLAY: ":0"
+      VNC_PASSWORD: "<OPTIONAL_VNC_PASSWORD>"
+      HOME_PAGE: "https://attacker.test/start"
+    dns:
+      - 172.28.0.53
+    shm_size: "2gb"
+    tmpfs:
+      - /tmp
+      - /run
+    volumes:
+      - browser-profile:/home/student/profile
+      - ./infra/pki/out:/usr/local/share/ca-certificates/lab:ro
+    networks: [labnet]
+    expose:
+      - "5900"
+
+  novnc:
+    build:
+      context: ./infra/novnc
+    depends_on:
+      - browser
+    environment:
+      REMOTE_HOST: browser
+      REMOTE_PORT: "5900"
+    ports:
+      - "127.0.0.1:<LAB_PORT_NOVNC>:8080"
+    networks: [labnet]
+
+  tests-browser:
+    profiles: ["ci"]
+    build:
+      context: ./tests/playwright
+    depends_on:
+      - gateway
+      - dns
+    environment:
+      BASE_ATTACKER_URL: "https://attacker.test"
+      BASE_VICTIM_URL: "https://victim.test"
+    dns:
+      - 172.28.0.53
+    networks: [labnet]
+
+  zap:
+    image: ghcr.io/zaproxy/zaproxy:stable
+    profiles: ["security"]
+    command: >
+      zap.sh -cmd -autorun /zap/wrk/zap.yaml
+    volumes:
+      - ./infra/zap:/zap/wrk:rw
+    networks: [labnet]
+\end{lstlisting}
+
+\subsection{Dockerfile then chốt}
+
+\paragraph{Browser container}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, frame=single]
+FROM ubuntu:24.04
+
+ARG CHROMIUM_VERSION=<PINNED_CHROMIUM_TAG>
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y \
+    xvfb x11vnc fluxbox curl ca-certificates unzip \
+    chromium-browser=${CHROMIUM_VERSION} \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN useradd -ms /bin/bash student
+COPY entrypoint.sh /entrypoint.sh
+COPY policies/ /etc/chromium/policies/managed/
+RUN chmod +x /entrypoint.sh
+
+USER student
+WORKDIR /home/student
+
+ENTRYPOINT ["/entrypoint.sh"]
+\end{lstlisting}
+
+\paragraph{Gateway}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, frame=single]
+server {
+    listen 443 ssl;
+    server_name victim.test;
+    ssl_certificate     /certs/victim.test.crt;
+    ssl_certificate_key /certs/victim.test.key;
+
+    location / {
+        proxy_pass http://victim:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto https;
+    }
+}
+
+server {
+    listen 443 ssl;
+    server_name attacker.test;
+    ssl_certificate     /certs/attacker.test.crt;
+    ssl_certificate_key /certs/attacker.test.key;
+
+    location / {
+        proxy_pass http://attacker:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto https;
+    }
+}
+\end{lstlisting}
+
+\paragraph{DNS zone đơn giản}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, frame=single]
+$ORIGIN test.
+@ 3600 IN SOA ns.test. admin.test. 1 7200 3600 1209600 3600
+@ 3600 IN NS  ns.test.
+ns          IN A   172.28.0.53
+victim      IN A   172.28.0.10
+attacker    IN A   172.28.0.10
+\end{lstlisting}
+
+\section{Thiết kế logic của victim, attacker và các checkpoint}
+
+\subsection{Thiết kế victim}
+
+\paragraph{Tài nguyên riêng tư}
+Victim cung cấp một đường dẫn riêng tư, ví dụ \texttt{/private/report}. Ở \texttt{APP\_MODE=vulnerable}, phản hồi có các tính chất sau:
+
+\begin{enumerate}[leftmargin=1.8cm]
+    \item yêu cầu người dùng đã đăng nhập
+    \item phản hồi phụ thuộc trạng thái hoặc bí mật của người dùng
+    \item giá trị \texttt{ETag} được tạo theo cách không an toàn, ví dụ chứa trực tiếp hoặc gián tiếp thông tin về độ dài của bí mật
+    \item cho phép phản hồi được xác thực lại thông qua \texttt{If-None-Match}
+    \item trong cấu hình dễ tổn thương, chính sách cookie được nới để yêu cầu chéo site có thể mang theo session
+\end{enumerate}
+
+\paragraph{Ví dụ ETag không an toàn}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, frame=single]
+# Pseudocode
+secret = user.profile.internal_secret
+bucket = classify(secret)
+etag = f"u:{len(secret)}:{bucket}:{stable_public_hash(content)}"
+set_header("ETag", quote(etag))
+set_header("Cache-Control", "private, max-age=60")
+\end{lstlisting}
+
+\paragraph{Lưu ý sư phạm}
+Thiết kế này là \textbf{cố ý sai} để dạy học. Trong triển khai an toàn, ETag không được chứa hoặc phản ánh thông tin bí mật theo cách quan sát được.
+
+\subsection{Thiết kế attacker}
+
+Attacker có ba thành phần giao diện:
+
+\begin{enumerate}[label=\alph*. , leftmargin=1.3cm]
+    \item một trang \texttt{/start} mô tả luồng bài lab và liên kết sang \texttt{victim.test/login}
+    \item một trang \texttt{/oracle} thực hiện tải chéo site có kiểm soát và ghi log quan sát
+    \item một bảng kết quả giúp sinh viên so sánh giữa các lần đo, thay vì chỉ nhìn một con số đơn lẻ
+\end{enumerate}
+
+Attacker \textbf{không} cố gắng đọc body chéo nguồn gốc. Thay vào đó, attacker sử dụng tải tài nguyên và đo side effect trong browser để suy luận trạng thái của phản hồi.
+
+\subsection{Dòng thời gian khái niệm}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    x=2.1cm, y=0.95cm,
+    evt/.style={draw, rounded corners, align=center, inner sep=2pt},
+    axis/.style={-Latex, thick}
+]
+\draw[axis] (0,0) -- (5.5,0) node[right] {thời gian};
+
+\node[evt] at (0.7,0.8) {Đăng nhập\\victim};
+\node[evt] at (1.9,0.8) {Victim trả\\resource riêng tư\\+ ETag};
+\node[evt] at (3.1,0.8) {Sinh viên mở\\attacker};
+\node[evt] at (4.3,0.8) {Attacker phát sinh\\yêu cầu chéo site};
+\node[evt] at (5.0,0.8) {Quan sát oracle\\CP2};
+
+\draw (0.7,0.15) -- (0.7,0.65);
+\draw (1.9,0.15) -- (1.9,0.65);
+\draw (3.1,0.15) -- (3.1,0.65);
+\draw (4.3,0.15) -- (4.3,0.65);
+\draw (5.0,0.15) -- (5.0,0.65);
+\end{tikzpicture}
+\caption{Dòng thời gian mức khái niệm của lab}
+\label{fig:etag-timeline}
+\end{figure}
+
+\subsection{Checkpoint}
+
+\paragraph{CP1: chứng minh ETag biến thiên theo bí mật}
+Sinh viên đăng nhập hai tài khoản có seed bí mật khác nhau hoặc thay đổi cấu hình seed và quan sát:
+
+\begin{enumerate}[leftmargin=1.8cm]
+    \item cùng URL riêng tư nhưng ETag thay đổi theo bí mật
+    \item khi gửi lại \texttt{If-None-Match} đúng giá trị, server có thể phản hồi \texttt{304}
+    \item sự thay đổi này là dấu hiệu cho thấy validator đang chứa quá nhiều ngữ nghĩa nhạy cảm
+\end{enumerate}
+
+\paragraph{CP2: xây oracle suy ra một thuộc tính của bí mật}
+Sinh viên không cần phục dựng toàn bộ bí mật. Mức đạt yêu cầu là suy ra được \emph{một thuộc tính} như:
+
+\begin{itemize}
+    \item độ dài thuộc nhóm \texttt{[0,8]}, \texttt{[9,16]}, \texttt{[17,24]}
+    \item bucket ký tự như \texttt{numeric}, \texttt{hex}, \texttt{base64-like}
+    \item một predicate đơn như “độ dài lớn hơn ngưỡng”
+\end{itemize}
+
+Checkpoint này phải được mô tả là \textbf{oracle mức khái niệm} trong môi trường đã ghim phiên bản trình duyệt, không phải khai thác tổng quát trên web hiện đại.
+
+\paragraph{CP3: vá và xác nhận hết rò rỉ}
+Sinh viên áp dụng bản vá trong thư mục \texttt{defense/} và chạy lại cùng kịch bản. Kết quả mong đợi:
+
+\begin{enumerate}[leftmargin=1.8cm]
+    \item ETag không còn phụ thuộc bí mật hoặc bị loại bỏ khỏi tài nguyên riêng tư
+    \item request chéo site không còn mang trạng thái nhạy cảm theo cấu hình cookie mới
+    \item tài nguyên riêng tư không còn bị frame hay load trái chính sách
+    \item regression test chuyển sang trạng thái pass
+\end{enumerate}
+
+\section{Hướng dẫn sinh viên}
+
+\subsection{Khởi động lab}
+
+\begin{lstlisting}[basicstyle=\ttfamily\small, frame=single]
+docker compose up --build -d
+docker compose ps
+\end{lstlisting}
+
+\noindent Kết quả mong đợi là các service chính ở trạng thái \texttt{running} hoặc \texttt{healthy}, tối thiểu gồm \texttt{victim}, \texttt{attacker}, \texttt{gateway}, \texttt{dns}, \texttt{browser} và \texttt{novnc}.
+
+\subsection{Truy cập trình duyệt lab}
+
+Mở trên host:
+
+\begin{lstlisting}[basicstyle=\ttfamily\small, frame=single]
+http://127.0.0.1:<LAB_PORT_NOVNC>
+\end{lstlisting}
+
+Chromium trong noVNC nên tự động mở trang \texttt{https://attacker.test/start}. Nếu không tự mở, sinh viên nhập thủ công \texttt{https://attacker.test/start} trong thanh địa chỉ.
+
+\subsection{Các bước thực hành chuẩn}
+
+\begin{enumerate}[label=\textbf{Bước \arabic*.}, leftmargin=2.3cm]
+    \item Trong noVNC, mở \texttt{https://victim.test/login} và đăng nhập bằng tài khoản mẫu của lab.
+    \item Mở DevTools hoặc bảng hướng dẫn để quan sát request của \texttt{/private/report}.
+    \item Xác nhận header \texttt{ETag} tồn tại và ghi lại giá trị.
+    \item Quay lại \texttt{https://attacker.test/oracle}.
+    \item Chạy chế độ \texttt{Probe once} để thấy log đơn lượt.
+    \item Chạy chế độ \texttt{Probe N times} để có kết quả trung vị hoặc trung bình.
+    \item Hoàn thành CP1 bằng cách chứng minh ETag đổi khi seed bí mật đổi.
+    \item Hoàn thành CP2 bằng cách suy luận đúng thuộc tính mục tiêu của bí mật.
+    \item Chuyển lab sang chế độ vá an toàn theo hướng dẫn trong \texttt{defense/}.
+    \item Chạy lại cùng thao tác để xác nhận oracle không còn phân biệt được trạng thái.
+\end{enumerate}
+
+\subsection{Đoạn lệnh hỗ trợ}
+
+\paragraph{Xem log dịch vụ}
+\begin{lstlisting}[basicstyle=\ttfamily\small, frame=single]
+docker compose logs -f victim attacker gateway
+\end{lstlisting}
+
+\paragraph{Reset trạng thái trình duyệt và dữ liệu lab}
+\begin{lstlisting}[basicstyle=\ttfamily\small, frame=single]
+./scripts/reset.sh
+\end{lstlisting}
+
+\paragraph{Làm sạch hoàn toàn}
+\begin{lstlisting}[basicstyle=\ttfamily\small, frame=single]
+docker compose down -v
+./scripts/clean.sh
+docker compose up --build -d
+\end{lstlisting}
+
+\subsection{Những gì \textbf{reset} phải xóa}
+
+Script reset phải bảo đảm xóa đủ:
+
+\begin{itemize}
+    \item cookie
+    \item HTTP cache
+    \item localStorage, sessionStorage, IndexedDB
+    \item service worker và các permission liên quan
+    \item dữ liệu session phía victim nếu checkpoint yêu cầu làm lại từ đầu
+\end{itemize}
+
+\paragraph{Khung \texttt{scripts/reset.sh}}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, frame=single]
+#!/usr/bin/env bash
+set -euo pipefail
+
+docker compose stop browser novnc
+docker volume rm -f ${COMPOSE_PROJECT_NAME}_browser-profile || true
+docker compose run --rm victim sh -lc 'rm -rf /var/lib/lab/session/*'
+docker compose up -d browser novnc
+\end{lstlisting}
+
+\section{Phòng thủ và secure configuration}
+
+\subsection{Nguyên tắc vá}
+
+Bản vá chuẩn của lab gồm bốn lớp:
+
+\begin{enumerate}[label=\arabic*., leftmargin=1.3cm]
+    \item ngăn validator phụ thuộc bí mật
+    \item ngăn tài nguyên riêng tư bị lưu hoặc xác thực lại theo cách tạo oracle
+    \item ngăn tài nguyên riêng tư bị nhúng hoặc tải chéo site ngoài ý muốn
+    \item giảm hoặc loại bỏ gửi cookie ở yêu cầu chéo site nếu business flow cho phép
+\end{enumerate}
+
+\subsection{Ví dụ thay đổi ở victim}
+
+\paragraph{Vulnerable mode}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, frame=single]
+Set-Cookie: session=<opaque>; Path=/; HttpOnly; Secure; SameSite=None
+Cache-Control: private, max-age=60
+ETag: "u:17:hex:9c40b7"
+\end{lstlisting}
+
+\paragraph{Secure mode}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, frame=single]
+Set-Cookie: __Host-session=<opaque>; Path=/; HttpOnly; Secure; SameSite=Lax
+Cache-Control: no-store
+Cross-Origin-Resource-Policy: same-origin
+Cross-Origin-Opener-Policy: same-origin
+X-Frame-Options: DENY
+Content-Security-Policy: frame-ancestors 'none'
+Vary: Sec-Fetch-Site
+\end{lstlisting}
+
+\paragraph{Pseudo-diff cho code sinh ETag}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, frame=single]
+- secret = user.profile.internal_secret
+- bucket = classify(secret)
+- etag = f"u:{len(secret)}:{bucket}:{stable_public_hash(content)}"
+- res.set("ETag", quote(etag))
+- res.set("Cache-Control", "private, max-age=60")
+
++ # Tai nguyen rieng tu khong duoc co validator phu thuoc bi mat
++ # Lua chon 1: bo han ETag
++ # Lua chon 2: chi dung validator cua public representation on dinh
++ res.remove("ETag")
++ res.set("Cache-Control", "no-store")
++ res.set("Cross-Origin-Resource-Policy", "same-origin")
++ res.set("Cross-Origin-Opener-Policy", "same-origin")
++ res.set("X-Frame-Options", "DENY")
++ res.set("Content-Security-Policy", "frame-ancestors 'none'")
+\end{lstlisting}
+
+\subsection{Fetch Metadata rule minh họa}
+
+Trong gateway hoặc application middleware, có thể thêm luật chặn tài nguyên riêng tư khi trình duyệt báo yêu cầu là \texttt{cross-site}:
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, frame=single]
+if request.path.startswith("/private/"):
+    if request.headers.get("Sec-Fetch-Site") == "cross-site":
+        return stateless_denied_response()
+\end{lstlisting}
+
+\noindent Ý tưởng ở đây là phản hồi từ chối phải \emph{phi trạng thái} và khó phân biệt, tránh biến bản thân nhánh từ chối thành một oracle mới.
+
+\section{Kiểm thử hồi quy, CI và profile headless tùy chọn}
+
+\subsection{Mục tiêu của regression test}
+
+Bộ test cần chứng minh ba điều:
+
+\begin{enumerate}[label=\textbf{T\arabic*:}, leftmargin=2cm]
+    \item ở vulnerable mode, CP1 quan sát được ETag biến thiên theo seed bí mật
+    \item ở vulnerable mode, CP2 suy ra đúng thuộc tính mục tiêu với xác suất hoặc độ ổn định tối thiểu do lab quy định
+    \item ở secure mode, cùng bộ probe không còn phân biệt được trạng thái vượt quá ngưỡng nhiễu cho phép
+\end{enumerate}
+
+\subsection{Vì sao chọn Playwright}
+
+Playwright phù hợp cho regression test vì hỗ trợ browser automation cho Chromium, chạy headless hoặc headed, song song, có isolation và tích hợp CI tốt. Điều này nhất quán với yêu cầu một nhánh tự động hóa riêng không làm thay đổi đường thực hành noVNC cho sinh viên.
+
+\subsection{Cấu trúc test đề xuất}
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, frame=single]
+tests/
+└── playwright/
+    ├── package.json
+    ├── playwright.config.ts
+    ├── fixtures/
+    │   └── auth.ts
+    └── cp.spec.ts
+\end{lstlisting}
+
+\subsection{Ví dụ \texttt{playwright.config.ts}}
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, frame=single]
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  testDir: './',
+  timeout: 60_000,
+  retries: 1,
+  reporter: [['html'], ['list']],
+  use: {
+    browserName: 'chromium',
+    headless: true,
+    ignoreHTTPSErrors: false,
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure'
+  }
+});
+\end{lstlisting}
+
+\subsection{Ví dụ test skeleton}
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, frame=single]
+import { test, expect } from '@playwright/test';
+
+test('CP1: ETag thay doi theo secret seed', async ({ page, request }) => {
+  // 1. Dang nhap tai khoan A
+  // 2. Goi private resource va ghi nhan ETag
+  // 3. Reset / doi seed / dang nhap tai khoan B
+  // 4. Goi lai va so sanh ETag
+  expect(true).toBeTruthy();
+});
+
+test('CP2: oracle suy ra duoc bucket muc tieu', async ({ page }) => {
+  // 1. Dang nhap tren victim
+  // 2. Mo attacker/oracle
+  // 3. Chay N lan, lay median / majority vote
+  // 4. So voi ground truth cua fixture
+  expect(true).toBeTruthy();
+});
+
+test('CP3: secure mode vo hieu hoa oracle', async ({ page }) => {
+  // 1. Khoi dong secure mode
+  // 2. Chay lai oracle
+  // 3. Bao dam ket qua khong vuot threshold phan biet
+  expect(true).toBeTruthy();
+});
+\end{lstlisting}
+
+\subsection{Profile CI tùy chọn}
+
+\begin{table}[H]
+\centering
+\caption{Hai đường chạy song song của lab}
+\label{tab:etag-run-modes}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+Chế độ & Mục đích & Câu lệnh gợi ý \\
+\midrule
+Interactive & Thực hành chính cho sinh viên qua noVNC & \texttt{docker compose up --build -d} \\
+Headless CI & Regression test, không thay thế đường học chính & \texttt{docker compose --profile ci up --build --abort-on-container-exit tests-browser} \\
+Security scan & Smoke test với ZAP hoặc proxy hỗ trợ & \texttt{docker compose --profile security up zap} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{So sánh phương án triển khai}
+
+\begin{table}[H]
+\centering
+\caption{So sánh host browser và browser container}
+\label{tab:etag-approach-comparison}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+Tiêu chí & Browser trên host & Browser container + noVNC \\
+\midrule
+Một lệnh sử dụng & Kém, thường cần cấu hình tay & Tốt, phù hợp yêu cầu syllabus \\
+Tái lập giữa máy & Thấp đến trung bình & Cao \\
+Kiểm soát phiên bản browser & Khó & Dễ ghim chính xác \\
+Cài CA cục bộ & Phải làm thủ công & Có thể bake vào image \\
+Reset profile & Dễ sót dữ liệu & Làm được bằng volume / tmpfs \\
+Hỗ trợ demo lớp học & Phụ thuộc máy từng sinh viên & Đồng nhất \\
+Phù hợp cho lab XS-Leak & Không lý tưởng & Phù hợp nhất \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Yêu cầu tài nguyên tối thiểu và xử lý sự cố}
+
+\subsection{Tài nguyên tối thiểu}
+
+Bám theo ràng buộc học phần, cấu hình tối thiểu nên là:
+
+\begin{itemize}
+    \item CPU 4 core
+    \item RAM 16 GB cho 1 lab và một số công cụ quan sát cơ bản
+    \item khuyến nghị 32 GB nếu bật thêm logging dày, ZAP hoặc chạy nhiều lab song song
+\end{itemize}
+
+\subsection{Sự cố thường gặp}
+
+\paragraph{noVNC mở được nhưng trình duyệt báo lỗi certificate}
+Nguyên nhân thường là CA cục bộ chưa được nạp vào trust store của browser image hoặc image bị cache sai lớp build. Khắc phục bằng cách rebuild browser và pki, sau đó xóa volume profile.
+
+\paragraph{Trong noVNC mở được attacker nhưng victim không resolve}
+Kiểm tra service DNS, địa chỉ \texttt{dns} của browser container và file zone. Dùng \texttt{docker compose logs dns browser} để chẩn đoán.
+
+\paragraph{Oracle quá nhiễu, kết quả lúc đúng lúc sai}
+Tăng số lần đo và dùng trung vị hoặc majority vote. Tắt các ứng dụng nặng trên máy host. Bảo đảm profile browser vừa được reset và không có tab thừa.
+
+\paragraph{CP2 không tái lập được ở browser khác}
+Điều này là chấp nhận được và phải được ghi nhận trong guide. Đường thực hành chuẩn của lab là Chromium đã ghim trong container, không phải browser tùy ý trên máy sinh viên.
+
+\paragraph{CI pass nhưng thao tác tay fail}
+Khả năng cao là profile interactive chưa sạch hoặc flow đăng nhập tay khác flow automation. Cần đồng bộ seed dữ liệu mẫu và script reset.
+
+\section{Nội dung gợi ý cho \texttt{guide.md}}
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, frame=single]
+# Lab Guide: Cross-Site ETag Length Leak
+
+## Muc tieu
+- Chung minh ETag tren private resource phu thuoc secret
+- Xay oracle XS-Leak muc khai niem
+- Ap dung ban va va xac nhan regression pass
+
+## Khoi dong
+docker compose up --build -d
+
+## Truy cap
+Mo http://127.0.0.1:<LAB_PORT_NOVNC>
+
+## Checkpoint
+- CP1: ghi lai ETag cua 2 seed khac nhau
+- CP2: chay oracle va doan dung bucket
+- CP3: chuyen sang secure mode va xac nhan oracle that bai
+
+## Reset
+./scripts/reset.sh
+\end{lstlisting}
+
+\section{Kết luận}
+
+Lab Cross-Site ETag Length Leak chỉ nên được coi là thành công nếu đồng thời đạt ba tiêu chí: đúng mô hình cross-site, đúng trải nghiệm một-lệnh bằng Docker Compose, và đúng tinh thần sư phạm của XS-Leaks trong bối cảnh trình duyệt hiện đại đã có nhiều lớp giảm thiểu. Kiến trúc browser container + noVNC + DNS nội bộ + HTTPS cục bộ + pinned Chromium là lựa chọn phù hợp nhất cho ba tiêu chí đó.
+
+Bài học lớn nhất của chương này là: một chi tiết nhỏ ở tầng HTTP như ETag hoặc cache policy có thể biến thành oracle khi kết hợp với các cơ chế nhúng chéo site của trình duyệt. Do đó, thiết kế an toàn phải nhìn xuyên suốt qua nhiều tầng: validator, cache, cookie, framing, fetch metadata và chuẩn hóa phản hồi.

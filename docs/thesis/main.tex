@@ -16,6 +16,7 @@
 \usepackage{graphicx}
 \usepackage{float}
 \usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
 \usepackage{titlesec}
 \usepackage{subcaption}
 \usepackage{enumitem}
@@ -33,6 +34,8 @@
 \usepackage{longtable}
 \usepackage{adjustbox}
 \usepackage{tocloft}
+\usepackage{booktabs}
+\usepackage{listings}
 \usepackage[backend=biber,style=ieee,sorting=none]{biblatex}
 
 \onehalfspacing
@@ -121,6 +124,7 @@ VỀ CÁC KỸ THUẬT WEB HACKING CHUYÊN SÂU}\\
 \input{content/chuong-ssrf-redirect-loop.tex}
 \input{content/chuong-unicode-normalization.tex}
 \input{content/chuong-soapwn.tex}
+\input{content/chuong-etag-length-leak.tex}
 
 \nocite{*}
 \printbibliography[heading=bibintoc, title = {Tài liệu tham khảo}]
