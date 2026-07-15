@@ -774,3 +774,79 @@
   url          = {https://www.zaproxy.org/docs/docker/about/},
   urldate      = {2026-07-13}
 }
+% =============================================================================
+% Chapter 8 -- XSS-Leak: Leaking Cross-Origin Redirects
+% Seven public, load-bearing sources
+% =============================================================================
+
+@online{xsr-abello-redirects-2025,
+  author       = {Abello, Salvatore},
+  title        = {{XSS-Leak}: Leaking Cross-Origin Redirects},
+  organization = {Salvatore Abello's Blog},
+  date         = {2025-09-18},
+  url          = {https://blog.babelo.xyz/posts/cross-site-subdomain-leak/},
+  urldate      = {2026-07-14}
+}
+
+@online{xsr-abello-poc-2025,
+  author       = {Abello, Salvatore},
+  title        = {{XSS-Leak} Proof of Concept},
+  organization = {GitHub Gist},
+  date         = {2025-09-18},
+  url          = {https://gist.github.com/salvatore-abello/7d4fd69a098e1f80c900747dc1d3dae5},
+  urldate      = {2026-07-14},
+  note         = {Public source code for the role-dependent redirect demonstration}
+}
+
+@online{xsr-chromium-source-2025,
+  author       = {{Chromium Project}},
+  title        = {Socket Pool Group Ordering Source at Revision \texttt{48d6f717}},
+  organization = {Chromium Source},
+  url          = {https://source.chromium.org/chromium/chromium/src/+/main:net/socket/client_socket_pool.h;l=162;drc=48d6f7175422b2c969c14258f9f8d5b196c28d18},
+  urldate      = {2026-07-14},
+  note         = {Load-bearing paths include \texttt{net/socket/client\_socket\_pool.h}, \texttt{net/socket/transport\_client\_socket\_pool.cc}, and \texttt{url/scheme\_host\_port.h} at the revision analyzed by the original researcher}
+}
+
+@inproceedings{xsr-cosi-ndss2020,
+  author       = {Sudhodanan, Avinash and Khodayari, Soheil and Caballero, Juan},
+  title        = {Cross-Origin State Inference ({COSI}) Attacks: Leaking Web Site States through {XS-Leaks}},
+  booktitle    = {Proceedings of the Network and Distributed System Security Symposium},
+  publisher    = {Internet Society},
+  date         = {2020-02},
+  doi          = {10.14722/ndss.2020.24278},
+  url          = {https://www.ndss-symposium.org/ndss-paper/cross-origin-state-inference-cosi-attacks-leaking-web-site-states-through-xs-leaks/},
+  urldate      = {2026-07-14}
+}
+
+@inproceedings{xsr-pool-party-usenix23,
+  author       = {Snyder, Peter and Karami, Soroush and Edelstein, Arthur and Livshits, Benjamin and Haddadi, Hamed},
+  title        = {{Pool-Party}: Exploiting Browser Resource Pools for Web Tracking},
+  booktitle    = {32nd USENIX Security Symposium (USENIX Security 23)},
+  publisher    = {USENIX Association},
+  date         = {2023-08},
+  pages        = {7091--7105},
+  url          = {https://www.usenix.org/conference/usenixsecurity23/presentation/snyder},
+  urldate      = {2026-07-14}
+}
+
+@techreport{xsr-rfc2606,
+  author       = {Eastlake, Donald E. and Panitz, Aliza},
+  title        = {Reserved Top Level {DNS} Names},
+  institution  = {Internet Engineering Task Force},
+  number       = {RFC 2606},
+  type         = {Best Current Practice},
+  date         = {1999-06},
+  url          = {https://www.rfc-editor.org/rfc/rfc2606.html},
+  urldate      = {2026-07-14}
+}
+
+@techreport{xsr-w3c-fetch-metadata-2025,
+  author       = {West, Mike},
+  title        = {Fetch Metadata Request Headers},
+  institution  = {World Wide Web Consortium},
+  type         = {{W3C} Working Draft},
+  number       = {WD-fetch-metadata-20250401},
+  date         = {2025-04-01},
+  url          = {https://www.w3.org/TR/2025/WD-fetch-metadata-20250401/},
+  urldate      = {2026-07-14}
+}

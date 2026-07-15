@@ -1,0 +1,1650 @@
+% =============================================================================
+% Chapter 8 -- XSS-Leak: Leaking Cross-Origin Redirects
+% Required packages in the main preamble:
+%   \usepackage{amsmath,enumitem,longtable,float,tikz}
+%
+% For biblatex:
+%   \addbibresource{chuong-xs-leak-redirects.bib}
+%
+% This chapter distinguishes:
+%   - facts supported by public sources;
+%   - analysis made by this thesis;
+%   - proposed lab design;
+%   - acceptance criteria not yet experimentally confirmed.
+% =============================================================================
+
+\chapter{XSS-LEAK: LEAKING CROSS-ORIGIN REDIRECTS}
+\label{chap:xss-leak-redirects}
+
+\section{Phạm vi chương và nguyên tắc diễn giải}
+
+\emph{XSS-Leak: Leaking Cross-Origin Redirects} là tên một nghiên cứu phía trình duyệt do Salvatore Abello công bố ngày 18 tháng 9 năm 2025. Trong tên gọi của tác giả, ``XSS-Leak'' là viết tắt của \emph{Cross-Site-Subdomain Leak}, không phải Cross-Site Scripting. Nghiên cứu mô tả một kỹ thuật trên trình duyệt dựa trên Chromium, trong đó đối thủ làm cạn connection pool, tạo nhiều request bị stalled, rồi lợi dụng thứ tự cấp socket cho các request có cùng priority để suy ra hostname của một request hoặc redirect cross-origin mà Same-Origin Policy không cho phép đọc trực tiếp. \cite{xsr-abello-redirects-2025,xsr-chromium-source-2025}
+
+Nguồn gốc công khai của kỹ thuật là author write-up, public proof of concept và mã nguồn Chromium được tác giả phân tích. Chương không trình bày nghiên cứu này như một CVE, một vendor advisory hoặc một bài báo đã qua phản biện. Các nhận định về cách nhóm Chromium phản hồi báo cáo cũng chỉ được xem là nội dung do tác giả thuật lại, không phải một security advisory chính thức. \cite{xsr-abello-redirects-2025}
+
+Chương được tổ chức theo cấu trúc thống nhất của đề tài: mô tả vấn đề và mô hình đe dọa; cơ chế oracle; thiết kế micro-lab Docker; checkpoint quan sát--kiểm chứng--vá--test; phòng thủ; đánh giá và giới hạn. Lab 08 chưa được coi là đã triển khai chỉ vì chương mô tả service, hostname, image, threshold hoặc test. Mọi giá trị chưa có raw evidence được phân loại là thiết kế đề xuất hoặc tiêu chí chấp nhận, không phải kết quả thực nghiệm.
+
+\subsection{Quy ước về mức độ bằng chứng}
+
+Để tránh trộn lẫn phát biểu của nghiên cứu gốc với quyết định kiến trúc của đề tài, chương sử dụng bốn mức bằng chứng trong Bảng~\ref{tab:xsr-evidence-levels}.
+
+{\setlength{\tabcolsep}{3pt}
+\begin{longtable}{|p{2.8cm}|p{5.2cm}|p{5.2cm}|}
+\caption{Quy ước phân loại phát biểu trong chương XSS-Leak}
+\label{tab:xsr-evidence-levels}\\
+\hline
+\textbf{Loại phát biểu} &
+\textbf{Ý nghĩa} &
+\textbf{Cách sử dụng trong chương} \\
+\hline
+\endfirsthead
+
+\hline
+\textbf{Loại phát biểu} &
+\textbf{Ý nghĩa} &
+\textbf{Cách sử dụng trong chương} \\
+\hline
+\endhead
+
+Fact từ nguồn &
+Nội dung được paper, RFC, chuẩn web, mã nguồn Chromium hoặc author write-up công khai hỗ trợ. &
+Gắn citation tương ứng; số socket, priority và timing của PoC gốc luôn được ghi là source-reported hoặc version-dependent. \\
+\hline
+
+Phân tích của chương &
+Suy luận kỹ thuật được rút ra từ nhiều fact, chẳng hạn tập điều kiện cần của oracle hoặc nguồn gây nhiễu. &
+Ghi rõ phạm vi; không gán suy luận cho Abello, Chromium, IETF hoặc W3C nếu nguồn không phát biểu như vậy. \\
+\hline
+
+Thiết kế đề xuất &
+Quyết định về hostname, local DNS, noVNC, local PKI, profile HTTP/1.1, fixture, observer và test cho Lab 08. &
+Chỉ trở thành implementation fact sau khi source, image digest, Compose file và raw evidence tương ứng được lưu phiên bản. \\
+\hline
+
+Tiêu chí chấp nhận &
+Kết quả mà implementation tương lai phải chứng minh. &
+Không được gọi là kết quả lab trước khi có trial rows, redirect logs, browser manifest và báo cáo vulnerable/fixed mode. \\
+\hline
+\end{longtable}}
+
+\subsection{Mục tiêu học tập}
+
+Sau khi hoàn thành chương và micro-lab tương ứng, người học được kỳ vọng có thể:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item phân biệt XSS với XS-Leak và giải thích vì sao SOP chặn direct read nhưng không loại bỏ mọi phép suy luận cross-origin;
+  \item giải thích connection pool exhaustion, stalled request, request priority và thứ tự \texttt{GroupId} trong primitive được nghiên cứu;
+  \item mô tả chuỗi state--redirect hostname--socket-group ordering--timing observable;
+  \item phân biệt source-reported behavior với kết quả của browser build đã pin;
+  \item vận hành môi trường cross-site bằng browser container, noVNC, DNS nội bộ, local PKI và hai site \texttt{attacker.test}/\texttt{victim.test};
+  \item thu thập attacker evidence, protocol evidence và ground truth mà không đưa dữ liệu đặc quyền vào classifier;
+  \item vá root cause bằng cách loại bỏ role-dependent redirect hostname;
+  \item chạy regression cho vulnerable/fixed profile và báo cáo giới hạn browser, protocol, timing và topology một cách có kiểm chứng.
+\end{itemize}
+
+\section{Mô tả vấn đề và mô hình đe dọa}
+
+\subsection{Định nghĩa vấn đề}
+
+Same-Origin Policy hạn chế cách một document hoặc script tương tác với resource từ origin khác. Cross-origin navigation và một số dạng gửi request vẫn cần được cho phép để web hoạt động, trong khi việc đọc body, header hoặc DOM cross-origin bị giới hạn. Khoảng cách giữa ``request được phép xảy ra'' và ``response không được đọc trực tiếp'' tạo bề mặt cho XS-Leaks: attacker quan sát side effect thay vì đọc dữ liệu phản hồi. \cite{xsr-cosi-ndss2020}
+
+Mô hình này phù hợp với Cross-Origin State Inference. Trong một COSI attack, attacker khiến nạn nhân mở trang attacker, browser gửi request mang trạng thái ambient tới một URL của target, target phản hồi khác nhau theo trạng thái, và attacker kết hợp response class đó với một browser leak method để suy ra state. Công trình COSI nhấn mạnh rằng một attack class phải xác định state-dependent URL, inclusion hoặc navigation method và browser leak method; việc endpoint có hai response khác nhau chưa tự động chứng minh có oracle. \cite{xsr-cosi-ndss2020}
+
+Đối với kỹ thuật đang xét, chuỗi nhân quả được mô tả khái quát như sau:
+
+\begin{equation}
+  s
+  \longrightarrow H(s)
+  \longrightarrow G(H(s))
+  \longrightarrow \operatorname{order}(G,\pi)
+  \longrightarrow T(s),
+  \label{eq:xsr-causal-chain}
+\end{equation}
+
+trong đó $s$ là trạng thái riêng tư của phiên, $H(s)$ là redirect hostname phụ thuộc trạng thái, $G(H)$ là socket group hoặc \texttt{GroupId} tương ứng trong Chromium, $\pi$ là request priority, và $T(s)$ là timing observable phía attacker.
+
+Attacker không đọc \texttt{Location}. Attacker suy ra vị trí tương đối của $H(s)$ trong thứ tự scheduler bằng cách để request redirect cạnh tranh với request tới một hostname phân cách do attacker kiểm soát. Cơ chế redirect-host này được tác giả công bố như một ứng dụng của connection-pool ordering oracle. \cite{xsr-abello-redirects-2025,xsr-abello-poc-2025}
+
+\subsection{Tài sản cần bảo vệ}
+
+Tài sản của Lab 08 là một bit trạng thái giả lập: phiên hiện tại thuộc role \texttt{user} hay \texttt{admin}. Trong insecure profile, endpoint \texttt{/login} tại \texttt{auth.victim.test} redirect tới hostname khác nhau theo role. Trong secure profile, mọi role đi qua cùng một public redirect topology và authorization được thực thi server-side bên trong một common landing host.
+
+Giới hạn role ở hai giá trị bám sát demonstration gốc, trong đó public PoC ánh xạ \texttt{user} sang subdomain \texttt{app} và \texttt{admin} sang subdomain \texttt{admin}. Lab có thể bổ sung trạng thái \texttt{guest} làm negative control, nhưng phải ghi rõ đây là adaptation của đề tài, không phải state thứ ba trong demonstration gốc. \cite{xsr-abello-redirects-2025,xsr-abello-poc-2025}
+
+Lab không sử dụng credential, token, Google account, provider cloud hoặc dữ liệu cá nhân thật. Local IdP hoặc session seeder chỉ tạo hai fixture account và session toy. Giới hạn này giữ CP2 ở mức suy ra một thuộc tính hữu hạn và tránh biến micro-lab thành công cụ dò hostname tổng quát.
+
+\subsection{Năng lực của đối thủ}
+
+Mô hình đề xuất giả định các năng lực sau:
+
+\begin{enumerate}[label=\textbf{A\arabic*.},leftmargin=2.1em]
+  \item Attacker kiểm soát trang tại \texttt{https://attacker.test} và wildcard host dưới \texttt{*.pool.attacker.test} trong local Internet của lab.
+  \item Nạn nhân đã có một session hợp lệ tại \texttt{auth.victim.test} trong đúng browser profile mà CP2 sử dụng.
+  \item Attacker có thể nhận user activation để mở window hoặc popup, sau đó gây cross-origin navigation; attacker không được đọc body, response header, DOM hoặc redirect target.
+  \item Attacker có thể tạo nhiều request dài hạn tới các hostname do mình kiểm soát để chiếm socket, tạo iframe navigation và đo thời gian hoàn tất của iframe do mình sở hữu. \cite{xsr-abello-redirects-2025,xsr-pool-party-usenix23}
+  \item Attacker không có XSS, CORS permission, service-worker control tại victim, quyền đọc DevTools trace hoặc quyền truy cập observer/ground-truth log.
+  \item Attacker không được thay đổi browser flags, certificate, DNS, gateway protocol hoặc sample label trong khi một experiment run đang diễn ra.
+\end{enumerate}
+
+\subsection{Điều kiện cần của oracle}
+
+Từ author write-up, public PoC, Chromium source và nghiên cứu về browser resource pool, chương rút ra tập điều kiện cần sau. Thiếu một điều kiện có thể làm kỹ thuật không hoạt động trên deployment hoặc browser build cụ thể.
+
+\begin{enumerate}[label=\textbf{C\arabic*.},leftmargin=2.1em]
+  \item \textbf{State-dependent redirect hostname:} cùng entry endpoint phải chọn ít nhất hai redirect hostname theo private state. Nếu chỉ khác path trên cùng host, hostname ordering không mã hóa bit theo cách của PoC này. \cite{xsr-abello-redirects-2025}
+
+  \item \textbf{Authenticated cross-site entry:} navigation từ attacker tới entry endpoint phải mang đủ session state để target chọn nhánh. CP1 phải xác minh điều này bằng capture trên đúng browser build đã pin.
+
+  \item \textbf{Finite resource pool:} browser phải có một pool hữu hạn mà attacker có thể làm cạn bằng các request tới nhiều origin. Các giá trị capacity được nguồn công khai ghi nhận là implementation-dependent; Lab 08 phải calibration thay vì coi chúng là hằng số của web platform. \cite{xsr-pool-party-usenix23,xsr-abello-redirects-2025}
+
+  \item \textbf{Stalled groups:} redirect request và separator request phải cùng chờ do global limit, trong khi group của chúng chưa chạm per-group limit. \cite{xsr-chromium-source-2025}
+
+  \item \textbf{Priority parity:} hai request cạnh tranh phải có cùng priority. Tác giả báo cáo redirect navigation có priority cao, vì vậy PoC dùng frame navigation cho request separator thay vì một request loại khác. \cite{xsr-abello-redirects-2025}
+
+  \item \textbf{Comparable GroupId fields:} các thành phần GroupId đứng trước hostname phải tương đương; nếu không, hostname không còn là khóa phân biệt đầu tiên trong phép so sánh. \cite{xsr-chromium-source-2025}
+
+  \item \textbf{Known ordering interval:} attacker phải chọn hostname $h_{sep}$ sao cho một candidate đứng trước và candidate còn lại đứng sau trong thứ tự được browser build áp dụng.
+
+  \item \textbf{Attacker-controlled clock:} một request tới hostname luôn đứng trước phải giữ socket trong khoảng delay đã calibration, làm chênh lệch thứ tự chuyển thành timing gap có thể đo. \cite{xsr-abello-redirects-2025}
+
+  \item \textbf{Protocol isolation:} protocol negotiation, proxy hoặc connection reuse ngoài dự kiến không được làm topology kết nối khác mô hình mà harness đã calibration. Lab dùng một protocol profile cố định và kiểm tra profile trước mỗi run.
+
+  \item \textbf{Repeatability:} phân bố timing phải tách biệt trên đúng browser build, flags, CPU quota và topology được công bố; một sample hoặc một threshold chọn sau khi biết label không phải bằng chứng hợp lệ.
+\end{enumerate}
+
+\subsection{Ngoài phạm vi}
+
+Chương không khẳng định kỹ thuật hoạt động trên mọi Chrome, mọi trình duyệt Chromium-based hoặc mọi protocol stack. Các nội dung sau nằm ngoài phạm vi Lab 08:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item khai thác site Internet không thuộc quyền kiểm soát;
+  \item dò tùy ý một hostname chưa biết hoặc thực hiện binary search trên namespace công cộng;
+  \item sử dụng Google OIDC, tài khoản thật hoặc provider cloud;
+  \item đánh giá Firefox, Safari, Tor Browser hoặc mọi browser version;
+  \item chứng minh một security header đơn lẻ là universal defense cho connection-pool side channel;
+  \item coi việc CP2 fail là bằng chứng browser đã được vá chung cho mọi environment;
+  \item thay primitive GroupId ordering bằng CSP violation, frame counting, cache probing hoặc một XS-Leak khác để làm checkpoint ``pass''.
+\end{itemize}
+
+\section{Cơ chế kỹ thuật}
+
+\subsection{Cross-origin, cross-site và lựa chọn hostname}
+
+Hai URL có thể khác origin chỉ vì khác port, nhưng điều đó không đủ để mô phỏng hai site độc lập. Với Lab 08, dùng \texttt{localhost} khác port sẽ làm sai mô hình attacker--victim mà checkpoint cần kiểm tra. Thiết kế tham chiếu dùng hai registrable domain riêng dưới TLD dành cho thử nghiệm:
+
+\begin{quote}\ttfamily\small
+https://attacker.test\\
+https://auth.victim.test\\
+https://admin.victim.test\\
+https://app.victim.test
+\end{quote}
+
+\texttt{attacker.test} và \texttt{victim.test} đại diện cho hai site khác nhau. Các subdomain \texttt{auth.victim.test}, \texttt{admin.victim.test} và \texttt{app.victim.test} là các origin khác nhau thuộc cùng site victim.
+
+RFC 2606 reserve \texttt{.test} cho mục đích thử nghiệm và tránh xung đột với namespace công cộng. \cite{xsr-rfc2606}
+
+CP0 hoặc preflight phải capture \texttt{Sec-Fetch-Site} để xác nhận navigation do attacker khởi tạo được browser phân loại là \texttt{cross-site}; không được suy luận quan hệ site chỉ từ tên container hoặc số port. \cite{xsr-w3c-fetch-metadata-2025}
+
+\subsection{Resource-pool side channel}
+
+Browser sử dụng các resource pool hữu hạn để giới hạn tài nguyên và điều phối concurrency. Công trình \emph{Pool-Party} cho thấy các pool hữu hạn có thể trở thành covert hoặc side channel cross-site. Connection pool là một trường hợp: attacker chiếm gần hết capacity, buộc request target và request đo phải cạnh tranh cho slot còn lại, rồi suy ra trạng thái từ thời gian chờ. \cite{xsr-pool-party-usenix23}
+
+Các giới hạn socket được công bố trong các nghiên cứu là implementation detail, không phải giá trị được chuẩn hóa bởi HTTP. Vì vậy Lab 08 phải có calibration test xác định effective capacity trên image đã pin và fail rõ nếu harness không tạo được trạng thái stalled theo contract.
+
+Kỹ thuật của Abello không chỉ đo thời gian target giải phóng socket. Điểm được dùng trong redirect-host PoC là thứ tự chọn giữa nhiều group đang stalled có cùng request priority. Khi một socket được giải phóng, scheduler chọn request priority cao nhất; nếu nhiều group cùng priority, thứ tự khóa \texttt{GroupId} quyết định group được xét trước trong source revision mà tác giả phân tích. \cite{xsr-chromium-source-2025,xsr-abello-redirects-2025}
+
+\subsection{Stalled-group selection và thứ tự \texttt{GroupId}}
+
+Trong source được tác giả phân tích, \texttt{TransportClientSocketPool::FindTopStalledGroup} duyệt một ordered map chứa các group. Biến đại diện cho top group chỉ được thay khi gặp group có priority cao hơn. Với các group cùng priority, key đứng trước trong ordered map được giữ làm winner. Vì vậy chương dùng thuật ngữ \emph{GroupId ordering} hoặc \emph{ordered-key scheduling}, không gọi đây là một hash ordering ngẫu nhiên. \cite{xsr-chromium-source-2025}
+
+\texttt{GroupId} bao gồm destination và các thuộc tính mạng khác. Destination sử dụng \texttt{SchemeHostPort}. Trong điều kiện các field ngoài hostname được giữ bằng nhau, hostname có thể trở thành phần quyết định thứ tự giữa các request của lab. \cite{xsr-chromium-source-2025}
+
+Có thể mô tả comparator giản lược cho các request trong lab như sau:
+
+\begin{equation}
+  G_1 < G_2
+  \iff
+  (p_1,\sigma_1,h_1)
+  <_{lex}
+  (p_2,\sigma_2,h_2),
+  \label{eq:xsr-group-order}
+\end{equation}
+
+trong đó $p$ là port, $\sigma$ là scheme và $h$ là hostname.
+
+Phương trình~\ref{eq:xsr-group-order} chỉ mô hình hóa subset field mà lab kiểm soát. Nó không khẳng định \texttt{GroupId} chỉ chứa ba field. Thay đổi source tương lai có thể làm thay đổi grouping hoặc ordering, nên exact browser build và source revision phải nằm trong version manifest.
+
+\subsection{Vì sao priority phải tương đương}
+
+Scheduler xét priority trước khi xét order giữa group. Trong redirect demonstration, tác giả sử dụng frame navigation để request separator có đặc tính cạnh tranh phù hợp với redirect navigation. Một request thuộc loại khác có thể nhận priority khác và tạo kết quả không phản ánh hostname ordering. \cite{xsr-abello-redirects-2025}
+
+Priority là chi tiết implementation, không phải invariant bắt buộc của chuẩn HTML hoặc HTTP. Browser regression phải dùng control hosts để chứng minh hai request đang cạnh tranh theo expected order trên build đã pin. Nếu control không tách được, kết quả đúng là environment không còn phù hợp với primitive, không phải tự động chuyển sang một XS-Leak khác.
+
+\subsection{Oracle rò rỉ redirect hostname}
+
+Giả sử insecure victim có hai redirect target:
+
+\begin{equation}
+  H(\texttt{admin})
+  =
+  h_a
+  =
+  \texttt{admin.victim.test},
+\end{equation}
+
+\begin{equation}
+  H(\texttt{user})
+  =
+  h_u
+  =
+  \texttt{app.victim.test}.
+\end{equation}
+
+Attacker chọn separator hostname:
+
+\begin{equation}
+  h_a < h_s < h_u,
+  \qquad
+  h_s = \texttt{ajj.pool.attacker.test}.
+  \label{eq:xsr-separator-order}
+\end{equation}
+
+Với cùng scheme, port, priority và các field GroupId liên quan, redirect tới \texttt{admin.victim.test} được scheduler xét ở một phía của separator, còn redirect tới \texttt{app.victim.test} nằm ở phía còn lại.
+
+Một iframe tới \texttt{000.pool.attacker.test} được dùng làm lower-bound request và trả response sau một delay đã calibration. Bằng cách giải phóng rồi tái chiếm slot tại các thời điểm kiểm soát, PoC chuyển thứ tự các pending request thành chênh lệch thời gian hoàn tất của separator iframe. \cite{xsr-abello-redirects-2025}
+
+Observable được định nghĩa:
+
+\begin{equation}
+  O_t
+  =
+  t^{(t)}_{\mathrm{load}}(h_s),
+  \label{eq:xsr-observable}
+\end{equation}
+
+với $t$ là trial. Classifier không đọc \texttt{Location}, status, body hoặc victim log; nó chỉ so $O_t$ với threshold được xác định trước từ control trials.
+
+Mọi timing value được bài gốc công bố chỉ áp dụng cho environment của tác giả. Lab không được dùng các giá trị đó làm expected output trước khi đo trên image đã pin. \cite{xsr-abello-redirects-2025}
+
+\subsection{Chuỗi thao tác của proof of concept gốc}
+
+Author write-up mô tả redirect oracle theo chuỗi khái quát sau:
+
+\begin{enumerate}[leftmargin=2.0em]
+  \item làm cạn connection pool;
+  \item mở entry URL đăng nhập trong một window;
+  \item giải phóng một slot có kiểm soát để entry request hoàn tất nhưng request redirect vẫn pending;
+  \item tạo frame navigation tới separator hostname có priority phù hợp;
+  \item giải phóng rồi tái chiếm slot để redirect và separator cạnh tranh;
+  \item tạo frame navigation tới hostname luôn đứng trước và làm response của nó chậm một khoảng có kiểm soát;
+  \item tiếp tục điều khiển slot rồi đo thời gian hoàn tất của separator frame;
+  \item phân loại redirect host đứng trước hay sau separator.
+\end{enumerate}
+
+Public PoC dùng hai role và các role-specific target khác hostname. Lab adaptation thay provider bên ngoài bằng local IdP, thay namespace bằng \texttt{.test}, thêm local HTTPS và đóng gói browser qua noVNC; primitive ordering và request-priority matching phải được giữ nguyên. \cite{xsr-abello-redirects-2025,xsr-abello-poc-2025}
+
+\subsection{Nghiên cứu gốc và adaptation của Lab 08}
+
+{\setlength{\tabcolsep}{3pt}
+\begin{longtable}{|p{3.2cm}|p{5.3cm}|p{5.3cm}|}
+\caption{Nghiên cứu gốc và adaptation đề xuất cho Lab 08}
+\label{tab:xsr-original-vs-lab}\\
+\hline
+\textbf{Khía cạnh} &
+\textbf{Author demonstration} &
+\textbf{Lab 08 đề xuất} \\
+\hline
+\endfirsthead
+
+\hline
+\textbf{Khía cạnh} &
+\textbf{Author demonstration} &
+\textbf{Lab 08 đề xuất} \\
+\hline
+\endhead
+
+Nguồn &
+Author write-up và public PoC của Salvatore Abello. &
+Giữ source làm chuẩn cơ chế; thêm COSI, Pool-Party, RFC, W3C và Chromium source để phân loại bằng chứng. \\
+\hline
+
+State &
+Hai role: admin và user. &
+Hai role tương tự; guest chỉ là negative control. \\
+\hline
+
+Identity &
+Provider đăng nhập trong demo gốc. &
+Local IdP hoặc session seeder, không cloud và không credential thật. \\
+\hline
+
+Hostname &
+Các auth, admin và app hostname khác nhau. &
+\texttt{auth.victim.test}, \texttt{admin.victim.test}, \texttt{app.victim.test}, separator dưới \texttt{pool.attacker.test}. \\
+\hline
+
+Browser &
+Chromium-based browser; kết quả phụ thuộc environment. &
+Exact browser build và image digest được pin; clean profile, flags, CPU/memory limit và manifest được lưu. \\
+\hline
+
+Protocol &
+Không phải một invariant đa protocol. &
+HTTPS cục bộ với một protocol profile cố định để giảm confounder. \\
+\hline
+
+UI &
+Trang PoC riêng. &
+Browser desktop trong container, truy cập bằng noVNC sau \texttt{docker compose up}. \\
+\hline
+
+Kết quả &
+Tác giả báo cáo signal trên environment của mình. &
+Chỉ có acceptance criteria cho tới khi raw trials chứng minh separability trên build đã pin. \\
+\hline
+
+Phòng thủ &
+Bài gốc tập trung vào cơ chế. &
+Root fix collapse redirect topology; các lớp bổ sung được test riêng. \\
+\hline
+\end{longtable}}
+
+\subsection{Nguồn gây nhiễu}
+
+Các yếu tố sau có thể làm topology kết nối khác mô hình mà harness đã calibration:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item protocol negotiation khác profile tham chiếu;
+  \item explicit forward proxy;
+  \item connection reuse hoặc speculative connection;
+  \item browser auto-update;
+  \item popup policy hoặc background throttling;
+  \item extension hoặc service worker;
+  \item DNS cache và TLS interstitial;
+  \item CPU contention hoặc container throttling;
+  \item dynamic response latency;
+  \item noVNC rendering load.
+\end{itemize}
+
+Vì vậy ZAP không nằm trong đường đo chuẩn của CP2. ZAP chỉ được dùng ở inspection mode cho CP1 hoặc capture riêng. Browser phải trở về direct local-gateway mode và clean profile trước khi CP2 bắt đầu.
+
+\section{Thiết kế đề xuất cho Lab 08}
+
+\subsection{Mục tiêu thiết kế}
+
+Lab 08 phải bám skeleton micro-lab của syllabus và tái hiện đúng primitive của nghiên cứu gốc, không chỉ dựng một redirect phụ thuộc role rồi gọi đó là XS-Leak. Các mục tiêu thiết kế là:
+
+\begin{enumerate}[label=\textbf{D\arabic*.},leftmargin=2.1em]
+  \item clone repository, chạy \texttt{docker compose up --build}, mở noVNC trên loopback và bắt đầu lab mà không sửa \texttt{/etc/hosts}, cài CA hoặc dùng browser cá nhân;
+  \item tạo cross-site thật giữa \texttt{attacker.test} và \texttt{victim.test};
+  \item pin browser, protocol, DNS, PKI, CPU/memory và profile state;
+  \item giữ GroupId ordering oracle là primitive duy nhất của CP2;
+  \item tách attacker evidence, protocol evidence và ground truth;
+  \item giới hạn inference ở một bit admin/user trong local Internet không có Internet egress;
+  \item có insecure profile, secure profile và regression test bảo toàn login/authorization;
+  \item có script dựng, reset, clean, collect evidence và test theo skeleton của đề tài.
+\end{enumerate}
+
+Compose stack dùng mạng nội bộ riêng cho IdP, victim, pool server và observer. Chỉ giao diện noVNC và các cổng quan sát thật sự cần thiết được publish về loopback.
+
+\subsection{Browser container và noVNC là đường thực hành chuẩn}
+
+Đối với Lab 08, browser environment không phải helper tùy chọn. Connection-pool limit, request priority, popup behavior, protocol negotiation và GroupId implementation đều là một phần của đối tượng thí nghiệm.
+
+Dùng browser cá nhân khiến auto-update, extension, certificate store, service worker và profile state trở thành biến ngoài kiểm soát. Vì vậy service \texttt{browser-desktop} phải đóng gói:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item exact browser build đã pin bằng version và image digest;
+  \item X virtual framebuffer, window manager nhẹ và VNC server;
+  \item noVNC/websockify;
+  \item browser policy cho phép popup tại \texttt{attacker.test};
+  \item extension-free clean profile;
+  \item startup hook import local CA;
+  \item manifest hiển thị browser version, flags và protocol profile.
+\end{itemize}
+
+Luồng sử dụng chuẩn là:
+
+\begin{quote}\ttfamily\small
+docker compose up --build\\
+mở http://127.0.0.1:6080
+\end{quote}
+
+Sau khi noVNC kết nối, browser trong container tự mở:
+
+\begin{quote}\ttfamily\small
+https://attacker.test/lab
+\end{quote}
+
+Sinh viên không cần truy cập victim hoặc attacker bằng browser cá nhân. Host chỉ hiển thị VNC canvas; toàn bộ DNS, TLS, cookie, socket pool và navigation diễn ra trong browser container.
+
+\subsection{Cấu trúc repository theo syllabus}
+
+Lab được đặt đúng tên và đúng skeleton:
+
+\begin{verbatim}
+/labs/
+└── lab08-xss-leak-redirects/
+    ├── docker-compose.yml
+    ├── victim/
+    │   ├── Dockerfile
+    │   ├── package-lock.json
+    │   └── src/
+    │       ├── auth/
+    │       ├── portal/
+    │       ├── app/
+    │       └── admin/
+    ├── infra/
+    │   ├── attacker/
+    │   ├── pool-server/
+    │   ├── idp/
+    │   ├── dns/
+    │   ├── gateway/
+    │   ├── pki/
+    │   ├── browser/
+    │   ├── observer/
+    │   └── zap/
+    ├── guide.md
+    ├── defense/
+    │   ├── compose.secure.yml
+    │   ├── compose.fetch-metadata.yml
+    │   ├── secure-source/
+    │   └── secure-config/
+    └── tests/
+        ├── unit/
+        ├── integration/
+        ├── browser/
+        ├── regression/
+        └── fixtures/
+
+/docs/
+├── glossary.md
+└── setup-lab-env.md
+
+/scripts/
+├── lab08-up.sh
+├── lab08-down.sh
+├── lab08-reset.sh
+├── lab08-clean.sh
+├── lab08-secure.sh
+├── lab08-test.sh
+└── lab08-collect-evidence.sh
+\end{verbatim}
+
+\texttt{docs/} và \texttt{scripts/} là thư mục dùng chung ở repository root theo syllabus. Script mang prefix \texttt{lab08-} để tránh nhầm lẫn giữa các micro-lab. \texttt{guide.md} vẫn là tài liệu thực hành riêng của Lab 08.
+
+\subsection{Topology local Internet}
+
+Hình~\ref{fig:xsr-lab-topology} mô tả topology logic. Browser chỉ truy cập local DNS và gateway. DNS trả tất cả tên lab về gateway; gateway route theo TLS SNI hoặc \texttt{Host}. Các backend, observer và IdP nằm trên Docker internal network và không publish trực tiếp.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  >=stealth,
+  every node/.style={font=\small, align=center}
+]
+  \node[
+    draw,
+    rounded corners,
+    minimum width=3.0cm,
+    minimum height=1.0cm
+  ] (host) at (0,1.4)
+  {Host browser\\\texttt{127.0.0.1:6080}};
+
+  \node[
+    draw,
+    rounded corners,
+    minimum width=3.2cm,
+    minimum height=1.2cm
+  ] (browser) at (4.0,1.4)
+  {Browser desktop\\Pinned browser + noVNC};
+
+  \node[
+    draw,
+    rounded corners,
+    minimum width=2.5cm,
+    minimum height=1.0cm
+  ] (dns) at (4.0,-1.1)
+  {CoreDNS\\local zones};
+
+  \node[
+    draw,
+    rounded corners,
+    minimum width=3.0cm,
+    minimum height=1.0cm
+  ] (gateway) at (8.1,1.4)
+  {TLS gateway\\fixed protocol profile};
+
+  \node[
+    draw,
+    rounded corners,
+    minimum width=3.1cm,
+    minimum height=1.0cm
+  ] (attacker) at (12.2,3.0)
+  {Attacker + oracle\\\texttt{attacker.test}};
+
+  \node[
+    draw,
+    rounded corners,
+    minimum width=3.1cm,
+    minimum height=1.0cm
+  ] (pool) at (12.2,1.4)
+  {Pool/delay service\\\texttt{*.pool.attacker.test}};
+
+  \node[
+    draw,
+    rounded corners,
+    minimum width=3.1cm,
+    minimum height=1.0cm
+  ] (victim) at (12.2,-0.2)
+  {Victim services\\\texttt{*.victim.test}};
+
+  \node[
+    draw,
+    rounded corners,
+    minimum width=3.1cm,
+    minimum height=1.0cm
+  ] (observer) at (8.1,-2.1)
+  {Observer\\evidence volumes};
+
+  \draw[->] (host)
+    -- node[above]{WebSocket/VNC}
+    (browser);
+
+  \draw[->] (browser)
+    -- node[above]{HTTPS}
+    (gateway);
+
+  \draw[->] (browser)
+    -- node[left]{DNS}
+    (dns);
+
+  \draw[->] (gateway) -- (attacker);
+  \draw[->] (gateway) -- (pool);
+  \draw[->] (gateway) -- (victim);
+
+  \draw[->, dashed] (gateway) -- (observer);
+  \draw[->, dashed] (attacker) -- (observer);
+  \draw[->, dashed] (victim) -- (observer);
+\end{tikzpicture}
+\caption{Kiến trúc logic của Lab 08 với browser container và local Internet}
+\label{fig:xsr-lab-topology}
+\end{figure}
+
+\subsection{Hostname và vai trò}
+
+{\setlength{\tabcolsep}{3pt}
+\begin{longtable}{|p{4.2cm}|p{4.1cm}|p{5.2cm}|}
+\caption{Hostname và vai trò trong Lab 08}
+\label{tab:xsr-hostnames}\\
+\hline
+\textbf{Hostname} &
+\textbf{Component} &
+\textbf{Mục đích} \\
+\hline
+\endfirsthead
+
+\hline
+\textbf{Hostname} &
+\textbf{Component} &
+\textbf{Mục đích} \\
+\hline
+\endhead
+
+\texttt{attacker.test} &
+Attacker UI/oracle &
+Trang được nạn nhân mở; chứa calibration, trial runner và attacker-visible result. \\
+\hline
+
+\texttt{auth.victim.test} &
+Victim auth entry &
+Đọc session toy và tạo redirect state-dependent trong insecure mode. \\
+\hline
+
+\texttt{admin.victim.test} &
+Victim target A &
+Target role admin; response contract được giữ tương đương target user. \\
+\hline
+
+\texttt{app.victim.test} &
+Victim target B &
+Target role user. \\
+\hline
+
+\texttt{portal.victim.test} &
+Secure landing &
+Target chung của mọi role trong fixed profile; authorization diễn ra server-side. \\
+\hline
+
+\texttt{idp.victim.test} &
+Local IdP &
+Cấp fixture session cho user/admin, không dùng provider Internet. \\
+\hline
+
+\texttt{ajj.pool.attacker.test} &
+Separator &
+Nằm giữa \texttt{admin.victim.test} và \texttt{app.victim.test} theo hostname order. \\
+\hline
+
+\texttt{000.pool.attacker.test} &
+Lower-bound clock &
+Hostname đứng trước các candidate chữ cái; response delay dùng làm clock calibration. \\
+\hline
+
+\texttt{sNNN.pool.attacker.test} &
+Socket blockers &
+Wildcard host tạo nhiều group khác nhau và giữ request dài hạn. \\
+\hline
+\end{longtable}}
+
+Quan hệ thứ tự phải được kiểm tra bằng unit test:
+
+\begin{equation}
+  \texttt{admin.victim.test}
+  <
+  \texttt{ajj.pool.attacker.test}
+  <
+  \texttt{app.victim.test}.
+  \label{eq:xsr-lab-host-order}
+\end{equation}
+
+Nếu hostname thay đổi, test phải fail trước khi browser test chạy. Không được đổi separator thủ công sau khi xem role label của trial.
+
+\subsection{DNS nội bộ, local PKI và protocol profile}
+
+DNS nội bộ phục vụ các zone:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \texttt{attacker.test};
+  \item \texttt{pool.attacker.test};
+  \item \texttt{victim.test};
+  \item wildcard cho blocker hosts.
+\end{itemize}
+
+Browser container được cấu hình sử dụng DNS này. Không cần chỉnh host file của máy sinh viên. RFC 2606 reserve \texttt{.test} cho môi trường thử nghiệm. \cite{xsr-rfc2606}
+
+Service \texttt{pki-init} tạo CA cục bộ và certificate SAN cho các zone lab vào named volume. Startup của browser import CA vào clean profile; gateway chỉ báo healthy sau khi certificate tồn tại. Private key là artifact cục bộ của lab, không phải certificate production.
+
+Gateway dùng một protocol profile cố định. Browser được khởi động với các flag cần thiết để tránh protocol tự thay đổi giữa các run. Tất cả request tham gia comparator dùng cùng scheme và port; khác biệt có chủ đích duy nhất là hostname.
+
+\subsection{Vai trò của từng service}
+
+{\setlength{\tabcolsep}{2.7pt}
+\begin{longtable}{|p{2.9cm}|p{4.4cm}|p{6.2cm}|}
+\caption{Component và trách nhiệm trong thiết kế Lab 08}
+\label{tab:xsr-components}\\
+\hline
+\textbf{Component} &
+\textbf{Vai trò} &
+\textbf{Yêu cầu kiểm soát} \\
+\hline
+\endfirsthead
+
+\hline
+\textbf{Component} &
+\textbf{Vai trò} &
+\textbf{Yêu cầu kiểm soát} \\
+\hline
+\endhead
+
+\texttt{browser-desktop} &
+Browser, desktop, VNC/noVNC và manual lab UI. &
+Exact version/digest; clean profile; popup allowlist; CA import; no extension; version manifest. \\
+\hline
+
+\texttt{dns} &
+Authoritative local DNS cho các zone \texttt{.test}. &
+Wildcard pool host; không forward Internet; healthcheck phân giải mọi canonical hostname. \\
+\hline
+
+\texttt{pki-init} &
+Tạo local CA và certificate. &
+Browser và gateway dùng cùng CA; reset có thể rotate PKI; không yêu cầu host trust store. \\
+\hline
+
+\texttt{gateway} &
+TLS termination và host routing. &
+Fixed protocol profile; không cache; log protocol, SNI và request ID; không dùng explicit proxy trong CP2. \\
+\hline
+
+\texttt{victim} &
+Auth entry và các target admin/app/portal. &
+Insecure/secure mode rõ; target response shape tương đương; authorization test độc lập. \\
+\hline
+
+\texttt{idp} &
+Local fixture identity provider hoặc session seeder. &
+Chỉ user/admin toy; deterministic; không Internet; session expiry/reset rõ. \\
+\hline
+
+\texttt{attacker} &
+Calibration và GroupId ordering oracle. &
+Không đọc victim response; raw rows chỉ chứa attacker-visible fields; threshold khóa trước blinded trials. \\
+\hline
+
+\texttt{pool-server} &
+Long-lived blocker, separator và delayed lower-bound response. &
+Wildcard routing; \texttt{no-store}; delay profile cố định; connection behavior được version hóa. \\
+\hline
+
+\texttt{observer} &
+Thu protocol log và ground truth. &
+Tách file attacker/protocol/truth; không expose ground truth cho attacker page. \\
+\hline
+
+\texttt{zap} &
+Inspection profile cho CP1. &
+Không nằm trong direct CP2 path; output ghi vào evidence volume. \\
+\hline
+
+\texttt{regression} &
+Browser regression runner. &
+Chạy blind labels; reset profile giữa suite; xuất JUnit, JSONL và manifest. \\
+\hline
+\end{longtable}}
+
+\subsection{Dữ liệu, session và redirect fixture}
+
+Local IdP cung cấp hai account cố định, ví dụ:
+
+\begin{quote}\ttfamily\small
+student-user\\
+student-admin
+\end{quote}
+
+Sau login, victim tạo session toy dùng cho các subdomain của fixture. Cookie policy phải được khai báo trong \texttt{guide.md} và được CP1 xác minh trên đúng navigation context.
+
+Insecure profile định nghĩa:
+
+\begin{quote}\ttfamily\small
+user  -> 302 Location: https://app.victim.test/home\\
+admin -> 302 Location: https://admin.victim.test/home
+\end{quote}
+
+Hai target phải có cùng status cuối, content type, body template, cache policy, server delay và header presence trong phạm vi có thể kiểm soát. Đây là design control để CP2 đo GroupId ordering thay vì vô tình dùng response-size, cache hoặc error-event oracle khác.
+
+Secure profile định nghĩa:
+
+\begin{quote}\ttfamily\small
+user  -> 302 Location: https://portal.victim.test/post-login\\
+admin -> 302 Location: https://portal.victim.test/post-login
+\end{quote}
+
+Portal đọc server-side session và render chức năng theo authorization. Nó không lập tức redirect tiếp tới \texttt{app.victim.test} hoặc \texttt{admin.victim.test}; nếu làm vậy, role-dependent hostname vẫn xuất hiện trong redirect chain và root cause chưa được loại bỏ.
+
+Mọi private, auth và pool endpoint dùng \texttt{Cache-Control: no-store} để giảm cache confounder. Query nonce chỉ phục vụ tách trial; nonce phải có cùng format và length giữa role labels.
+
+\subsection{Ba mặt phẳng bằng chứng}
+
+Lab tách ba mặt phẳng evidence:
+
+\begin{enumerate}[label=\textbf{E\arabic*.},leftmargin=2.1em]
+  \item \textbf{Attacker evidence:} chỉ gồm run ID, trial ID, blind label, browser build, separator hostname, calibration ID, attacker-visible timing, timeout/error, popup state và timestamp.
+
+  \item \textbf{Protocol evidence:} gateway hoặc inspection capture ghi request sequence, protocol, status, redirect chain và request ID. Dữ liệu này phục vụ CP1 và debug; không được đưa vào CP2 classifier.
+
+  \item \textbf{Ground truth:} victim log ghi fixture account, role, redirect target và mode. Mapping blind label--role chỉ được join sau khi trial set kết thúc.
+\end{enumerate}
+
+Attacker raw row dự kiến:
+
+\begin{quote}\ttfamily\small
+run\_id, trial\_id, blind\_label, browser\_build,\\
+browser\_flags\_hash, profile, calibration\_id,\\
+separator\_host, clock\_delay\_ms, separator\_duration\_ms,\\
+timeout, popup\_state, attacker\_error, timestamp
+\end{quote}
+
+Ground-truth file không được mount vào attacker container hoặc browser profile. Observer tạo hash manifest cho raw files để báo cáo có thể truy vết đúng dataset.
+
+\subsection{Quy trình khởi động và reset}
+
+\texttt{docker compose up --build} phải dựng vulnerable profile mặc định. Healthcheck chỉ báo ready khi DNS, PKI, gateway, victim, pool-server, observer và noVNC đều sẵn sàng.
+
+Start page hiển thị:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item browser version và flags hash;
+  \item protocol check;
+  \item DNS/SNI check cho canonical hosts;
+  \item nút đăng nhập fixture user/admin;
+  \item CP1 inspection link;
+  \item CP2 calibration và blinded run;
+  \item hướng dẫn chuyển secure profile;
+  \item evidence summary sau khi run hoàn tất.
+\end{itemize}
+
+\texttt{scripts/lab08-reset.sh} phải xóa:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item cookie;
+  \item cache;
+  \item service worker;
+  \item site storage;
+  \item browser profile volume;
+  \item observer output;
+  \item IdP session;
+  \item long-lived pool connections.
+\end{itemize}
+
+\texttt{scripts/lab08-clean.sh} xóa thêm generated PKI và các artifact build của Lab 08. Reset không được giữ threshold từ browser build khác.
+
+\section{Checkpoint thực hành và tiêu chí chấp nhận}
+
+\subsection{CP1 -- chứng minh redirect topology}
+
+CP1 chạy ở inspection mode. Sinh viên đăng nhập lần lượt bằng fixture user/admin, truy cập:
+
+\begin{quote}\ttfamily\small
+https://auth.victim.test/login
+\end{quote}
+
+Sau đó lưu:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item session role từ teacher-side fixture record;
+  \item request ID, source URL, status và \texttt{Location};
+  \item target hostname và final response contract;
+  \item \texttt{Sec-Fetch-Site}, \texttt{Sec-Fetch-Mode}, \texttt{Sec-Fetch-Dest};
+  \item cookie context;
+  \item negotiated protocol và browser build.
+\end{itemize}
+
+CP1 đạt khi insecure mode có mapping:
+
+\begin{quote}\ttfamily\small
+user  -> app.victim.test\\
+admin -> admin.victim.test
+\end{quote}
+
+CP1 là white-box proof của state-dependent URL class; nó chưa chứng minh attacker đọc được role. Việc đọc \texttt{Location} bằng inspection tool không phải attacker oracle. \cite{xsr-cosi-ndss2020}
+
+Sau CP1, browser phải trở về direct gateway mode và clean profile trước CP2. Dữ liệu proxy hoặc redirect log không được đưa vào classifier.
+
+\subsection{CP2 -- tái hiện GroupId ordering oracle}
+
+CP2 là checkpoint cốt lõi và bắt buộc dùng connection-pool stalled-group ordering. Quy trình gồm bốn phase.
+
+\subsubsection{Phase 1 -- preflight và capacity calibration}
+
+Runner xác nhận:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item fixed browser build;
+  \item fixed protocol profile;
+  \item clean profile;
+  \item popup permission;
+  \item host ordering;
+  \item không có explicit proxy.
+\end{itemize}
+
+Sau đó runner calibration effective capacity $L$ bằng attacker-controlled endpoints. Giá trị source-reported chỉ là initial expectation. Test phải lưu $L$ và fail nếu không tạo được trạng thái:
+
+\begin{quote}\ttfamily\small
+L - 1 active blockers + one controllable slot
+\end{quote}
+
+Calibration timing dùng control host pair có ordering đã biết và không chứa victim state. Threshold $\tau$ được tính từ control trials trước khi role trials bắt đầu, lưu trong \texttt{calibration.json} và không được chỉnh sau khi ground truth được mở.
+
+\subsubsection{Phase 2 -- tạo pending redirect và separator}
+
+Với pool đã chiếm gần hết:
+
+\begin{enumerate}[leftmargin=2.0em]
+  \item chiếm slot còn lại bằng controllable blocker $B$;
+  \item điều hướng popup hoặc window tới
+  \texttt{https://auth.victim.test/login?trial=<nonce>};
+  \item giải phóng $B$ rồi lập tức tạo blocker mới để entry request được cấp slot, trong khi request redirect phải chờ;
+  \item tạo hidden iframe navigation tới
+  \texttt{https://ajj.pool.attacker.test/probe?<nonce>};
+  \item tiếp tục điều khiển một slot để pending redirect và separator frame cùng cạnh tranh.
+\end{enumerate}
+
+Iframe navigation được dùng vì author PoC cần request separator có đặc tính priority phù hợp với redirect navigation. \cite{xsr-abello-redirects-2025}
+
+\subsubsection{Phase 3 -- chuyển thứ tự thành timing observable}
+
+Runner tạo iframe thứ hai tới:
+
+\begin{quote}\ttfamily\small
+https://000.pool.attacker.test/delay/<d>?<nonce>
+\end{quote}
+
+trong đó $d$ lấy từ calibration.
+
+Lower-bound host giữ slot trong khoảng $d$. Request còn lại giữa redirect và separator vì thế hoàn tất ngay hoặc bị cộng thêm delay tùy hostname order. Attacker page chỉ đo thời gian load hoặc error của separator iframe. \cite{xsr-abello-redirects-2025}
+
+Classifier được định nghĩa trước:
+
+\begin{equation}
+  \widehat{s}_t =
+  \begin{cases}
+    \texttt{admin}, & O_t > \tau,\\
+    \texttt{user},  & O_t \leq \tau.
+  \end{cases}
+  \label{eq:xsr-classifier}
+\end{equation}
+
+Chiều bất đẳng thức phải được xác nhận bằng control labels. Nếu adaptation đảo cách clock được nối, classifier có thể đảo label nhưng vẫn phải được khóa trước blinded run.
+
+\subsubsection{Phase 4 -- blinded repeated trials}
+
+Role sequence được observer tạo ngẫu nhiên và chỉ expose blind label cho attacker runner. Số trial, timeout, outlier rule và acceptance metric được khai báo trước trong:
+
+\begin{quote}\ttfamily\small
+tests/fixtures/acceptance.json
+\end{quote}
+
+Báo cáo tối thiểu gồm:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item raw distribution;
+  \item median;
+  \item interquartile range;
+  \item confusion matrix;
+  \item balanced accuracy;
+  \item negative-control result.
+\end{itemize}
+
+CP2 đạt khi:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item control ordering ổn định trên build đã pin;
+  \item insecure role trials có separability vượt baseline theo tiêu chí khóa trước;
+  \item classifier chỉ dùng attacker evidence;
+  \item guest hoặc common-target negative control không giữ mapping role;
+  \item kết quả lặp lại sau clean reset với cùng manifest.
+\end{itemize}
+
+Các kết quả sau được xem là \emph{no valid signal}:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item mọi probe đều trả cùng label;
+  \item popup bị block;
+  \item separator timeout toàn bộ;
+  \item capacity calibration fail;
+  \item threshold chỉ được chọn sau khi xem ground truth;
+  \item classifier đọc redirect chain hoặc victim log.
+\end{itemize}
+
+\subsection{CP3 -- root fix và regression end-to-end}
+
+Secure profile collapse redirect topology về:
+
+\begin{quote}\ttfamily\small
+https://portal.victim.test/post-login
+\end{quote}
+
+CP3 chạy lại đúng browser image, capacity calibration, separator, trial count và classifier của CP2. Chỉ source hoặc config trong \texttt{defense/} được thay; DNS, gateway protocol, pool delay và resource limits giữ nguyên.
+
+CP3 đạt khi đồng thời:
+
+\begin{enumerate}[leftmargin=2.0em]
+  \item CP1 xác nhận mọi role có cùng redirect hostname và cùng redirect-chain shape;
+  \item portal vẫn phân quyền đúng;
+  \item user không truy cập được admin function;
+  \item admin vẫn truy cập được chức năng hợp lệ;
+  \item attacker timing distribution không còn ánh xạ ổn định sang role;
+  \item negative control và fixed mode cùng về một baseline;
+  \item browser/network manifest giữa vulnerable và fixed run giống nhau ngoài defense hash.
+\end{enumerate}
+
+Một test chỉ kiểm tra ``classifier fail'' là chưa đủ. Signal có thể mất vì protocol vô tình đổi, capacity thay đổi hoặc popup bị block. Root invariant phải được assert trực tiếp: redirect hostname không phụ thuộc role.
+
+\subsection{CP4 -- compatibility và defense-in-depth}
+
+CP4 kiểm tra các use case hợp lệ sau bản vá:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item login từ address bar hoặc bookmark;
+  \item cross-site link hợp lệ tới login entry;
+  \item same-site navigation từ local IdP;
+  \item session hết hạn;
+  \item logout và login lại;
+  \item deep link tới portal;
+  \item user/admin authorization;
+  \item optional endpoint-specific Fetch Metadata policy;
+  \item fallback policy khi request không có Fetch Metadata.
+\end{itemize}
+
+Nếu Fetch Metadata defense profile được bật, test phải chứng minh cross-site entry nhận response state-independent hoặc bị từ chối trước khi role được dùng để chọn hostname. Direct navigation hợp lệ vẫn phải hoạt động theo product requirement. W3C specification định nghĩa các header như \texttt{Sec-Fetch-Site}, \texttt{Sec-Fetch-Mode} và \texttt{Sec-Fetch-Dest}. \cite{xsr-w3c-fetch-metadata-2025}
+
+\subsection{Bảng checkpoint và giới hạn diễn giải}
+
+{\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{|p{1.4cm}|p{3.2cm}|p{4.7cm}|p{4.6cm}|}
+\caption{Checkpoint, evidence và giới hạn diễn giải}
+\label{tab:xsr-checkpoints}\\
+\hline
+\textbf{CP} &
+\textbf{Mục tiêu} &
+\textbf{Evidence cần thu} &
+\textbf{Không được kết luận quá mức} \\
+\hline
+\endfirsthead
+
+\hline
+\textbf{CP} &
+\textbf{Mục tiêu} &
+\textbf{Evidence cần thu} &
+\textbf{Không được kết luận quá mức} \\
+\hline
+\endhead
+
+CP1 &
+Xác nhận state-dependent redirect topology. &
+Role fixture, status, \texttt{Location}, Fetch Metadata, cookie context, target contract, protocol và browser build. &
+Không gọi việc đọc \texttt{Location} bằng inspection tool là attacker oracle. \\
+\hline
+
+CP2 &
+Suy ra admin/user qua GroupId ordering. &
+Capacity/threshold calibration, blinded raw rows, manifest, distribution, confusion matrix và controls. &
+Không dùng victim log, DevTools hoặc redirect chain trong classifier; không thay bằng XS-Leak khác. \\
+\hline
+
+CP3 &
+Loại root cause và chạy lại oracle. &
+Constant redirect hostname, authorization tests, same harness, fixed raw rows và config hash. &
+Không coi mất signal do đổi browser hoặc protocol là bản vá. \\
+\hline
+
+CP4 &
+Kiểm tra compatibility và defense-in-depth. &
+Direct/cross-site login matrix, Fetch Metadata policy, session expiry và deep-link tests. &
+Không gọi một security header đơn lẻ là universal fix cho connection pool. \\
+\hline
+\end{longtable}}
+
+\section{Regression tests và Definition of Done}
+
+\subsection{Ma trận regression}
+
+{\setlength{\tabcolsep}{2.3pt}
+\begin{longtable}{|p{1.5cm}|p{4.1cm}|p{4.5cm}|p{4.1cm}|}
+\caption{Ma trận regression dự kiến cho Lab 08}
+\label{tab:xsr-regression}\\
+\hline
+\textbf{ID} &
+\textbf{Test} &
+\textbf{Insecure profile} &
+\textbf{Secure profile} \\
+\hline
+\endfirsthead
+
+\hline
+\textbf{ID} &
+\textbf{Test} &
+\textbf{Insecure profile} &
+\textbf{Secure profile} \\
+\hline
+\endhead
+
+U1 &
+Role-to-target mapping. &
+User--app; admin--admin. &
+Mọi role--portal. \\
+\hline
+
+U2 &
+Host ordering fixture. &
+\texttt{admin < separator < app}. &
+Vẫn đúng; chứng minh harness không đổi. \\
+\hline
+
+I1 &
+DNS, TLS và site relation. &
+Tất cả host resolve; cert trusted; attacker--victim là cross-site. &
+Giống insecure. \\
+\hline
+
+I2 &
+Protocol contract. &
+Protocol và browser flags đúng manifest; không explicit proxy. &
+Giống insecure. \\
+\hline
+
+I3 &
+Session context. &
+Top-level entry mang session theo fixture contract. &
+Giống insecure ngoài defense profile đang test. \\
+\hline
+
+B1 &
+Capacity calibration. &
+Effective $L$ tạo được stalled controls. &
+Giống insecure; nếu khác thì suite invalid. \\
+\hline
+
+B2 &
+Ordered-group control. &
+Known host pair tạo timing order theo threshold khóa trước. &
+Giống insecure. \\
+\hline
+
+B3 &
+Blinded role inference. &
+Separability vượt acceptance; negative control không vượt. &
+Không còn role separability. \\
+\hline
+
+F1 &
+Login functionality. &
+Login user/admin hoạt động. &
+Login hoạt động qua common landing. \\
+\hline
+
+F2 &
+Authorization. &
+Role function đúng theo fixture. &
+Vẫn đúng; user không được admin access. \\
+\hline
+
+D1 &
+Fetch Metadata profile. &
+Log-only hoặc không bật. &
+Endpoint rule tạo state-independent response cho context bị giới hạn. \\
+\hline
+
+S1 &
+Evidence boundary. &
+Attacker container không mount truth/protocol files. &
+Giống insecure. \\
+\hline
+
+S2 &
+Egress isolation. &
+Không resolve hoặc connect Internet ngoài local zones. &
+Giống insecure. \\
+\hline
+\end{longtable}}
+
+Browser tests B1--B3 không thể thay bằng \texttt{curl}; HTTP client thông thường không tái hiện browser socket scheduler, popup, frame priority hoặc browser connection pool.
+
+Unit và integration tests vẫn dùng HTTP client cho:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item role mapping;
+  \item headers;
+  \item DNS;
+  \item authorization;
+  \item fixed redirect invariant.
+\end{itemize}
+
+\subsection{Lab Guide}
+
+\texttt{guide.md} phải phù hợp khung 60--120 phút và gồm:
+
+\begin{enumerate}[leftmargin=2.0em]
+  \item mục tiêu, ethical boundary và thuật ngữ XSS/XS-Leak/COSI;
+  \item topology, hostname order và browser manifest;
+  \item lệnh one-command, healthcheck và URL noVNC;
+  \item CP1 inspection với hướng dẫn tắt proxy trước CP2;
+  \item CP2 calibration, blinded run, raw evidence và cách đọc confusion matrix;
+  \item CP3 secure override và regression;
+  \item CP4 compatibility và defense-in-depth;
+  \item câu hỏi thảo luận về SOP, priority, protocol confounder và root-cause patch;
+  \item rubric chấm dựa trên evidence, không chỉ screenshot kết quả.
+\end{enumerate}
+
+\texttt{docs/setup-lab-env.md} chỉ yêu cầu Docker, Compose và trình duyệt host để mở noVNC. Tài liệu phải ghi rõ ZAP chỉ thuộc inspection profile và không được đặt trong đường đo CP2.
+
+\subsection{Scripts}
+
+Các script có contract sau:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \texttt{lab08-up.sh}: build hoặc pull exact images, validate digest và chạy vulnerable Compose;
+  \item \texttt{lab08-down.sh}: dừng service nhưng giữ evidence theo option;
+  \item \texttt{lab08-reset.sh}: xóa browser, session, cache và pool state;
+  \item \texttt{lab08-clean.sh}: xóa volume, image và generated PKI của Lab 08;
+  \item \texttt{lab08-secure.sh}: chạy base Compose cùng \texttt{defense/compose.secure.yml};
+  \item \texttt{lab08-test.sh}: chạy unit, integration, browser và regression suites;
+  \item \texttt{lab08-collect-evidence.sh}: đóng gói JSONL, logs, manifest, config hash và report summary.
+\end{itemize}
+
+Script không được sửa host DNS, trust store hoặc browser profile trên máy sinh viên. Mọi thay đổi chỉ xảy ra trong container hoặc volume của Compose project.
+
+\subsection{Definition of Done}
+
+Lab 08 chỉ được coi là hoàn thành khi đồng thời có:
+
+\begin{enumerate}[leftmargin=2.0em]
+  \item \texttt{docker compose up --build} tạo môi trường usable qua \texttt{127.0.0.1:6080};
+  \item cross-site relation được chứng minh bằng DNS, TLS và Fetch Metadata capture;
+  \item browser version, image digest, flags và effective capacity được lưu trong manifest;
+  \item CP1 chứng minh insecure topology mà không trộn với attacker evidence;
+  \item CP2 tái hiện GroupId ordering oracle với blinded repeated trials;
+  \item CP3 collapse topology và loại role separability trong cùng harness;
+  \item CP4 bảo toàn login, authorization và direct-navigation use cases;
+  \item repository có đủ \texttt{victim/}, \texttt{infra/}, \texttt{guide.md}, \texttt{defense/}, \texttt{tests/}, shared \texttt{docs/} và \texttt{scripts/};
+  \item raw evidence, source references, dependency licenses và ethical boundary được ghi lại.
+\end{enumerate}
+
+Tại thời điểm viết, các mục trên là tiêu chí chấp nhận. Chương không khẳng định một browser build cụ thể đã pass, threshold đã được calibration hoặc classifier đã đạt accuracy nào.
+
+\section{Phòng thủ và giảm thiểu}
+
+\subsection{Loại bỏ quan hệ state--redirect hostname}
+
+Bài viết gốc tập trung vào primitive và proof of concept, không cung cấp một quy trình remediation chuẩn hóa. Vì vậy, các biện pháp trong phần này là phân tích và thiết kế của đề tài, dựa trên việc loại bỏ điều kiện cần của oracle.
+
+Root cause ở tầng ứng dụng không phải chỉ là ``redirect tồn tại'', mà là private state được mã hóa thành một hostname khác nhau:
+
+\begin{equation}
+  s_0 \neq s_1
+  \quad\Longrightarrow\quad
+  H(s_0) \neq H(s_1).
+  \label{eq:xsr-vulnerable-invariant}
+\end{equation}
+
+Fixed profile chính phải thay invariant trên bằng:
+
+\begin{equation}
+  \forall s \in S:
+  H(s)=h_{\mathrm{common}},
+  \label{eq:xsr-fixed-invariant}
+\end{equation}
+
+trong đó $h_{\mathrm{common}}$ là:
+
+\begin{quote}\ttfamily\small
+portal.victim.test
+\end{quote}
+
+Mọi role đi qua cùng status, cùng \texttt{Location}, cùng scheme, port, hostname và public redirect-chain shape. Sau khi đến \texttt{/post-login}, server thực thi authorization và render chức năng phù hợp trong cùng origin.
+
+Secure profile không được tạo ngay một redirect thứ hai tới \texttt{admin.victim.test} hoặc \texttt{app.victim.test}. Nếu role-dependent hostname chỉ được dời sang bước tiếp theo, quan hệ state--hostname vẫn tồn tại và bản vá không loại root cause.
+
+Việc collapse topology loại trực tiếp biến $H(s)$ khỏi chuỗi ở Phương trình~\ref{eq:xsr-causal-chain}. Invariant này có thể được audit bằng unit và integration test mà không phụ thuộc timing hoặc internals của browser.
+
+\subsection{Authorization không được dựa vào redirect topology}
+
+Redirect tới host role-specific thường phản ánh thiết kế trong đó routing được dùng như tín hiệu phân quyền. Secure design phải coi role là dữ liệu server-side và kiểm tra authorization tại từng resource.
+
+Việc mọi role đi qua common landing không có nghĩa user được truy cập chức năng admin. Integration test phải chứng minh:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item user bị từ chối khi gọi admin action;
+  \item admin vẫn hoàn thành use case hợp lệ;
+  \item role không được đưa vào hostname hoặc public redirect target;
+  \item common landing không tạo thêm state-dependent hostname.
+\end{itemize}
+
+\subsection{Fetch Metadata theo endpoint}
+
+Fetch Metadata cung cấp các header như:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \texttt{Sec-Fetch-Site};
+  \item \texttt{Sec-Fetch-Mode};
+  \item \texttt{Sec-Fetch-Dest};
+  \item \texttt{Sec-Fetch-User}.
+\end{itemize}
+
+Các header này giúp server phân loại request context. W3C Working Draft cũng mô tả cách metadata được cập nhật qua redirect. \cite{xsr-w3c-fetch-metadata-2025}
+
+Defense profile của lab có thể dùng Fetch Metadata theo một trong hai contract:
+
+\begin{enumerate}[leftmargin=2.0em]
+  \item \textbf{State-independent cross-site entry:} nếu \texttt{/login} nhận \texttt{Sec-Fetch-Site: cross-site}, response không dùng role để chọn hostname mà luôn chuyển tới common landing.
+
+  \item \textbf{Deny by endpoint policy:} nếu sản phẩm không cần external login entry, server từ chối cross-site navigation trước khi tạo state-dependent response.
+\end{enumerate}
+
+Phương án deny có thể ảnh hưởng external link, deep link hoặc flow đăng nhập hợp lệ. Vì vậy CP4 phải kiểm thử compatibility. Fetch Metadata không thay thế Phương trình~\ref{eq:xsr-fixed-invariant}; fixed profile chính vẫn collapse topology.
+
+\subsection{Session và cookie policy}
+
+Session policy có thể làm thay đổi việc cross-site navigation mang trạng thái đăng nhập hay không. Tuy nhiên, thay cookie policy để làm PoC hiện tại không còn authenticated không đồng nghĩa root cause đã biến mất.
+
+Vì vậy:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item cookie policy phải được khai báo rõ trong fixture;
+  \item CP1 phải xác minh session context thực tế;
+  \item cookie-hardening profile chỉ được đánh giá trong CP4;
+  \item root fix vẫn là common redirect hostname.
+\end{itemize}
+
+\subsection{Security headers và giới hạn phạm vi}
+
+Một số security header có thể làm thay đổi popup, opener, embedding hoặc response consumption. Tuy nhiên, một PoC harness bị gián đoạn không chứng minh shared connection pool hoặc state-dependent hostname đã biến mất.
+
+Do đó:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item security header chỉ được đánh giá như defense-in-depth;
+  \item CP3 vẫn phải assert common-host invariant;
+  \item framing policy không được dùng thay cho root fix;
+  \item CSP violation oracle không được dùng làm fallback cho CP2;
+  \item fixed mode không được thay browser hoặc protocol để làm signal biến mất.
+\end{itemize}
+
+\subsection{Mitigation ở tầng trình duyệt}
+
+Partitioning resource pool, thay đổi scheduler hoặc randomization có thể làm giảm khả năng dùng resource pool làm side channel. Đây là nhóm mitigation ở tầng browser, không nằm dưới quyền kiểm soát của application developer. \cite{xsr-pool-party-usenix23}
+
+Lab cố ý pin browser để nghiên cứu một implementation cụ thể. Vulnerable và fixed profile phải dùng cùng binary, flags, protocol và capacity calibration để kết quả defense phản ánh thay đổi ứng dụng, không phải thay đổi môi trường.
+
+\subsection{Rate limiting và monitoring}
+
+Victim có thể ghi nhận nhiều request tới entry endpoint hoặc redirect retries bất thường. Tuy nhiên, phần lớn socket exhaustion diễn ra trên các hostname do attacker kiểm soát; victim có thể chỉ thấy một số ít request.
+
+Rate limiting và telemetry vì vậy là control bổ trợ, không phải root fix. Observer có thể tạo detector minh họa, nhưng detector không được dùng làm tiêu chí duy nhất để CP3 pass.
+
+\subsection{Ánh xạ điều kiện và biện pháp}
+
+{\setlength{\tabcolsep}{2.8pt}
+\begin{longtable}{|p{3.8cm}|p{5.0cm}|p{4.9cm}|}
+\caption{Biện pháp phòng thủ theo điều kiện của redirect-host oracle}
+\label{tab:xsr-defense-mapping}\\
+\hline
+\textbf{Điều kiện cần} &
+\textbf{Control phù hợp} &
+\textbf{Giới hạn cần ghi} \\
+\hline
+\endfirsthead
+
+\hline
+\textbf{Điều kiện cần} &
+\textbf{Control phù hợp} &
+\textbf{Giới hạn cần ghi} \\
+\hline
+\endhead
+
+Role quyết định redirect hostname &
+Collapse toàn bộ public redirect chain về \texttt{portal.victim.test}; authorization server-side. &
+Root fix cho primitive cụ thể; vẫn phải review side channel khác trên common endpoint. \\
+\hline
+
+Cross-site entry mang authenticated state &
+Endpoint-specific Fetch Metadata hoặc cookie policy chặt hơn. &
+Có compatibility cost; không thay application patch. \\
+\hline
+
+Attacker giữ window hoặc navigation relation &
+Defense-in-depth theo browsing-context requirement. &
+Có thể phá một harness nhưng không loại state-dependent host. \\
+\hline
+
+Shared finite pool và deterministic ordering &
+Browser partitioning, randomization hoặc scheduler change. &
+Browser-vendor control, version-dependent. \\
+\hline
+
+Protocol làm thay đổi topology &
+Pin protocol trong lab; production phải đánh giá stack thật. &
+Đây là control thí nghiệm, không phải mitigation production. \\
+\hline
+
+Lặp probe bất thường &
+Rate limit, telemetry và anomaly detection. &
+Attacker-controlled pool traffic không nhất thiết đi qua victim. \\
+\hline
+\end{longtable}}
+
+\section{Trình bày, đánh giá và bàn luận về kết quả}
+
+\subsection{Công việc nghiên cứu và thiết kế đã hoàn thành}
+
+Chương đã đối chiếu:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item author write-up của Salvatore Abello;
+  \item public proof of concept;
+  \item Chromium source được nghiên cứu;
+  \item công trình COSI tại NDSS;
+  \item công trình \emph{Pool-Party} tại USENIX Security;
+  \item RFC 2606;
+  \item W3C Fetch Metadata.
+\end{itemize}
+
+Từ các nguồn này, chương xác định primitive bắt buộc của Lab 08 là Chromium connection-pool stalled-group ordering, không phải một timing attack connection reuse chung và không phải CSP fallback. \cite{xsr-abello-redirects-2025,xsr-abello-poc-2025,xsr-chromium-source-2025,xsr-cosi-ndss2020,xsr-pool-party-usenix23}
+
+Chương cũng đã hoàn thành đặc tả:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item one-command topology;
+  \item browser container và noVNC;
+  \item local DNS và PKI;
+  \item fixed protocol profile;
+  \item evidence planes;
+  \item checkpoint;
+  \item regression matrix;
+  \item defense invariant;
+  \item Definition of Done.
+\end{itemize}
+
+Đây là kết quả thiết kế; nó không chứng minh Compose stack đã build hoặc oracle đã tái hiện.
+
+\subsection{Kết quả chưa được khẳng định}
+
+Cho đến khi implementation và raw evidence tồn tại, chương không khẳng định:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item exact browser version nào tái hiện được behavior;
+  \item global socket capacity hoặc per-group limit trong container;
+  \item request priority và ordered-group behavior của build đã chọn;
+  \item delay hoặc threshold tối ưu;
+  \item median timing gap;
+  \item accuracy, false-positive rate hoặc false-negative rate;
+  \item resource cost thực tế của noVNC, browser và pool services;
+  \item CP2 hoặc CP3 đã pass trong CI;
+  \item hiệu lực của defense-in-depth profile trên một use case cụ thể.
+\end{itemize}
+
+Một bản luận văn bổ sung các số liệu trên phải kèm:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item commit hash;
+  \item image digest;
+  \item browser version manifest;
+  \item flags;
+  \item protocol capture;
+  \item CPU/RAM quota;
+  \item raw JSONL;
+  \item quy tắc loại trial.
+\end{itemize}
+
+Screenshot riêng lẻ không đủ thay raw data.
+
+\subsection{Protocol đánh giá sau triển khai}
+
+Threshold và trial count phải được khóa trước khi mở label của evaluation set. Một protocol hợp lệ nên tách:
+
+\begin{enumerate}[leftmargin=2.0em]
+  \item \textbf{Calibration set:} known host pairs dùng để xác định effective pool capacity, timeout và threshold;
+  \item \textbf{Blinded evaluation set:} role order được randomize bằng seed lưu riêng;
+  \item \textbf{Negative controls:} common-host redirect, guest/no-session và known equal-order control;
+  \item \textbf{Fixed-mode rerun:} cùng binary, topology, quota, delay và classifier;
+  \item \textbf{Compatibility set:} direct navigation, deep link, expired session, logout/login và authorization checks.
+\end{enumerate}
+
+Không được:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item điều chỉnh threshold riêng cho từng role;
+  \item xóa outlier sau khi biết label;
+  \item dừng sớm khi đạt kết quả mong muốn;
+  \item đổi browser hoặc protocol giữa vulnerable và fixed mode;
+  \item dùng protocol log làm attacker input.
+\end{itemize}
+
+Trial lỗi phải được báo cáo theo category như:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item popup blocked;
+  \item navigation timeout;
+  \item TLS hoặc DNS failure;
+  \item pool-not-saturated;
+  \item observer error.
+\end{itemize}
+
+\subsection{Chỉ số cần báo cáo}
+
+Sau triển khai, phần đánh giá tối thiểu cần có:
+
+\begin{enumerate}[leftmargin=2.0em]
+  \item \textbf{Reproducibility:} tỷ lệ clean run dựng thành công bằng Compose và số bước thủ công ngoài việc mở noVNC;
+  \item \textbf{Topology correctness:} DNS, certificate trust, \texttt{Sec-Fetch-Site}, session context và protocol negotiation;
+  \item \textbf{Control separability:} phân bố timing của known ordered-host controls;
+  \item \textbf{Role inference:} confusion matrix, accuracy và false-positive/negative rate trên blinded set;
+  \item \textbf{Defense effectiveness:} redirect-chain equality và role separability sau secure overlay;
+  \item \textbf{Functional preservation:} login, logout, direct navigation và authorization user/admin;
+  \item \textbf{Resource cost:} peak CPU, RAM, số container, thời gian calibration và dung lượng evidence;
+  \item \textbf{Stability:} kết quả qua nhiều clean reset.
+\end{enumerate}
+
+Giá trị pass/fail cụ thể phải được lưu trong:
+
+\begin{quote}\ttfamily\small
+tests/browser/acceptance.yml
+\end{quote}
+
+Nếu control ordering không đạt acceptance, suite phải fail với kết luận:
+
+\begin{quote}
+Oracle chưa được xác nhận trên environment đã thử.
+\end{quote}
+
+Không được giảm tiêu chí hậu nghiệm chỉ để tạo kết quả dương.
+
+\subsection{Nguồn gây nhiễu và nguy cơ pass giả}
+
+Các biến có thể làm CP2 không ổn định hoặc làm fixed mode pass giả gồm:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item browser thay đổi \texttt{GroupId}, scheduler, priority hoặc capacity;
+  \item protocol, speculative connection hoặc explicit proxy làm thay đổi group;
+  \item certificate không phủ hostname hoặc CA chưa trusted;
+  \item popup hoặc user activation không hợp lệ;
+  \item window bị đóng hoặc background throttling;
+  \item DNS retry hoặc wildcard không ổn định;
+  \item delayed server jitter;
+  \item CPU contention hoặc container throttling;
+  \item session không được gửi theo navigation contract;
+  \item service worker, extension hoặc DevTools can thiệp;
+  \item separator không nằm giữa hai target trong comparator thật;
+  \item fixed mode pass chỉ vì pool không còn saturated.
+\end{itemize}
+
+Để tránh pass giả, test fixed invariant và protocol controls phải chạy trước classifier. Nếu browser control B2 fail, kết quả B3 không được dùng để kết luận defense hiệu quả.
+
+\subsection{Giới hạn suy rộng}
+
+Một vulnerable-mode pass chỉ chứng minh kỹ thuật trên exact browser manifest và local topology được công bố. Nó không chứng minh mọi Chrome hoặc Chromium build, Firefox, Safari hay Internet deployment đều bị ảnh hưởng.
+
+Một fail cũng chỉ chứng minh không thu được evidence đạt tiêu chí trong environment đó; nó không phải vendor patch confirmation.
+
+Profile protocol cố định được dùng để cô lập primitive và giảm confounder. Production có CDN, proxy, protocol hoặc browser scheduler khác cần đánh giá riêng.
+
+\section{Bài học cho thực tế}
+
+\subsection{Redirect hostname có thể là dữ liệu nhạy cảm}
+
+Ứng dụng thường xem redirect target là chi tiết routing. Khi hostname phản ánh role, tenant, workflow hoặc trạng thái đăng nhập, nó có thể trở thành representation của private state, dù attacker không đọc trực tiếp \texttt{Location}.
+
+Review bảo mật cần kiểm tra cả topology của redirect chain, không chỉ response body.
+
+\subsection{SOP không phải non-interference guarantee}
+
+SOP hạn chế direct cross-origin read, nhưng web vẫn cho phép navigation và nhiều thao tác cross-origin cần thiết. Shared browser resources và implementation side effects có thể biến các thao tác hợp lệ thành oracle.
+
+Vì vậy phát biểu:
+
+\begin{quote}
+Attacker không đọc được response.
+\end{quote}
+
+không đủ để kết luận:
+
+\begin{quote}
+Attacker không suy ra được state.
+\end{quote}
+
+\cite{xsr-cosi-ndss2020}
+
+\subsection{Implementation detail có thể trở thành security primitive}
+
+Request priority, ordered map, tuple comparator và finite socket capacity là chi tiết nội bộ của browser. Khi chúng kết hợp với role-dependent redirect, chúng tạo kênh rò rỉ mà không thành phần riêng lẻ nào nhất thiết vi phạm chuẩn HTTP.
+
+Đây là ví dụ của composition risk giữa application logic và browser resource management. \cite{xsr-chromium-source-2025,xsr-pool-party-usenix23}
+
+\subsection{Bản vá nên nhắm invariant thay vì một PoC}
+
+Chặn popup, đổi separator, tăng timeout, bật một header hoặc đổi browser có thể làm PoC hiện tại thất bại nhưng giữ nguyên state-dependent hostname.
+
+Invariant mạnh hơn là:
+
+\begin{quote}
+Mọi private state có cùng public redirect topology.
+\end{quote}
+
+Test invariant này cần tồn tại cùng browser regression để tránh bản vá chỉ nhắm vào output tạm thời.
+
+\subsection{Môi trường browser là một phần của artifact}
+
+Đối với browser-specific XS-Leak, source application không đủ để tái lập. Browser binary, flags, profile, CA, DNS, protocol, CPU quota và network topology đều là dependency.
+
+Browser container và noVNC đưa các dependency này vào Compose artifact và đáp ứng mục tiêu:
+
+\begin{quote}
+clone repository $\rightarrow$ docker compose up $\rightarrow$ sử dụng lab
+\end{quote}
+
+tốt hơn cấu hình browser host thủ công.
+
+\subsection{Negative result vẫn có giá trị khoa học}
+
+Nếu exact pinned environment không tạo signal ổn định sau khi controls đã pass hoặc fail rõ ràng, báo cáo ``không tái hiện được'' cùng raw evidence là kết quả hợp lệ.
+
+Thay connection-pool primitive bằng CSP hoặc một XS-Leak khác để có demo thành công sẽ làm sai câu hỏi nghiên cứu. Lab phải dạy hypothesis, controls, measurement và giới hạn, không chỉ dạy cách tạo screenshot exploit.
+
+\section{Danh mục nguồn công khai dùng để kiểm chứng}
+
+Chương giữ bảy nguồn công khai có vai trò trực tiếp đối với lập luận:
+
+\begin{enumerate}[leftmargin=2.0em]
+  \item author write-up của Salvatore Abello, là nguồn gốc của kỹ thuật redirect-host oracle; \cite{xsr-abello-redirects-2025}
+
+  \item public proof of concept của tác giả, dùng để kiểm tra flow user/admin và chuỗi thao tác; \cite{xsr-abello-poc-2025}
+
+  \item mã nguồn Chromium tại revision được nghiên cứu, dùng để kiểm tra \texttt{GroupId}, ordered group và comparator; \cite{xsr-chromium-source-2025}
+
+  \item công trình COSI tại NDSS, dùng làm nền tảng cho mô hình suy luận trạng thái cross-origin; \cite{xsr-cosi-ndss2020}
+
+  \item công trình \emph{Pool-Party} tại USENIX Security, dùng làm nền tảng học thuật cho resource-pool side channel; \cite{xsr-pool-party-usenix23}
+
+  \item RFC 2606, dùng để biện minh namespace \texttt{.test} trong local Internet; \cite{xsr-rfc2606}
+
+  \item W3C Fetch Metadata Working Draft, dùng cho phần request-context policy và CP4. \cite{xsr-w3c-fetch-metadata-2025}
+\end{enumerate}
+
+Các tài liệu Docker, noVNC và ZAP được xem là tài liệu triển khai của repository. Chúng nên được liên kết trong \texttt{docs/setup-lab-env.md} thay vì làm phình bibliography khoa học của chương.
+
+\section{Kết luận chương}
+
+\emph{XSS-Leak: Leaking Cross-Origin Redirects} là nghiên cứu do Salvatore Abello công bố năm 2025 về một primitive trên Chromium: attacker làm cạn connection pool, đưa nhiều request cùng priority vào trạng thái stalled, rồi lợi dụng thứ tự \texttt{GroupId} để suy ra redirect hostname mà SOP không cho đọc trực tiếp.
+
+Demonstration gốc phân biệt hai role \texttt{user}/\texttt{admin}; connection-pool ordered-group scheduling là cơ chế bắt buộc của Lab 08, không phải một oracle tùy chọn có thể thay bằng CSP. \cite{xsr-abello-redirects-2025,xsr-abello-poc-2025,xsr-chromium-source-2025}
+
+Thiết kế Lab 08 tuân theo skeleton micro-lab của đề tài và coi browser environment là thành phần bắt buộc. Một lệnh:
+
+\begin{quote}\ttfamily\small
+docker compose up --build
+\end{quote}
+
+dựng victim, local IdP, attacker/pool services, DNS nội bộ, local PKI, gateway, observer và browser container có noVNC. Sinh viên mở:
+
+\begin{quote}\ttfamily\small
+http://127.0.0.1:6080
+\end{quote}
+
+mà không sửa host file, cài certificate lên host hoặc sử dụng browser cá nhân.
+
+Hai site \texttt{attacker.test} và \texttt{victim.test} tạo quan hệ cross-site thật, còn role-specific subdomain tạo predicate cần nghiên cứu.
+
+Các checkpoint tách rõ topology evidence, attacker-visible oracle, root-cause patch và compatibility regression. Fixed profile không dựa vào việc làm PoC timing thất bại; nó collapse toàn bộ public redirect topology về một common host và giữ authorization ở server.
+
+Do implementation và measurement chưa được cung cấp tại thời điểm viết, chương chỉ kết luận về cơ chế được nguồn công khai hỗ trợ và tính nhất quán của đặc tả. Mọi khẳng định về browser build, socket capacity, timing gap, accuracy, resource cost hoặc test pass phải được bổ sung bằng exact manifest và raw evidence sau khi lab được triển khai.
