@@ -6,7 +6,7 @@
 \chapter{XSS-LEAK: LEAKING CROSS-ORIGIN REDIRECTS}
 \label{chap:xss-leak-redirects}
 
-\section{Tóm tắt điều hành}
+\noindent\textbf{Tóm tắt.}
 
 Kỹ thuật \emph{XSS-Leak: Leaking Cross-Origin Redirects} được PortSwigger xếp thứ tám trong danh sách \emph{Top 10 Web Hacking Techniques of 2025}. ``XSS'' ở đây là \emph{Cross-Site-Subdomain Leak}, không phải \emph{Cross-Site Scripting}. Kỹ thuật là một \emph{XS-Leak} dựa trên kênh kề thời gian của \emph{connection pool} trong trình duyệt dựa trên Chromium: khi các yêu cầu đang chờ có cùng mức ưu tiên, thứ tự cấp socket không nhất thiết là FIFO. Trong thực nghiệm của tác giả, bộ lập lịch xét ưu tiên trước, rồi phân biệt theo \emph{port}, \emph{scheme} và \emph{host}. Điều này tạo thành một \emph{oracle} tiết lộ hostname bí mật của redirect đứng trước hay sau hostname đo thử do attacker chọn \cite{portswigger-top10-2025,abello-xss-leak-redirects,abello-css-exfil}.
 
@@ -32,7 +32,7 @@ Mô hình đe dọa của lab gồm các điều kiện sau:
 
 Các giá trị về browser, socket limit và comparator là phụ thuộc phiên bản, không phải hằng số của web platform. Lab phải khóa phiên bản Chromium và ghi lại \texttt{chromium --version}. Dùng HTTP/1.1, cùng scheme và cùng port cho mọi hostname so sánh; tắt QUIC và không dùng HTTP/2/HTTP/3 để giảm ảnh hưởng của connection reuse hoặc connection coalescing. Cookie phiên lab dùng \texttt{SameSite=Lax} để top-level navigation gửi được cookie. DNS cục bộ ánh xạ wildcard \texttt{*.victim.test} và \texttt{*.attacker.test} về gateway chung \cite{abello-xss-leak-redirects,xsleaks-connection-pool}.
 
-\section{Cơ chế kỹ thuật: oracle và side-channel}
+\section{Cơ chế kỹ thuật: oracle, side-channel và logic gap}
 
 \subsection{Oracle thứ tự hostname}
 
@@ -75,6 +75,18 @@ Không dùng ngưỡng cứng từ PoC. Trước hết đo nhiều lần navigat
 Sau đó chạy oracle ít nhất 20 lần cho mỗi role và báo cáo median, phân vị, accuracy cùng confusion matrix. Một tiêu chí giảng dạy hợp lý là vulnerable mode có accuracy $\geq 90\%$ và khoảng cách median $\geq 250$ ms; secure mode có khoảng cách median $<100$ ms và không phân loại tốt hơn mức nền một cách ổn định. Đây là tiêu chí của lab, không phải kết quả chuẩn hóa từ nghiên cứu gốc.
 
 \section{Thiết kế lab}
+
+\noindent\textbf{Mục tiêu học tập.}
+
+Sau chương này, sinh viên cần có thể:
+
+\begin{enumerate}[label=\textbf{LO\arabic*.},leftmargin=2.4em]
+  \item Phân biệt XSS với XS-Leak và giải thích vì sao tên XSS-Leak không chỉ script injection.
+  \item Mô tả chuỗi state-dependent redirect, socket-pool ordering, probe và timing classification.
+  \item Nêu các giả định Chromium, HTTP/1.1, scheme/port chung, DNS cục bộ và cấu hình cookie.
+  \item Hiệu chuẩn ngưỡng, lặp phép đo và dùng thống kê thay vì suy luận từ một mẫu đơn.
+  \item Chứng minh việc dùng một hostname redirect chung loại bỏ oracle tốt hơn chỉ thêm security headers.
+\end{enumerate}
 
 \subsection{Kiến trúc và hostname}
 
@@ -198,18 +210,6 @@ Phòng thủ đúng trọng tâm là loại bỏ ánh xạ
 Khi mọi role redirect tới \texttt{portal.victim.test} và authorization diễn ra sau đó trong cùng host, oracle hostname mất dữ liệu để suy luận. SameSite cookies, \texttt{X-Frame-Options}/\texttt{frame-ancestors}, COOP và isolation policies chỉ là biện pháp bổ sung; chúng không thay thế việc collapse redirect topology \cite{abello-xss-leak-redirects,xsleaks-connection-pool}.
 
 \section{Bài học cho thực tế}
-
-\noindent\textbf{Mục tiêu học tập.}
-
-Sau chương này, sinh viên cần có thể:
-
-\begin{enumerate}[label=\textbf{LO\arabic*.},leftmargin=2.4em]
-  \item Phân biệt XSS với XS-Leak và giải thích vì sao tên XSS-Leak không chỉ script injection.
-  \item Mô tả chuỗi state-dependent redirect, socket-pool ordering, probe và timing classification.
-  \item Nêu các giả định Chromium, HTTP/1.1, scheme/port chung, DNS cục bộ và cấu hình cookie.
-  \item Hiệu chuẩn ngưỡng, lặp phép đo và dùng thống kê thay vì suy luận từ một mẫu đơn.
-  \item Chứng minh việc dùng một hostname redirect chung loại bỏ oracle tốt hơn chỉ thêm security headers.
-\end{enumerate}
 
 \section{Câu hỏi ôn tập}
 

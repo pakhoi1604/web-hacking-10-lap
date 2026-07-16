@@ -6,7 +6,7 @@
 
 Chương nền tảng đã trình bày mô hình proxy, stream multiplexing, phương thức CONNECT, oracle và nguyên tắc cô lập mạng của bộ lab. Vì vậy, chương này không lặp lại các khái niệm nhập môn đó mà tập trung vào vấn đề riêng của nghiên cứu \textit{Playing with HTTP/2 CONNECT}: một forward proxy cấp quyền mở kết nối TCP tới đích do client lựa chọn, trong khi HTTP/2 cho phép thực hiện nhiều yêu cầu CONNECT độc lập trên cùng một kết nối. Trọng tâm của chương là chuỗi tấn công được chứng minh trong bài gốc, oracle dùng để suy luận trạng thái cổng, thiết kế lab có thể tái lập và các biện pháp loại bỏ nguyên nhân gốc.
 
-\section{Vấn đề nghiên cứu và mô hình đe dọa}
+\section{Mô tả vấn đề và mô hình đe dọa}
 
 \subsection{Vấn đề bảo mật}
 
@@ -66,7 +66,7 @@ Proxy phải cho phép client lựa chọn đích rộng hơn nhu cầu nghiệp
 \paragraph{Điều kiện mạng.}
 Proxy phải có khả năng tiếp cận tài nguyên mà attacker không tiếp cận được. Nếu proxy và attacker có cùng network visibility, CONNECT không tạo thêm đường pivot đáng kể. Vì vậy, vị trí mạng của proxy là một phần của threat model, không phải chi tiết triển khai phụ.
 
-\section{Chuỗi tấn công trong bài nghiên cứu gốc}
+\section{Cơ chế kỹ thuật: logic gap, oracle và kênh quan sát}
 
 \subsection{Thiết lập một kết nối HTTP/2 tới proxy}
 
@@ -141,9 +141,9 @@ Chuỗi tấn công đầy đủ vì vậy là:
     \item sử dụng kết quả trinh sát hoặc tunnel để tiếp cận một dịch vụ nội bộ, nếu dịch vụ đó tồn tại và cho phép tương tác.
 \end{enumerate}
 
-\section{Cơ chế kỹ thuật: logic gap, oracle và kênh quan sát}
+\subsection{Logic gap, oracle và kênh quan sát}
 
-\subsection{Logic gap: nhầm tính năng vận chuyển với quyền truy cập}
+\subsubsection{Logic gap: nhầm tính năng vận chuyển với quyền truy cập}
 
 Logic gap cốt lõi là sự không tương xứng giữa ý định vận hành và capability thực tế. Quản trị viên có thể xem CONNECT như một phương thức hỗ trợ HTTPS hoặc một tùy chọn tăng hiệu năng. Tuy nhiên, từ góc nhìn phân quyền, CONNECT cho phép client yêu cầu proxy mở kết nối TCP tới một đích do client chỉ định. Nếu route, identity, hostname, IP và port không được ràng buộc, proxy đã cấp một quyền mạng tổng quát.
 
@@ -157,7 +157,7 @@ allow(client, route, destination, port) = true
 
 Cấu hình lỗi thường rút gọn quyết định này thành ``request có phải CONNECT hợp lệ hay không''. Kiểm tra cú pháp không thể thay thế kiểm tra quyền đích đến.
 
-\subsection{Oracle theo stream}
+\subsubsection{Oracle theo stream}
 
 Oracle của kỹ thuật là ánh xạ từ phản hồi của proxy sang kết luận về thao tác TCP phía sau:
 
@@ -174,7 +174,7 @@ Oracle này không phải timing side-channel thuần túy. Nó dựa chủ yế
 
 Để oracle đáng tin, client phải duy trì bảng trạng thái theo stream, xử lý HEADERS, DATA, RST\_STREAM và timeout, đồng thời không kết luận ``open'' chỉ từ việc không nhận lỗi ngay lập tức. Mỗi kết quả cần có lớp \texttt{indeterminate} thay vì ép mọi phản hồi thành nhị phân.
 
-\subsection{Kênh rò rỉ và khả năng khuếch đại}
+\subsubsection{Kênh rò rỉ và khả năng khuếch đại}
 
 Thông tin bị lộ trước tiên chỉ là khả năng proxy kết nối được tới một socket. Tuy nhiên, một bit hoặc một nhãn nhỏ có thể được lặp lại trên nhiều cặp địa chỉ--cổng để dựng lại một phần topology mạng. HTTP/2 khuếch đại tốc độ thu thập bằng multiplexing, còn tunnel thành công mở rộng kênh từ ``trạng thái socket'' thành trao đổi byte hai chiều.
 
@@ -187,7 +187,7 @@ Vì vậy, kỹ thuật có hai pha khác nhau về bản chất:
 
 Lab phải chứng minh cả hai pha. Nếu chỉ quan sát \texttt{200/503}, sinh viên mới học được port-state oracle. Nếu chỉ gửi HTTP qua một tunnel đã biết, sinh viên chưa chứng minh được cơ chế trinh sát của bài gốc.
 
-\section{Thiết kế lab Dockerized}
+\section{Thiết kế lab}
 
 \subsection{Mục tiêu học tập}
 

@@ -72,7 +72,7 @@ Lab bám theo chuỗi kỹ thuật của nghiên cứu gốc thay vì bắt đ�
 
 Chuỗi này cho phép sinh viên tách rõ ba câu hỏi: engine có đánh giá input hay không; lỗi có phản chiếu giá trị đã tính hay không; và khi nội dung lỗi bị ẩn, sự tồn tại của lỗi còn tạo side-channel hay không.
 
-\section{Cơ chế kỹ thuật}
+\section{Cơ chế kỹ thuật: logic gap và oracle}
 
 \subsection{Logic gap và mô hình oracle}
 
@@ -185,7 +185,7 @@ Boolean oracle chịu ảnh hưởng của retry tự động, load balancer, ca
 
 Sandbox cũng không đồng nghĩa với việc input được phép trở thành template source. Sandbox có thể giới hạn thuộc tính, lời gọi và phép toán, nhưng template không tin cậy vẫn có thể gây lỗi, tiêu tốn tài nguyên hoặc sử dụng các object được đưa vào context theo cách ngoài dự kiến. Biện pháp xử lý nguyên nhân gốc vẫn là tách code/template khỏi dữ liệu người dùng.
 
-\section{Thiết kế Lab~01}
+\section{Thiết kế lab}
 
 \subsection{Mục tiêu học tập và checkpoint}
 
