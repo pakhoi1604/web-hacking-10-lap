@@ -30,7 +30,7 @@ ETag không tự nó tạo ra lỗ hổng. Chuỗi đầy đủ cần đồng th
 
 Kết luận của chương chỉ áp dụng cho stack và browser thỏa các điều kiện trên. Đây là bằng chứng về một lớp rò rỉ hợp thành, không phải khẳng định rằng mọi ứng dụng có ETag đều khai thác được \cite{kaneko-etag-length-leak}.
 
-\section{Cơ chế kỹ thuật: từ độ dài response đến oracle}
+\section{Cơ chế kỹ thuật: logic gap và history oracle}
 \label{sec:etag-mechanism}
 
 \subsection{Tạo sai khác một byte trong ETag}
@@ -117,7 +117,7 @@ $\rightarrow$ oracle sai/đúng.
 
 Với prefix đã biết $K$ và alphabet $\Sigma$, attacker thử lần lượt $K\Vert c$ với $c\in\Sigma$. Candidate tạo oracle dương được nối vào prefix. Trong lab, phép đo nên lặp số lần lẻ và dùng majority vote vì popup policy, cache state, thời gian navigation hoặc thay đổi browser có thể gây nhiễu.
 
-\section{Thiết kế lab tái hiện}
+\section{Thiết kế lab}
 \label{sec:etag-lab-design}
 
 \subsection{Kiến trúc và dữ liệu}

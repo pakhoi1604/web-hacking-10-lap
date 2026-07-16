@@ -12,7 +12,7 @@
 \chapter{PARSER DIFFERENTIALS: WHEN INTERPRETATION BECOMES A VULNERABILITY}
 \label{chap:parser-differentials}
 
-\section{Phạm vi và mục tiêu của chương}
+\noindent\textbf{Phạm vi và mục tiêu.}
 
 Chương này tập trung vào một lớp lỗi khó phát hiện nhưng có tác động rất thực tế: cùng một dữ liệu đầu vào được nhiều thành phần xử lý, nhưng mỗi thành phần lại \emph{hiểu} dữ liệu theo cách khác nhau. Trong bài nói \emph{Parser Differentials: When Interpretation Becomes a Vulnerability}, Joern Schneeweisz cho thấy vấn đề này xuất hiện trên nhiều ngôn ngữ, framework và ranh giới bảo mật khác nhau, với YAML là case study đặc biệt giàu khác biệt để quan sát \cite{offensivecon2025}. Đến đầu năm 2026, PortSwigger đã xếp nghiên cứu này vào vị trí số 10 trong \emph{Top 10 Web Hacking Techniques of 2025}, xem đây là một hướng nghiên cứu có giá trị lâu dài cho cả người kiểm thử lẫn người thiết kế hệ thống \cite{portswigger-top10-2025}.
 
@@ -60,7 +60,7 @@ Trong lab giáo dục, tài sản cần bảo vệ không phải là hệ điề
 
 Giả định an toàn quan trọng nhất mà hệ thống mắc phải là: \emph{nếu A không thấy khóa bị cấm thì B cũng sẽ không thấy}. Lab này tồn tại để làm sinh viên bác bỏ giả định đó bằng thực nghiệm.
 
-\section{Cơ chế kỹ thuật của parser differential}
+\section{Cơ chế kỹ thuật: logic gap parser differential}
 
 \subsection{Logic gap là cơ chế trung tâm của bài lab}
 

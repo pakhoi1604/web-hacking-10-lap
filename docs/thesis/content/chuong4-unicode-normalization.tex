@@ -139,11 +139,7 @@ Evidence của CP2 gồm:
 
 Flag chỉ là marker. Bằng chứng kỹ thuật là raw route được proxy cho phép khác canonical route được backend sử dụng.
 
-\subsection{Bài học từ chuỗi combining diacritics}
-
-Bài nói gốc còn minh họa việc nối input với markup rồi mới NFC-normalize; một combining mark có thể compose với ký tự ở ranh giới ghép và làm thay đổi cú pháp. Lab không thêm checkpoint XSS, nhưng áp dụng nguyên tắc: canonicalize từng field trước validation và trước khi đưa vào sink; không normalize toàn bộ tài liệu đã ghép từ dữ liệu tin cậy với dữ liệu người dùng.
-
-\section{Thiết kế Lab~04}
+\section{Thiết kế lab}
 
 \subsection{Mục tiêu học tập}
 
@@ -315,6 +311,10 @@ Bản vá đạt yêu cầu khi cùng principal được dùng xuyên suốt ide
     \item Response mismatch là attacker oracle; log nội bộ chỉ là observer evidence.
     \item Regression test phải bảo vệ thuộc tính và có positive control, không chỉ block payload mẫu.
 \end{enumerate}
+
+\noindent\textbf{Bài học từ chuỗi combining diacritics.}
+
+Bài nói gốc còn minh họa việc nối input với markup rồi mới NFC-normalize; một combining mark có thể compose với ký tự ở ranh giới ghép và làm thay đổi cú pháp. Lab không thêm checkpoint XSS, nhưng áp dụng nguyên tắc: canonicalize từng field trước validation và trước khi đưa vào sink; không normalize toàn bộ tài liệu đã ghép từ dữ liệu tin cậy với dữ liệu người dùng.
 
 \section{Câu hỏi ôn tập}
 

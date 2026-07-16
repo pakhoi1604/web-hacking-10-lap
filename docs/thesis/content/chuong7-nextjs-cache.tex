@@ -40,7 +40,7 @@ Các mục sau là giả định thiết kế của chương luận văn, không
   \item \textbf{A4.} Profile tái lập cốt lõi tắt cache proxy bên ngoài để thí nghiệm cô lập cơ chế nội bộ của framework trước khi đưa vào edge-cache chain tùy chọn.
 \end{itemize}
 
-\section{Cơ chế kỹ thuật}
+\section{Cơ chế kỹ thuật: logic gap cache và chuỗi tác động}
 
 \subsection{Điểm thất bại}
 
@@ -150,6 +150,19 @@ Biện pháp chính thức & Không áp dụng & Nâng cấp là bản vá gốc
 \end{table}
 
 \section{Thiết kế lab}
+
+\noindent\textbf{Mục tiêu học tập.}
+
+Sau khi hoàn thành lab, sinh viên có thể:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item phân biệt hành vi SSR, ISR và App Router qua các header \texttt{Cache-Control} quan sát được;
+  \item giải thích vì sao Pages Router SSR route không động là điều kiện tiên quyết then chốt trong advisory;
+  \item mô tả lỗ hổng như khoảng hở logic khi phân loại route thay vì chỉ là ``cache tệ'';
+  \item tái lập hiệu ứng phát lại đã đầu độc bằng công cụ HTTP thô;
+  \item giải thích vì sao stored XSS trong chuỗi này phụ thuộc việc ứng dụng phản chiếu dữ liệu;
+  \item tách bản vá gốc khỏi phòng thủ theo chiều sâu trong triển khai tự host.
+\end{itemize}
 
 \subsection{Kiến trúc}
 
@@ -646,19 +659,6 @@ Bài học thứ hai là \texttt{Cache-Control} vừa là tín hiệu an toàn v
 Bài học thứ ba thuộc về phương pháp. Tái lập lỗi an toàn đòi hỏi cô lập cơ chế thiết yếu trước khi thêm các tầng hạ tầng giống thực tế. Trong lab này, tắt proxy caching ở profile cốt lõi không phải đơn giản hóa làm giảm tính thực tế; đó là điều làm thí nghiệm có thể diễn giải được. Chỉ sau khi phát lại nội bộ framework đã được chứng minh mới nên đưa edge-cache profile tùy chọn vào.
 
 Bài học thứ tư là vá lỗi và hardening là hai hoạt động khác nhau. Sinh viên cần rời lab với hiểu biết vì sao phiên bản Next.js đã vá là bản vá gốc, vì sao lọc ở proxy vẫn hữu ích và vì sao hai nhận định này không mâu thuẫn.
-
-\noindent\textbf{Mục tiêu học tập.}
-
-Sau khi hoàn thành lab, sinh viên có thể:
-
-\begin{itemize}[leftmargin=1.5em]
-  \item phân biệt hành vi SSR, ISR và App Router qua các header \texttt{Cache-Control} quan sát được;
-  \item giải thích vì sao Pages Router SSR route không động là điều kiện tiên quyết then chốt trong advisory;
-  \item mô tả lỗ hổng như khoảng hở logic khi phân loại route thay vì chỉ là ``cache tệ'';
-  \item tái lập hiệu ứng phát lại đã đầu độc bằng công cụ HTTP thô;
-  \item giải thích vì sao stored XSS trong chuỗi này phụ thuộc việc ứng dụng phản chiếu dữ liệu;
-  \item tách bản vá gốc khỏi phòng thủ theo chiều sâu trong triển khai tự host.
-\end{itemize}
 
 \section{Câu hỏi ôn tập}
 
