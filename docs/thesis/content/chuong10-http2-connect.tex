@@ -1,7 +1,7 @@
 % Chương 10: Playing with HTTP/2 CONNECT
 % Gói cần có trong preamble: enumitem, booktabs, amsmath, hyperref
 
-\chapter[LAB VỀ PLAYING WITH HTTP/2 CONNECT]{LAB VỀ PLAYING WITH HTTP/2\\ CONNECT}
+\chapter[PLAYING WITH HTTP/2 CONNECT]{PLAYING WITH HTTP/2\\ CONNECT}
 \label{chap:playing-http2-connect}
 
 Chương nền tảng đã trình bày mô hình proxy, stream multiplexing, phương thức CONNECT, oracle và nguyên tắc cô lập mạng của bộ lab. Vì vậy, chương này không lặp lại các khái niệm nhập môn đó mà tập trung vào vấn đề riêng của nghiên cứu \textit{Playing with HTTP/2 CONNECT}: một forward proxy cấp quyền mở kết nối TCP tới đích do client lựa chọn, trong khi HTTP/2 cho phép thực hiện nhiều yêu cầu CONNECT độc lập trên cùng một kết nối. Trọng tâm của chương là chuỗi tấn công được chứng minh trong bài gốc, oracle dùng để suy luận trạng thái cổng, thiết kế lab có thể tái lập và các biện pháp loại bỏ nguyên nhân gốc.

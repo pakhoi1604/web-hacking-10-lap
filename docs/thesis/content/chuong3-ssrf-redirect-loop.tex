@@ -1,4 +1,4 @@
-\chapter{SSRF MÙ QUA VÒNG LẶP HTTP REDIRECT}
+\chapter{NOVEL SSRF TECHNIQUE INVOLVING HTTP REDIRECT LOOPS}
 \label{chap:ssrf-redirect-loop}
 
 Chương này phân tích kỹ thuật \textit{Novel SSRF Technique Involving HTTP Redirect Loops}, được PortSwigger xếp hạng thứ ba trong danh sách nghiên cứu web nổi bật của năm 2025. Các khái niệm SSRF và redirect đã được trình bày ở Chương~\ref{chap:technical-foundations}; phần dưới chỉ tập trung vào chuỗi làm một SSRF khó quan sát trở thành response có thể đọc được: fetch URL, theo redirect, parse theo schema, đi vào error state nhưng vẫn giữ và trả raw response chain. Lab 03 mô phỏng chuỗi này bằng dữ liệu và dịch vụ cục bộ trong Docker \cite{portswigger-top10-2025,ref61}.
