@@ -1,207 +1,122 @@
 \chapter{MỞ ĐẦU}
 
-Chương này trình bày lý do chọn đề tài, mục tiêu nghiên cứu, phạm vi thực hiện, giới hạn đạo đức, phương pháp tiếp cận và cấu trúc tổng thể của khóa luận. Nội dung được viết theo hướng phục vụ một đề tài ứng dụng có sản phẩm chính là bộ lab thực hành Dockerized, đồng thời vẫn giữ yêu cầu của một báo cáo khoa học: có vấn đề nghiên cứu rõ ràng, có phương pháp, có tiêu chí đánh giá và có giới hạn an toàn.
+Chương này xác lập vấn đề nghiên cứu, mục tiêu, phạm vi, ranh giới đạo đức và mô hình thiết kế bộ lab. Các khái niệm giao thức chỉ được giới thiệu ở mức cần thiết; phần giải thích kỹ thuật được chuyển sang Chương~\ref{chap:technical-foundations} và các chương lab tương ứng.
 
-\section{Lý do chọn đề tài}
+\section{Lý do chọn đề tài và động cơ nghiên cứu}
 
-Ứng dụng web hiện đại không còn là một chương trình đơn lẻ chạy sau một máy chủ HTTP đơn giản. Một hệ thống web thông dụng thường bao gồm trình duyệt, reverse proxy, CDN hoặc cache, framework phía máy chủ, cơ sở dữ liệu, hàng đợi, dịch vụ xác thực, HTTP client nội bộ và nhiều thư viện xử lý dữ liệu. Mỗi thành phần có cách diễn giải request, response, URL, header, trạng thái phiên và dữ liệu đầu vào riêng. Vì vậy, nhiều lỗ hổng web hiện đại không còn xuất hiện dưới dạng một lỗi lập trình trực tiếp như nối chuỗi SQL hoặc phản chiếu HTML chưa escape, mà xuất hiện ở khoảng lệch giữa các tầng: cache hiểu khác ứng dụng, proxy hiểu khác backend, trình duyệt không cho đọc response nhưng vẫn để lộ side effect, hoặc hai parser tạo ra hai kết quả khác nhau từ cùng một input \cite{ref1}, \cite{ref8}.
+Ứng dụng web hiện đại thường gồm nhiều tầng xử lý: trình duyệt, proxy, cache, framework, dịch vụ nội bộ và thư viện phân tích dữ liệu. Một request có thể được giải mã, chuẩn hóa, định tuyến, lưu đệm và kiểm tra quyền theo những quy tắc khác nhau tại từng tầng. Vì vậy, nhiều lỗ hổng mới không xuất phát từ một câu lệnh sai đơn lẻ mà từ sự không nhất quán giữa các thành phần, hoặc từ một tác dụng phụ mà kẻ tấn công có thể quan sát dù không đọc trực tiếp dữ liệu bí mật.
 
-Trong bối cảnh đào tạo an toàn thông tin, các bài lab cơ bản về SQL injection, XSS, CSRF hoặc path traversal vẫn cần thiết, nhưng chưa đủ để giúp sinh viên hiểu những kỹ thuật web hacking chuyên sâu đang được nghiên cứu và thảo luận trong cộng đồng bảo mật. Các kỹ thuật như XS-Leaks, cache poisoning trong framework, SSRF qua redirect loop, Unicode normalization bug, HTTP/2 CONNECT tunneling hoặc parser differential đòi hỏi người học hiểu sâu hơn về giao thức, môi trường thực thi và phương pháp đo đạc. Đây cũng là các kỹ thuật khó học nếu chỉ đọc bài viết nghiên cứu, vì nhiều hiện tượng chỉ trở nên rõ ràng khi người học tự dựng môi trường, quan sát log, đo side-channel và kiểm chứng bản vá \cite{ref7}, \cite{ref10}.
+Bài tổng hợp \textit{Top 10 Web Hacking Techniques of 2025} của PortSwigger Research cho thấy xu hướng này qua mười nghiên cứu về error oracle, ORM leak, SSRF kết hợp redirect, Unicode normalization, SOAP/WSDL proxy, ETag, cache của Next.js, XS-Leak, HTTP/2 CONNECT và parser differential. PortSwigger cũng nhận định side-channel đã trở thành một primitive khai thác nổi bật trong các nghiên cứu năm 2025 \cite{portswigger-top10-2025}.
 
-Đề tài "Xây dựng bộ lab thực hành về các kỹ thuật Web Hacking chuyên sâu" được chọn nhằm giải quyết khoảng trống này. Thay vì chỉ tổng hợp lý thuyết, đề tài hướng đến xây dựng một bộ lab có thể chạy cục bộ, tái lập được bằng Docker, có checkpoint thực hành, có cơ chế quan sát, có bản vá và có kiểm thử hồi quy. Mục tiêu không phải là tạo một bộ công cụ khai thác, mà là tạo một môi trường học tập an toàn để sinh viên hiểu vì sao lỗi xảy ra, điều kiện nào làm lỗi có thể khai thác được, cách đo bằng chứng ra sao và phòng thủ như thế nào.
+Các kỹ thuật trên khó được giảng dạy chỉ bằng mô tả lý thuyết. Người học cần quan sát request, response, trạng thái cache, redirect chain, khác biệt giữa các parser, log của từng tầng và kết quả trước--sau khi vá. Động cơ của đề tài là chuyển các nghiên cứu này thành môi trường thực hành có kiểm soát, giúp sinh viên học được ba năng lực: nhận diện điều kiện tạo lỗ hổng, xây dựng bằng chứng phù hợp với mô hình đe dọa và kiểm chứng biện pháp phòng thủ.
 
-Khóa luận cũng xuất phát từ nhu cầu thực tế của học phần An Ninh Mạng Máy Tính. Một bộ lab tốt cần thỏa ba điều kiện: dễ dựng, đủ an toàn để dùng trong lớp học, và đủ trung thực về mặt kỹ thuật để không biến các hiện tượng phức tạp thành mô phỏng giả tạo. Docker Compose, trình duyệt tự động hóa, reverse proxy nội bộ và test hồi quy là các công cụ phù hợp để đạt mục tiêu đó trong điều kiện chi phí thấp \cite{ref5}.
+\section{Mục tiêu và sản phẩm của đề tài}
 
-\section{Mục tiêu của đề tài}
+Mục tiêu tổng quát là xây dựng bộ lab thực hành cho mười kỹ thuật web hacking chuyên sâu, có thể tái lập trên máy cá nhân hoặc phòng máy và phù hợp với học phần An Ninh Mạng Máy Tính.
 
-Mục tiêu tổng quát của đề tài là thiết kế và xây dựng một bộ lab thực hành cho mười kỹ thuật web hacking chuyên sâu, trong đó mỗi lab có khả năng tái lập cục bộ, có tài liệu hướng dẫn, có kịch bản tấn công -- phòng thủ và có kiểm thử xác nhận. Bộ lab phục vụ mục tiêu giáo dục: giúp sinh viên hiểu cơ chế kỹ thuật và phương pháp phòng thủ, không khuyến khích hoặc hỗ trợ khai thác hệ thống thật. Các mục tiêu cụ thể gồm:
+Các mục tiêu cụ thể gồm:
 
 \begin{enumerate}[label=\arabic*.]
-\item Xây dựng khung lý thuyết chung cho các kỹ thuật web hacking chuyên sâu, bao gồm HTTP semantics, caching, redirect, Unicode normalization, proxy, HTTP/2, framework caching và side-channel phía trình duyệt.
-
-\item Thiết kế kiến trúc chuẩn cho từng micro-lab, gồm victim service, helper service nếu cần, observer/logging, attacker hoặc browser harness trong các lab cần đo side-channel, secure mode và test hồi quy.
-
-\item Chuyển hóa mười kỹ thuật thành bài thực hành có checkpoint rõ ràng, trong đó người học đi từ quan sát hiện tượng, xác định điều kiện khai thác, ghi nhận bằng chứng, bật bản vá và chứng minh bản vá có hiệu lực.
-
-\item Xác định ranh giới đạo đức và an toàn cho toàn bộ bộ lab: chỉ chạy trong Docker network hoặc localhost, không gọi cloud/provider thật, không phát hành script quét hoặc khai thác tổng quát, và không yêu cầu sinh viên tấn công hệ thống ngoài phạm vi.
-
-\item Đánh giá bộ lab theo các tiêu chí: khả năng tái lập, độ trung thực kỹ thuật, độ rõ của guide, chất lượng bản vá, tính tự động hóa của test và mức độ phù hợp với phương pháp kiểm thử của OWASP Web Security Testing Guide \cite{ref8}, \cite{ref9}.
+\item Phân tích cơ chế cốt lõi của từng kỹ thuật theo các thành phần: điều kiện tiền đề, mô hình đe dọa, oracle hoặc logic gap, tác động và biện pháp giảm thiểu.
+\item Xây dựng mỗi kỹ thuật thành một micro-lab độc lập, ưu tiên Docker Compose, dữ liệu giả lập và cấu hình cục bộ.
+\item Thiết kế checkpoint theo tiến trình quan sát, tái hiện, giải thích nguyên nhân, áp dụng bản vá và chạy kiểm thử hồi quy.
+\item Phân tách bằng chứng mà attacker có thể quan sát khỏi log nội bộ chỉ dùng để xác nhận thí nghiệm.
+\item Đánh giá lab theo tính tái lập, độ trung thực kỹ thuật, tính an toàn và giá trị sư phạm.
 \end{enumerate}
 
-Hai sản phẩm đầu ra chính của đề tài là báo cáo khoa học và bộ lab Dockerized. Báo cáo trình bày nền tảng, cơ chế kỹ thuật, thiết kế lab, kết quả thực nghiệm và phòng thủ. Bộ lab cung cấp mã nguồn, Docker Compose, dữ liệu mẫu, hướng dẫn checkpoint và test. Hai sản phẩm này bổ trợ cho nhau: báo cáo giải thích "vì sao" và "dựa trên cơ sở nào", còn bộ lab chứng minh "có thể tái hiện và kiểm chứng ra sao".
+Đề tài tạo ra hai sản phẩm chính. Sản phẩm thứ nhất là báo cáo khoa học trình bày nền tảng, cơ chế, thiết kế thực nghiệm và kết quả đánh giá. Sản phẩm thứ hai là bộ mã nguồn lab gồm cấu hình triển khai, dữ liệu mẫu, hướng dẫn thực hành, chế độ phòng thủ và test hồi quy.
 
 \section{Đối tượng và phạm vi nghiên cứu}\label{sec:thesis-scope}
 
-Đối tượng nghiên cứu của đề tài là các kỹ thuật web hacking chuyên sâu liên quan đến cách ứng dụng web, trình duyệt, framework, proxy và giao thức HTTP tương tác với nhau. Danh sách kỹ thuật được chọn từ tổng hợp Top 10 Web Hacking Techniques of 2025 của PortSwigger Research \cite{ref10} gồm:
+Đối tượng nghiên cứu là mười kỹ thuật được PortSwigger xếp hạng từ các công trình công bố trong năm 2025:
 
+\begin{sloppypar}
 \begin{enumerate}[label=\arabic*.]
-\item Successful Errors: New Code Injection and SSTI Techniques.
-
-\item ORM Leaking More Than You Joined For.
-
-\item Novel SSRF Technique Involving HTTP Redirect Loops.
-
-\item Lost in Translation: Exploiting Unicode Normalization.
-
-\item SOAPwn: Pwning .NET Framework Apps Through HTTP Client Proxies and WSDL.
-
-\item Cross-Site ETag Length Leak.
-
-\item Next.js, cache, and chains: the stale elixir.
-
-\item XSS-Leak: Leaking Cross-Origin Redirects.
-
-\item Playing with HTTP/2 CONNECT.
-
-\item Parser Differentials: When Interpretation Becomes a Vulnerability.
+\item \textit{Successful Errors}: New Code Injection and SSTI Techniques.
+\item \textit{ORM Leaking More Than You Joined For}.
+\item \textit{Novel SSRF Technique Involving HTTP Redirect Loops}.
+\item \textit{Lost in Translation: Exploiting Unicode Normalization}.
+\item \textit{SOAPwn: Pwning .NET Framework Apps Through HTTP Client Proxies and WSDL}.
+\item \textit{Cross-Site ETag Length Leak}.
+\item \textit{Next.js, Cache, and Chains: The Stale Elixir}.
+\item \textit{XSS-Leak: Leaking Cross-Origin Redirects}.
+\item \textit{Playing with HTTP/2 CONNECT}.
+\item \textit{Parser Differentials: When Interpretation Becomes a Vulnerability}.
 \end{enumerate}
+\end{sloppypar}
 
-Phạm vi thực hiện tập trung vào việc xây dựng môi trường học tập cục bộ. Các lab không nhằm tái hiện toàn bộ mức độ nguy hiểm của kỹ thuật ngoài đời, mà chọn phần cơ chế cốt lõi đủ để người học quan sát được nguyên nhân và hệ quả bảo mật. Ví dụ, với XS-Leaks, mục tiêu không phải là đánh cắp dữ liệu thật từ một dịch vụ đang hoạt động, mà là chứng minh rằng một attacker origin không đọc được response cross-origin nhưng vẫn có thể suy luận thông tin qua browser-observable side effects. Với SSRF redirect loop, mục tiêu không phải là quét mạng nội bộ thật, mà là dùng fake metadata service trong Docker network để minh họa rủi ro xử lý redirect và lỗi parse \cite{ref5}, \cite{ref7}.
+Phạm vi của khóa luận là tái hiện cơ chế cốt lõi trong môi trường giáo dục, không tái tạo toàn bộ chuỗi khai thác ngoài thực tế. Mỗi lab chỉ cần chứng minh được quan hệ nhân quả giữa cấu hình hoặc logic không an toàn và dấu hiệu quan sát được. Dữ liệu bí mật, metadata service, redirect target, tài khoản và dịch vụ nội bộ đều là dữ liệu giả lập.
 
 Phạm vi không bao gồm:
 
 \begin{enumerate}[label=\arabic*.]
-\item Khai thác hệ thống thật ngoài môi trường lab.
-
-\item Triển khai mặc định ra Internet.
-
-\item Sử dụng endpoint cloud/provider thật như metadata service thật, IdP thật hoặc dịch vụ thanh toán thật.
-
-\item Tối ưu hóa payload để vượt qua hệ thống phòng thủ thực tế.
-
+\item Kiểm thử hoặc khai thác hệ thống không thuộc quyền sở hữu của người học.
+\item Triển khai mặc định các dịch vụ lab ra Internet.
+\item Sử dụng endpoint thật của nhà cung cấp cloud, hệ thống định danh hoặc dịch vụ thanh toán.
 \item Phát triển công cụ quét, brute-force hoặc khai thác tổng quát.
+\item Tối ưu payload nhằm vượt qua sản phẩm phòng thủ thương mại.
 \end{enumerate}
 
-Một số kỹ thuật có điều kiện triển khai đặc biệt. SOAPwn phụ thuộc mạnh vào .NET Framework và môi trường Windows, nên trong thiết kế tổng thể có thể được tổ chức như lab lai: phần WSDL/helper có thể chạy bằng Docker, nhưng phần ứng dụng .NET Framework có thể cần Windows VM hoặc máy Windows trong phòng lab. Điều này được xem là giới hạn kỹ thuật của đề tài, không phải là mục tiêu phá vỡ nguyên tắc Dockerized cho các lab còn lại \cite{ref11}.
-
-\section{Câu hỏi nghiên cứu}
-
-Đề tài được định hướng bởi các câu hỏi nghiên cứu sau:
-
-\begin{enumerate}[label=\arabic*.]
-\item Làm thế nào để chuyển hóa các kỹ thuật web hacking chuyên sâu thành micro-lab có thể tái lập bằng Docker mà vẫn giữ được cơ chế kỹ thuật cốt lõi?
-
-\item Những thành phần nền tảng nào của HTTP, browser, proxy, cache và parser cần được giảng dạy trước để sinh viên có thể hiểu các kỹ thuật chuyên sâu?
-
-\item Làm thế nào để thiết kế ranh giới an toàn cho lab bảo mật sao cho sinh viên có thể thực hành đo đạc và phòng thủ mà không tạo ra công cụ có thể lạm dụng ngoài phạm vi?
-
-\item Với mỗi kỹ thuật, bằng chứng nào được xem là hợp lệ từ góc nhìn attacker, bằng chứng nào chỉ được dùng cho validation nội bộ, và bằng chứng nào phải bị cấm vì làm sai mô hình đe dọa?
-
-\item Làm thế nào để chứng minh bản vá không chỉ che giấu dấu hiệu khai thác mà thực sự loại bỏ nguyên nhân thiết kế tạo ra lỗ hổng?
-\end{enumerate}
-
-Các câu hỏi này giúp khóa luận không sa vào việc liệt kê kỹ thuật. Trọng tâm của đề tài là phương pháp thiết kế lab: xác định root cause, xác định oracle hoặc logic gap, mô hình hóa môi trường, tạo checkpoint, tách attacker evidence khỏi ground truth, và xác nhận biện pháp phòng thủ bằng kiểm thử hồi quy.
-
-\section{Phương pháp nghiên cứu và triển khai}
-
-Phương pháp thực hiện của đề tài kết hợp nghiên cứu tài liệu, thiết kế hệ thống, thực nghiệm và đánh giá hồi quy.
-
-Thứ nhất, đề tài khảo cứu các nguồn chính: bài nghiên cứu gốc của từng kỹ thuật, tài liệu chuẩn như RFC 9110, RFC 9111, RFC 9113, Unicode Standard Annex \#15, tài liệu Docker Compose, tài liệu Next.js caching và OWASP Web Security Testing Guide. Các tài liệu này được dùng để xác định khái niệm nền tảng và tránh mô tả kỹ thuật theo kinh nghiệm chủ quan \cite{ref1,ref2,ref3,ref4,ref5,ref6,ref7,ref8,ref9,ref10,ref11,ref12,ref13}.
-
-Thứ hai, mỗi kỹ thuật được phân tích theo cùng một mẫu: vấn đề bảo mật, mô hình đe dọa, điều kiện tiền đề, cơ chế tạo oracle hoặc logic gap, thiết kế lab, bằng chứng cần thu thập, phòng thủ và test hồi quy. Mẫu phân tích thống nhất giúp việc so sánh các kỹ thuật ở chương đánh giá trở nên khả thi.
-
-Thứ ba, mỗi lab được thiết kế như một micro-lab độc lập. Mỗi thư mục lab có cấu trúc gần giống nhau: \textit{victim/}, \textit{infra/}, \textit{defense/}, \textit{tests/}, \textit{guide.md}, \textit{glossary.md} và \textit{setup-lab-env.md} nếu phù hợp. Cách tổ chức này làm giảm phụ thuộc giữa các lab và giúp giảng viên có thể chọn từng lab riêng cho một buổi học.
-
-Thứ tư, các lab được chạy trong Docker Compose với nguyên tắc local-only. Các dịch vụ nhạy cảm được đưa vào Docker network; host chỉ expose những port cần thiết cho người học truy cập. Các hostname giả, service nội bộ và dữ liệu bí mật đều là giả lập. Điều này vừa giúp tái lập kết quả, vừa giảm nguy cơ vô tình tác động đến hệ thống thật \cite{ref5}.
-
-Thứ năm, đề tài dùng kiểm thử tự động để xác nhận hai trạng thái: insecure mode phải tái hiện được lỗi trong phạm vi lab, secure mode phải loại bỏ hoặc làm mất oracle. Với các lab phụ thuộc trình duyệt, metadata như phiên bản Chromium, chế độ headless/headed, sample count và thời gian chạy phải được ghi lại vì chúng là một phần của điều kiện thực nghiệm.
+Phần lớn lab được Docker hóa. Riêng kỹ thuật SOAPwn phụ thuộc .NET Framework và có thể cần Windows VM; đây được xem là ngoại lệ triển khai có kiểm soát, không làm thay đổi nguyên tắc local-only của đề tài.
 
 \section{Ranh giới đạo đức và an toàn}\label{sec:lab-safety}
 
-Đề tài thuộc lĩnh vực web hacking, vì vậy ranh giới đạo đức phải được đặt ra từ đầu. Bộ lab chỉ được sử dụng trong môi trường lớp học, máy cá nhân hoặc hạ tầng kiểm thử do người học sở hữu. Không có phần nào của lab được thiết kế để quét, tấn công hoặc thu thập dữ liệu từ hệ thống thật.
-
-Các nguyên tắc an toàn chính gồm:
+Bộ lab được xây dựng cho mục đích học tập và kiểm chứng phòng thủ. Mọi thí nghiệm phải tuân theo các ranh giới sau:
 
 \begin{enumerate}[label=\arabic*.]
-\item Local-only by default: Docker Compose không cấu hình mặc định để công khai dịch vụ ra Internet \cite{ref5}.
-
-\item Fake targets only: metadata service, identity provider, redirect target, admin endpoint và dữ liệu bí mật đều là giả lập.
-
-\item No real cloud/provider calls: lab không cần AWS, GCP, Azure hoặc dịch vụ bên thứ ba thật để tái hiện lỗi.
-
-\item No general-purpose exploit tooling: script trong repo chỉ phục vụ checkpoint và test hồi quy nội bộ.
-
-\item Evidence separation: dữ liệu attacker nhìn thấy phải tách khỏi observer log hoặc ground truth dùng cho validation \cite{ref7}.
-
-\item Định hướng ưu tiên phòng thủ: mỗi lab phải có phần phòng thủ, secure mode hoặc remediation note.
+\item \textbf{Local-only by default}: dịch vụ chỉ bind vào localhost hoặc mạng Docker cần thiết; không có cấu hình công khai mặc định.
+\item \textbf{Fake targets}: mọi tài nguyên nhạy cảm đều là dịch vụ và dữ liệu giả lập.
+\item \textbf{Controlled capability}: script chỉ thực hiện checkpoint đã định nghĩa, không cung cấp chức năng quét tùy ý.
+\item \textbf{Evidence separation}: oracle của attacker phải được quan sát từ đúng vị trí của attacker; log server, trace trình duyệt và debug endpoint chỉ là ground truth cho giảng viên.
+\item \textbf{Defense required}: mỗi lab phải có biện pháp giảm thiểu và cách kiểm chứng bản vá.
+\item \textbf{Explicit authorization}: người học chỉ thực hành trên môi trường do mình hoặc đơn vị đào tạo cấp quyền.
 \end{enumerate}
 
-Nguyên tắc thứ năm đặc biệt quan trọng với các lab về side-channel và XS-Leaks. Trong thực tế, attacker thường không đọc được response cross-origin, không có quyền xem log server và không biết ground truth. Nếu lab cho phép người học dùng trực tiếp log nội bộ làm bằng chứng tấn công, lab sẽ dạy sai mô hình bảo mật. Vì vậy, các nguồn như observer log, debug endpoint, Playwright network trace hoặc proxy access log chỉ được dùng để giảng viên kiểm chứng hoặc để giải thích sau thí nghiệm, không được dùng làm oracle chính trong checkpoint attacker \cite{ref7}.
+Docker Compose được dùng để cô lập service, đặt tên miền nội bộ và chỉ publish các cổng cần thiết. Tuy nhiên, container không tự động tạo ra ranh giới an toàn tuyệt đối; cấu hình port, network và quyền truy cập vẫn phải được kiểm tra trong từng lab \cite{docker-compose-networking}.
 
-\section{Mô hình thiết kế lab}
+\section{Mô hình thiết kế bộ lab}
 
-Mỗi lab trong đề tài được thiết kế theo mô hình "quan sát - khai thác có kiểm soát - phòng thủ - hồi quy".
+Mỗi lab được tổ chức như một micro-lab độc lập với các thành phần sau:
 
-Giai đoạn quan sát giúp người học nhận ra điều kiện kỹ thuật tạo ra lỗi. Ví dụ, với ETag, sinh viên quan sát cách private route tạo validator khác nhau; với Unicode, sinh viên quan sát hai chuỗi nhìn giống nhau nhưng có biểu diễn khác nhau; với HTTP/2 CONNECT, sinh viên quan sát sự khác biệt giữa request HTTP thông thường và tunnel qua proxy.
+\begin{enumerate}[label=\arabic*.]
+\item \textit{victim}: ứng dụng hoặc dịch vụ chứa cấu hình không an toàn.
+\item \textit{helper/infra}: proxy, cache, redirect server, fake metadata hoặc parser thứ hai khi kỹ thuật yêu cầu.
+\item \textit{attacker hoặc browser harness}: trang web, script hoặc trình duyệt tự động hóa thực hiện phép đo trong đúng mô hình đe dọa.
+\item \textit{observer}: log và telemetry dùng để giải thích hoặc xác nhận, không thay thế oracle của attacker.
+\item \textit{defense}: cấu hình hoặc mã nguồn đã xử lý nguyên nhân gốc.
+\item \textit{tests}: kiểm thử chứng minh insecure mode tái hiện được lỗi và secure mode không còn lỗi trong cùng điều kiện.
+\end{enumerate}
 
-Giai đoạn khai thác có kiểm soát yêu cầu người học chứng minh hệ quả bảo mật trong phạm vi lab. Chứng minh phải dựa trên bằng chứng phù hợp với mô hình đe dọa. Nếu attacker không được đọc response body, bài làm không được dùng response body làm bằng chứng. Nếu lỗi nằm ở proxy/app parser mismatch, bài làm phải chỉ ra mismatch thay vì chỉ trình bày kết quả cuối cùng.
+Tiến trình học tập của mỗi lab gồm bốn bước:
 
-Giai đoạn phòng thủ yêu cầu người học bật secure mode hoặc áp dụng remediation. Phòng thủ phải hướng vào root cause. Ví dụ, với XSS-Leak về redirect, nếu lỗi là redirect destination phụ thuộc private state, bản vá chính phải là làm sụp topology phụ thuộc trạng thái, không chỉ thêm một header làm giảm một số request. Với Unicode normalization, bản vá chính là canonicalize trước khi áp dụng security logic, không chỉ lọc một vài ký tự mẫu.
+\begin{enumerate}[label=\arabic*.]
+\item \textbf{Quan sát}: xác định request, response, state và các tầng xử lý liên quan.
+\item \textbf{Tái hiện}: tạo bằng chứng phù hợp với quyền quan sát của attacker.
+\item \textbf{Giải thích và phòng thủ}: chỉ ra root cause, áp dụng biện pháp xử lý trực tiếp vào root cause.
+\item \textbf{Hồi quy}: lặp lại phép đo để chứng minh oracle, logic gap hoặc đường truy cập không còn tồn tại.
+\end{enumerate}
 
-Giai đoạn hồi quy dùng test tự động hoặc checklist để chứng minh lỗi đã được xử lý. Test hồi quy cần chạy được lặp lại để hỗ trợ giảng viên chấm bài và hỗ trợ người phát triển lab bảo trì lâu dài.
+Mô hình này tránh hai sai lệch phổ biến. Thứ nhất, lab không được coi log nội bộ là bằng chứng khai thác nếu attacker không có quyền đọc log. Thứ hai, bản vá không được xem là đạt nếu chỉ làm nhiễu phép đo nhưng vẫn giữ nguyên nguyên nhân thiết kế.
 
-\section{Liên hệ với OWASP Web Security Testing Guide}
+\section{Phương pháp nghiên cứu và liên hệ với OWASP WSTG}
 
-OWASP Web Security Testing Guide (WSTG) là một khung tham chiếu phù hợp để đặt các lab vào bối cảnh kiểm thử web có hệ thống. WSTG không chỉ liệt kê lỗ hổng, mà còn tổ chức hoạt động kiểm thử theo các nhóm như information gathering, configuration and deployment management, identity management, authentication, authorization, session management, input validation, error handling, business logic và client-side testing \cite{ref8}, \cite{ref9}.
+Đề tài kết hợp khảo cứu tài liệu, thiết kế hệ thống và thực nghiệm. Bài tổng hợp của PortSwigger được dùng để xác lập danh sách và định hướng nghiên cứu; mỗi chương kỹ thuật sử dụng thêm công trình gốc tương ứng. Tài liệu chuẩn và tài liệu chính thức của framework được ưu tiên cho các định nghĩa nền tảng.
 
-Bộ lab trong đề tài có thể được ánh xạ vào WSTG như sau:
+OWASP Web Security Testing Guide (WSTG) được dùng như khung phương pháp, không phải như danh sách thay thế mười kỹ thuật. WSTG cung cấp quy trình xác định phạm vi, thu thập thông tin, kiểm thử cấu hình, xác thực, phân quyền, input validation, error handling, business logic và client-side. Mỗi lab kế thừa cấu trúc này bằng cách ghi rõ mục tiêu kiểm thử, điều kiện tiền đề, bước thực hiện, bằng chứng, tác động và remediation \cite{owasp-wstg-v42}.
 
-\begin{longtable}{|p{0.22\textwidth}|p{0.25\textwidth}|p{0.39\textwidth}|}
-\caption{Bảng 1.1. Ánh xạ các nhóm lab với OWASP WSTG}
-\label{tab:anhxa}\\
-\hline
-\textbf{Nhóm lab} & \textbf{Liên hệ WSTG} & \textbf{Ý nghĩa trong đề tài} \\
-\hline
-\endfirsthead
-\multicolumn{3}{c}%
-{\tablename\ \thetable{} -- tiếp theo} \\
-\hline
-\textbf{Nhóm lab} & \textbf{Liên hệ WSTG} & \textbf{Ý nghĩa trong đề tài} \\
-\hline
-\endhead
-\hline
-\multicolumn{3}{r}{\textit{tiếp theo trang sau}} \\
-\endfoot
-\hline
-\endlastfoot
-Successful Errors, SSTI & Input Validation, Error\newline{}Handling & Lỗi không chỉ nằm ở\newline{}input nguy hiểm mà còn\newline{}ở cách ứng dụng trả lỗi\newline{}và tạo oracle. \\
-\hline
-ORM leak & Input\newline{}Validation,\newline{}Authorization,\newline{}Business\newline{}Logic & API lọc dữ liệu cần\newline{}whitelist field và bảo vệ\newline{}quan hệ dữ liệu nhạy\newline{}cảm. \\
-\hline
-SSRF redirect loop & Input\newline{}Validation,\newline{}Configuration, Business\newline{}Logic & HTTP\newline{}client\newline{}nội\newline{}bộ,\newline{}redirect\newline{}policy\newline{}và\newline{}network egress là một\newline{}phần của bề mặt tấn công. \\
-\hline
-Unicode normalization & Input Validation, Identity\newline{}Management & Security logic phải chạy\newline{}trên biểu diễn canonical\newline{}nhất quán. \\
-\hline
-ETag\newline{}length\newline{}leak,\newline{}XS-Leak redirect & Session\newline{}Management,\newline{}Client-side Testing & Same-origin policy không\newline{}loại bỏ mọi kênh suy luận\newline{}cross-site. \\
-\hline
-Next.js caching & Configuration,\newline{}Framework\newline{}Fingerprinting, Business\newline{}Logic & Framework caching và\newline{}cache key là một phần\newline{}của thiết kế bảo mật. \\
-\hline
-HTTP/2 CONNECT & Configuration,\newline{}Network\newline{}Infrastructure & Proxy policy phải được\newline{}kiểm thử theo đặc tính\newline{}HTTP/2. \\
-\hline
-Parser differentials & Input\newline{}Validation,\newline{}Business Logic & Validate và execute bằng\newline{}hai parser khác nhau có\newline{}thể tạo bypass. \\
-\hline
-\end{longtable}
+Mối liên hệ chính gồm:
 
-Việc dùng WSTG làm khung tham chiếu giúp đề tài tránh trình bày các kỹ thuật như những "mẹo" rời rạc. Mỗi lab được xem như một tình huống kiểm thử có mục tiêu, dữ liệu, phạm vi, bằng chứng, rủi ro và remediation \cite{ref8}, \cite{ref9}.
+\begin{enumerate}[label=\arabic*.]
+\item SSTI, ORM leak, Unicode và parser differential liên quan đến input validation, error handling và business logic.
+\item ETag leak và redirect XS-Leak liên quan đến client-side testing và quản lý trạng thái.
+\item SSRF, proxy và HTTP/2 CONNECT liên quan đến kiểm thử cấu hình, ranh giới mạng và xử lý request phía server.
+\item Next.js cache chain liên quan đến framework configuration, cache policy và dữ liệu theo người dùng.
+\end{enumerate}
 
-\section{Đóng góp dự kiến của khóa luận}
+Cách ánh xạ này giúp các kỹ thuật mới được đặt trong một quy trình kiểm thử có thể giảng dạy và đánh giá, thay vì trở thành các ``mẹo khai thác'' rời rạc.
 
-Khóa luận có ba nhóm đóng góp chính.
+\section{Đóng góp và cấu trúc khóa luận}
 
-Thứ nhất, khóa luận cung cấp một khung lý thuyết có hệ thống cho các kỹ thuật web hacking chuyên sâu. Các kỹ thuật được phân tích theo cơ chế nền tảng, không chỉ theo payload hoặc kết quả khai thác.
+Đóng góp chính của khóa luận là một bộ lab tái lập cho các kỹ thuật nghiên cứu mới, kèm mô hình bằng chứng và kiểm thử phòng thủ. Giá trị của đề tài không nằm ở số lượng payload, mà ở khả năng giải thích chính xác tầng nào tạo ra lỗi, attacker quan sát được gì và bản vá loại bỏ nguyên nhân bằng cách nào.
 
-Thứ hai, khóa luận xây dựng bộ lab thực hành có thể tái lập. Mỗi lab hướng đến một kỹ thuật cụ thể, có guide, checkpoint, cấu hình Docker và bản vá. Điều này giúp sinh viên học qua thực nghiệm thay vì chỉ đọc mô tả.
-
-Thứ ba, khóa luận đề xuất nguyên tắc thiết kế lab an toàn cho nội dung web hacking. Các nguyên tắc như local-only, fake target, observer separation, chế độ phòng thủ và regression test có thể tái sử dụng cho các môn học bảo mật khác.
-
-\section{Cấu trúc khóa luận}
-
-Phần còn lại của khóa luận được tổ chức như sau:
-
-Chương 2 trình bày nền tảng kỹ thuật chung cho toàn bộ bộ lab, gồm HTTP semantics, caching và ETag, redirect, encoding và normalization, proxy, HTTP/2, framework caching và XS-Leaks.
-
-Các chương kỹ thuật tiếp theo trình bày mười lab. Mỗi chương đi theo cùng một cấu trúc: mô tả vấn đề, mô hình đe dọa, cơ chế kỹ thuật, thiết kế lab, checkpoint, phòng thủ và bài học thực tế.
-
-Chương đánh giá so sánh các kỹ thuật theo tiêu chí tác động bảo mật, điều kiện tiền đề, độ khó phát hiện, độ khó tái lập, độ bền của bản vá và mức độ phù hợp với giảng dạy.
-
-Chương kết luận tổng hợp kết quả đạt được, đóng góp của đề tài, hạn chế còn tồn tại và hướng phát triển như tự động hóa chấm bài, fuzzing, CI và mở rộng bộ lab.
+Chương~\ref{chap:technical-foundations} trình bày các nền tảng dùng chung: HTTP caching và ETag, redirect, encoding và normalization, proxy, HTTP/2 và caching trong Next.js. Các chương tiếp theo lần lượt phân tích và triển khai mười lab. Phần đánh giá so sánh tính tái lập, độ ổn định của oracle, điều kiện môi trường và hiệu quả của biện pháp phòng thủ; phần kết luận nêu giới hạn và hướng mở rộng.

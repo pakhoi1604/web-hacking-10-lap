@@ -1,0 +1,229 @@
+% Chương 6 dạng include-only: dùng \input hoặc \include trong tài liệu chính.
+% Gói cần có trong preamble: amsmath, amssymb, booktabs, tabularx,
+% array, enumitem, hyperref và biblatex/BibTeX tương ứng.
+% Năm citation key được cung cấp trong refs-chuong-06-etag.bib.
+
+\chapter{CROSS-SITE ETAG LENGTH LEAK}
+\label{chap:cross-site-etag-length-leak}
+
+\noindent\textbf{Tóm tắt.}
+Cross-Site ETag Length Leak là một XS-Leak trong đó một thuộc tính bí mật làm thay đổi kích thước response, sai khác này được mã hóa gián tiếp vào độ dài ETag, phản chiếu sang request kế tiếp qua \texttt{If-None-Match}, rồi được khuếch đại thành hai trạng thái xử lý khác nhau. Nghiên cứu của Kaneko được PortSwigger xếp ở vị trí thứ sáu trong danh sách các kỹ thuật Web hacking nổi bật năm 2025 \cite{portswigger-top10-2025,kaneko-etag-length-leak}. Chương này kế thừa các khái niệm về same-origin policy, HTTP caching, ETag, conditional request, side-channel và mô hình micro-lab đã trình bày ở Chương 1--2; nội dung dưới đây chỉ tập trung vào chuỗi kỹ thuật, điều kiện tái hiện và bài học riêng của lỗ hổng.
+
+\section{Mô tả vấn đề và mô hình đe dọa}
+\label{sec:etag-problem-threat}
+
+Victim là một ứng dụng ghi chú theo phiên đăng nhập. Endpoint
+\texttt{GET /notes?query=q} chỉ render các ghi chú chứa chuỗi \texttt{q}. Trong session của nạn nhân có một ghi chú bí mật, chẳng hạn \texttt{LAB\{cab\}}. Attacker điều khiển một trang ở site khác và muốn xác định mệnh đề ``\texttt{q} có khớp prefix của ghi chú bí mật hay không'' mà không được đọc DOM, body, ETag, \texttt{Content-Length} hay status code của victim.
+
+Attacker điều khiển JavaScript/HTML tại \texttt{attacker.test}, có thể mở và điều hướng popup, gây top-level navigation có credential và, trong profile cố ý yếu, gửi POST cross-site để tạo padding. Attacker không có XSS hoặc CORS, không đọc response cross-origin, không biết cookie và không truy cập observer hay log backend. Tài sản cần bảo vệ là nội dung ghi chú cùng mọi predicate riêng tư suy ra từ dữ liệu theo session. Lab coi là thành công khi attacker phân biệt prefix đúng/sai tốt hơn đoán ngẫu nhiên; nhiệm vụ bắt buộc chỉ yêu cầu suy ra một ký tự hoặc một thuộc tính nhị phân.
+
+ETag không tự nó tạo ra lỗ hổng. Chuỗi đầy đủ cần đồng thời các điều kiện sau:
+
+\begin{enumerate}[label=\textbf{C\arabic*.},leftmargin=1.65cm,itemsep=0.2em]
+  \item Một predicate phụ thuộc bí mật làm thay đổi representation hoặc kích thước representation.
+  \item Attacker có thể căn kích thước body sát một ranh giới làm độ dài ETag thay đổi.
+  \item Cách sinh ETag có hình dạng hoặc độ dài tương quan với kích thước body.
+  \item Browser lưu validator và tự gửi lại qua \texttt{If-None-Match} khi cùng URL được revalidate.
+  \item Một giới hạn parser biến sai khác nhỏ của request thành hai kết quả rời rạc, ví dụ bình thường và HTTP 431.
+  \item Browser để lộ side effect phân biệt navigation thành công với navigation lỗi; PoC gốc dùng thay đổi của session history trong Chromium.
+\end{enumerate}
+
+Kết luận của chương chỉ áp dụng cho stack và browser thỏa các điều kiện trên. Đây là bằng chứng về một lớp rò rỉ hợp thành, không phải khẳng định rằng mọi ứng dụng có ETag đều khai thác được \cite{kaneko-etag-length-leak}.
+
+\section{Cơ chế kỹ thuật: từ độ dài response đến oracle}
+\label{sec:etag-mechanism}
+
+\subsection{Tạo sai khác một byte trong ETag}
+
+Gọi $S$ là secret và $q$ là prefix đang thử. Predicate bí mật được mô hình hóa bởi
+\begin{equation}
+P(q,S)=
+\begin{cases}
+1, & q \text{ khớp điều kiện bí mật},\\
+0, & \text{ngược lại}.
+\end{cases}
+\end{equation}
+
+Gọi $B$ là kích thước HTML nền sau khi đã thêm dữ liệu padding và $\Delta>0$ là số byte xuất hiện thêm khi ghi chú bí mật được render:
+\begin{equation}
+L(q)=B+P(q,S)\Delta.
+\end{equation}
+Attacker chọn $B=16^k-1$. Với $k=3$, trường hợp miss có $L=4095=\texttt{0xfff}$; trường hợp hit vượt sang vùng $4096=\texttt{0x1000}$.
+
+Trong implementation được nghiên cứu, ETag chứa phần biểu diễn độ dài entity ở hệ mười sáu và một digest có chiều dài cố định. Nếu $C$ là tổng số ký tự định dạng và digest, độ dài ETag có thể viết:
+\begin{equation}
+E(n)=C+\left(\left\lfloor\log_{16}n\right\rfloor+1\right),
+\qquad E(4096)-E(4095)=1.
+\end{equation}
+Nghiên cứu gốc quan sát body \texttt{0xfff} tạo ETag dài 35 byte, trong khi body \texttt{0x1028} tạo ETag dài 36 byte \cite{kaneko-etag-length-leak}. Secret không nằm trực tiếp trong ETag; secret chỉ quyết định một phần nội dung có được render, từ đó làm thay đổi số chữ số của độ dài body.
+
+\begin{table}[htbp]
+\centering
+\caption{Hai trạng thái được tạo tại ranh giới \texttt{0xfff/0x1000}}
+\label{tab:etag-two-states}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Trạng thái & Kích thước body & Dạng ETag rút gọn & Độ dài \\
+\midrule
+Prefix sai & $4095=\texttt{0xfff}$ & \texttt{W/"fff-..."} & $e$ \\
+Prefix đúng & $\geq4096=\texttt{0x1000}$ & \texttt{W/"1000-..."} & $e+1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Phản chiếu validator và khuếch đại qua ngưỡng parser}
+
+HTTP định nghĩa ETag như một validator của representation; khi cache cần revalidation, user agent có thể gửi validator đó trong \texttt{If-None-Match} \cite{rfc9110-http-semantics,rfc9111-http-caching}. Vì vậy, sai khác một byte trong response header mà attacker không đọc được xuất hiện trở lại thành sai khác một byte trong request thứ hai.
+
+Gọi $H$ là giới hạn kích thước header của parser và $R_0(p)$ là kích thước request nền khi URL chứa padding dài $p$. Khi ETag ngắn có độ dài $e$ và ETag dài có độ dài $e+1$:
+\begin{align}
+R_{\mathrm{miss}}(p)&=R_0(p)+e,\\
+R_{\mathrm{hit}}(p)&=R_0(p)+e+1.
+\end{align}
+Attacker hiệu chỉnh $p$ sao cho
+\begin{equation}
+R_{\mathrm{miss}}(p)\leq H<R_{\mathrm{hit}}(p).
+\end{equation}
+Request miss được chấp nhận, còn request hit vượt ngưỡng và bị từ chối với 431 \emph{Request Header Fields Too Large} \cite{rfc6585-status-codes}. Một bit yếu ở tầng cache đã được chuyển thành kết quả rời rạc ở tầng parser.
+
+\subsection{History oracle}
+
+Status code của navigation cross-origin không được trang attacker đọc trực tiếp. PoC gốc tận dụng hành vi của Chromium: khi cùng URL được điều hướng hai lần, navigation bình thường và navigation thất bại bởi 431 có thể làm session history tăng khác nhau. Sau khi đưa popup trở về trang cùng origin, attacker đọc \texttt{history.length} và thu được oracle:
+\begin{equation}
+O(q)=
+\begin{cases}
+1, & \Delta\mathrm{history}=2 \quad (\text{nhánh 431}),\\
+0, & \Delta\mathrm{history}=3 \quad (\text{nhánh không 431}).
+\end{cases}
+\end{equation}
+Trong môi trường đã hiệu chỉnh, $O(q)$ tương ứng với $P(q,S)$.
+
+\begin{figure}[htbp]
+\centering
+\fbox{\begin{minipage}{0.94\textwidth}
+\centering\small
+Predicate bí mật
+$\rightarrow$ body \texttt{0xfff}/\texttt{0x1000+}
+$\rightarrow$ ETag $e$/$e+1$
+$\rightarrow$ \texttt{If-None-Match} $r$/$r+1$
+$\rightarrow$ non-431/431
+$\rightarrow$ history delta 3/2
+$\rightarrow$ oracle sai/đúng.
+\end{minipage}}
+\caption{Chuỗi truyền và khuếch đại tín hiệu}
+\label{fig:etag-attack-chain}
+\end{figure}
+
+Với prefix đã biết $K$ và alphabet $\Sigma$, attacker thử lần lượt $K\Vert c$ với $c\in\Sigma$. Candidate tạo oracle dương được nối vào prefix. Trong lab, phép đo nên lặp số lần lẻ và dùng majority vote vì popup policy, cache state, thời gian navigation hoặc thay đổi browser có thể gây nhiễu.
+
+\section{Thiết kế lab tái hiện}
+\label{sec:etag-lab-design}
+
+\subsection{Kiến trúc và dữ liệu}
+
+Lab dùng hai site nội bộ qua HTTPS: \texttt{victim.test} và \texttt{attacker.test}. Việc dùng hai registrable domain khác nhau giúp kiểm tra đúng ảnh hưởng của cookie \texttt{SameSite}; các nguyên tắc local-only, tách observer và cấu trúc repository chung được kế thừa từ Chương 1.
+
+Stack gồm năm thành phần: \texttt{gateway} kết thúc TLS và route theo Host; \texttt{victim} là Node/Express có session, tìm kiếm và ETag biến thiên; \texttt{attacker} chuẩn bị padding và chạy history oracle; \texttt{browser-runner} tạo session, khóa Chromium và chạy self-test; \texttt{observer} ghi request length, \texttt{If-None-Match}, 431 và lỗi parser để hậu kiểm. Gateway phải chấp nhận request lớn hơn ngưỡng Node, còn runner và observer không được đọc response victim để trả lời thay oracle.
+
+Dữ liệu tối thiểu gồm một secret ngắn, ví dụ \texttt{LAB\{cab\}}, và các note padding. Các route cần thiết là:
+
+\begin{itemize}[itemsep=0.15em]
+  \item \texttt{GET /notes?query=q\&pad=x...}: render note chứa $q$; tham số \texttt{pad} chỉ làm dài URL, không xuất hiện trong body;
+  \item \texttt{POST /notes}: tạo note; vulnerable profile cho phép POST cross-site có session, secure profile yêu cầu CSRF token và kiểm tra nguồn;
+  \item \texttt{POST /reset}: chỉ browser-runner nội bộ sử dụng để tạo trạng thái sạch;
+  \item \texttt{GET /health}: không dùng session và không sinh validator phụ thuộc dữ liệu.
+\end{itemize}
+
+\subsection{Điều kiện thực nghiệm cần khóa}
+
+Để lab tái lập ổn định, cần cấu hình các thuộc tính sau thay vì dựa vào giá trị mặc định:
+
+\begin{enumerate}[label=\arabic*.,leftmargin=1.2cm,itemsep=0.18em]
+  \item Template phải ổn định từng byte: không timestamp, nonce, nội dung ngẫu nhiên hoặc compression làm thay đổi representation giữa hai navigation.
+  \item Vulnerable route dùng chính sách buộc revalidation, chẳng hạn \texttt{Cache-Control: private, max-age=0, must-revalidate}; không dùng \texttt{no-store}.
+  \item Node đặt \texttt{maxHeaderSize} tường minh, ví dụ 16 KiB, và xử lý \texttt{HPE\_HEADER\_OVERFLOW} thành 431. Gateway phải có buffer lớn hơn ngưỡng này.
+  \item Faithful profile dùng cookie \texttt{Secure; SameSite=None} để POST cross-site chuẩn bị padding mang session. Đây là cấu hình cố ý yếu, chỉ dành cho lab.
+  \item Chromium và Node được khóa phiên bản hoặc image digest. Runner phải self-test bằng một prefix chắc chắn hit và một prefix chắc chắn miss.
+  \item Body padding và URL padding được hiệu chỉnh động. Không hard-code con số từ PoC vì whitespace template, cookie và header của browser đều làm thay đổi ngưỡng.
+\end{enumerate}
+
+Lab nên có hai chế độ. \emph{Guided mode} cho phép xem observer để chứng minh từng primitive; \emph{faithful mode} chỉ chấp nhận history delta làm oracle. Secure mode giữ nguyên dữ liệu và chức năng, nhưng thay cache policy, CSRF/cookie policy và browsing-context isolation để chạy test đối nghịch.
+
+\subsection{Quy trình và checkpoint}
+
+Các checkpoint đánh giá ba năng lực: lần theo đường truyền của một bit bí mật qua nhiều tầng, xây oracle đúng mô hình attacker và chứng minh bản vá bằng phép đo hồi quy.
+
+\begin{table}[htbp]
+\centering
+\caption{Checkpoint rút gọn cho Lab 06}
+\label{tab:etag-checkpoints}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}p{1.05cm}p{3.25cm}X p{3.4cm}@{}}
+\toprule
+CP & Nhiệm vụ & Bằng chứng cần thu & Tiêu chí đạt \\
+\midrule
+CP1 & Căn body qua mốc \texttt{0xfff/0x1000}. & Body length, ETag và số byte của ETag ở hai trạng thái. & Hit/miss chênh đúng một byte về ETag length; giải thích được nguồn sai khác. \\
+CP2 & Điều hướng cùng URL hai lần và hiệu chỉnh request sát ngưỡng parser. & Request thứ hai có \texttt{If-None-Match}; một trạng thái 431, trạng thái kia non-431. & Chứng minh khác biệt phân loại đến từ validator, không phải URL hoặc cookie khác nhau. \\
+CP3 & Tắt quyền xem observer và chạy history oracle. & Ít nhất 20 phép thử hit/miss đã biết, confusion matrix và phiên bản browser. & Tối thiểu 18/20 lần đúng trong image lab; suy ra được một ký tự chưa biết. \\
+CP4 & Bật secure mode và chạy lại cùng test. & Kết quả ETag/cache, CSRF và phân phối history delta trước/sau vá. & Oracle không còn tách hai lớp trong khi chức năng ghi chú/tìm kiếm hợp lệ vẫn hoạt động. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Logic oracle phía attacker có thể giản lược như sau:
+
+\begin{quote}
+\small\ttfamily
+before = popup.history.length;\\
+popup.location = target; wait();\\
+popup.location = target; wait(); \normalfont\itshape // cùng URL để revalidate\normalfont\\
+\ttfamily popup.location = "about:blank"; wait();\\
+delta = popup.history.length - before;\\
+return delta == EXPECTED\_431\_DELTA;
+\end{quote}
+
+Một nonce mới có thể dùng giữa các phép thử để tránh cache state cũ, nhưng hai navigation trong cùng phép thử phải dùng URL hoàn toàn giống nhau. Nếu không xuất hiện \texttt{If-None-Match}, cần kiểm tra cache policy, tính đồng nhất của URL và browser partitioning. Nếu cả hai trạng thái đều 431 hoặc đều non-431, phải hiệu chỉnh lại URL padding. Nếu application log không thấy request lỗi, cần kiểm tra log ở tầng parser hoặc gateway vì request có thể bị loại trước middleware.
+
+\section{Phòng thủ và giảm thiểu}
+\label{sec:etag-defense}
+
+Phòng thủ hiệu quả nên phá ít nhất hai mắt xích độc lập, ưu tiên loại bỏ nguồn tín hiệu thay vì chỉ làm phép đo nhiễu hơn.
+
+\begin{enumerate}[label=\textbf{D\arabic*.},leftmargin=1.65cm,itemsep=0.25em]
+  \item Với tài nguyên rất nhạy cảm, dùng \texttt{Cache-Control: private, no-store} và không phát ETag. Browser không lưu validator để phản chiếu sang request sau. \texttt{no-cache} chỉ bắt buộc revalidation, nên không thay thế \texttt{no-store} \cite{rfc9111-http-caching}.
+  \item Nếu vẫn cần revalidation, ETag phải opaque, luôn hiện diện và có độ dài cố định ở mọi nhánh. Biện pháp này phá primitive length leak nhưng không mặc nhiên loại mọi cache side-channel.
+  \item Bảo vệ route thay đổi trạng thái bằng CSRF token, kiểm tra \texttt{Origin}/Fetch Metadata và cookie \texttt{SameSite} phù hợp để attacker không căn được body trong session nạn nhân.
+  \item Dùng \texttt{Cross-Origin-Opener-Policy: same-origin} khi luồng sản phẩm cho phép để tách browsing-context group; đồng thời giám sát URL gần giới hạn, revalidation lặp và 431 bất thường.
+\end{enumerate}
+
+Ba thay đổi không nên được coi là bản vá đầy đủ. Thứ nhất, tăng \texttt{maxHeaderSize} chỉ dịch chuyển ngưỡng; attacker vẫn có thể tăng URL padding nếu các tầng khác cho phép. Thứ hai, \texttt{Vary: Cookie} tách cache theo cookie nhưng không loại oracle khi hai navigation dùng cùng session. Thứ ba, đổi trang lỗi 431 không giúp nếu browser vẫn để lộ khác biệt navigation qua một side effect khác.
+
+Test hồi quy phải chạy chính chuỗi đo trước và sau bản vá. Secure profile đạt yêu cầu khi validator không còn phụ thuộc predicate hoặc không được lưu; CSRF không thể tạo padding trong session nạn nhân; hit/miss không còn tạo hai phân phối history tách biệt; và chức năng hợp lệ vẫn hoạt động.
+
+\section{Bài học cho thực tế và giới hạn}
+\label{sec:etag-lessons}
+
+Bốn kết luận cần được rút ra từ lab. Thứ nhất, metadata có thể mang thông tin bí mật: ETag không chứa plaintext secret nhưng sự hiện diện hoặc độ dài của nó vẫn có thể tương quan với dữ liệu riêng tư. Thứ hai, an toàn của từng thành phần không bảo đảm an toàn của chuỗi; lỗ hổng nằm ở giao diện giữa application, cache, parser và browser. Thứ ba, ngưỡng rời rạc là bộ khuếch đại mạnh, có thể biến sai khác một byte thành ``chấp nhận/từ chối'' hoặc ``timeout/no-timeout''. Thứ tư, remediation chỉ được chấp nhận khi chạy lại chính oracle và xác nhận chức năng hợp lệ vẫn hoạt động.
+
+History behavior phụ thuộc phiên bản browser; reverse proxy cũng có thể trả 414/431 trước Node và làm đổi oracle. Báo cáo thực nghiệm vì vậy phải ghi browser/runtime, ngưỡng của từng tầng, số mẫu, tỷ lệ sai và trường hợp không tái hiện. Kết quả âm tính trên một browser chỉ cho thấy primitive quan sát đó không hoạt động trong môi trường đo, không chứng minh nguồn tương quan phía ứng dụng đã biến mất.
+
+\section{Câu hỏi ôn tập}
+\label{sec:etag-review}
+
+Các câu hỏi dưới đây đánh giá khả năng suy luận sau lab, không chỉ khả năng lặp lại thao tác:
+
+\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=1.5cm,itemsep=0.25em]
+  \item Vì sao SOP vẫn có thể hoạt động đúng trong khi attacker suy ra được một bit? Phân biệt đọc dữ liệu trực tiếp với suy luận qua side effect.
+  \item Secret có nằm trong ETag không? Hãy lần theo đường truyền từ predicate bí mật đến history delta.
+  \item Chứng minh ranh giới \texttt{0xfff/0x1000} làm ETag tăng một ký tự và nêu ranh giới tiếp theo.
+  \item Tại sao \texttt{no-cache} không phải bản vá? ETag SHA-256 mã hóa hex cố định sẽ phá primitive nào và chưa giải quyết rủi ro nào?
+  \item Nếu gateway trả 414 trước Node, tầng nào trở thành bộ khuếch đại và lab phải điều chỉnh điều kiện thực nghiệm ra sao?
+  \item Chọn hai biện pháp phòng thủ độc lập, chỉ ra mỗi biện pháp phá điều kiện C nào và thiết kế test hồi quy tương ứng.
+  \item Khi Chromium mới làm history delta hit/miss giống nhau, có thể và không thể kết luận điều gì về victim?
+\end{enumerate}
+
+\section{Kết luận}
+\label{sec:etag-conclusion}
+
+Cross-Site ETag Length Leak minh họa một logic gap liên tầng: predicate bí mật đi qua representation size, ETag, conditional request, parser threshold và browser history để trở thành oracle. Lab tái hiện chuỗi bằng bốn checkpoint và yêu cầu chạy lại cùng phép đo trên secure mode. Kết quả học tập cốt lõi là khả năng lần theo đường truyền thông tin, nhận diện threshold khuếch đại và chứng minh bản vá bằng regression test thay vì chỉ che dấu triệu chứng.

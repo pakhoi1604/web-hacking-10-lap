@@ -1,0 +1,338 @@
+% Chương độc lập để đưa vào báo cáo chính bằng \input{...}
+% Gói nên có trong preamble: amsmath, array, booktabs, enumitem, float,
+% longtable, tikz, url (hoặc hyperref).
+
+\chapter{Lost in Translation: Khai thác khoảng lệch chuẩn hóa Unicode}
+\label{chap:lost-in-translation}
+
+\section{Mô tả vấn đề và mô hình đe dọa}
+
+Các định nghĩa NFC, NFD, NFKC, NFKD, percent-encoding và canonicalization đã được trình bày ở Chương~2. Chương này chỉ xét hệ quả bảo mật khi các tầng của ứng dụng dùng \emph{khác biểu diễn} cho cùng một quyết định.
+
+``Lost in Translation: Exploiting Unicode Normalization'' đứng thứ tư trong danh sách Top 10 Web Hacking Techniques of 2025 của PortSwigger. Phần trình bày gốc tại Black Hat USA 2025 khảo sát lỗi giải mã, cắt cụt, ký tự gây nhầm lẫn, biến đổi hoa--thường và dấu kết hợp. Các ví dụ khác bề mặt nhưng cùng một cấu trúc: dữ liệu vượt qua kiểm tra ở biểu diễn ban đầu, sau đó một phép chuyển đổi làm thay đổi ý nghĩa trước khi dữ liệu được tra cứu, định tuyến hoặc render \cite{portswigger-top10-2025,barnett-blackhat-2025}.
+
+Gọi $x$ là input ban đầu, $T$ là chuỗi biến đổi và $P$ là policy. Khoảng lệch logic xuất hiện khi
+
+\begin{equation}
+    P(x)=\mathrm{allow}, \qquad
+    \mathrm{use}\bigl(T(x)\bigr)\neq \text{đối tượng mà }P\text{ đã xét}.
+    \label{eq:unicode-gap}
+\end{equation}
+
+Unicode không phải nguyên nhân độc lập; nguyên nhân là \textbf{validate một representation nhưng sử dụng representation khác}. Lab~04 mô hình hóa hai chuỗi phù hợp với syllabus và báo cáo triển khai; mối liên hệ được tóm tắt ở Bảng~\ref{tab:unicode-mapping}.
+
+\begin{table}[H]
+\centering
+\caption{Ánh xạ nghiên cứu gốc với Lab~04}
+\label{tab:unicode-mapping}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.27\textwidth} >{\raggedright\arraybackslash}p{0.30\textwidth} >{\raggedright\arraybackslash}p{0.34\textwidth}}
+\toprule
+\textbf{Primitive trong bài nói} & \textbf{Mô hình trong lab} & \textbf{Thuộc tính được giữ lại} \\
+\midrule
+So sánh/collation xem hai định danh là tương đương trong khi tầng khác giữ raw value & CP1: username composed và decomposed; raw ACL nhưng canonical lookup & Hai tầng dùng hai quan hệ tương đương cho cùng principal. \\
+Ký tự fullwidth hoặc best-fit trở thành dấu phân cách sau kiểm tra & CP2: \texttt{U+FF0F} được percent-decode rồi NFKC thành \texttt{/} & Dấu điều khiển route xuất hiện sau policy của proxy. \\
+Nối input với markup rồi normalize & Bài học mở rộng và test thiết kế & Không normalize tài liệu đã ghép từ dữ liệu tin cậy và không tin cậy. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+CP2 không sao chép API best-fit của Windows; nó dùng NFKC để tái hiện cùng invariant trong môi trường Docker/Linux. CP1 cũng không tái hiện toàn bộ luồng password-reset của một sản phẩm cụ thể; nó giữ phần cốt lõi là identity resolution không nhất quán.
+
+\subsection{Phân loại cơ chế}
+
+Đây chủ yếu là \textbf{logic gap/representation differential}, không phải side-channel định thời. Oracle là hành vi trực tiếp của ứng dụng: CP1 trả hồ sơ của raw identity khác; CP2 trả response của route scholarship review. Log proxy, log ứng dụng và \texttt{/api/inspect} chỉ là \emph{observer evidence} dùng sau thí nghiệm để giải thích chuỗi biến đổi, không thay thế bằng chứng mà đối thủ quan sát được qua HTTP.
+
+\subsection{Mô hình đe dọa}
+
+Đối thủ là người dùng chưa xác thực hoặc tài khoản sinh viên thông thường. Đối thủ có thể đăng ký, đăng nhập, yêu cầu hồ sơ và gửi raw request bằng Burp Repeater; không có quyền sửa proxy, đọc Docker socket hay truy cập log nội bộ trong giai đoạn khai thác.
+
+\begin{table}[H]
+\centering
+\caption{Tài sản và điều kiện an toàn}
+\label{tab:unicode-threat}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.22\textwidth} >{\raggedright\arraybackslash}p{0.68\textwidth}}
+\toprule
+\textbf{Bề mặt} & \textbf{Điều kiện an toàn} \\
+\midrule
+Định danh & Credential, session, ACL và profile lookup cùng tham chiếu một account ID/canonical key. \\
+Định tuyến & Authorization và dispatch cùng sử dụng một canonical route đã được kiểm tra. \\
+Khả dụng Unicode & Username/slug hợp lệ theo policy vẫn hoạt động sau remediation. \\
+Ranh giới lab & Chỉ bind localhost/Docker network; flag và tài khoản đều là dữ liệu huấn luyện. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Cơ chế kỹ thuật: oracle và logic gap}
+
+\subsection{Pipeline canonicalization}
+
+Hai checkpoint cùng dùng mô hình:
+
+\begin{equation}
+\begin{aligned}
+\text{raw bytes}
+&\xrightarrow{D}\text{decoded text}
+\xrightarrow{N}\text{canonical text}\\
+&\xrightarrow{V}\text{security decision}
+\xrightarrow{L}\text{lookup/dispatch}.
+\end{aligned}
+\label{eq:unicode-pipeline}
+\end{equation}
+
+$D$ là decode được xác định rõ; $N$ là normalization theo field; $V$ là validation/authorization; $L$ là thao tác sử dụng. UAX~\#15 phân biệt canonical với compatibility equivalence và lưu ý normalization không đóng dưới phép nối chuỗi. Vì vậy, form phải được chọn theo loại dữ liệu, và security decision phải áp dụng lên chính representation được dùng về sau \cite{unicode-uax15}.
+
+\subsection{CP1: canonical collision trong định danh}
+
+Cặp mặc định là:
+
+\begin{align}
+ u_1 &= \texttt{U+0063 U+0061 U+0066 U+00E9},\\
+ u_2 &= \texttt{U+0063 U+0061 U+0066 U+0065 U+0301}.
+\end{align}
+
+Hai chuỗi thường hiển thị thành ``café'', nhưng khác code point:
+
+\begin{equation}
+    u_1\neq u_2, \qquad N(u_1)=N(u_2).
+\end{equation}
+
+Insecure mode kiểm tra duplicate và ACL bằng \texttt{rawUsername}, nhưng login/profile lookup dùng \texttt{canonicalUsername}. Hai raw account vì thế có thể cùng rơi vào một canonical lookup bucket. CP1 hoàn thành khi response cho thấy:
+
+\begin{equation}
+\begin{aligned}
+\texttt{session.raw} &= \texttt{requested.raw},\\
+\texttt{returned.raw} &\neq \texttt{session.raw},\\
+\texttt{bypassedCanonicalProfile} &= \texttt{true}.
+\end{aligned}
+\end{equation}
+
+Oracle không phải việc hai tên ``trông giống nhau'', mà là principal được trả về khác principal mà ACL vừa kiểm tra. Hệ quả tổng quát là uniqueness, authentication, session binding, authorization và lookup không thể dùng xen kẽ raw equality với canonical equality.
+
+\subsection{CP2: route separator xuất hiện sau policy check}
+
+Request kiểm chứng:
+
+\begin{verbatim}
+GET /docs/%EF%BC%8Fadmin/scholarship-review HTTP/1.1
+Host: 127.0.0.1:5004
+\end{verbatim}
+
+Proxy thấy raw URI bắt đầu bằng \texttt{/docs/}. Ứng dụng thực hiện:
+
+\begin{equation}
+\texttt{\%EF\%BC\%8F}
+\xrightarrow{\text{percent-decode}}
+\texttt{U+FF0F}
+\xrightarrow{\text{NFKC}}
+\texttt{U+002F}.
+\end{equation}
+
+Canonical path trở thành \texttt{/admin/scholarship-review}. Nếu backend tin rằng proxy đã bảo vệ route, request được dispatch tới destination khác. WHATWG URL Standard cung cấp ngữ nghĩa percent-encoding/decoding; deployment vẫn phải chỉ rõ thành phần nào decode, decode bao nhiêu lần và representation nào được chuyển tiếp \cite{whatwg-url}.
+
+Evidence của CP2 gồm:
+
+\begin{itemize}
+    \item \texttt{portalArea=admin-scholarship-review};
+    \item \texttt{route.canonical=/admin/scholarship-review};
+    \item \texttt{FLAG\{unicode\_scholarship\_review\_route\_mismatch\}}.
+\end{itemize}
+
+Flag chỉ là marker. Bằng chứng kỹ thuật là raw route được proxy cho phép khác canonical route được backend sử dụng.
+
+\subsection{Bài học từ chuỗi combining diacritics}
+
+Bài nói gốc còn minh họa việc nối input với markup rồi mới NFC-normalize; một combining mark có thể compose với ký tự ở ranh giới ghép và làm thay đổi cú pháp. Lab không thêm checkpoint XSS, nhưng áp dụng nguyên tắc: canonicalize từng field trước validation và trước khi đưa vào sink; không normalize toàn bộ tài liệu đã ghép từ dữ liệu tin cậy với dữ liệu người dùng.
+
+\section{Thiết kế Lab~04}
+
+\subsection{Mục tiêu học tập}
+
+Sinh viên cần chứng minh được bốn năng lực: (1) phân biệt raw equality, canonical equality và visual similarity; (2) vẽ pipeline từ request bytes tới lookup/dispatch; (3) xác định attacker oracle thay vì dựa vào log nội bộ; (4) sửa root cause và viết regression test có cả case bị chặn lẫn Unicode hợp lệ.
+
+\subsection{Kiến trúc và thành phần}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+ node distance=7mm and 12mm,
+ box/.style={draw, rounded corners, align=center, text width=4.0cm, minimum height=9mm},
+ arrow/.style={->, thick}
+]
+\node[box] (client) {Browser / Burp\\raw username, raw request target};
+\node[box, below=of client] (proxy) {nginx proxy\\\texttt{127.0.0.1:5004}\\raw URI policy};
+\node[box, below=of proxy] (app) {Express victim\\decode, normalize, validate};
+\node[box, below left=of app] (identity) {Identity/session\\raw display, canonical key, account ID};
+\node[box, below right=of app] (route) {Route dispatcher\\docs và scholarship review};
+\node[box, right=18mm of app] (observer) {Observer/tests\\\texttt{/api/inspect}, logs, Node/shell tests};
+\draw[arrow] (client)--(proxy);
+\draw[arrow] (proxy)--(app);
+\draw[arrow] (app)--(identity);
+\draw[arrow] (app)--(route);
+\draw[arrow,dashed] (app)--(observer);
+\draw[arrow,dashed] (proxy)--(observer);
+\end{tikzpicture}
+\caption{Kiến trúc Lab~04 và hai representation boundary}
+\label{fig:unicode-architecture}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Thành phần, dữ liệu và chế độ chạy}
+\label{tab:unicode-lab-data}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.20\textwidth} >{\raggedright\arraybackslash}p{0.70\textwidth}}
+\toprule
+\textbf{Hạng mục} & \textbf{Yêu cầu} \\
+\midrule
+Victim & Register/login/session/profile, docs route, scholarship-review training route và \texttt{/api/inspect}. \\
+Proxy & nginx chỉ publish \texttt{127.0.0.1:5004}; backend không publish ra host. \\
+Defense & Reference app chỉ chứa canonical-first path, tách khỏi code insecure. \\
+Identity fixtures & \texttt{ID-A}: \texttt{caf U+00E9}; \texttt{ID-B}: \texttt{cafe U+0301}. \\
+Path fixtures & \texttt{PATH-A}: \texttt{\%EF\%BC\%8Fadmin/scholarship-review}; positive control: \texttt{caf\%C3\%A9}. \\
+Modes & \texttt{LAB\_MODE=insecure}; secure compose override giữ nguyên topology và đặt \texttt{LAB\_MODE=secure}. \\
+Quan sát & Inspector hiển thị raw escaped text, UTF-8 bytes, code points và normalization forms; log không phải attacker oracle. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Repository giữ skeleton chung của đề tài:
+
+\begin{verbatim}
+lab04-unicode-normalization/
+|-- docker-compose.yml
+|-- docker-compose.secure.yml
+|-- proxy/nginx.conf
+|-- victim/src/{app,identity,unicode-policy,routes}.js
+|-- defense/
+|-- docs/{CP1,CP2,CP3,unicode-samples,defense}.md
+`-- tests/{normalization,scenario}.test.js
+    + test_checkpoints.sh + test_secure.sh
+\end{verbatim}
+
+Lab không cần Internet egress. Image tag, lockfile và phiên bản runtime được cố định để cùng input tạo cùng kết quả.
+
+\subsection{Logic insecure và secure}
+
+Insecure mode cố ý tách representation:
+
+\begin{verbatim}
+register:  duplicate(raw) -> store canonical(raw)
+profile:   authorize(session.raw, requested.raw)
+           -> lookup(canonical(requested.raw))
+
+proxy:     allow raw_uri under "/docs/"
+backend:   decode once -> NFKC -> dispatch canonical path
+\end{verbatim}
+
+Secure mode thay bằng invariant:
+
+\begin{verbatim}
+identifier: canonicalize -> validate -> unique -> accountId
+session/profile: authorize and lookup by accountId
+
+route: validate encoding -> decode once -> normalize
+       -> validate boundary/allowlist -> dispatch route key
+\end{verbatim}
+
+\subsection{Checkpoint và evidence}
+
+\paragraph{CP1 -- Identity and Profile ACL Mismatch.}
+Reset dữ liệu; dùng inspector xác nhận \texttt{ID-A} và \texttt{ID-B} khác raw nhưng cùng canonical form; đăng ký hai account với hồ sơ khác nhau; đăng nhập và yêu cầu profile. CP1 đạt khi response chứa raw session/request trùng nhau nhưng raw profile trả về khác, kèm \texttt{bypassedCanonicalProfile=true}. Sinh viên phải chỉ ra layer dùng raw equality và layer dùng canonical equality.
+
+\paragraph{CP2 -- Scholarship Review Route Boundary.}
+Gửi request raw qua proxy, không gọi thẳng backend. CP2 đạt khi response chứa canonical admin route và training flag. Báo cáo phải trình bày bốn biểu diễn: raw request target, URI proxy kiểm tra, \texttt{U+FF0F} sau decode và \texttt{U+002F} sau NFKC.
+
+\paragraph{CP3 -- Secure Mode Verification.}
+Giữ nguyên topology, bật secure mode, lặp lại CP1/CP2 và thử \texttt{/docs/caf\%C3\%A9}. CP3 đạt khi canonical duplicate bị từ chối; profile vẫn gắn với account ID của session; fullwidth-slash escape bị reject trước dispatch; response không có flag; positive control vẫn vào docs area.
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.18\textwidth} >{\raggedright\arraybackslash}p{0.40\textwidth} >{\raggedright\arraybackslash}p{0.28\textwidth}}
+\caption{Regression assertions chính}
+\label{tab:unicode-tests}\\
+\toprule
+\textbf{Nhóm} & \textbf{Assertion} & \textbf{Kết quả secure} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Nhóm} & \textbf{Assertion} & \textbf{Kết quả secure} \\
+\midrule
+\endhead
+\texttt{U-ID-001} & Nhận diện canonical collision khi đăng ký. & Account thứ hai bị từ chối. \\
+\texttt{U-AUTH/U-ACL} & Session, ACL và profile cùng principal. & Không trả account khác. \\
+\texttt{U-URL-001} & Malformed/double decoding không đi tiếp. & Reject có kiểm soát. \\
+\texttt{U-URL-003} & Separator sau NFKC không thoát docs boundary. & Reject trước dispatch. \\
+\texttt{U-URL-004} & Slug Unicode hợp lệ không bị overblock. & Docs response hợp lệ. \\
+\texttt{U-DEF-001--004} & Invariant secure áp dụng ở identity và route. & Tất cả assertion pass. \\
+\bottomrule
+\end{longtable}
+
+Ngoài mẫu cố định, test nên kiểm tra thuộc tính: canonical route segment không được sinh \texttt{/}, \texttt{\textbackslash}, dot-segment, NUL hoặc control character. Cách này bền hơn blocklist một vài code point.
+
+\section{Phòng thủ và giảm thiểu}
+
+\subsection{Định danh canonical-first}
+
+Với username, lab dùng pipeline:
+
+\begin{equation}
+\texttt{rawUsername}\rightarrow\texttt{NFKC}
+\rightarrow\texttt{identifierPolicy}
+\rightarrow\texttt{canonicalId}
+\rightarrow\texttt{unique constraint}.
+\end{equation}
+
+Raw value có thể lưu để hiển thị/audit, nhưng registration, login, session, ACL và lookup phải dựa trên account ID bất biến hoặc cùng canonical key. Database đặt unique constraint trên canonical key và dùng collation đã được xác định rõ. Password có policy riêng; không áp dụng profile username lên secret một cách ngầm định.
+
+\subsection{Route canonical-first}
+
+Một enforcement point thực hiện theo thứ tự:
+
+\begin{enumerate}[label=\arabic*.]
+    \item từ chối percent-encoding sai và UTF-8 không hợp lệ;
+    \item decode đúng một lần;
+    \item normalize theo policy của path segment;
+    \item kiểm tra slash, backslash, NUL, control, dot-segment và traversal trên canonical output;
+    \item ánh xạ sang route key đã allowlist rồi mới dispatch;
+    \item không decode/normalize lại sau authorization.
+\end{enumerate}
+
+Nếu proxy tham gia access control, proxy và backend phải chia sẻ canonicalization contract. Phương án dễ kiểm soát hơn là proxy chỉ routing thô, còn application quyết định authorization cuối cùng trên canonical route.
+
+\subsection{Confusable, logging và defense-in-depth}
+
+Normalization không giải quyết mọi tên nhìn giống nhau. UTS~\#39 cung cấp restriction level, mixed-script và confusable detection. Các cơ chế này phù hợp để cảnh báo hoặc hạn chế identifier nhạy cảm, nhưng không nên dùng skeleton làm authentication key vì có thể tạo false positive \cite{unicode-uts39}.
+
+Diagnostic output phải HTML-escape raw input, giới hạn độ dài, hiển thị code point và không log password. Các sự kiện đáng theo dõi gồm canonical collision, malformed/double-encoded path, canonical output có route control và mixed-script gần tên đặc quyền. Alert chỉ hỗ trợ phát hiện; rejection vẫn phải diễn ra tại enforcement point.
+
+Bản vá đạt yêu cầu khi cùng principal được dùng xuyên suốt identity flow, cùng canonical route được dùng cho authorization/dispatch, không có transformation sau security decision, negative tests bị chặn đúng lý do và positive Unicode tests vẫn pass. Ẩn flag hoặc block riêng \texttt{U+FF0F} không đáp ứng các tiêu chí này.
+
+\section{Bài học cho thực tế và câu hỏi ôn tập}
+
+\subsection{Bài học rút ra}
+
+\begin{enumerate}[label=\arabic*.]
+    \item Identity là quan hệ tương đương do hệ thống thiết kế; quan hệ đó phải nhất quán ở mọi endpoint.
+    \item Normalization là phép biến đổi ngữ nghĩa, có thể tạo delimiter hoặc thay đổi ranh giới cú pháp.
+    \item Proxy và backend cần một hợp đồng representation; raw URI policy không tự bảo vệ canonical path.
+    \item Response mismatch là attacker oracle; log nội bộ chỉ là observer evidence.
+    \item Regression test phải bảo vệ thuộc tính và có positive control, không chỉ block payload mẫu.
+\end{enumerate}
+
+\subsection{Câu hỏi ôn tập}
+
+\begin{enumerate}[label=\textbf{Q\arabic*.}]
+    \item Vẽ pipeline CP2 từ raw bytes tới canonical route. Tầng nào thực hiện mỗi biến đổi và tầng nào phải enforce boundary?
+    \item Vì sao duplicate check raw kết hợp lookup canonical tạo identity không ổn định? Hãy phát biểu một invariant bao phủ registration, login, session, ACL và profile.
+    \item Nếu chỉ đổi ACL sang NFKC nhưng giữ duplicate check raw, những hậu quả nào vẫn có thể xuất hiện ở login hoặc account recovery?
+    \item Vì sao block riêng \texttt{U+FF0F} là bản vá yếu? Hãy đề xuất một property-based test cho canonical route output.
+    \item Trong CP1/CP2, dữ liệu nào là attacker oracle và dữ liệu nào chỉ là observer evidence? Vì sao sự phân biệt này ảnh hưởng kết luận của bài lab?
+    \item Secure mode chặn cả \texttt{/docs/caf\%C3\%A9}. Có thể kết luận bản vá thành công không? Hãy giải thích bằng positive control.
+    \item Khi database dùng collation không phân biệt dấu hoặc hoa--thường, application cần kiểm tra những layer nào để không tạo thêm một equivalence relation ngoài dự kiến?
+    \item Vì sao escape từng input rồi normalize toàn bộ chuỗi HTML sau khi nối vẫn có rủi ro? Hãy đề xuất thứ tự xử lý phù hợp mà không xây payload XSS.
+\end{enumerate}
+
+Câu trả lời cần dựa trên request/response evidence, sơ đồ representation và assertion trước--sau bản vá. Việc chỉ liệt kê tên normalization form chưa chứng minh người học hiểu trust boundary.
+
+\section{Kết luận chương}
+
+Lab~04 chuyển chủ đề Unicode rộng thành hai chuỗi có thể kiểm chứng. CP1 cho thấy raw equality và canonical equality không thể được dùng luân phiên để xác định principal. CP2 cho thấy route control có thể xuất hiện sau decoding và compatibility normalization. CP3 kiểm tra remediation trên cùng topology, đồng thời bảo vệ use case Unicode hợp lệ.
+
+Nguyên tắc tổng quát là security decision phải áp dụng lên chính representation được dùng để lookup, authorize, route hoặc render. Policy theo field, một điểm decode rõ ràng, canonical key bất biến và regression test dựa trên thuộc tính là các điều kiện giúp giảm khoảng lệch giữa policy với thực thi.

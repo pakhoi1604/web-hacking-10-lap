@@ -1,0 +1,948 @@
+% Chương 5 -- SOAPwn
+\chapter{SOAPwn: Pwning .NET Framework Apps Through HTTP Client Proxies And WSDL}
+\label{chap:soapwn}
+
+\section{Mô tả vấn đề và mô hình đe dọa}
+
+SOAPwn khai thác khoảng hở giữa lớp trừu tượng ``HTTP client proxy'' và
+cách .NET Framework thực sự tạo request dựa trên URI scheme. Nghiên cứu
+được PortSwigger xếp thứ năm trong danh sách Top 10 Web Hacking
+Techniques of 2025. Điểm đáng chú ý của SOAPwn là primitive này có thể
+xuất hiện trong nhiều sản phẩm cùng sử dụng các lớp SOAP và HTTP client
+proxy của .NET Framework, thay vì chỉ giới hạn ở một lỗi riêng của một
+nhà cung cấp
+\cite{portswigger-top10-2025,watchtowr-blog,watchtowr-whitepaper}.
+
+Rủi ro xuất hiện khi ứng dụng tiếp nhận WSDL không tin cậy, sinh SOAP
+client proxy động và gọi method trên proxy đó. WSDL khi ấy không chỉ mô
+tả operation và kiểu dữ liệu, mà còn có thể ảnh hưởng tới generated
+proxy, endpoint được gán cho proxy và transport object được tạo khi lời
+gọi SOAP diễn ra
+\cite{watchtowr-blog,watchtowr-whitepaper,
+microsoft-servicedescriptionimporter}.
+
+Trong mô hình đe dọa tổng quát, attacker cần có khả năng ảnh hưởng tới
+WSDL hoặc giá trị \texttt{Url} cuối cùng của SOAP proxy, đồng thời làm
+ứng dụng gọi ít nhất một method trên proxy. Khả năng chọn method, cung
+cấp đối số, kiểm soát complex type hoặc namespace là các yếu tố bổ sung
+ở tầng ứng dụng. Các yếu tố này không tạo ra root cause nhưng có thể làm
+tăng mức độ kiểm soát đối với SOAP envelope được serialize
+\cite{watchtowr-blog,watchtowr-whitepaper}.
+
+Lab mô hình hóa attacker bằng một WSDL server nằm trong mạng cục bộ.
+Sinh viên lựa chọn một WSDL fixture và yêu cầu victim sinh proxy tương
+ứng. Victim chạy trên Windows với .NET Framework 4.8 dưới một tài khoản
+quyền thấp. Tài khoản này chỉ có quyền ghi vào thư mục marker
+\texttt{C:/SoapwnLab/out/}; thư mục không thuộc web root, không được IIS
+phục vụ và không được sử dụng như executable hoặc script path.
+
+Phạm vi lab dừng ở file-write primitive có kiểm soát. WSDL chỉ trỏ tới
+một marker file cố định, nội dung được ghi là SOAP envelope chứa
+correlation ID. Lab không triển khai UNC path, outbound NTLM,
+webshell, script execution hoặc chuỗi nâng cấp thành RCE.
+
+\section{Cơ chế kỹ thuật, logic gap và dấu hiệu quan sát}
+
+\subsection{Lựa chọn concrete request class theo URI scheme}
+
+SOAPwn bắt nguồn từ một \emph{logic gap} trong việc duy trì bất biến kiểu
+dữ liệu của HTTP client proxy. \texttt{WebRequest.Create} lựa chọn
+concrete request class dựa trên URI scheme. Với
+\texttt{http://} hoặc \texttt{https://}, request thường là
+\texttt{HttpWebRequest}; với \texttt{file://}, factory có thể trả về
+\texttt{FileWebRequest}
+\cite{microsoft-webrequest-create}.
+
+Trong chuỗi kế thừa
+\texttt{SoapHttpClientProtocol}--\texttt{HttpWebClientProtocol}, request
+được thử thu hẹp thành \texttt{HttpWebRequest}. Khi concrete object là
+\texttt{FileWebRequest}, phép thu hẹp kiểu trả về \texttt{null}; các
+thuộc tính dành riêng cho HTTP không được cấu hình, nhưng đối tượng
+\texttt{WebRequest} ban đầu vẫn được trả về cho pipeline. Vì vậy,
+abstraction mang tên HTTP client proxy không enforce được bất biến rằng
+transport cuối cùng phải là HTTP
+\cite{watchtowr-blog,watchtowr-whitepaper}.
+
+Logic gap có thể được biểu diễn ở mức khái niệm như sau:
+
+\begin{lstlisting}[caption={Logic gap trong quá trình tạo request}]
+WebRequest request = WebRequest.Create(uri);
+HttpWebRequest httpRequest = request as HttpWebRequest;
+
+if (httpRequest != null)
+{
+    // Cau hinh cac thuoc tinh danh rieng cho HTTP
+}
+
+return request;
+\end{lstlisting}
+
+Root cause nằm ở việc request ngoài HTTP vẫn được giữ lại sau khi phép
+thu hẹp kiểu thất bại. Dynamic WSDL không phải root cause của framework;
+nó là một vector giúp attacker đưa endpoint ngoài HTTP tới sink này.
+
+\subsection{Vai trò của WSDL và \texttt{soap:address}}
+
+\texttt{ServiceDescriptionImporter} tiếp nhận service description và
+sinh mã client proxy. Microsoft cảnh báo không sử dụng lớp này với
+service description không tin cậy, vì generated code có thể truy cập
+URL tùy ý hoặc khởi tạo các type .NET không mong muốn
+\cite{microsoft-servicedescriptionimporter}.
+
+Endpoint của generated proxy được lấy từ thuộc tính
+\texttt{location} của phần tử \texttt{soap:address}. Fixture dùng để
+mô hình hóa file-write primitive chứa phần khai báo sau:
+
+\begin{lstlisting}[language=XML,
+caption={Endpoint \texttt{file://} trong WSDL fixture}]
+<service name="MarkerService">
+  <port name="MarkerPort" binding="tns:MarkerBinding">
+    <soap:address
+      location="file:///C:/SoapwnLab/out/marker.xml" />
+  </port>
+</service>
+\end{lstlisting}
+
+Generated proxy nhận giá trị tương đương:
+
+\begin{lstlisting}[caption={Endpoint được gán cho generated proxy}]
+public MarkerService()
+{
+    this.Url =
+        "file:///C:/SoapwnLab/out/marker.xml";
+}
+\end{lstlisting}
+
+Khi method được gọi, \texttt{SoapHttpClientProtocol} serialize SOAP
+envelope vào request stream. Nếu request thực tế là
+\texttt{FileWebRequest}, request stream tương ứng với file trên
+filesystem thay vì body của một HTTP request
+\cite{watchtowr-blog,watchtowr-whitepaper}.
+
+\subsection{Thứ tự side effect và exception}
+
+Luồng xử lý được mô hình hóa theo thứ tự:
+
+\begin{enumerate}[label=\arabic*.]
+  \item xác định endpoint từ \texttt{proxy.Url};
+  \item tạo concrete \texttt{WebRequest};
+  \item mở request stream;
+  \item serialize SOAP envelope;
+  \item đóng request stream;
+  \item yêu cầu và xử lý SOAP response.
+\end{enumerate}
+
+Với endpoint \texttt{file://}, thao tác ghi có thể hoàn thành tại bước
+đóng request stream. Sau đó, invocation vẫn có thể phát sinh exception
+vì filesystem không trả về một SOAP response hợp lệ. Do đó, exception ở
+giai đoạn xử lý response không loại trừ side effect đã xảy ra ở giai
+đoạn trước
+\cite{watchtowr-blog,watchtowr-whitepaper}.
+
+Trong lab, ba loại dấu hiệu được tách riêng:
+
+\begin{itemize}
+  \item \textbf{client-visible result}: kết quả hoặc exception trả về từ
+        endpoint \texttt{/lab/invoke};
+  \item \textbf{internal evidence}: endpoint hiệu lực và concrete
+        \texttt{WebRequest} được ghi trong evidence log;
+  \item \textbf{filesystem side effect}: marker file chứa correlation ID.
+\end{itemize}
+
+Các dấu hiệu này là bằng chứng cho causal chain của lab. Chúng không
+được xem là side-channel hoặc oracle nếu không tồn tại khác biệt mà
+attacker có thể quan sát và dùng để suy luận một trạng thái bí mật.
+
+\section{Thiết kế lab}
+
+\subsection{Mục tiêu học tập}
+
+\begin{enumerate}[label=\arabic*.]
+  \item Giải thích nguy cơ của việc sinh SOAP client proxy động từ WSDL
+        không tin cậy.
+  \item Phân biệt HTTP abstraction với concrete request handler do
+        request factory lựa chọn.
+  \item Xác định root cause, vector tiếp cận và application amplifier
+        trong chuỗi SOAPwn.
+  \item Quan sát file-write primitive thông qua marker file trong phạm vi
+        được kiểm soát.
+  \item Phân biệt exception phía client, internal evidence và side effect
+        trên filesystem.
+  \item Áp dụng endpoint allowlist tại final sink và xây dựng kiểm thử
+        hồi quy cho cả luồng hợp lệ lẫn luồng bị chặn.
+\end{enumerate}
+
+\subsection{Kiến trúc tổng thể}
+
+Lab sử dụng kiến trúc lai gồm Windows VM và hai helper service chạy bằng
+Docker:
+
+\begin{figure}[H]
+\centering
+\begin{verbatim}
++---------------------- Windows VM ----------------------+
+|                                                        |
+|  Student browser / curl                                |
+|          |                                             |
+|          v                                             |
+|  SoapwnLab.Host (.NET Framework 4.8)                   |
+|    - POST /lab/invoke                                  |
+|    - POST /lab/reset                                   |
+|    - GET  /lab/evidence/{correlationId}                |
+|          |                                             |
+|          +---- dynamic WSDL import                     |
+|          +---- generated SOAP proxy                    |
+|          +---- request-type instrumentation            |
+|          |                                             |
+|          +---- file:///C:/SoapwnLab/out/marker.xml     |
+|                                                        |
++-------------------------|------------------------------+
+                          |
+                   Host-only network
+                          |
++---------------------- Docker host ---------------------+
+|                                                        |
+|  wsdl-server                  soap-stub                 |
+|  :18080                       :18081                    |
+|  - benign.wsdl                - accepts SOAP POST       |
+|  - file-marker.wsdl           - returns SOAP response  |
+|  - malformed.wsdl                                      |
+|                                                        |
++--------------------------------------------------------+
+\end{verbatim}
+\caption{Kiến trúc tổng thể của Lab SOAPwn}
+\label{fig:soapwn-architecture}
+\end{figure}
+
+Windows VM sử dụng một mạng host-only để truy cập các helper service.
+Docker helper không được công bố ra Internet. Ví dụ cấu hình địa chỉ:
+
+\begin{itemize}
+  \item Docker host trên mạng host-only:
+        \texttt{192.168.56.1};
+  \item WSDL server:
+        \texttt{http://soapwn-wsdl.lab:18080};
+  \item SOAP stub:
+        \texttt{http://soapwn-stub.lab:18081};
+  \item victim:
+        \texttt{http://127.0.0.1:8085};
+  \item marker directory:
+        \texttt{C:/SoapwnLab/out/}.
+\end{itemize}
+
+File \texttt{hosts} trong Windows VM ánh xạ hai hostname helper về địa chỉ
+host-only:
+
+\begin{lstlisting}[caption={Ánh xạ hostname trong Windows VM}]
+192.168.56.1 soapwn-wsdl.lab
+192.168.56.1 soapwn-stub.lab
+\end{lstlisting}
+
+Windows Firewall chỉ cho victim kết nối tới hai port helper trong mạng
+host-only. Outbound TCP 139 và 445 bị chặn để ngăn việc mở rộng lab sang
+UNC path hoặc NTLM authentication. Shared folder giữa host và VM không
+được dùng cho marker directory.
+
+\subsection{Cấu trúc repository}
+
+Lab được tổ chức thành các thành phần độc lập:
+
+\begin{verbatim}
+lab05-soapwn/
+|-- docker-compose.yml
+|-- infra/
+|   |-- wsdl-server/
+|   |   |-- nginx.conf
+|   |   `-- fixtures/
+|   |       |-- benign.wsdl
+|   |       |-- file-marker.wsdl
+|   |       `-- malformed.wsdl
+|   `-- soap-stub/
+|       |-- Dockerfile
+|       `-- server.py
+|-- victim/
+|   |-- SoapwnLab.sln
+|   |-- SoapwnLab.Core/
+|   |   |-- DynamicProxyFactory.cs
+|   |   |-- InstrumentedSoapClient.cs
+|   |   |-- EndpointPolicy.cs
+|   |   `-- EvidenceRecord.cs
+|   `-- SoapwnLab.Host/
+|       |-- Program.cs
+|       |-- LabController.cs
+|       |-- App.config
+|       `-- fixtures.json
+|-- scripts/
+|   |-- setup-vm.ps1
+|   |-- reset-lab.ps1
+|   |-- set-insecure-mode.ps1
+|   `-- set-secure-mode.ps1
+`-- tests/
+    |-- invoke-benign.ps1
+    |-- invoke-file-marker.ps1
+    `-- regression.ps1
+\end{verbatim}
+
+\subsection{Docker helper services}
+
+WSDL server chỉ phục vụ các fixture tĩnh. SOAP stub nhận SOAP request hợp
+lệ để tạo control case dùng HTTP transport.
+
+\begin{lstlisting}[
+caption={Docker Compose cho WSDL server và SOAP stub}]
+services:
+  wsdl-server:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./infra/wsdl-server/fixtures:/usr/share/nginx/html:ro
+      - ./infra/wsdl-server/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "${LAB_HOST_IP:-192.168.56.1}:18080:80"
+    networks:
+      - soapwn-net
+
+  soap-stub:
+    build:
+      context: ./infra/soap-stub
+    ports:
+      - "${LAB_HOST_IP:-192.168.56.1}:18081:8080"
+    networks:
+      - soapwn-net
+
+networks:
+  soapwn-net:
+    internal: true
+\end{lstlisting}
+
+WSDL server trả header \texttt{Content-Type: text/xml} và không cho phép
+directory listing. Ba fixture có vai trò:
+
+\begin{longtable}{|p{0.22\textwidth}|p{0.28\textwidth}|p{0.40\textwidth}|}
+\hline
+\textbf{Fixture} & \textbf{Endpoint} & \textbf{Mục đích} \\
+\hline
+\texttt{benign.wsdl} &
+\texttt{http://soapwn-stub.lab:18081/MarkerService} &
+Control case sử dụng \texttt{HttpWebRequest} và nhận SOAP response hợp
+lệ. \\
+\hline
+\texttt{file-marker.wsdl} &
+\texttt{file:///C:/SoapwnLab/out/marker.xml} &
+Mô hình hóa protocol-handler switch và marker-file write. \\
+\hline
+\texttt{malformed.wsdl} &
+Không có endpoint hợp lệ &
+Kiểm tra lỗi import không được nhầm với file-write primitive. \\
+\hline
+\end{longtable}
+
+Hai fixture \texttt{benign.wsdl} và \texttt{file-marker.wsdl} sử dụng cùng
+namespace, binding, operation và message schema. Khác biệt chính nằm ở
+giá trị \texttt{soap:address}. Cách tổ chức này giúp cô lập biến nghiên
+cứu là endpoint scheme.
+
+\subsection{WSDL fixture và dữ liệu marker}
+
+Service trong lab chỉ có một operation:
+
+\begin{lstlisting}[language=XML,
+caption={Schema của operation \texttt{WriteMarker}}]
+<xsd:element name="WriteMarker">
+  <xsd:complexType>
+    <xsd:sequence>
+      <xsd:element
+        name="correlationId"
+        type="xsd:string"
+        minOccurs="1"
+        maxOccurs="1" />
+    </xsd:sequence>
+  </xsd:complexType>
+</xsd:element>
+
+<xsd:element name="WriteMarkerResponse">
+  <xsd:complexType>
+    <xsd:sequence>
+      <xsd:element
+        name="WriteMarkerResult"
+        type="xsd:string"
+        minOccurs="0" />
+    </xsd:sequence>
+  </xsd:complexType>
+</xsd:element>
+\end{lstlisting}
+
+Mỗi invocation sử dụng một correlation ID theo định dạng:
+
+\begin{verbatim}
+soapwn-YYYYMMDD-HHMMSS-xxxxxxxx
+\end{verbatim}
+
+Correlation ID chỉ gồm chữ cái, chữ số và dấu gạch ngang. Nó được đưa vào
+SOAP body và evidence record. Marker file vì thế có thể được liên kết với
+đúng invocation mà không cần dựa vào thời gian tạo file.
+
+\subsection{Victim host và API của lab}
+
+Victim là một ứng dụng .NET Framework 4.8 chạy bằng tài khoản cục bộ
+\texttt{SoapwnLabUser}. Tài khoản không thuộc nhóm Administrators và chỉ
+có quyền modify trên \texttt{C:/SoapwnLab/out/}.
+
+Host cung cấp ba endpoint:
+
+\begin{longtable}{|p{0.27\textwidth}|p{0.63\textwidth}|}
+\hline
+\textbf{Endpoint} & \textbf{Chức năng} \\
+\hline
+\texttt{POST /lab/invoke} &
+Chọn fixture, sinh proxy, gọi operation và tạo evidence record. \\
+\hline
+\texttt{POST /lab/reset} &
+Xóa marker và evidence record của lần chạy trước. \\
+\hline
+\texttt{GET /lab/evidence/\{id\}} &
+Trả evidence record theo correlation ID. \\
+\hline
+\end{longtable}
+
+Request tới \texttt{/lab/invoke} có cấu trúc:
+
+\begin{lstlisting}[
+caption={Request gọi một WSDL fixture}]
+{
+  "fixture": "file-marker",
+  "method": "WriteMarker",
+  "correlationId": "soapwn-20260716-001"
+}
+\end{lstlisting}
+
+Giá trị \texttt{fixture} được ánh xạ bằng cấu hình nội bộ:
+
+\begin{lstlisting}[
+caption={Allowlist WSDL fixture trong môi trường lab}]
+{
+  "benign":
+    "http://soapwn-wsdl.lab:18080/benign.wsdl",
+  "file-marker":
+    "http://soapwn-wsdl.lab:18080/file-marker.wsdl",
+  "malformed":
+    "http://soapwn-wsdl.lab:18080/malformed.wsdl"
+}
+\end{lstlisting}
+
+API không nhận URL Internet tùy ý. Attacker model được thể hiện bằng khả
+năng lựa chọn WSDL do WSDL server cục bộ kiểm soát. Thiết kế này giữ
+được trust-boundary của SOAPwn nhưng ngăn victim trở thành một generic
+URL fetcher.
+
+Method được giới hạn ở \texttt{WriteMarker}; argument được giới hạn ở
+correlation ID. Các giới hạn này không loại bỏ framework primitive vì
+endpoint vẫn đến từ WSDL, nhưng giảm khả năng biến lab thành công cụ sinh
+payload tổng quát.
+
+\subsection{Quá trình sinh SOAP proxy động}
+
+Victim thực hiện chuỗi xử lý sau:
+
+\begin{enumerate}[label=\arabic*.]
+  \item ánh xạ \texttt{fixture} thành URL WSDL cục bộ;
+  \item tải WSDL và tính SHA-256 của raw bytes;
+  \item đọc service description bằng
+        \texttt{ServiceDescription.Read};
+  \item thêm description vào \texttt{ServiceDescriptionImporter};
+  \item sinh \texttt{CodeCompileUnit};
+  \item thay base class của generated SOAP proxy bằng lớp instrumentation;
+  \item compile generated code thành in-memory assembly;
+  \item tìm generated type kế thừa
+        \texttt{InstrumentedSoapClient};
+  \item khởi tạo proxy và đọc \texttt{proxy.Url};
+  \item áp dụng endpoint policy nếu lab chạy ở secure mode;
+  \item gọi \texttt{WriteMarker(correlationId)};
+  \item ghi evidence record dù invocation thành công hay phát sinh
+        exception.
+\end{enumerate}
+
+Phần sinh proxy được triển khai theo cấu trúc:
+
+\begin{lstlisting}[caption={Sinh proxy động từ WSDL}]
+public GeneratedProxy BuildProxy(byte[] wsdlBytes)
+{
+    using (var stream = new MemoryStream(wsdlBytes))
+    {
+        ServiceDescription description =
+            ServiceDescription.Read(stream);
+
+        var importer = new ServiceDescriptionImporter
+        {
+            ProtocolName = "Soap",
+            Style = ServiceDescriptionImportStyle.Client,
+            CodeGenerationOptions =
+                CodeGenerationOptions.GenerateProperties
+        };
+
+        importer.AddServiceDescription(
+            description, null, null);
+
+        var codeNamespace =
+            new CodeNamespace("SoapwnLab.Generated");
+        var compileUnit = new CodeCompileUnit();
+        compileUnit.Namespaces.Add(codeNamespace);
+
+        ServiceDescriptionImportWarnings warnings =
+            importer.Import(codeNamespace, compileUnit);
+
+        RejectFatalImportWarnings(warnings);
+        ReplaceSoapBaseType(compileUnit);
+
+        Assembly assembly = CompileInMemory(compileUnit);
+        Type proxyType = FindGeneratedProxyType(assembly);
+
+        return new GeneratedProxy(
+            proxyType,
+            (SoapHttpClientProtocol)
+                Activator.CreateInstance(proxyType));
+    }
+}
+\end{lstlisting}
+
+Compiler chỉ tham chiếu các assembly cần thiết:
+
+\begin{itemize}
+  \item \texttt{System.dll};
+  \item \texttt{System.Xml.dll};
+  \item \texttt{System.Web.Services.dll};
+  \item assembly chứa \texttt{InstrumentedSoapClient}.
+\end{itemize}
+
+Compiler diagnostics được lưu trong evidence record. Lab không tiếp tục
+invocation nếu importer hoặc compiler tạo fatal error.
+
+\subsection{Instrumentation concrete request type}
+
+Việc chỉ suy ra request type từ URI scheme chưa đủ làm bằng chứng cho
+invocation thực tế. Vì vậy, generated proxy được chuyển sang kế thừa một
+lớp instrumentation:
+
+\begin{lstlisting}[caption={Lớp ghi nhận concrete request type}]
+public abstract class InstrumentedSoapClient
+    : SoapHttpClientProtocol
+{
+    protected override WebRequest GetWebRequest(Uri uri)
+    {
+        WebRequest request = base.GetWebRequest(uri);
+
+        EvidenceContext.Current.EffectiveUri =
+            uri.AbsoluteUri;
+        EvidenceContext.Current.RequestType =
+            request.GetType().FullName;
+
+        return request;
+    }
+}
+\end{lstlisting}
+
+Sau khi \texttt{ServiceDescriptionImporter} sinh
+\texttt{CodeCompileUnit}, victim duyệt các generated type. Base type
+\texttt{SoapHttpClientProtocol} được thay bằng
+\texttt{InstrumentedSoapClient} trước khi compile:
+
+\begin{lstlisting}[caption={Thay base type để bổ sung instrumentation}]
+private static void ReplaceSoapBaseType(
+    CodeCompileUnit unit)
+{
+    foreach (CodeNamespace ns in unit.Namespaces)
+    {
+        foreach (CodeTypeDeclaration type in ns.Types)
+        {
+            for (int i = 0;
+                 i < type.BaseTypes.Count;
+                 ++i)
+            {
+                string baseType =
+                    type.BaseTypes[i].BaseType;
+
+                if (baseType.EndsWith(
+                    "SoapHttpClientProtocol",
+                    StringComparison.Ordinal))
+                {
+                    type.BaseTypes[i] =
+                        new CodeTypeReference(
+                            typeof(InstrumentedSoapClient));
+                }
+            }
+        }
+    }
+}
+\end{lstlisting}
+
+Instrumentation chỉ ghi metadata rồi trả lại đúng request object được
+framework tạo. Nó không thay endpoint, không thay request stream và
+không thay exception behavior.
+
+\subsection{Evidence record}
+
+Mỗi invocation tạo một evidence record dạng JSON:
+
+\begin{lstlisting}[
+caption={Cấu trúc evidence record}]
+{
+  "correlationId": "soapwn-20260716-001",
+  "mode": "insecure",
+  "fixture": "file-marker",
+  "wsdlSha256": "...",
+  "generatedProxyType":
+    "SoapwnLab.Generated.MarkerService",
+  "effectiveUrl":
+    "file:///C:/SoapwnLab/out/marker.xml",
+  "requestType":
+    "System.Net.FileWebRequest",
+  "markerPath":
+    "C:/SoapwnLab/out/marker.xml",
+  "markerContainsCorrelationId": true,
+  "invocationCompleted": false,
+  "exceptionType": "...",
+  "exceptionStage": "response"
+}
+\end{lstlisting}
+
+Evidence record được lưu tại:
+
+\begin{verbatim}
+C:/SoapwnLab/evidence/<correlationId>.json
+\end{verbatim}
+
+Trường \texttt{markerContainsCorrelationId} chỉ được xác định sau khi
+invocation kết thúc hoặc phát sinh exception. Việc kiểm tra này tách
+filesystem side effect khỏi client-visible result.
+
+\subsection{Hai chế độ insecure và secure}
+
+Victim sử dụng khóa cấu hình:
+
+\begin{lstlisting}[language=XML,
+caption={Chế độ vận hành của victim}]
+<appSettings>
+  <add key="LabMode" value="Insecure" />
+</appSettings>
+\end{lstlisting}
+
+Ở \textbf{insecure mode}, victim:
+
+\begin{itemize}
+  \item giới hạn URL tải WSDL trong helper server cục bộ;
+  \item sinh generated proxy;
+  \item không kiểm tra \texttt{proxy.Url} trước invocation;
+  \item gọi \texttt{WriteMarker};
+  \item ghi toàn bộ evidence record.
+\end{itemize}
+
+Ở \textbf{secure mode}, victim thực hiện cùng quá trình import và sinh
+proxy nhưng kiểm tra endpoint hiệu lực trước invocation. Endpoint chỉ
+được chấp nhận khi khớp allowlist của SOAP stub:
+
+\begin{lstlisting}[caption={Endpoint allowlist tại final sink}]
+private static readonly Uri AllowedEndpoint =
+    new Uri(
+        "http://soapwn-stub.lab:18081/MarkerService");
+
+public static void ValidateEndpoint(
+    SoapHttpClientProtocol proxy)
+{
+    if (proxy == null ||
+        !Uri.TryCreate(
+            proxy.Url,
+            UriKind.Absolute,
+            out Uri endpoint))
+    {
+        throw new SecurityException(
+            "Invalid SOAP endpoint.");
+    }
+
+    bool allowed =
+        endpoint.Scheme == AllowedEndpoint.Scheme &&
+        string.Equals(
+            endpoint.IdnHost,
+            AllowedEndpoint.IdnHost,
+            StringComparison.OrdinalIgnoreCase) &&
+        endpoint.Port == AllowedEndpoint.Port &&
+        string.Equals(
+            endpoint.AbsolutePath,
+            AllowedEndpoint.AbsolutePath,
+            StringComparison.Ordinal);
+
+    if (!allowed)
+    {
+        throw new SecurityException(
+            "SOAP endpoint is not permitted.");
+    }
+}
+\end{lstlisting}
+
+Trong môi trường production, allowlist sử dụng HTTPS. Lab sử dụng HTTP
+trong mạng host-only để giảm phụ thuộc vào local CA và certificate
+provisioning; cơ chế kiểm soát vẫn dựa trên exact scheme, hostname, port
+và path thay vì chỉ block \texttt{file://}.
+
+Endpoint policy được gọi sau khi generated proxy được khởi tạo nhưng
+trước khi method được invocation. Vị trí này bảo đảm policy kiểm tra URL
+thực sự được sử dụng bởi proxy, không chỉ URL tải WSDL.
+
+\subsection{Quy trình thực hành}
+
+Mỗi lần chạy lab tuân theo trình tự:
+
+\begin{enumerate}[label=\textbf{Bước \arabic*.}]
+  \item Chạy Docker helper:
+\begin{verbatim}
+docker compose up -d --build
+\end{verbatim}
+
+  \item Khởi tạo thư mục marker và evidence:
+\begin{verbatim}
+powershell -ExecutionPolicy Bypass ^
+  -File scripts/setup-vm.ps1
+\end{verbatim}
+
+  \item Đặt victim ở insecure mode và khởi động
+        \texttt{SoapwnLab.Host}.
+
+  \item Reset trạng thái:
+\begin{verbatim}
+POST http://127.0.0.1:8085/lab/reset
+\end{verbatim}
+
+  \item Gọi control fixture \texttt{benign}; kiểm tra request type là
+        \texttt{HttpWebRequest}, SOAP stub nhận request và marker không
+        xuất hiện.
+
+  \item Gọi fixture \texttt{file-marker}; đối chiếu endpoint hiệu lực,
+        request type, marker file, correlation ID và exception.
+
+  \item Chuyển victim sang secure mode.
+
+  \item Chạy lại đúng fixture và correlation workflow; kiểm tra endpoint
+        bị từ chối trước invocation và marker không được tạo hoặc thay
+        đổi.
+
+  \item Gọi lại fixture \texttt{benign}; kiểm tra allowlist không phá vỡ
+        luồng SOAP hợp lệ.
+\end{enumerate}
+
+\subsection{Checkpoint và tiêu chí đạt}
+
+\begin{longtable}{|p{0.16\textwidth}|p{0.36\textwidth}|p{0.38\textwidth}|}
+\hline
+\textbf{Checkpoint} &
+\textbf{Thao tác} &
+\textbf{Tiêu chí đạt} \\
+\hline
+
+CP1 &
+Gọi \texttt{benign.wsdl} ở insecure mode. &
+WSDL được tải và compile; generated proxy có endpoint HTTP;
+\texttt{requestType} là \texttt{HttpWebRequest}; SOAP stub nhận request;
+không có marker file. \\
+\hline
+
+CP2 &
+Gọi \texttt{file-marker.wsdl} ở insecure mode. &
+Generated proxy có endpoint \texttt{file://};
+\texttt{requestType} là \texttt{FileWebRequest}; marker chứa đúng
+correlation ID. \\
+\hline
+
+CP3 &
+So sánh API result, evidence record và marker. &
+Exception phía client được phân biệt với internal request-type evidence
+và filesystem side effect. \\
+\hline
+
+CP4 &
+Gọi lại \texttt{file-marker.wsdl} ở secure mode. &
+Endpoint policy từ chối request trước invocation; request stream không
+được mở; marker không được tạo hoặc thay đổi. \\
+\hline
+
+CP5 &
+Gọi \texttt{benign.wsdl} ở secure mode. &
+SOAP request hợp lệ vẫn tới SOAP stub; allowlist không gây functional
+regression. \\
+\hline
+\end{longtable}
+
+\subsection{Ma trận kiểm thử hồi quy}
+
+\begin{longtable}{|p{0.12\textwidth}|p{0.18\textwidth}|p{0.20\textwidth}|p{0.40\textwidth}|}
+\hline
+\textbf{Test} &
+\textbf{Mode} &
+\textbf{Fixture} &
+\textbf{Security assertion} \\
+\hline
+
+T1 &
+Insecure &
+\texttt{benign} &
+Invocation dùng \texttt{HttpWebRequest}; không tạo marker. \\
+\hline
+
+T2 &
+Insecure &
+\texttt{file-marker} &
+Invocation đạt \texttt{FileWebRequest}; marker chứa correlation ID. \\
+\hline
+
+T3 &
+Secure &
+\texttt{file-marker} &
+Endpoint bị từ chối trước invocation; marker không tồn tại hoặc giữ
+nguyên hash. \\
+\hline
+
+T4 &
+Secure &
+\texttt{benign} &
+Luồng SOAP hợp lệ tiếp tục hoạt động. \\
+\hline
+
+T5 &
+Insecure và Secure &
+\texttt{malformed} &
+Import thất bại có kiểm soát; không compile proxy và không tạo marker. \\
+\hline
+\end{longtable}
+
+T2 và T3 sử dụng cùng một file WSDL và cùng SHA-256. Việc giữ nguyên
+fixture giúp chứng minh thay đổi kết quả đến từ endpoint policy, không
+phải từ việc thay payload hoặc sửa WSDL giữa hai lần kiểm thử.
+
+\section{Phòng thủ và giảm thiểu}
+
+Biện pháp chính là không import hoặc compile proxy từ WSDL không tin cậy
+trong request path. WSDL dùng để sinh proxy phải thuộc nguồn tin cậy,
+được review, quản lý phiên bản và ưu tiên xử lý ở build time. Khuyến nghị
+này xuất phát từ việc WSDL có khả năng ảnh hưởng generated code, type và
+URL được proxy truy cập
+\cite{microsoft-servicedescriptionimporter}.
+
+Khi runtime generation vẫn cần thiết, ứng dụng phải kiểm tra
+\emph{endpoint hiệu lực} sau khi proxy được tạo và ngay trước invocation.
+Chỉ kiểm tra URL dùng để tải WSDL là không đủ, vì endpoint của generated
+proxy có thể được lấy từ \texttt{soap:address} trong nội dung WSDL
+\cite{watchtowr-whitepaper,microsoft-servicedescriptionimporter}.
+
+Từ cơ chế lựa chọn concrete request class theo URI scheme, kiểm soát nên
+dùng positive allowlist cho scheme, hostname, port và path. Chỉ block
+\texttt{file://} không bảo vệ trước các scheme hoặc request creator khác
+được đăng ký trong môi trường
+\cite{microsoft-webrequest-create,watchtowr-whitepaper}.
+
+Ngoài endpoint policy, lab áp dụng các lớp giảm thiểu sau:
+
+\begin{itemize}
+  \item victim chạy bằng tài khoản không có quyền quản trị;
+  \item process identity không ghi được vào web root, startup directory,
+        service directory hoặc executable path;
+  \item marker directory không được interpreter hoặc web server xử lý;
+  \item outbound SMB bị chặn;
+  \item WSDL fetch chỉ được phép tới helper server cục bộ;
+  \item generated proxy chỉ được gọi operation đã định nghĩa trong lab;
+  \item importer warning, compiler diagnostic và request metadata được
+        ghi theo correlation ID;
+  \item secure regression kiểm tra đồng thời luồng bị chặn và luồng hợp lệ.
+\end{itemize}
+
+Least privilege không loại bỏ root cause, nhưng giới hạn tác động nếu
+endpoint ngoài chính sách vẫn tới được request factory. Network egress
+control cũng không thay thế endpoint validation; nó là lớp phòng thủ bổ
+sung đối với các đường dẫn từ xa và khả năng gửi xác thực Windows
+\cite{watchtowr-blog,watchtowr-whitepaper}.
+
+\section{Bài học và câu hỏi ôn tập}
+
+SOAPwn cho thấy tên gọi của một abstraction không tự động tạo thành
+security invariant. Một HTTP client proxy vẫn có thể làm việc với
+concrete request ngoài HTTP nếu factory lựa chọn implementation theo URI
+scheme và lớp phía trên không enforce type cần thiết
+\cite{watchtowr-whitepaper,microsoft-webrequest-create}.
+
+WSDL không tin cậy cần được xem là code-generation input. Nội dung WSDL
+có thể ảnh hưởng generated proxy, endpoint và type được sử dụng trong
+quá trình serialization
+\cite{microsoft-servicedescriptionimporter,watchtowr-whitepaper}.
+
+Lab cũng minh họa rằng exception không loại trừ side effect đã xảy ra ở
+giai đoạn trước. Việc đánh giá kết quả phải dựa trên nhiều nguồn bằng
+chứng: client result, concrete request type, evidence log và trạng thái
+filesystem
+\cite{watchtowr-blog,watchtowr-whitepaper}.
+
+File-write primitive không đồng nghĩa trực tiếp với RCE. Code execution
+cần thêm điều kiện như quyền ghi vào executable location, khả năng định
+hình nội dung file và sự tồn tại của runtime hoặc interpreter xử lý file
+đó
+\cite{watchtowr-blog,watchtowr-whitepaper}.
+
+\begin{enumerate}[label=\arabic*.]
+  \item Root cause trong \texttt{HttpWebClientProtocol} khác với vai trò
+        của dynamic WSDL như thế nào?
+
+  \item Vì sao phép thu hẹp
+        \texttt{WebRequest} thành \texttt{HttpWebRequest} thất bại nhưng
+        pipeline vẫn có thể tiếp tục?
+
+  \item Vì sao chỉ kiểm tra URL dùng để tải WSDL không chặn được fixture
+        \texttt{file-marker.wsdl}?
+
+  \item Tại sao evidence log cần ghi concrete request type thay vì chỉ
+        suy ra request type từ URI scheme?
+
+  \item Vì sao marker chứa correlation ID là bằng chứng mạnh hơn việc chỉ
+        quan sát thời gian tạo file?
+
+  \item Tại sao invocation có thể phát sinh exception sau khi marker đã
+        được ghi?
+
+  \item Vì sao marker file, client exception và internal log không nên
+        được gọi chung là oracle?
+
+  \item Tại sao T2 và T3 phải sử dụng cùng một WSDL hash?
+
+  \item Vì sao secure regression phải kiểm tra cả luồng bị chặn và luồng
+        hợp lệ?
+
+  \item Scheme-only validation còn bỏ sót những thành phần nào của
+        endpoint?
+
+  \item Least privilege tác động tới root cause hay chỉ tác động tới mức
+        độ thiệt hại?
+
+  \item Những điều kiện nào còn thiếu để marker-file write trở thành RCE?
+
+  \item Nếu marker xuất hiện nhưng evidence record không ghi được request
+        type, kết luận mạnh nhất có thể đưa ra là gì?
+
+  \item Vì sao endpoint policy phải được enforce ngay trước invocation
+        thay vì chỉ tại thời điểm tải WSDL?
+\end{enumerate}
+
+\section{Kết luận}
+
+SOAPwn minh họa hậu quả của việc HTTP client abstraction không enforce
+được concrete transport type và của việc sử dụng WSDL không tin cậy làm
+đầu vào sinh mã
+\cite{watchtowr-whitepaper,microsoft-servicedescriptionimporter,
+microsoft-webrequest-create}.
+
+Lab sử dụng Windows/.NET Framework làm victim, Docker làm WSDL server và
+SOAP control service, đồng thời giới hạn side effect tại một marker file
+không thực thi. Instrumentation ghi lại endpoint hiệu lực và concrete
+request type, trong khi correlation ID liên kết invocation với evidence
+record và nội dung marker.
+
+Hướng phòng thủ chính là loại bỏ runtime WSDL import từ nguồn không tin
+cậy, ưu tiên proxy sinh ở build time và kiểm tra endpoint hiệu lực tại
+final sink. Endpoint allowlist, least privilege, egress filtering,
+evidence logging và paired regression test tạo thành các lớp kiểm soát bổ
+sung
+\cite{watchtowr-blog,watchtowr-whitepaper,
+microsoft-servicedescriptionimporter}.
