@@ -201,7 +201,7 @@ Ba thay đổi không nên được coi là bản vá đầy đủ. Thứ nhất
 
 Test hồi quy phải chạy chính chuỗi đo trước và sau bản vá. Secure profile đạt yêu cầu khi validator không còn phụ thuộc predicate hoặc không được lưu; CSRF không thể tạo padding trong session nạn nhân; hit/miss không còn tạo hai phân phối history tách biệt; và chức năng hợp lệ vẫn hoạt động.
 
-\section{Bài học cho thực tế và giới hạn}
+\section{Bài học cho thực tế}
 \label{sec:etag-lessons}
 
 Bốn kết luận cần được rút ra từ lab. Thứ nhất, metadata có thể mang thông tin bí mật: ETag không chứa plaintext secret nhưng sự hiện diện hoặc độ dài của nó vẫn có thể tương quan với dữ liệu riêng tư. Thứ hai, an toàn của từng thành phần không bảo đảm an toàn của chuỗi; lỗ hổng nằm ở giao diện giữa application, cache, parser và browser. Thứ ba, ngưỡng rời rạc là bộ khuếch đại mạnh, có thể biến sai khác một byte thành ``chấp nhận/từ chối'' hoặc ``timeout/no-timeout''. Thứ tư, remediation chỉ được chấp nhận khi chạy lại chính oracle và xác nhận chức năng hợp lệ vẫn hoạt động.
@@ -213,7 +213,7 @@ History behavior phụ thuộc phiên bản browser; reverse proxy cũng có th�
 
 Các câu hỏi dưới đây đánh giá khả năng suy luận sau lab, không chỉ khả năng lặp lại thao tác:
 
-\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=1.5cm,itemsep=0.25em]
+\begin{enumerate}[label=\arabic*.]
   \item Vì sao SOP vẫn có thể hoạt động đúng trong khi attacker suy ra được một bit? Phân biệt đọc dữ liệu trực tiếp với suy luận qua side effect.
   \item Secret có nằm trong ETag không? Hãy lần theo đường truyền từ predicate bí mật đến history delta.
   \item Chứng minh ranh giới \texttt{0xfff/0x1000} làm ETag tăng một ký tự và nêu ranh giới tiếp theo.

@@ -635,9 +635,9 @@ Các kết luận sau là sai về mặt phương pháp trong lab này:
   Bài viết gốc nói rõ cache trọng yếu trong phần CVE là cache nội bộ của framework. \cite{allam-stale-elixir-2025}
 \end{itemize}
 
-\section{Bài học thực hành và câu hỏi ôn tập}
+\section{Bài học cho thực tế}
 
-\subsection{Bài học thực hành}
+\noindent\textbf{Bài học thực hành.}
 
 Bài học thứ nhất là các control knob nội bộ của framework trở thành một phần bề mặt tấn công ngay khi chúng có thể được chạm đến từ traffic thông thường. Lỗ hổng ở đây không phải lỗi tinh chỉnh CDN chung chung; đó là trường hợp input được chế tạo có thể vượt qua ranh giới cấp framework giữa SSR và cacheable rendering. Tóm tắt của PortSwigger nhấn mạnh tầm quan trọng của nhận định này khi xếp nghiên cứu vào top mười kỹ thuật của năm thay vì coi đó là khiếm khuyết triển khai nhỏ. \cite{portswigger-top10-2025}
 
@@ -647,7 +647,7 @@ Bài học thứ ba thuộc về phương pháp. Tái lập lỗi an toàn đòi
 
 Bài học thứ tư là vá lỗi và hardening là hai hoạt động khác nhau. Sinh viên cần rời lab với hiểu biết vì sao phiên bản Next.js đã vá là bản vá gốc, vì sao lọc ở proxy vẫn hữu ích và vì sao hai nhận định này không mâu thuẫn.
 
-\subsection{Mục tiêu học tập}
+\noindent\textbf{Mục tiêu học tập.}
 
 Sau khi hoàn thành lab, sinh viên có thể:
 
@@ -660,9 +660,9 @@ Sau khi hoàn thành lab, sinh viên có thể:
   \item tách bản vá gốc khỏi phòng thủ theo chiều sâu trong triển khai tự host.
 \end{itemize}
 
-\subsection{Câu hỏi ôn tập}
+\section{Câu hỏi ôn tập}
 
-\begin{enumerate}[leftmargin=2.0em]
+\begin{enumerate}[label=\arabic*.]
   \item Hãy diễn đạt bằng lời của bạn: bất biến nào phải đúng với Pages Router SSR route không động và request có lỗ hổng vi phạm bất biến đó ra sao?
   \item Vì sao profile cốt lõi của lab tắt proxy caching, và sự mơ hồ nào sẽ xuất hiện nếu cache reverse proxy được bật ngay từ đầu?
   \item \texttt{x-now-route-matches} và \texttt{\_\_nextDataReq=1} giữ các vai trò riêng nào trong chuỗi khai thác gốc?
@@ -673,6 +673,6 @@ Sau khi hoàn thành lab, sinh viên có thể:
   \item Nếu CP2 thất bại trên profile có lỗ hổng, bằng chứng nào bạn sẽ kiểm tra trước để quyết định lỗi nằm ở hình dạng route, hành vi gateway hay version pinning?
 \end{enumerate}
 
-\subsection{Kết luận chương}
+\section{Kết luận chương}
 
 CVE-2024-46982 nên được hiểu là lỗi phân loại cache ở mức framework, có thể bị kích hoạt bằng HTTP input được chế tạo rồi khuếch đại bởi nhầm lẫn dạng response. Ý nghĩa an toàn của nó không chỉ nằm ở advisory mà còn ở bài học kỹ thuật: phân loại route, representation của response và chính sách cache cùng tạo thành một ranh giới an toàn. Lab trong chương làm ranh giới này có thể quan sát qua bốn checkpoint và so sánh rõ ràng giữa phiên bản có lỗ hổng với phiên bản đã vá, đồng thời giữ các giả định minh bạch và ưu tiên phòng thủ đúng mức. \cite{portswigger-top10-2025,allam-stale-elixir-2025,nextjs-ghsa-gp8f-8m3g-qvj9,nextjs-self-hosting}

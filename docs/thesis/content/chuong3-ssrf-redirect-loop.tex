@@ -222,11 +222,11 @@ Chỉ ẩn diagnostic body có thể giảm disclosure nhưng vẫn để reques
 \item Phòng thủ cần nhiều lớp: per-hop URL policy, redirect allowlist, error sanitization, egress control và least privilege. Regression phải chỉ ra lớp nào ngăn request và lớp nào ngăn tiết lộ.
 \end{enumerate}
 
-\section{Câu hỏi ôn tập sau thực hành}
+\section{Câu hỏi ôn tập}
 
 Mỗi câu trả lời cần viện dẫn bằng chứng từ CP1--CP4.
 
-\begin{enumerate}[label=\textbf{C\arabic*.}]
+\begin{enumerate}[label=\arabic*.]
 \item Ở CP1, bằng chứng nào cho thấy server đã gọi Metadata Mock, và bằng chứng nào cho thấy attacker chưa đọc được body? Vì sao hai kết luận này không đồng nhất?
 \item Từ $O_{parse}$ và $O_{network}$, có thể suy ra gì về redirect pipeline? Điều gì vẫn chưa thể kết luận nếu không có control test?
 \item Vì sao response HTTP 500 giúp tìm ra nhánh verbose nhưng chưa trực tiếp giải quyết bài toán đọc metadata HTTP 200?

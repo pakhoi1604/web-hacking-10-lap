@@ -304,9 +304,9 @@ Diagnostic output phải HTML-escape raw input, giới hạn độ dài, hiển 
 
 Bản vá đạt yêu cầu khi cùng principal được dùng xuyên suốt identity flow, cùng canonical route được dùng cho authorization/dispatch, không có transformation sau security decision, negative tests bị chặn đúng lý do và positive Unicode tests vẫn pass. Ẩn flag hoặc block riêng \texttt{U+FF0F} không đáp ứng các tiêu chí này.
 
-\section{Bài học cho thực tế và câu hỏi ôn tập}
+\section{Bài học cho thực tế}
 
-\subsection{Bài học rút ra}
+\noindent\textbf{Bài học rút ra.}
 
 \begin{enumerate}[label=\arabic*.]
     \item Identity là quan hệ tương đương do hệ thống thiết kế; quan hệ đó phải nhất quán ở mọi endpoint.
@@ -316,9 +316,9 @@ Bản vá đạt yêu cầu khi cùng principal được dùng xuyên suốt ide
     \item Regression test phải bảo vệ thuộc tính và có positive control, không chỉ block payload mẫu.
 \end{enumerate}
 
-\subsection{Câu hỏi ôn tập}
+\section{Câu hỏi ôn tập}
 
-\begin{enumerate}[label=\textbf{Q\arabic*.}]
+\begin{enumerate}[label=\arabic*.]
     \item Vẽ pipeline CP2 từ raw bytes tới canonical route. Tầng nào thực hiện mỗi biến đổi và tầng nào phải enforce boundary?
     \item Vì sao duplicate check raw kết hợp lookup canonical tạo identity không ổn định? Hãy phát biểu một invariant bao phủ registration, login, session, ACL và profile.
     \item Nếu chỉ đổi ACL sang NFKC nhưng giữ duplicate check raw, những hậu quả nào vẫn có thể xuất hiện ở login hoặc account recovery?

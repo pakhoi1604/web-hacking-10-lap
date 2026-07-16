@@ -472,11 +472,11 @@ Bài học thứ ba là bằng chứng phải đúng với mô hình đe dọa. 
 
 Bài học cuối cùng là phòng thủ cần phân biệt root-cause control và impact-reduction control. Template cố định xử lý source injection; generic errors, sandbox, quyền thấp, no-egress và giám sát tạo defense-in-depth. Báo cáo và regression test nên ghi rõ lớp nào đang được kiểm chứng.
 
-\subsection{Câu hỏi ôn tập và thảo luận}
+\section{Câu hỏi ôn tập}
 
 Các câu hỏi dưới đây yêu cầu sinh viên lập luận từ bằng chứng của lab, không chỉ nhắc lại định nghĩa.
 
-\begin{enumerate}[label=\textbf{C\arabic*.}]
+\begin{enumerate}[label=\arabic*.]
 \item Tại sao response body giống nhau giữa hai request chưa đủ để kết luận endpoint không có SSTI? Hãy nêu ít nhất ba feature khác có thể tạo oracle và chỉ ra feature nào đã quan sát được trong lab.
 \item Phân biệt lỗi cú pháp với lỗi runtime phản chiếu dữ liệu. Vì sao payload dừng ở parser thường không thể mang output của \texttt{lab.read\_secret()} ra ngoài?
 \item Một payload trả 500 ba lần, còn baseline trả 202 ba lần. Những kiểm tra đối chứng nào cần bổ sung trước khi kết luận đây là Boolean Error-Based Blind oracle?

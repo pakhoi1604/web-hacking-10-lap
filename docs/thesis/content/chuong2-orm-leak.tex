@@ -300,9 +300,9 @@ Rate limit làm tăng chi phí trích xuất nhưng không sửa quyền lọc. 
 \item \textbf{Schema evolution phải fail-closed.} Field hoặc relation mới chỉ được query khi được thêm tường minh vào filter contract và test.
 \end{enumerate}
 
-\subsection{Câu hỏi ôn tập}
+\section{Câu hỏi ôn tập}
 
-\begin{enumerate}[label=\textbf{C\arabic*.}]
+\begin{enumerate}[label=\arabic*.]
 \item Từ bằng chứng CP1, giải thích vì sao \texttt{reset\_token} không xuất hiện trong JSON vẫn không ngăn được rò rỉ. Quyết định nào xảy ra trước serialization?
 \item Liệt kê bốn điều kiện để oracle CP2 hoạt động. Với mỗi điều kiện, nêu một kiểm soát có thể làm điều kiện đó không còn đúng.
 \item Khi nào \texttt{gt}/\texttt{lt} có thể giảm số request so với \texttt{startswith}, và vì sao collation trở thành một phần của mô hình tấn công?

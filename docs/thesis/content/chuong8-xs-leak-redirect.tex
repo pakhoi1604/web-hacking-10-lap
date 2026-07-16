@@ -197,9 +197,9 @@ Phòng thủ đúng trọng tâm là loại bỏ ánh xạ
 \]
 Khi mọi role redirect tới \texttt{portal.victim.test} và authorization diễn ra sau đó trong cùng host, oracle hostname mất dữ liệu để suy luận. SameSite cookies, \texttt{X-Frame-Options}/\texttt{frame-ancestors}, COOP và isolation policies chỉ là biện pháp bổ sung; chúng không thay thế việc collapse redirect topology \cite{abello-xss-leak-redirects,xsleaks-connection-pool}.
 
-\section{Bài học, mục tiêu học tập và câu hỏi ôn tập}
+\section{Bài học cho thực tế}
 
-\subsection{Mục tiêu học tập}
+\noindent\textbf{Mục tiêu học tập.}
 
 Sau chương này, sinh viên cần có thể:
 
@@ -211,9 +211,9 @@ Sau chương này, sinh viên cần có thể:
   \item Chứng minh việc dùng một hostname redirect chung loại bỏ oracle tốt hơn chỉ thêm security headers.
 \end{enumerate}
 
-\subsection{Câu hỏi ôn tập}
+\section{Câu hỏi ôn tập}
 
-\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=2.2em]
+\begin{enumerate}[label=\arabic*.]
   \item Vì sao đây là XS-Leak thay vì XSS?
   \item Vì sao attacker không cần đọc \texttt{Location} mà vẫn suy ra redirect host?
   \item Vì sao probe, redirect và amplifier phải cùng scheme và port?
