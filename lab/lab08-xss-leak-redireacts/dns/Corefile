@@ -1,0 +1,13 @@
+.:53 {
+    errors
+    health
+    ready
+    cache 30
+
+    template IN A {
+        match ^(attacker\.test|([a-z0-9-]+\.)+victim\.test|([a-z0-9-]+\.)+pool\.attacker\.test)\.$
+        answer "{{ .Name }} 30 IN A 172.28.0.10"
+    }
+
+    forward . 127.0.0.11
+}

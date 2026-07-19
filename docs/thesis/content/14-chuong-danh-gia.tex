@@ -1,0 +1,95 @@
+\chapter{ĐÁNH GIÁ VÀ BÀN LUẬN}\label{chap:evaluation}
+
+Chương này tổng hợp các kết quả thiết kế và kiểm chứng được mô tả ở mười chương lab. Mục tiêu không phải là xếp hạng mức độ nghiêm trọng tuyệt đối của các kỹ thuật ngoài thực tế, mà là so sánh các đặc tính của chúng trong mô hình đe dọa, dữ liệu giả lập và điều kiện thực nghiệm đã công bố trong khóa luận.
+
+\section{Phương pháp đánh giá}
+
+Mỗi lab được đối chiếu theo bốn nhóm tiêu chí. Tác động được tách thành Confidentiality (C), Integrity (I) và Availability (A), mỗi thuộc tính chấm từ 0 đến 3. Điểm thể hiện khả năng tác động của primitive đã mô tả trong lab, không phải điểm CVSS và không được cộng thành một điểm duy nhất. Hai tiêu chí còn lại dùng thang 1--5: độ khó phát hiện từ góc nhìn của bên phòng thủ, và điều kiện tiền đề từ ít đến nhiều ràng buộc. Độ bền bản vá cũng dùng thang 1--5, trong đó điểm cao yêu cầu bản vá xử lý nguyên nhân gốc và có phép kiểm thử hồi quy.
+
+\begin{table}[htbp]
+\centering
+\caption{Thang đo sử dụng trong đánh giá}
+\label{tab:evaluation-scale}
+\small
+\begin{tabularx}{\textwidth}{|p{0.13\textwidth}|X|X|}
+\hline
+\textbf{Điểm} & \textbf{Phát hiện / tiền đề} & \textbf{Độ bền bản vá} \\
+\hline
+1 & Dấu hiệu trực tiếp, hoặc chỉ cần một điều kiện phổ biến. & Chỉ che dấu hiệu hoặc giảm một triệu chứng. \\
+\hline
+3 & Cần tương quan nhiều request, log hoặc cấu hình cụ thể. & Sửa một phần cơ chế và có kiểm thử cho trường hợp chính. \\
+\hline
+5 & Cần đo lặp lại, phân tích liên tầng, hoặc môi trường rất đặc thù. & Thiết lập lại invariant, xử lý nguyên nhân gốc và có regression test. \\
+\hline
+\end{tabularx}
+\end{table}
+
+Các mức trung gian được dùng khi đặc tính nằm giữa hai mô tả trên. Cách đánh giá này phù hợp với mục tiêu kiểm thử có tiêu chí và có thể điều chỉnh theo từng bề mặt ứng dụng, thay vì áp dụng một bộ test giống nhau cho mọi hệ thống \cite{owasp-wstg-v42}.
+
+\section{Ma trận so sánh}
+
+\begin{landscape}
+\begin{table}[p]
+\centering
+\caption{So sánh các kỹ thuật trong phạm vi mô hình lab}
+\label{tab:technique-comparison}
+\small
+\begin{tabularx}{\linewidth}{|p{0.19\linewidth}|c|c|c|c|c|c|X|}
+\hline
+\textbf{Kỹ thuật} & \textbf{C} & \textbf{I} & \textbf{A} & \textbf{Phát hiện} & \textbf{Tiền đề} & \textbf{Bền vá} & \textbf{Nguyên nhân gốc} \\
+\hline
+Successful Errors / SSTI & 3 & 3 & 2 & 2 & 2 & 5 & Input không tin cậy trở thành template source. \\
+\hline
+ORM leak & 3 & 1 & 0 & 3 & 2 & 5 & API cấp capability lọc vượt quá filter contract. \\
+\hline
+SSRF redirect loop & 3 & 2 & 2 & 3 & 3 & 5 & Theo redirect nhưng không xác thực từng hop và trả diagnostic. \\
+\hline
+Unicode normalization & 1 & 2 & 1 & 4 & 3 & 5 & Kiểm tra và sử dụng hai representation khác nhau. \\
+\hline
+SOAPwn & 2 & 3 & 2 & 4 & 5 & 5 & Endpoint WSDL điều khiển request handler qua URI scheme. \\
+\hline
+ETag length leak & 2 & 0 & 0 & 5 & 5 & 3 & Validator tạo sai khác có thể khuếch đại thành history oracle. \\
+\hline
+Next.js cache & 2 & 3 & 1 & 4 & 4 & 5 & Framework phân loại sai response động là cacheable. \\
+\hline
+XS-Leak redirect & 2 & 0 & 0 & 5 & 4 & 5 & Topology redirect phụ thuộc trạng thái bí mật. \\
+\hline
+Parser differential & 1 & 3 & 2 & 4 & 3 & 5 & Validator và executor diễn giải cùng input khác nhau. \\
+\hline
+HTTP/2 CONNECT & 2 & 2 & 2 & 3 & 4 & 5 & Proxy cấp quyền kết nối tới destination quá rộng. \\
+\hline
+\end{tabularx}
+\end{table}
+\end{landscape}
+
+Điểm C cao của ORM leak và SSRF không hàm ý rằng lab truy cập dữ liệu thật: chúng phản ánh khả năng suy luận hoặc đọc dữ liệu giả lập khi primitive được đặt trong mô hình đe dọa tương ứng. Tương tự, điểm I và A của các kỹ thuật có capability thực thi, ghi file, pivot mạng hoặc poisoning chỉ mô tả hậu quả có thể có nếu capability đó không bị giới hạn; môi trường lab chủ động giới hạn đích, dữ liệu và quyền.
+
+\section{Bàn luận theo nhóm cơ chế}
+
+\subsection{Oracle và rò rỉ gián tiếp}
+
+Successful Errors, ORM leak, ETag length leak và XS-Leak redirect cùng cho thấy không cần đọc trực tiếp bí mật để tạo rủi ro. Khác biệt nằm ở độ quan sát. Error response và tập kết quả rỗng/không rỗng tương đối dễ kiểm chứng bằng request lặp lại; ngược lại, history oracle và side-channel trình duyệt đòi hỏi nhiều mẫu, baseline và metadata môi trường. Vì vậy, điểm khó phát hiện của ETag và XS-Leak cao hơn, dù tác động trong lab chủ yếu tập trung vào C.
+
+Một bản vá chỉ chuẩn hóa thông báo lỗi, thêm rate limit hoặc làm nhiễu thời gian có thể hạ độ rõ của oracle nhưng không tự động xóa dữ liệu mà oracle mã hóa. Các lab này nhất quán ở tiêu chí kiểm thử secure mode: cùng phép thử phải không còn phân loại được trạng thái, hoặc kết quả phải hội tụ về baseline. Đây là cách phân biệt giảm khả năng quan sát với việc loại bỏ quan hệ bí mật--tín hiệu.
+
+\subsection{Khoảng lệch biểu diễn và diễn giải}
+
+Unicode normalization, parser differential và Next.js cache có cùng mô thức: một tầng ra quyết định trên biểu diễn A, còn tầng sau sử dụng biểu diễn B. Với Unicode và parser, khác biệt xuất hiện trong canonicalization hoặc parser; với Next.js, khác biệt xuất hiện trong phân loại route và representation được cache. Việc chỉ vá đúng payload đã biết thường không bền vì payload mới vẫn có thể đi qua cùng khoảng lệch.
+
+Điểm bền vá cao phản ánh cùng một nguyên tắc: xác định một nguồn sự thật, áp dụng policy lên representation cuối cùng, và kiểm thử hồi quy tại biên giữa các tầng. Điều này giải thích vì sao canonical-first, parse-once hoặc nâng cấp framework có kiểm thử trước--sau mạnh hơn blacklist, wrapper validation hoặc cache rule bù trừ.
+
+\subsection{Capability mạng và thực thi}
+
+SSRF redirect loop, SOAPwn và HTTP/2 CONNECT có tác động I/A đáng kể hơn vì một thành phần đặc quyền có thể thực hiện thao tác thay cho attacker: fetch tới vùng nội bộ, tạo request handler có side effect, hoặc mở TCP tunnel. Các kỹ thuật này đòi hỏi topology, phiên bản hoặc cấu hình cụ thể hơn; SOAPwn đặc biệt phụ thuộc .NET Framework, WSDL và môi trường Windows.
+
+Điểm chung của ba bản vá là chặn thao tác nhạy cảm trước khi I/O xảy ra: xác thực redirect ở mọi hop, allowlist URI scheme/endpoint trước khi sinh proxy, hoặc authorization destination sau phân giải DNS. Network segmentation, log và response lỗi thống nhất vẫn cần thiết, nhưng chỉ là lớp bổ sung nếu tiến trình đặc quyền còn có thể mở kết nối hay tạo side effect trái phép.
+
+\section{Độ bền bản vá và giới hạn đánh giá}
+
+Mười lab đều đặt bản vá gốc trước defense-in-depth và sử dụng insecure/secure mode để so sánh. Do đó, điểm bền vá cao là đánh giá đối với thiết kế phòng thủ đề xuất, không phải khẳng định mọi triển khai thực tế đã an toàn. ETag length leak được chấm thấp hơn vì cơ chế phụ thuộc browser/history và việc giảm tín hiệu cần được kiểm chứng lại theo phiên bản trình duyệt; bản vá phải chứng minh oracle mất phân tách thay vì chỉ thay đổi một giá trị ETag.
+
+Đánh giá này có ba giới hạn. Thứ nhất, các lab dùng dữ liệu và dịch vụ giả lập nên không đo thiệt hại nghiệp vụ. Thứ hai, nhiều oracle phụ thuộc framework, browser, proxy hoặc runtime đã pin; kết quả không nên tổng quát sang mọi phiên bản. Thứ ba, bảng không thay thế threat model của một hệ thống cụ thể: reachability, quyền attacker, dữ liệu xử lý và monitoring thực tế có thể thay đổi đáng kể thứ tự ưu tiên.
+
+\section{Kết luận chương}
+
+So sánh cho thấy khác biệt quan trọng nhất không phải là tên kỹ thuật mà là loại invariant bị phá vỡ: input trở thành code, quyền lọc hay kết nối quá rộng, hai representation không đồng nhất, hoặc trạng thái bí mật đi vào observable. Các bản vá bền vững nhất đều khôi phục invariant này và chứng minh bằng hồi quy secure mode. Ma trận vì vậy được dùng như công cụ định hướng kiểm thử và phòng thủ, không phải một thang điểm thay thế phân tích rủi ro.

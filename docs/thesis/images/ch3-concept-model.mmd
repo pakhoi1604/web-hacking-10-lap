@@ -1,0 +1,20 @@
+flowchart LR
+  trigger["Input / Trigger"]
+  oracle["Oracle or Side-channel"]
+  evidence["Attacker-visible evidence"]
+  state["Application / Proxy / Browser state"]
+  truth["Ground truth"]
+  interpretation["Interpretation"]
+  regression["Paired regression"]
+  modes["Insecure vs Secure"]
+  controls["Positive / Negative controls"]
+
+  trigger --> oracle
+  oracle --> evidence
+  trigger --> state
+  state --> truth
+  evidence --> interpretation
+  truth --> interpretation
+  interpretation --> regression
+  regression --> modes
+  regression --> controls

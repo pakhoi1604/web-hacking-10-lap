@@ -1,0 +1,204 @@
+{
+  "schemaVersion": "lab08.cp0.environment-audit.v1",
+  "timestamp": "2026-07-18T14:43:33.030Z",
+  "browser": {
+    "launchFlags": [
+      "--disable-quic"
+    ],
+    "proxyServerConfigured": false
+  },
+  "runtime": {
+    "platform": "linux",
+    "release": "7.1.3-arch1-1",
+    "arch": "x64",
+    "playwrightVersion": "1.61.0",
+    "containerImageDigest": "mcr.microsoft.com/playwright:v1.61.0-noble@sha256:57b65fdc9ceabe0ef613124c7bbe2babcf9362c4d85e382fe3b03604e84b428a"
+  },
+  "dns": [
+    {
+      "host": "attacker.test",
+      "addresses": [
+        "172.28.0.10"
+      ]
+    },
+    {
+      "host": "auth.victim.test",
+      "addresses": [
+        "172.28.0.10"
+      ]
+    },
+    {
+      "host": "admin.victim.test",
+      "addresses": [
+        "172.28.0.10"
+      ]
+    },
+    {
+      "host": "app.victim.test",
+      "addresses": [
+        "172.28.0.10"
+      ]
+    },
+    {
+      "host": "portal.victim.test",
+      "addresses": [
+        "172.28.0.10"
+      ]
+    },
+    {
+      "host": "ajj.pool.attacker.test",
+      "addresses": [
+        "172.28.0.10"
+      ]
+    },
+    {
+      "host": "000.pool.attacker.test",
+      "addresses": [
+        "172.28.0.10"
+      ]
+    },
+    {
+      "host": "s001.pool.attacker.test",
+      "addresses": [
+        "172.28.0.10"
+      ]
+    }
+  ],
+  "readiness": [
+    {
+      "host": "attacker.test",
+      "status": 200,
+      "httpVersion": "1.1",
+      "altSvc": null,
+      "certificateAuthorized": true,
+      "authorizationError": null
+    },
+    {
+      "host": "auth.victim.test",
+      "status": 200,
+      "httpVersion": "1.1",
+      "altSvc": null,
+      "certificateAuthorized": true,
+      "authorizationError": null
+    }
+  ],
+  "protocol": [
+    {
+      "host": "attacker.test",
+      "status": 200,
+      "httpVersion": "1.1",
+      "altSvc": null,
+      "certificateAuthorized": true,
+      "authorizationError": null
+    },
+    {
+      "host": "auth.victim.test",
+      "status": 200,
+      "httpVersion": "1.1",
+      "altSvc": null,
+      "certificateAuthorized": true,
+      "authorizationError": null
+    },
+    {
+      "host": "admin.victim.test",
+      "status": 404,
+      "httpVersion": "1.1",
+      "altSvc": null,
+      "certificateAuthorized": true,
+      "authorizationError": null
+    },
+    {
+      "host": "app.victim.test",
+      "status": 404,
+      "httpVersion": "1.1",
+      "altSvc": null,
+      "certificateAuthorized": true,
+      "authorizationError": null
+    },
+    {
+      "host": "portal.victim.test",
+      "status": 404,
+      "httpVersion": "1.1",
+      "altSvc": null,
+      "certificateAuthorized": true,
+      "authorizationError": null
+    },
+    {
+      "host": "ajj.pool.attacker.test",
+      "status": 200,
+      "httpVersion": "1.1",
+      "altSvc": null,
+      "certificateAuthorized": true,
+      "authorizationError": null
+    },
+    {
+      "host": "000.pool.attacker.test",
+      "status": 200,
+      "httpVersion": "1.1",
+      "altSvc": null,
+      "certificateAuthorized": true,
+      "authorizationError": null
+    },
+    {
+      "host": "s001.pool.attacker.test",
+      "status": 200,
+      "httpVersion": "1.1",
+      "altSvc": null,
+      "certificateAuthorized": true,
+      "authorizationError": null
+    }
+  ],
+  "browserNavigation": {
+    "browserVersion": "149.0.7827.55",
+    "redirectObserved": true,
+    "secFetchSite": "cross-site",
+    "secFetchMode": "navigate",
+    "secFetchDest": "document",
+    "observedResponses": [
+      {
+        "host": "attacker.test",
+        "source": "responseReceived",
+        "protocol": "http/1.1",
+        "remoteIPAddress": "172.28.0.10",
+        "remotePort": 443,
+        "connectionId": 25
+      },
+      {
+        "host": "auth.victim.test",
+        "source": "redirectResponse",
+        "protocol": "http/1.1",
+        "remoteIPAddress": "172.28.0.10",
+        "remotePort": 443,
+        "connectionId": 49
+      },
+      {
+        "host": "ajj.pool.attacker.test",
+        "source": "responseReceived",
+        "protocol": "http/1.1",
+        "remoteIPAddress": "172.28.0.10",
+        "remotePort": 443,
+        "connectionId": 39
+      },
+      {
+        "host": "000.pool.attacker.test",
+        "source": "responseReceived",
+        "protocol": "http/1.1",
+        "remoteIPAddress": "172.28.0.10",
+        "remotePort": 443,
+        "connectionId": 40
+      }
+    ]
+  },
+  "validationOnly": true,
+  "checks": {
+    "dnsResolvesToGateway": true,
+    "trustedCertificates": true,
+    "altSvcAbsent": true,
+    "chromiumHttp11Only": true,
+    "chromiumDirectRouting": true,
+    "quicDisabled": true,
+    "noProxyServerFlag": true,
+    "crossSiteNavigation": true
+  },
+  "pass": true
+}

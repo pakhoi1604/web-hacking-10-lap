@@ -570,6 +570,101 @@ function cp2ReferencePage() {
     </html>`);
 }
 
+function poolCalibrationPage() {
+  return html(`<!doctype html>
+    <html>
+      <head><meta charset="utf-8"><title>Lab08 Pool Calibration</title></head>
+      <body>
+        <h1>Lab08 CP2a Pool Calibration</h1>
+        <p>This calibration page allocates attacker-owned long-lived requests and measures an attacker-owned iframe navigation. It does not contact the victim or observer.</p>
+        <script>
+          function wait(ms) {
+            return new Promise((resolve) => setTimeout(resolve, ms));
+          }
+
+          function blockerHost(index) {
+            return "s" + String(index).padStart(3, "0") + ".pool.attacker.test";
+          }
+
+          window.runPoolCapacityTrial = async function runPoolCapacityTrial(options) {
+            const trialId = String(options.trialId);
+            const blockerCount = Number(options.blockerCount);
+            const controlledSlot = Boolean(options.controlledSlot);
+            const warmupMs = Number(options.warmupMs || 300);
+            const stallWindowMs = Number(options.stallWindowMs || 350);
+            const nonce = encodeURIComponent(trialId + "-" + Date.now());
+            const controllers = [];
+            const checkpoint = async (stage) => {
+              if (typeof window.poolCalibrationCheckpoint === "function") {
+                await window.poolCalibrationCheckpoint({
+                  trialId,
+                  stage,
+                  attemptedHolds: controllers.length
+                });
+              }
+            };
+            const startHold = (host, label) => {
+              const controller = new AbortController();
+              controllers.push(controller);
+              fetch("https://" + host + "/hold?trial=" + encodeURIComponent(trialId)
+                + "&nonce=" + nonce + "-" + label, {
+                mode: "no-cors",
+                cache: "no-store",
+                signal: controller.signal
+              }).catch(() => {});
+            };
+
+            for (let index = 0; index < blockerCount; index += 1) {
+              startHold(blockerHost(index), "blocker-" + index);
+            }
+            if (controlledSlot) startHold("controlled.pool.attacker.test", "controlled-slot");
+            await wait(warmupMs);
+            await checkpoint("allocation-ready");
+
+            const startedAt = performance.now();
+            let settled = false;
+            let outcome = "pending";
+            const frame = document.createElement("iframe");
+            frame.hidden = true;
+            const completion = new Promise((resolve) => {
+              frame.onload = () => {
+                settled = true;
+                outcome = "load";
+                resolve();
+              };
+              frame.onerror = () => {
+                settled = true;
+                outcome = "error";
+                resolve();
+              };
+            });
+            frame.src = "https://ajj.pool.attacker.test/separator?trial=" + encodeURIComponent(trialId) + "&nonce=" + nonce;
+            document.body.appendChild(frame);
+            await wait(stallWindowMs);
+            const stalledBeforeRelease = !settled;
+            await checkpoint("pre-release");
+            for (const controller of controllers) controller.abort();
+            await Promise.race([completion, wait(5000).then(() => { outcome = "timeout"; })]);
+            frame.remove();
+            await wait(25);
+            await checkpoint("post-cleanup");
+            return {
+              surface: "attacker-owned-iframe-separator-timing",
+              trialId,
+              blockerCount,
+              controlledSlot,
+              attemptedHolds: controllers.length,
+              stallWindowMs,
+              stalledBeforeRelease,
+              separatorOutcome: outcome,
+              separatorElapsedMs: performance.now() - startedAt
+            };
+          };
+        </script>
+      </body>
+    </html>`);
+}
+
 function handle(req, res) {
   const url = new URL(req.url, "http://attacker.lab08.test");
 
@@ -591,6 +686,13 @@ function handle(req, res) {
 
   if (url.pathname === "/cp2-reference") {
     const page = cp2ReferencePage();
+    res.writeHead(page.status, page.headers);
+    res.end(page.body);
+    return;
+  }
+
+  if (url.pathname === "/pool-calibration") {
+    const page = poolCalibrationPage();
     res.writeHead(page.status, page.headers);
     res.end(page.body);
     return;

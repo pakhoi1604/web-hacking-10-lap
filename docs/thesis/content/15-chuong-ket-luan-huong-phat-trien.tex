@@ -1,0 +1,35 @@
+\chapter{KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}\label{chap:conclusion-future-work}
+
+\section{Kết quả đạt được}
+
+Khóa luận đã hệ thống hóa mười kỹ thuật web hacking thành các micro-lab có cùng ranh giới: mô tả vấn đề và mô hình đe dọa, cơ chế kỹ thuật, thiết kế lab, phòng thủ và bài học thực tế. Mỗi lab sử dụng dữ liệu giả lập, phạm vi cục bộ và phân tách rõ tín hiệu attacker-visible với log ground truth. Cách tổ chức này giúp người học không chỉ quan sát một payload thành công mà còn xác định điều kiện tiền đề, oracle hoặc logic gap, và tiêu chí xác nhận bản vá.
+
+Kết quả tổng hợp ở Chương~\ref{chap:evaluation} cho thấy các lab có thể quy về bốn nhóm cơ chế: oracle/rò rỉ gián tiếp; khoảng lệch representation; capability mạng hoặc thực thi; và trạng thái cache/framework. Dù khác nhau về giao thức và công nghệ, các bản vá có giá trị nhất đều cùng hướng tới nguyên nhân gốc: không để input trở thành code, không cấp capability ngoài ý định, không ra quyết định trên biểu diễn cũ và không để trạng thái bí mật quyết định một tín hiệu quan sát được.
+
+\section{Hạn chế}
+
+Thứ nhất, khóa luận tái hiện primitive cốt lõi trong môi trường giáo dục chứ không tái tạo toàn bộ exploit chain ngoài thực tế. Do đó, kết quả chứng minh quan hệ nhân quả của lab, không thay cho đánh giá an toàn của một hệ thống production.
+
+Thứ hai, độ ổn định của một số lab phụ thuộc phiên bản browser, framework, proxy và runtime. Các lab ETag length leak, XS-Leak và Next.js đặc biệt cần ghi nhận điều kiện chạy vì thay đổi implementation có thể làm oracle biến mất, thay đổi hoặc tạo nhiễu. SOAPwn cũng có ràng buộc riêng do phụ thuộc .NET Framework và Windows.
+
+Thứ ba, đánh giá hiện tại dựa trên các checkpoint và kiểm thử hồi quy của từng lab. Khóa luận chưa đo hiệu quả sư phạm với lớp học quy mô lớn, chưa có benchmark hiệu năng giữa các máy, và chưa tự động hóa toàn bộ quá trình reset, thu evidence và báo cáo kết quả.
+
+\section{Hướng phát triển}
+
+\subsection{Automation}
+
+Hướng đầu tiên là chuẩn hóa runner chung cho các lab: khởi tạo môi trường, reset trạng thái, chạy insecure/secure mode, thu metadata phiên bản và tạo một báo cáo pass/fail theo checkpoint. Runner chỉ nên gọi các test đã định nghĩa, giữ local-only và không biến bộ lab thành công cụ quét tổng quát. Evidence gồm log đã lọc, request/response fixture, browser metadata và kết quả test cần được tách khỏi dữ liệu nhạy cảm. Việc lưu kết quả theo từng lần chạy cũng cho phép đối chiếu khi image, browser hay framework được nâng cấp.
+
+\subsection{Fuzzing}
+
+Hướng thứ hai là dùng fuzzing có mục tiêu để kiểm tra các invariant thay vì chỉ sinh payload ngẫu nhiên. Với parser differential, cùng corpus nên được chạy qua validator và executor rồi so sánh AST hoặc normalized output. Với Unicode, property-based test có thể kiểm tra rằng validation và thao tác sử dụng cùng canonical representation. Với SSRF, cache và HTTP header, corpus cần tập trung vào redirect, URL encoding, cache key, header biến thể và các ranh giới policy. Bất kỳ input nào làm hai tầng khác nhau về quyết định an toàn phải được lưu lại thành regression fixture.
+
+\subsection{CI}
+
+Hướng thứ ba là đưa runner và regression suite vào CI theo ma trận insecure/secure. Pipeline nên kiểm tra phiên bản pin, build image, chạy test từng lab và fail khi secure mode tái xuất hiện oracle hoặc khi insecure mode không còn tái hiện được trong điều kiện đã pin. Log, test result, screenshot hoặc trace cần được lưu như artifact để phục vụ phân tích sau lần chạy; artifact phù hợp để lưu kết quả build/test, không phải cơ chế cache dependency \cite{github-actions-artifacts}. Security testing cần được tích hợp vào vòng đời phát triển thay vì là một bước tách rời \cite{owasp-secure-development,owasp-ci-cd-security}.
+
+CI cũng cần được bảo vệ như một thành phần có đặc quyền: secrets tối thiểu, quyền token giới hạn, image và dependency được pin, còn workflow không thực thi mã không tin cậy với quyền ghi. Vì vậy, mục tiêu không chỉ là ``chạy test tự động'', mà là duy trì một đường kiểm chứng tái lập được mà bản thân nó không mở rộng attack surface của bộ lab.
+
+\section{Kết luận}
+
+Giá trị của bộ lab nằm ở việc biến các kỹ thuật web hacking liên tầng thành bằng chứng có thể quan sát, phản biện và kiểm thử lại trong môi trường an toàn. Khi kết hợp automation, fuzzing và CI theo các ranh giới đã nêu, bộ lab có thể tiếp tục theo dõi thay đổi của browser, framework và proxy mà vẫn giữ trọng tâm: chứng minh và loại bỏ nguyên nhân gốc của logic gap, oracle hoặc capability bị cấp sai phạm vi.

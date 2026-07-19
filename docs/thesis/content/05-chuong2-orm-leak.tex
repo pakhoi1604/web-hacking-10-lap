@@ -300,19 +300,6 @@ Rate limit làm tăng chi phí trích xuất nhưng không sửa quyền lọc. 
 \item \textbf{Schema evolution phải fail-closed.} Field hoặc relation mới chỉ được query khi được thêm tường minh vào filter contract và test.
 \end{enumerate}
 
-\section{Câu hỏi ôn tập}
-
-\begin{enumerate}[label=\arabic*.]
-\item Từ bằng chứng CP1, giải thích vì sao \texttt{reset\_token} không xuất hiện trong JSON vẫn không ngăn được rò rỉ. Quyết định nào xảy ra trước serialization?
-\item Liệt kê bốn điều kiện để oracle CP2 hoạt động. Với mỗi điều kiện, nêu một kiểm soát có thể làm điều kiện đó không còn đúng.
-\item Khi nào \texttt{gt}/\texttt{lt} có thể giảm số request so với \texttt{startswith}, và vì sao collation trở thành một phần của mô hình tấn công?
-\item So sánh validator \texttt{prefix\_only}, \texttt{separator\_limit} và filter map. Ở mỗi thiết kế, thành phần nào đang quyết định ý nghĩa cuối cùng của biểu thức?
-\item Thiết kế allowlist cho API sản phẩm có \texttt{name}, \texttt{price}, \texttt{category} và các thuộc tính \nolinkurl{supplier.name}, \nolinkurl{supplier.tax_id}, \nolinkurl{supplier.bank_account}. Giải thích từng field bị loại.
-\item Model \texttt{PaymentInfo} mới được nối với \texttt{User}. Hãy thiết kế regression test chứng minh quan hệ này không làm thay đổi bề mặt lọc hiện có.
-\item Dựa trên độ dài token, charset và rate limit, ước lượng thời gian trích xuất; từ đó giải thích vì sao rate limit là defense-in-depth.
-\item Vì sao một lần đo timing hit/miss chưa đủ? Đề xuất cách lấy mẫu và thống kê để hạn chế kết luận nhầm do jitter.
-\end{enumerate}
-
 \section{Kết luận chương}
 
 Lab 02 mô phỏng chuỗi ORM leak từ lookup động đến duyệt quan hệ, oracle mù và logic gap trong bản vá từng phần. Ranh giới phòng thủ phù hợp là filter contract fail-closed, kiểm tra đầy đủ field--operator--kiểu dữ liệu trước khi tạo QuerySet. Rate limit, lỗi tổng quát, logging và kiểm thử timing hỗ trợ ranh giới đó, nhưng không thay thế allowlist và regression test khi schema thay đổi.

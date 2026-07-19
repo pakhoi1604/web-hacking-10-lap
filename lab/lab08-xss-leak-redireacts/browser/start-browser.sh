@@ -61,6 +61,7 @@ exec "$CHROME_BIN" \
   --disable-background-networking \
   --disable-component-update \
   --disable-gpu \
+  --disable-quic \
   --disable-sync \
   --user-data-dir="$HOME/profile" \
   --remote-debugging-address=127.0.0.1 \
@@ -68,5 +69,5 @@ exec "$CHROME_BIN" \
   --remote-allow-origins='*' \
   --window-size=1360,820 \
   --new-window \
-  https://victim.lab08.test/ \
-  https://attacker.evil.test/
+  https://auth.victim.test/ \
+  https://attacker.test/

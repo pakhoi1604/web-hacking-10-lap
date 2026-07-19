@@ -208,21 +208,6 @@ Bốn kết luận cần được rút ra từ lab. Thứ nhất, metadata có t
 
 History behavior phụ thuộc phiên bản browser; reverse proxy cũng có thể trả 414/431 trước Node và làm đổi oracle. Báo cáo thực nghiệm vì vậy phải ghi browser/runtime, ngưỡng của từng tầng, số mẫu, tỷ lệ sai và trường hợp không tái hiện. Kết quả âm tính trên một browser chỉ cho thấy primitive quan sát đó không hoạt động trong môi trường đo, không chứng minh nguồn tương quan phía ứng dụng đã biến mất.
 
-\section{Câu hỏi ôn tập}
-\label{sec:etag-review}
-
-Các câu hỏi dưới đây đánh giá khả năng suy luận sau lab, không chỉ khả năng lặp lại thao tác:
-
-\begin{enumerate}[label=\arabic*.]
-  \item Vì sao SOP vẫn có thể hoạt động đúng trong khi attacker suy ra được một bit? Phân biệt đọc dữ liệu trực tiếp với suy luận qua side effect.
-  \item Secret có nằm trong ETag không? Hãy lần theo đường truyền từ predicate bí mật đến history delta.
-  \item Chứng minh ranh giới \texttt{0xfff/0x1000} làm ETag tăng một ký tự và nêu ranh giới tiếp theo.
-  \item Tại sao \texttt{no-cache} không phải bản vá? ETag SHA-256 mã hóa hex cố định sẽ phá primitive nào và chưa giải quyết rủi ro nào?
-  \item Nếu gateway trả 414 trước Node, tầng nào trở thành bộ khuếch đại và lab phải điều chỉnh điều kiện thực nghiệm ra sao?
-  \item Chọn hai biện pháp phòng thủ độc lập, chỉ ra mỗi biện pháp phá điều kiện C nào và thiết kế test hồi quy tương ứng.
-  \item Khi Chromium mới làm history delta hit/miss giống nhau, có thể và không thể kết luận điều gì về victim?
-\end{enumerate}
-
 \section{Kết luận}
 \label{sec:etag-conclusion}
 

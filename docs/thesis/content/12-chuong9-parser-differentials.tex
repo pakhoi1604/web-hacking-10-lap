@@ -278,23 +278,6 @@ Case GitLab là ví dụ điển hình cho việc review code chỉ nhìn một 
 
 Parser differential đặc biệt nguy hiểm trong các bối cảnh DevSecOps và Infrastructure as Code, nơi YAML đi qua scanner, CI policy, admission layer, operator và runtime. Phần recap của 0day.click còn nêu khả năng bypass scanner IaC do các parser không đồng thuận về phần ``thật sự có ý nghĩa'' của tài liệu YAML \cite{zerodayclick2025}. Vì vậy, bài học thực tế ở đây không chỉ dành cho backend engineer mà còn dành cho đội platform, AppSec và tool vendor.
 
-\section{Câu hỏi ôn tập}
-
-Các câu hỏi dưới đây không kiểm tra việc nhớ payload, mà kiểm tra xem sinh viên đã học được điều gì từ lab:
-
-\begin{enumerate}[label=\arabic*.]
-    \item Vì sao ``parser A khác parser B'' chưa đủ để gọi là lỗ hổng, và cần thêm điều kiện nào để khác biệt đó trở thành vấn đề bảo mật
-    \item Trong kiến trúc của lab, quyết định nào là một \emph{security decision}, và quyết định đó đã dựa trên biểu diễn dữ liệu nào
-    \item Hãy mô tả chuỗi tấn công của lab theo bốn bước từ input mơ hồ đến hành vi nhạy cảm phía downstream
-    \item Tại sao việc forward raw request body từ A sang B sau khi A đã kiểm tra lại là một anti-pattern
-    \item Nếu thay YAML bằng JSON duplicate key, bản chất logic gap của bài lab có thay đổi không
-    \item \texttt{single source of truth} cho parsing có nghĩa cụ thể là gì trong một hệ thống nhiều service
-    \item Canonicalization giúp gì cho bài toán này, và trong trường hợp nào canonicalization chưa đủ
-    \item Vì sao fuzzing thông thường dễ bỏ sót parser differential, còn differential fuzzing lại phù hợp hơn
-    \item Nếu bắt buộc phải dùng hai parser khác nhau do ràng buộc công nghệ, nhóm phát triển nên đặt thêm control nào ở biên tin cậy
-    \item Sau bài lab này, khi review một pipeline cấu hình YAML ngoài đời thật, ba dấu hiệu đỏ đầu tiên mà em sẽ tìm là gì
-\end{enumerate}
-
 \section{Kết luận}
 
 Lab này phù hợp với syllabus vì nó biến một ý tưởng tưởng như trừu tượng --- ``cùng input nhưng hai parser hiểu khác nhau'' --- thành một chuỗi khai thác có thể quan sát và có thể vá. Giá trị học tập lớn nhất nằm ở chỗ sinh viên tự nhìn thấy rằng bảo mật không chỉ là chặn chuỗi nguy hiểm, mà còn là đảm bảo các thành phần trong hệ thống cùng nói về \emph{một dữ liệu giống nhau}. Khi điều đó không còn đúng, khoảng lệch diễn giải sẽ trở thành khoảng lệch bảo mật.

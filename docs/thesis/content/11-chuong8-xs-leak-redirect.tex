@@ -211,18 +211,6 @@ Khi mọi role redirect tới \texttt{portal.victim.test} và authorization di�
 
 \section{Bài học cho thực tế}
 
-\section{Câu hỏi ôn tập}
-
-\begin{enumerate}[label=\arabic*.]
-  \item Vì sao đây là XS-Leak thay vì XSS?
-  \item Vì sao attacker không cần đọc \texttt{Location} mà vẫn suy ra redirect host?
-  \item Vì sao probe, redirect và amplifier phải cùng scheme và port?
-  \item Vai trò của \texttt{ajj.attacker.test} và \texttt{000.attacker.test/delay/500} là gì?
-  \item Vì sao iframe navigation phù hợp hơn \texttt{fetch()} trong biến thể redirect?
-  \item Vì sao HTTP/2 hoặc QUIC có thể làm tái hiện không ổn định?
-  \item Nếu \texttt{/login} luôn redirect tới \texttt{portal.victim.test}, oracle hiện tại còn áp dụng được không? Vì sao?
-\end{enumerate}
-
 \section{Kết luận}
 
 XSS-Leak cho thấy SOP không đồng nghĩa với việc không thể suy luận dữ liệu cross-origin. Khi ứng dụng để trạng thái nhạy cảm quyết định hostname redirect, còn browser có cơ chế phân bổ socket phân biệt được các request, kết hợp của hai tầng có thể tạo side-channel. Vì vậy, lab cần đánh giá bằng số đo lặp lại và vá ở tầng thiết kế ứng dụng: bỏ topology redirect phụ thuộc bí mật \cite{portswigger-top10-2025,abello-xss-leak-redirects}.

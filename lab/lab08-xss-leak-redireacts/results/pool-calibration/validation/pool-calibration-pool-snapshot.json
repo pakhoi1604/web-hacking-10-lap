@@ -1,0 +1,1630 @@
+{
+  "preflight": {
+    "ok": true,
+    "activeHolds": 0,
+    "counters": {
+      "accepted": 0,
+      "rejected": 0,
+      "completed": 0
+    },
+    "limits": {
+      "maxActiveHolds": 4096,
+      "maxHoldMs": 15000
+    },
+    "trial": null,
+    "holds": []
+  },
+  "final": {
+    "poolSnapshotStatus": 200,
+    "activeHoldsAfterCleanup": 0,
+    "counters": {
+      "accepted": 13982,
+      "rejected": 0,
+      "completed": 13982
+    }
+  },
+  "trials": [
+    {
+      "trialId": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-128-0",
+      "attemptedHolds": 128,
+      "allocationComplete": false,
+      "cleanupComplete": true,
+      "checkpoints": [
+        {
+          "stage": "allocation-ready",
+          "attemptedHolds": 128,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 128,
+              "rejected": 0,
+              "completed": 128
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-128-0",
+              "accepted": 128,
+              "rejected": 0,
+              "completed": 128,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 11
+            },
+            "holds": []
+          }
+        },
+        {
+          "stage": "pre-release",
+          "attemptedHolds": 128,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 128,
+              "rejected": 0,
+              "completed": 128
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-128-0",
+              "accepted": 128,
+              "rejected": 0,
+              "completed": 128,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 11
+            },
+            "holds": []
+          }
+        },
+        {
+          "stage": "post-cleanup",
+          "attemptedHolds": 128,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 128,
+              "rejected": 0,
+              "completed": 128
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-128-0",
+              "accepted": 128,
+              "rejected": 0,
+              "completed": 128,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 11
+            },
+            "holds": []
+          }
+        }
+      ]
+    },
+    {
+      "trialId": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-128-1",
+      "attemptedHolds": 128,
+      "allocationComplete": false,
+      "cleanupComplete": true,
+      "checkpoints": [
+        {
+          "stage": "allocation-ready",
+          "attemptedHolds": 128,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 256,
+              "rejected": 0,
+              "completed": 256
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-128-1",
+              "accepted": 128,
+              "rejected": 0,
+              "completed": 128,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 10
+            },
+            "holds": []
+          }
+        },
+        {
+          "stage": "pre-release",
+          "attemptedHolds": 128,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 256,
+              "rejected": 0,
+              "completed": 256
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-128-1",
+              "accepted": 128,
+              "rejected": 0,
+              "completed": 128,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 10
+            },
+            "holds": []
+          }
+        },
+        {
+          "stage": "post-cleanup",
+          "attemptedHolds": 128,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 256,
+              "rejected": 0,
+              "completed": 256
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-128-1",
+              "accepted": 128,
+              "rejected": 0,
+              "completed": 128,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 10
+            },
+            "holds": []
+          }
+        }
+      ]
+    },
+    {
+      "trialId": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-128-2",
+      "attemptedHolds": 128,
+      "allocationComplete": false,
+      "cleanupComplete": true,
+      "checkpoints": [
+        {
+          "stage": "allocation-ready",
+          "attemptedHolds": 128,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 384,
+              "rejected": 0,
+              "completed": 384
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-128-2",
+              "accepted": 128,
+              "rejected": 0,
+              "completed": 128,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 12
+            },
+            "holds": []
+          }
+        },
+        {
+          "stage": "pre-release",
+          "attemptedHolds": 128,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 384,
+              "rejected": 0,
+              "completed": 384
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-128-2",
+              "accepted": 128,
+              "rejected": 0,
+              "completed": 128,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 12
+            },
+            "holds": []
+          }
+        },
+        {
+          "stage": "post-cleanup",
+          "attemptedHolds": 128,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 384,
+              "rejected": 0,
+              "completed": 384
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-128-2",
+              "accepted": 128,
+              "rejected": 0,
+              "completed": 128,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 12
+            },
+            "holds": []
+          }
+        }
+      ]
+    },
+    {
+      "trialId": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-256-0",
+      "attemptedHolds": 256,
+      "allocationComplete": false,
+      "cleanupComplete": true,
+      "checkpoints": [
+        {
+          "stage": "allocation-ready",
+          "attemptedHolds": 256,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 640,
+              "rejected": 0,
+              "completed": 640
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-256-0",
+              "accepted": 256,
+              "rejected": 0,
+              "completed": 256,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 11
+            },
+            "holds": []
+          }
+        },
+        {
+          "stage": "pre-release",
+          "attemptedHolds": 256,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 640,
+              "rejected": 0,
+              "completed": 640
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-256-0",
+              "accepted": 256,
+              "rejected": 0,
+              "completed": 256,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 11
+            },
+            "holds": []
+          }
+        },
+        {
+          "stage": "post-cleanup",
+          "attemptedHolds": 256,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 640,
+              "rejected": 0,
+              "completed": 640
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-256-0",
+              "accepted": 256,
+              "rejected": 0,
+              "completed": 256,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 11
+            },
+            "holds": []
+          }
+        }
+      ]
+    },
+    {
+      "trialId": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-256-1",
+      "attemptedHolds": 256,
+      "allocationComplete": false,
+      "cleanupComplete": true,
+      "checkpoints": [
+        {
+          "stage": "allocation-ready",
+          "attemptedHolds": 256,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 896,
+              "rejected": 0,
+              "completed": 896
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-256-1",
+              "accepted": 256,
+              "rejected": 0,
+              "completed": 256,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 11
+            },
+            "holds": []
+          }
+        },
+        {
+          "stage": "pre-release",
+          "attemptedHolds": 256,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 896,
+              "rejected": 0,
+              "completed": 896
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-256-1",
+              "accepted": 256,
+              "rejected": 0,
+              "completed": 256,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 11
+            },
+            "holds": []
+          }
+        },
+        {
+          "stage": "post-cleanup",
+          "attemptedHolds": 256,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 896,
+              "rejected": 0,
+              "completed": 896
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-256-1",
+              "accepted": 256,
+              "rejected": 0,
+              "completed": 256,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 11
+            },
+            "holds": []
+          }
+        }
+      ]
+    },
+    {
+      "trialId": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-256-2",
+      "attemptedHolds": 256,
+      "allocationComplete": false,
+      "cleanupComplete": true,
+      "checkpoints": [
+        {
+          "stage": "allocation-ready",
+          "attemptedHolds": 256,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 1152,
+              "rejected": 0,
+              "completed": 1152
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-256-2",
+              "accepted": 256,
+              "rejected": 0,
+              "completed": 256,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 14
+            },
+            "holds": []
+          }
+        },
+        {
+          "stage": "pre-release",
+          "attemptedHolds": 256,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 1152,
+              "rejected": 0,
+              "completed": 1152
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-256-2",
+              "accepted": 256,
+              "rejected": 0,
+              "completed": 256,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 14
+            },
+            "holds": []
+          }
+        },
+        {
+          "stage": "post-cleanup",
+          "attemptedHolds": 256,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 1152,
+              "rejected": 0,
+              "completed": 1152
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-256-2",
+              "accepted": 256,
+              "rejected": 0,
+              "completed": 256,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 14
+            },
+            "holds": []
+          }
+        }
+      ]
+    },
+    {
+      "trialId": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-512-0",
+      "attemptedHolds": 512,
+      "allocationComplete": false,
+      "cleanupComplete": true,
+      "checkpoints": [
+        {
+          "stage": "allocation-ready",
+          "attemptedHolds": 512,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 1664,
+              "rejected": 0,
+              "completed": 1664
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-512-0",
+              "accepted": 512,
+              "rejected": 0,
+              "completed": 512,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 20
+            },
+            "holds": []
+          }
+        },
+        {
+          "stage": "pre-release",
+          "attemptedHolds": 512,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 1664,
+              "rejected": 0,
+              "completed": 1664
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-512-0",
+              "accepted": 512,
+              "rejected": 0,
+              "completed": 512,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 20
+            },
+            "holds": []
+          }
+        },
+        {
+          "stage": "post-cleanup",
+          "attemptedHolds": 512,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 1664,
+              "rejected": 0,
+              "completed": 1664
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-512-0",
+              "accepted": 512,
+              "rejected": 0,
+              "completed": 512,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 20
+            },
+            "holds": []
+          }
+        }
+      ]
+    },
+    {
+      "trialId": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-512-1",
+      "attemptedHolds": 512,
+      "allocationComplete": false,
+      "cleanupComplete": true,
+      "checkpoints": [
+        {
+          "stage": "allocation-ready",
+          "attemptedHolds": 512,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 2176,
+              "rejected": 0,
+              "completed": 2176
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-512-1",
+              "accepted": 512,
+              "rejected": 0,
+              "completed": 512,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 16
+            },
+            "holds": []
+          }
+        },
+        {
+          "stage": "pre-release",
+          "attemptedHolds": 512,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 2176,
+              "rejected": 0,
+              "completed": 2176
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-512-1",
+              "accepted": 512,
+              "rejected": 0,
+              "completed": 512,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 16
+            },
+            "holds": []
+          }
+        },
+        {
+          "stage": "post-cleanup",
+          "attemptedHolds": 512,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 2176,
+              "rejected": 0,
+              "completed": 2176
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-512-1",
+              "accepted": 512,
+              "rejected": 0,
+              "completed": 512,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 16
+            },
+            "holds": []
+          }
+        }
+      ]
+    },
+    {
+      "trialId": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-512-2",
+      "attemptedHolds": 512,
+      "allocationComplete": false,
+      "cleanupComplete": true,
+      "checkpoints": [
+        {
+          "stage": "allocation-ready",
+          "attemptedHolds": 512,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 2688,
+              "rejected": 0,
+              "completed": 2688
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-512-2",
+              "accepted": 512,
+              "rejected": 0,
+              "completed": 512,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 18
+            },
+            "holds": []
+          }
+        },
+        {
+          "stage": "pre-release",
+          "attemptedHolds": 512,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 2688,
+              "rejected": 0,
+              "completed": 2688
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-512-2",
+              "accepted": 512,
+              "rejected": 0,
+              "completed": 512,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 18
+            },
+            "holds": []
+          }
+        },
+        {
+          "stage": "post-cleanup",
+          "attemptedHolds": 512,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 2688,
+              "rejected": 0,
+              "completed": 2688
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-512-2",
+              "accepted": 512,
+              "rejected": 0,
+              "completed": 512,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 18
+            },
+            "holds": []
+          }
+        }
+      ]
+    },
+    {
+      "trialId": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-1024-0",
+      "attemptedHolds": 1024,
+      "allocationComplete": false,
+      "cleanupComplete": true,
+      "checkpoints": [
+        {
+          "stage": "allocation-ready",
+          "attemptedHolds": 1024,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 3712,
+              "rejected": 0,
+              "completed": 3712
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-1024-0",
+              "accepted": 1024,
+              "rejected": 0,
+              "completed": 1024,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 28
+            },
+            "holds": []
+          }
+        },
+        {
+          "stage": "pre-release",
+          "attemptedHolds": 1024,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 3712,
+              "rejected": 0,
+              "completed": 3712
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-1024-0",
+              "accepted": 1024,
+              "rejected": 0,
+              "completed": 1024,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 28
+            },
+            "holds": []
+          }
+        },
+        {
+          "stage": "post-cleanup",
+          "attemptedHolds": 1024,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 3712,
+              "rejected": 0,
+              "completed": 3712
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-1024-0",
+              "accepted": 1024,
+              "rejected": 0,
+              "completed": 1024,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 28
+            },
+            "holds": []
+          }
+        }
+      ]
+    },
+    {
+      "trialId": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-1024-1",
+      "attemptedHolds": 1024,
+      "allocationComplete": false,
+      "cleanupComplete": true,
+      "checkpoints": [
+        {
+          "stage": "allocation-ready",
+          "attemptedHolds": 1024,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 4736,
+              "rejected": 0,
+              "completed": 4736
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-1024-1",
+              "accepted": 1024,
+              "rejected": 0,
+              "completed": 1024,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 21
+            },
+            "holds": []
+          }
+        },
+        {
+          "stage": "pre-release",
+          "attemptedHolds": 1024,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 4736,
+              "rejected": 0,
+              "completed": 4736
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-1024-1",
+              "accepted": 1024,
+              "rejected": 0,
+              "completed": 1024,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 21
+            },
+            "holds": []
+          }
+        },
+        {
+          "stage": "post-cleanup",
+          "attemptedHolds": 1024,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 4736,
+              "rejected": 0,
+              "completed": 4736
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-1024-1",
+              "accepted": 1024,
+              "rejected": 0,
+              "completed": 1024,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 21
+            },
+            "holds": []
+          }
+        }
+      ]
+    },
+    {
+      "trialId": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-1024-2",
+      "attemptedHolds": 1024,
+      "allocationComplete": false,
+      "cleanupComplete": true,
+      "checkpoints": [
+        {
+          "stage": "allocation-ready",
+          "attemptedHolds": 1024,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 5760,
+              "rejected": 0,
+              "completed": 5760
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-1024-2",
+              "accepted": 1024,
+              "rejected": 0,
+              "completed": 1024,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 14
+            },
+            "holds": []
+          }
+        },
+        {
+          "stage": "pre-release",
+          "attemptedHolds": 1024,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 5760,
+              "rejected": 0,
+              "completed": 5760
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-1024-2",
+              "accepted": 1024,
+              "rejected": 0,
+              "completed": 1024,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 14
+            },
+            "holds": []
+          }
+        },
+        {
+          "stage": "post-cleanup",
+          "attemptedHolds": 1024,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 5760,
+              "rejected": 0,
+              "completed": 5760
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-1024-2",
+              "accepted": 1024,
+              "rejected": 0,
+              "completed": 1024,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 14
+            },
+            "holds": []
+          }
+        }
+      ]
+    },
+    {
+      "trialId": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-2048-0",
+      "attemptedHolds": 2048,
+      "allocationComplete": false,
+      "cleanupComplete": true,
+      "checkpoints": [
+        {
+          "stage": "allocation-ready",
+          "attemptedHolds": 2048,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 7128,
+              "rejected": 0,
+              "completed": 7128
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-2048-0",
+              "accepted": 1368,
+              "rejected": 0,
+              "completed": 1368,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 20
+            },
+            "holds": []
+          }
+        },
+        {
+          "stage": "pre-release",
+          "attemptedHolds": 2048,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 7128,
+              "rejected": 0,
+              "completed": 7128
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-2048-0",
+              "accepted": 1368,
+              "rejected": 0,
+              "completed": 1368,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 20
+            },
+            "holds": []
+          }
+        },
+        {
+          "stage": "post-cleanup",
+          "attemptedHolds": 2048,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 7128,
+              "rejected": 0,
+              "completed": 7128
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-2048-0",
+              "accepted": 1368,
+              "rejected": 0,
+              "completed": 1368,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 20
+            },
+            "holds": []
+          }
+        }
+      ]
+    },
+    {
+      "trialId": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-2048-1",
+      "attemptedHolds": 2048,
+      "allocationComplete": false,
+      "cleanupComplete": true,
+      "checkpoints": [
+        {
+          "stage": "allocation-ready",
+          "attemptedHolds": 2048,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 8500,
+              "rejected": 0,
+              "completed": 8500
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-2048-1",
+              "accepted": 1372,
+              "rejected": 0,
+              "completed": 1372,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 22
+            },
+            "holds": []
+          }
+        },
+        {
+          "stage": "pre-release",
+          "attemptedHolds": 2048,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 8500,
+              "rejected": 0,
+              "completed": 8500
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-2048-1",
+              "accepted": 1372,
+              "rejected": 0,
+              "completed": 1372,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 22
+            },
+            "holds": []
+          }
+        },
+        {
+          "stage": "post-cleanup",
+          "attemptedHolds": 2048,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 8500,
+              "rejected": 0,
+              "completed": 8500
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-2048-1",
+              "accepted": 1372,
+              "rejected": 0,
+              "completed": 1372,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 22
+            },
+            "holds": []
+          }
+        }
+      ]
+    },
+    {
+      "trialId": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-2048-2",
+      "attemptedHolds": 2048,
+      "allocationComplete": false,
+      "cleanupComplete": true,
+      "checkpoints": [
+        {
+          "stage": "allocation-ready",
+          "attemptedHolds": 2048,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 9874,
+              "rejected": 0,
+              "completed": 9874
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-2048-2",
+              "accepted": 1374,
+              "rejected": 0,
+              "completed": 1374,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 21
+            },
+            "holds": []
+          }
+        },
+        {
+          "stage": "pre-release",
+          "attemptedHolds": 2048,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 9874,
+              "rejected": 0,
+              "completed": 9874
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-2048-2",
+              "accepted": 1374,
+              "rejected": 0,
+              "completed": 1374,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 21
+            },
+            "holds": []
+          }
+        },
+        {
+          "stage": "post-cleanup",
+          "attemptedHolds": 2048,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 9874,
+              "rejected": 0,
+              "completed": 9874
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-2048-2",
+              "accepted": 1374,
+              "rejected": 0,
+              "completed": 1374,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 21
+            },
+            "holds": []
+          }
+        }
+      ]
+    },
+    {
+      "trialId": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-4096-0",
+      "attemptedHolds": 4096,
+      "allocationComplete": false,
+      "cleanupComplete": true,
+      "checkpoints": [
+        {
+          "stage": "allocation-ready",
+          "attemptedHolds": 4096,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 11245,
+              "rejected": 0,
+              "completed": 11245
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-4096-0",
+              "accepted": 1371,
+              "rejected": 0,
+              "completed": 1371,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 19
+            },
+            "holds": []
+          }
+        },
+        {
+          "stage": "pre-release",
+          "attemptedHolds": 4096,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 11245,
+              "rejected": 0,
+              "completed": 11245
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-4096-0",
+              "accepted": 1371,
+              "rejected": 0,
+              "completed": 1371,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 19
+            },
+            "holds": []
+          }
+        },
+        {
+          "stage": "post-cleanup",
+          "attemptedHolds": 4096,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 11245,
+              "rejected": 0,
+              "completed": 11245
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-4096-0",
+              "accepted": 1371,
+              "rejected": 0,
+              "completed": 1371,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 19
+            },
+            "holds": []
+          }
+        }
+      ]
+    },
+    {
+      "trialId": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-4096-1",
+      "attemptedHolds": 4096,
+      "allocationComplete": false,
+      "cleanupComplete": true,
+      "checkpoints": [
+        {
+          "stage": "allocation-ready",
+          "attemptedHolds": 4096,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 12613,
+              "rejected": 0,
+              "completed": 12613
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-4096-1",
+              "accepted": 1368,
+              "rejected": 0,
+              "completed": 1368,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 18
+            },
+            "holds": []
+          }
+        },
+        {
+          "stage": "pre-release",
+          "attemptedHolds": 4096,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 12613,
+              "rejected": 0,
+              "completed": 12613
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-4096-1",
+              "accepted": 1368,
+              "rejected": 0,
+              "completed": 1368,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 18
+            },
+            "holds": []
+          }
+        },
+        {
+          "stage": "post-cleanup",
+          "attemptedHolds": 4096,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 12613,
+              "rejected": 0,
+              "completed": 12613
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-4096-1",
+              "accepted": 1368,
+              "rejected": 0,
+              "completed": 1368,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 18
+            },
+            "holds": []
+          }
+        }
+      ]
+    },
+    {
+      "trialId": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-4096-2",
+      "attemptedHolds": 4096,
+      "allocationComplete": false,
+      "cleanupComplete": true,
+      "checkpoints": [
+        {
+          "stage": "allocation-ready",
+          "attemptedHolds": 4096,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 13982,
+              "rejected": 0,
+              "completed": 13982
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-4096-2",
+              "accepted": 1369,
+              "rejected": 0,
+              "completed": 1369,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 22
+            },
+            "holds": []
+          }
+        },
+        {
+          "stage": "pre-release",
+          "attemptedHolds": 4096,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 13982,
+              "rejected": 0,
+              "completed": 13982
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-4096-2",
+              "accepted": 1369,
+              "rejected": 0,
+              "completed": 1369,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 22
+            },
+            "holds": []
+          }
+        },
+        {
+          "stage": "post-cleanup",
+          "attemptedHolds": 4096,
+          "snapshot": {
+            "ok": true,
+            "activeHolds": 0,
+            "counters": {
+              "accepted": 13982,
+              "rejected": 0,
+              "completed": 13982
+            },
+            "limits": {
+              "maxActiveHolds": 4096,
+              "maxHoldMs": 15000
+            },
+            "trial": {
+              "id": "cf2f2965-0065-4a24-bb6f-a5d927eae8f8-calibration-4096-2",
+              "accepted": 1369,
+              "rejected": 0,
+              "completed": 1369,
+              "expired": 0,
+              "activeHolds": 0,
+              "activePeak": 22
+            },
+            "holds": []
+          }
+        }
+      ]
+    }
+  ]
+}

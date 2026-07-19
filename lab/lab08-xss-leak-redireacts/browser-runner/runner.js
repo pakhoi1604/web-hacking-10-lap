@@ -8,6 +8,10 @@ if (runnerMode === "baseline") {
   require("./fetch-audit");
 } else if (runnerMode === "navigation-audit") {
   require("./navigation-audit");
+} else if (runnerMode === "environment-audit") {
+  require("./environment-audit");
+} else if (runnerMode === "pool-calibration") {
+  require("./pool-calibration").main();
 } else {
   throw new Error(`unknown browser-runner mode: ${runnerMode}`);
 }

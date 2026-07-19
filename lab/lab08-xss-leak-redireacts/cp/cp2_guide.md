@@ -1,25 +1,29 @@
-# CP2 Reasoning Guide
+# CP2 Feasibility Reasoning Guide
 
-Use this guide after collecting raw rows from the CP2 attacker page.
+CP2 is a documented feasibility failure, not a role-classification exercise.
+Use this guide to explain why the rejected CSP popup behavior and the failed
+connection-pool calibration do not support an attacker oracle.
 
-## Raw Distributions
+## Record the Failed Prerequisite
 
-Group rows by opaque probe ID. For each group, count:
+Job019 found that CSP `form-action` popup behavior produced an all-violation
+negative control, not a redirect-role signal. Job020 then swept 16--320
+attacker-owned HTTP/1.1 blockers in steps of 16, with three samples per count
+and a 350 ms stall window.
 
-- CSP event present/missing,
-- navigation outcome (csp-violation-before-navigation, csp-report-received, popup-blocked, timeout),
-- raw schema fields (`navigation`, `cspEvent`, `cspReport`, `timing`),
-- popup opened,
-- event count and report count,
-- violation count,
-- elapsed time range,
-- inconsistent rows.
+The separator iframe never remained pending before holds were released. Record
+the decision as `capacity-calibration-failed`, not as a no-signal role result.
+This failure blocks CP2b ordering control and CP2c blind redirect inference.
 
-No synthetic noise is added. Filtering rules are deferred until you can explain
-the natural browser/runtime variance you observed.
+Reproduce and inspect the bounded record with:
 
-If every probe is present, or every probe is missing, record a no-signal
-failure. Those matrices do not identify a role.
+```bash
+RUNNER_MODE=pool-calibration docker compose --profile runner run --build --rm browser-runner
+```
+
+- `results/pool-calibration/summary.md`
+- `results/pool-calibration/result.json`
+- `context/research/job020/job020.md`
 
 ## Boundaries
 
@@ -27,8 +31,8 @@ Do not use debug endpoints, observer events, server logs, proxy logs, DevTools
 Protocol, HAR, Playwright network events, response URLs, response headers,
 response bodies, victim DOM, or cookies as CP2 evidence.
 
-## Comparison
+## Historical Comparison
 
 The `/cp2-reference` page and fetch audit harness preserve the older
-fetch/connect-src comparison. Use them only to compare subrequest behavior with
-the primary top-level navigation behavior.
+fetch/connect-src comparison. They are historical material only, not a primary
+CP2 oracle and not evidence for role inference.

@@ -83,32 +83,36 @@ Portal, and Admin Portal. Status, content type, cache policy, and hardening
 headers are kept aligned so CP1 focuses on the redirect destination selected by
 the victim session.
 
-## CP2 - Student-Written Raw Measurement
+## CP2 - Feasibility Failure Record
 
-Open the attacker UI after logging in on the victim UI. The primary attacker
-workflow uses top-level popup navigation probes so the `SameSite=Lax` victim
-session cookie can be sent on a safe navigation.
+CP2 does not teach a working exploit or role-inference procedure in the current
+lab. It records why two candidate browser-side measurements were rejected,
+without turning validation data into an attacker oracle.
 
-Predict first: which evidence should be allowed for CP2, which evidence should
-be forbidden, and what a stable raw distribution would look like?
+Job019 rejected the CSP `form-action` popup probe as a CP2 oracle. Its repeated
+all-violation result is retained only as a negative-control observation; it
+does not distinguish the redirect target or logged-in role.
 
-The runtime UI displays `Raw Observations Only`; it does not compute an answer,
-rank probes, calculate confidence, or filter rows. Opaque probe IDs are not
-semantic labels.
+Job020 then tested the source-aligned prerequisite: whether an attacker-owned
+separator iframe could stall while a bounded pool of HTTP/1.1 holds was active.
+The CP2a calibration failed: no blocker count from 16 through 320, with three
+samples per count and a 350 ms stall window, produced the required pending
+separator navigation. Consequently CP2b ordering control and CP2c redirect
+inference are not implemented or claimed.
 
-No synthetic noise is added before measurement. CP2 records natural
-browser/runtime variance first, and filtering rules are deferred until the raw
-data has been inspected.
+The exact CP2a command and results are:
 
-Allowed CP2 evidence:
+```bash
+RUNNER_MODE=pool-calibration docker compose --profile runner run --build --rm browser-runner
+```
 
-- `securitypolicyviolation` event status exposed to attacker-origin JavaScript.
-- Popup navigation outcome such as violation message, report receipt, popup
-  blocked, or timeout.
-- Raw JSON fields such as `schemaVersion`, `navigation`, `cspEvent`,
-  `cspReport`, and `timing`.
-- Elapsed time measured by attacker-origin JavaScript.
-- Repeated raw rows grouped by sample ID and opaque probe ID.
+- Human-readable result: `results/pool-calibration/summary.md`
+- Machine-readable result: `results/pool-calibration/result.json`
+- Research record: `context/research/job020/job020.md`
+
+The recorded decision is `capacity-calibration-failed`. Do not infer a role,
+rank probes, or treat a timeout, CSP event, popup outcome, or server-side
+correlation as CP2 evidence.
 
 Forbidden CP2 evidence:
 
@@ -123,14 +127,9 @@ Forbidden CP2 evidence:
 - `response.url()`, `request.redirectedFrom()`, or response header/body reads
 - victim DOM, cookies, or CORS-protected data
 
-These sources must not be used as the CP2 oracle.
-
-All-present and all-missing probe matrices are no-signal failures. Do not infer
-an answer unless the navigation audit validates exactly one stable
-distinguishing probe per insecure role.
-
-The older fetch/connect-src tool is available at `/cp2-reference` only for
-comparison. It is not the primary CP2 oracle.
+These sources must not be used as a CP2 oracle. The older fetch/connect-src
+tool at `/cp2-reference` and the CSP popup implementation are comparison or
+negative-control material only; neither is a valid role-inference method.
 
 ## CP3 - Defended Topology
 
@@ -152,7 +151,7 @@ Debug endpoints, observer logs, generated summaries, and browser metadata are
 for teaching, grading, and regression checks. They help compare attacker-visible
 signals with server-side truth.
 
-The attacker model is narrower: CP2 inference must come only from normal
-attacker-origin browser behavior. If a result depends on debug data, ground
-truth, Playwright network APIs, server logs, or cross-origin response reads, it
-is validation evidence rather than an attacker oracle.
+The attacker model remains narrower: a future CP2 method would have to use only
+normal attacker-origin browser behavior. Debug data, ground truth, Playwright
+network APIs, server logs, and cross-origin response reads are validation
+evidence, never an attacker oracle.

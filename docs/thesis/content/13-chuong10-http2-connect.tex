@@ -381,36 +381,6 @@ Thứ tư, một oracle không nhất thiết là timing. Status, stream reset, 
 
 Thứ năm, kiểm thử bản vá phải kiểm tra hành vi upstream. Một lỗi chung phía client chưa chứng minh proxy không còn thử kết nối vào mạng nội bộ. Ground truth từ log hoặc packet capture trong test hồi quy cần xác nhận request bị chặn trước thao tác nhạy cảm.
 
-\section{Câu hỏi ôn tập}
-
-Các câu hỏi dưới đây kiểm tra năng lực suy luận hình thành từ lab, thay vì yêu cầu nhớ lại thao tác công cụ.
-
-\begin{enumerate}[label=\arabic*.]
-    \item Vì sao mô tả ``HTTP/2 có lỗ hổng cho phép quét cổng'' là không chính xác? Hãy chỉ ra root cause, điều kiện mạng và yếu tố khuếch đại.
-
-    \item Trong một hệ thống chỉ cho phép CONNECT tới \texttt{example.com:443}, multiplexing còn tạo ra khả năng quét mạng nội bộ như trong bài gốc không? Giải thích dựa trên capability được cấp.
-
-    \item Vì sao phản hồi 2xx là tín hiệu mạnh cho tunnel thành công, trong khi timeout không đủ để kết luận cổng đóng?
-
-    \item Hãy phân tích ít nhất ba nguyên nhân khác nhau có thể dẫn tới cùng một lỗi \texttt{503}. Oracle nên thiết kế thế nào để không kết luận quá mức?
-
-    \item RST\_STREAM cung cấp thông tin gì mà status code có thể không cung cấp? Vì sao hành vi này phụ thuộc triển khai proxy?
-
-    \item Một stream CONNECT nhận 2xx khác gì với việc chỉ biết ``port open''? Hãy mô tả đường đi của DATA frame và byte TCP sau khi tunnel được thiết lập.
-
-    \item Vì sao giới hạn CONNECT chỉ theo port 443 vẫn có thể cho phép truy cập tài nguyên nội bộ nhạy cảm?
-
-    \item Nếu secure mode trả cùng một lỗi cho mọi đích nhưng log cho thấy proxy vẫn thử mở upstream socket, bản vá có đạt yêu cầu không? Giải thích.
-
-    \item Hệ thống SOC chỉ ghi một TLS connection từ client tới proxy. Những trường dữ liệu nào còn thiếu để phát hiện chuỗi quét theo stream?
-
-    \item So sánh hai biện pháp: tắt HTTP/2 và giữ CONNECT không giới hạn; giữ HTTP/2 nhưng áp dụng destination allowlist chặt. Biện pháp nào xử lý nguyên nhân gốc?
-
-    \item Tại sao attacker evidence và server ground truth phải được tách riêng trong checkpoint CP2?
-
-    \item Hãy đề xuất một test hồi quy chứng minh proxy từ chối destination ngoài allowlist trước khi tạo kết nối TCP upstream.
-\end{enumerate}
-
 \section{Kết luận chương}
 
 \textit{Playing with HTTP/2 CONNECT} minh họa một nguyên tắc quan trọng của bảo mật hệ thống web hiện đại: giao thức không cần sai đặc tả để tạo ra rủi ro; chỉ cần một capability hợp lệ được cấp sai phạm vi. Trong chuỗi tấn công của bài gốc, forward proxy chấp nhận CONNECT tới đích nội bộ, phản hồi của từng stream tạo thành oracle trạng thái cổng, còn multiplexing cho phép nhiều phép thử dùng chung một kết nối HTTP/2. Khi tunnel thành công, stream tiếp tục trở thành kênh TCP hai chiều chứ không dừng ở tín hiệu trinh sát \cite{portswigger-top10-2025,flomb-http2-connect,rfc9113-http2}.

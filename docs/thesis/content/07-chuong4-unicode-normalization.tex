@@ -316,21 +316,6 @@ Bản vá đạt yêu cầu khi cùng principal được dùng xuyên suốt ide
 
 Bài nói gốc còn minh họa việc nối input với markup rồi mới NFC-normalize; một combining mark có thể compose với ký tự ở ranh giới ghép và làm thay đổi cú pháp. Lab không thêm checkpoint XSS, nhưng áp dụng nguyên tắc: canonicalize từng field trước validation và trước khi đưa vào sink; không normalize toàn bộ tài liệu đã ghép từ dữ liệu tin cậy với dữ liệu người dùng.
 
-\section{Câu hỏi ôn tập}
-
-\begin{enumerate}[label=\arabic*.]
-    \item Vẽ pipeline CP2 từ raw bytes tới canonical route. Tầng nào thực hiện mỗi biến đổi và tầng nào phải enforce boundary?
-    \item Vì sao duplicate check raw kết hợp lookup canonical tạo identity không ổn định? Hãy phát biểu một invariant bao phủ registration, login, session, ACL và profile.
-    \item Nếu chỉ đổi ACL sang NFKC nhưng giữ duplicate check raw, những hậu quả nào vẫn có thể xuất hiện ở login hoặc account recovery?
-    \item Vì sao block riêng \texttt{U+FF0F} là bản vá yếu? Hãy đề xuất một property-based test cho canonical route output.
-    \item Trong CP1/CP2, dữ liệu nào là attacker oracle và dữ liệu nào chỉ là observer evidence? Vì sao sự phân biệt này ảnh hưởng kết luận của bài lab?
-    \item Secure mode chặn cả \texttt{/docs/caf\%C3\%A9}. Có thể kết luận bản vá thành công không? Hãy giải thích bằng positive control.
-    \item Khi database dùng collation không phân biệt dấu hoặc hoa--thường, application cần kiểm tra những layer nào để không tạo thêm một equivalence relation ngoài dự kiến?
-    \item Vì sao escape từng input rồi normalize toàn bộ chuỗi HTML sau khi nối vẫn có rủi ro? Hãy đề xuất thứ tự xử lý phù hợp mà không xây payload XSS.
-\end{enumerate}
-
-Câu trả lời cần dựa trên request/response evidence, sơ đồ representation và assertion trước--sau bản vá. Việc chỉ liệt kê tên normalization form chưa chứng minh người học hiểu trust boundary.
-
 \section{Kết luận chương}
 
 Lab~04 chuyển chủ đề Unicode rộng thành hai chuỗi có thể kiểm chứng. CP1 cho thấy raw equality và canonical equality không thể được dùng luân phiên để xác định principal. CP2 cho thấy route control có thể xuất hiện sau decoding và compatibility normalization. CP3 kiểm tra remediation trên cùng topology, đồng thời bảo vệ use case Unicode hợp lệ.

@@ -320,8 +320,11 @@ test("CP2 attacker source keeps state setup and ground truth out of attacker cod
 test("guide documents debug endpoint boundaries", () => {
   const guide = read("guide.md");
   assert.match(guide, /Validation Boundaries/);
-  assert.match(guide, /not attacker\s+signals/);
-  assert.match(guide, /must not be used as the CP2 oracle/);
+  assert.match(guide, /validation\s+evidence, never an attacker oracle/i);
+  assert.match(guide, /Job019/);
+  assert.match(guide, /Job020/);
+  assert.match(guide, /capacity-calibration-failed/);
+  assert.match(guide, /CP2b ordering control and CP2c redirect\s+inference/);
   assert.match(guide, /attacker-origin browser behavior/);
 });
 
@@ -350,21 +353,24 @@ test("CP1 doc teaches insecure state-dependent Location headers", () => {
   assert.doesNotMatch(cp1, /admin -> http:\/\/admin\.lab08\.test:8080\/landing/);
 });
 
-test("CP2 doc preserves attacker-visible and forbidden-source boundaries", () => {
+test("CP2 docs record rejected oracle and bounded capacity failure", () => {
   const cp2 = read("docs/CP2.md");
-  assert.match(cp2, /securitypolicyviolation/);
-  assert.match(cp2, /attacker-origin JavaScript/);
-  assert.match(cp2, /entrypoint `\/`/);
-  assert.match(cp2, /top-level popup/);
-  assert.match(cp2, /SameSite=Lax/);
-  assert.match(cp2, /same Playwright browser context/);
-  assert.match(cp2, /report-uri/);
-  assert.match(cp2, /popupOpened/);
-  assert.match(cp2, /eventCount/);
-  assert.match(cp2, /reportCount/);
-  assert.match(cp2, /popup-blocked/);
-  assert.match(cp2, /browser-generated/);
-  assert.match(cp2, /attacker.*CSP policy/);
+  const reasoning = read("cp/cp2_guide.md");
+  for (const content of [cp2, reasoning]) {
+    assert.match(content, /Job019/);
+    assert.match(content, /form-action/);
+    assert.match(content, /negative control/i);
+    assert.match(content, /Job020/);
+    assert.match(content, /16--320/);
+    assert.match(content, /capacity-calibration-failed/);
+    assert.match(content, /CP2b.*CP2c/i);
+    assert.match(content, /RUNNER_MODE=pool-calibration/);
+    assert.match(content, /results\/pool-calibration\/summary\.md/);
+    assert.match(content, /results\/pool-calibration\/result\.json/);
+    assert.match(content, /not.*role inference/i);
+  }
+  assert.doesNotMatch(cp2, /primary CP2 path/i);
+  assert.match(cp2, /fetch\/connect-src comparison/i);
   for (const forbidden of [
     "/debug/events",
     "observer\\s+`?/events",
@@ -380,24 +386,41 @@ test("CP2 doc preserves attacker-visible and forbidden-source boundaries", () =>
       : forbidden.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     assert.match(cp2, new RegExp(pattern, "i"));
   }
-  assert.match(cp2, /fetch\/connect-src comparison/i);
-  assert.match(cp2, /Raw Observations Only/);
-  assert.match(cp2, /no synthetic noise is added/i);
-  assert.match(cp2, /filtering rules are deferred/i);
 });
 
-test("CP2 guide and report require raw distribution reasoning", () => {
+test("CP2 guide and report require a feasibility failure record", () => {
   const guide = read("cp/cp2_guide.md");
   const report = read("report.md");
-  assert.match(guide, /raw distributions/i);
-  assert.match(guide, /no synthetic noise is added/i);
-  assert.match(guide, /filtering rules are deferred/i);
-  assert.doesNotMatch(guide, /mystery.*admin/i);
-  assert.match(report, /CP2 raw signal summary/i);
-  assert.match(report, /grouped distributions/i);
-  assert.match(report, /observed noise/i);
-  assert.match(report, /Filtering decision/i);
+  assert.match(guide, /CP2 Feasibility Reasoning Guide/);
+  assert.match(guide, /separator iframe never remained pending/i);
+  assert.match(guide, /not as a no-signal role result/i);
+  assert.match(guide, /not.*role inference/i);
+  assert.match(report, /CP2 Feasibility Failure Record/i);
+  assert.match(report, /Job019/);
+  assert.match(report, /capacity-calibration-failed/);
+  assert.match(report, /16--320 blockers/i);
+  assert.match(report, /CP2b and\s+CP2c remain unimplemented/i);
   assert.match(report, /CP3 secure collapse comparison/i);
+});
+
+test("CP2 doc preserves validation-only source boundaries", () => {
+  const cp2 = read("docs/CP2.md");
+  assert.match(cp2, /SameSite=Lax/);
+  for (const forbidden of [
+    "/debug/events",
+    "observer\\s+`?/events",
+    "/health",
+    "proxy logs",
+    "Playwright network events",
+    "response.url()",
+    "request.redirectedFrom()",
+    "cross-origin body"
+  ]) {
+    const pattern = forbidden.includes("\\s+")
+      ? forbidden
+      : forbidden.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    assert.match(cp2, new RegExp(pattern, "i"));
+  }
 });
 
 test("CP3 and defense docs require secure redirects to landing", () => {
@@ -432,9 +455,9 @@ test("setup and helper script document local commands without auto-starting serv
     assert.match(content, /docker-compose\.secure\.yml/);
     assert.match(content, /SAMPLE_COUNT=3 docker compose --profile runner run --rm browser-runner/);
     assert.match(content, /RUNNER_MODE=fetch-audit SAMPLE_COUNT=100 docker compose --profile runner run --rm browser-runner/);
-    assert.match(content, /RUNNER_MODE=navigation-audit SAMPLE_COUNT=30 docker compose --profile runner run --rm browser-runner/);
-    assert.match(content, /NAV_MODE=secure/);
-    assert.match(content, /--disable-popup-blocking/);
+    assert.match(content, /RUNNER_MODE=pool-calibration docker compose --profile runner run --build --rm browser-runner/);
+    assert.match(content, /results\/pool-calibration\/summary\.md/);
+    assert.match(content, /results\/pool-calibration\/result\.json/);
     assert.match(content, /results\/fetch-matrix\/summary\.md/);
   }
   assert.match(setup, /127\.0\.0\.1:6080/);
@@ -472,7 +495,7 @@ test("attacker and runners use victim entrypoint for probes", () => {
 test("proxy routes HTTPS fake domains and keeps observer internal", () => {
   const proxy = read("infra/nginx.conf");
   assert.match(proxy, /listen 443 ssl/);
-  assert.match(proxy, /ssl_certificate \/etc\/lab08-certs\/server\.crt/);
+  assert.match(proxy, /ssl_certificate \/etc\/lab08-certs\/connection-pool\.crt/);
   for (const host of [
     "victim.lab08.test",
     "attacker.evil.test",
@@ -488,6 +511,67 @@ test("proxy routes HTTPS fake domains and keeps observer internal", () => {
     assert.doesNotMatch(proxy, new RegExp(`listen ${port}`));
   }
   assert.doesNotMatch(proxy, /observer\.lab08\.test/);
+});
+
+test("CP0 defines wildcard DNS, direct H1 routing, and an environment audit", () => {
+  const compose = read("docker-compose.yml");
+  const corefile = read("dns/Corefile");
+  const certs = read("certs/generate-certs.sh");
+  const proxy = read("infra/nginx.conf");
+  const proxyEntrypoint = read("infra/entrypoint.sh");
+  const browser = read("browser/start-browser.sh");
+  const runner = read("browser-runner/runner.js");
+  const audit = read("browser-runner/environment-audit.js");
+
+  assert.match(compose, /\bdns:/);
+  assert.match(compose, /172\.28\.0\.53/);
+  assert.match(compose, /172\.28\.0\.10/);
+  for (const coreDnsToken of ["attacker\\.test", "victim\\.test", "pool\\.attacker\\.test"]) {
+    assert.ok(corefile.includes(coreDnsToken), `CoreDNS should route ${coreDnsToken}`);
+  }
+  for (const san of ["attacker.test", "*.victim.test", "*.pool.attacker.test"]) {
+    assert.match(certs, new RegExp(san.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  }
+  for (const host of ["attacker.test", "auth.victim.test", "admin.victim.test", "app.victim.test", "portal.victim.test"]) {
+    assert.match(proxy, new RegExp(host.replaceAll(".", "\\.")));
+  }
+  assert.match(proxy, /listen 443 ssl/);
+  assert.doesNotMatch(proxy, /listen 443 ssl http2/);
+  assert.match(browser, /--disable-quic/);
+  assert.doesNotMatch(browser, /--proxy-server/);
+  assert.match(runner, /environment-audit/);
+  assert.match(proxyEntrypoint, /connection-pool\.crt/);
+  assert.match(proxyEntrypoint, /connection-pool\.key/);
+  for (const expected of ["Network.responseReceived", "Network.requestWillBeSent", "redirectResponse", "remoteIPAddress", "containerImageDigest", "chromiumHttp11Only", "chromiumDirectRouting", "crossSiteNavigation"]) {
+    assert.match(audit, new RegExp(expected));
+  }
+  assert.doesNotMatch(audit, /directRouting:\s*true/);
+});
+
+test("CP2a keeps pool calibration attacker-owned and validation-separated", () => {
+  const compose = read("docker-compose.yml");
+  const proxy = read("infra/nginx.conf");
+  const attacker = read("attacker/server.js");
+  const runner = read("browser-runner/pool-calibration.js");
+  const pool = read("pool-server/server.js");
+
+  assert.match(compose, /pool-server/);
+  assert.match(proxy, /pool-server/);
+  assert.match(attacker, /runPoolCapacityTrial/);
+  assert.match(attacker, /mode: "no-cors"/);
+  assert.match(attacker, /separator/);
+  assert.match(runner, /results", "pool-calibration/);
+  assert.match(runner, /capacity-calibration-failed/);
+  assert.match(read("browser-runner/runner.js"), /pool-calibration"\)\.main/);
+  assert.match(runner, /controlled-slot-verification-failed/);
+  assert.match(runner, /validationOnly/);
+  assert.doesNotMatch(runner, /victim\.test/);
+  assert.doesNotMatch(runner, /observer/);
+  for (const route of ["/hold", "/separator", "/clock", "/validation/snapshot"]) {
+    assert.match(pool, new RegExp(route.replaceAll("/", "\\/")));
+  }
+  assert.match(pool, /MAX_ACTIVE_HOLDS/);
+  assert.match(pool, /res\.on\("close"/);
 });
 
 test("browser service provides noVNC and DevTools primary workflow", () => {
@@ -509,8 +593,8 @@ test("browser service provides noVNC and DevTools primary workflow", () => {
   assert.match(startScript, /remote-debugging-port=9223/);
   assert.match(startScript, /remote-allow-origins='\*'/);
   assert.match(startScript, /--disable-popup-blocking/);
-  assert.match(startScript, /https:\/\/victim\.lab08\.test\//);
-  assert.match(startScript, /https:\/\/attacker\.evil\.test\//);
+  assert.match(startScript, /https:\/\/auth\.victim\.test\//);
+  assert.match(startScript, /https:\/\/attacker\.test\//);
 });
 
 test("job018 research report files exist", () => {

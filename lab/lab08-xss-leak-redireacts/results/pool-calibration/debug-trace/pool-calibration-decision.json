@@ -1,0 +1,61 @@
+{
+  "pass": false,
+  "reason": "allocation-incomplete",
+  "summaries": [
+    {
+      "blockerCount": 128,
+      "samples": 3,
+      "stalledSamples": 0,
+      "stallRate": 0,
+      "medianElapsedMs": 393,
+      "allocationCompleteSamples": 0,
+      "cleanupCompleteSamples": 3
+    },
+    {
+      "blockerCount": 256,
+      "samples": 3,
+      "stalledSamples": 0,
+      "stallRate": 0,
+      "medianElapsedMs": 383.5,
+      "allocationCompleteSamples": 0,
+      "cleanupCompleteSamples": 3
+    },
+    {
+      "blockerCount": 512,
+      "samples": 3,
+      "stalledSamples": 0,
+      "stallRate": 0,
+      "medianElapsedMs": 394.80000000074506,
+      "allocationCompleteSamples": 0,
+      "cleanupCompleteSamples": 3
+    },
+    {
+      "blockerCount": 1024,
+      "samples": 3,
+      "stalledSamples": 0,
+      "stallRate": 0,
+      "medianElapsedMs": 387.6000000014901,
+      "allocationCompleteSamples": 0,
+      "cleanupCompleteSamples": 3
+    },
+    {
+      "blockerCount": 2048,
+      "samples": 3,
+      "stalledSamples": 0,
+      "stallRate": 0,
+      "medianElapsedMs": 398.80000000074506,
+      "allocationCompleteSamples": 0,
+      "cleanupCompleteSamples": 3
+    },
+    {
+      "blockerCount": 4096,
+      "samples": 3,
+      "stalledSamples": 0,
+      "stallRate": 0,
+      "medianElapsedMs": 395.3999999985099,
+      "allocationCompleteSamples": 0,
+      "cleanupCompleteSamples": 3
+    }
+  ],
+  "capacity": null
+}

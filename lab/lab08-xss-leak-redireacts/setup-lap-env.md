@@ -83,40 +83,29 @@ Inspect fetch audit output with:
 sed -n '1,220p' results/fetch-audit/summary.md
 ```
 
-## Navigation Oracle Validation
+## CP2 Feasibility Record
 
-Use the navigation audit to validate the primary CP2 popup top-level navigation oracle in
-pinned Chromium:
+The CSP `form-action` popup probe is not a valid CP2 oracle. Job019 rejected
+its all-violation behavior as a negative control, and it must not be used for
+role inference.
 
-```bash
-RUNNER_MODE=navigation-audit SAMPLE_COUNT=30 docker compose --profile runner run --rm browser-runner
-```
-
-For secure-mode validation:
+Job020 then ran the source-aligned CP2a connection-pool capacity calibration:
 
 ```bash
-RUNNER_MODE=navigation-audit NAV_MODE=secure SAMPLE_COUNT=30 docker compose --profile runner run --rm browser-runner
+RUNNER_MODE=pool-calibration docker compose --profile runner run --build --rm browser-runner
 ```
 
-The browser container starts Chromium with `--disable-popup-blocking` so popup probes
-are not silently blocked. The navigation audit requires exact probe mapping
-(guest->probe-a, user->probe-b, admin->probe-c) for insecure mode. Secure mode must
-collapse the role-specific signal to a common landing baseline or equivalent
-no-signal distribution. Any `popup-blocked`, `all-probes-present`, or
-`all-probes-missing` result causes the audit to fail.
+The bounded 16--320 blocker sweep failed to establish capacity, so no working
+CP2 exploit, ordering control, or redirect-role inference is taught. Review the
+recorded result instead of treating this as a student attack workflow:
 
-Expected navigation audit outputs:
+- `results/pool-calibration/summary.md`
+- `results/pool-calibration/result.json`
+- `context/research/job020/job020.md`
 
-- `results/navigation-audit/raw/attacker-observed/navigation-audit-attacker-observed.json`
-- `results/navigation-audit/raw/debug-trace/navigation-audit-debug-notes.json`
-- `results/navigation-audit/validation/navigation-audit-navigation-diagnostics.json`
-- `results/navigation-audit/browser-metadata.json`
-- `results/navigation-audit/summary.md`
-
-If the navigation audit fails, do not treat the navigation/form oracle as validated primary
-behavior. Record the failure, classifier reason code, browser metadata, raw
-attacker rows, and validation-only correlation summary in
-`context/research/job018/validate.md`.
+CP1 remains the supported insecure-mode topology demonstration. CP3 remains the
+supported secure-mode comparison: all training accounts redirect to
+`https://landing.lab08.test/`.
 
 ## Common Path Mistakes
 

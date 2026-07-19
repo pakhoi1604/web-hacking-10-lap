@@ -221,18 +221,3 @@ Chỉ ẩn diagnostic body có thể giảm disclosure nhưng vẫn để reques
 \item Control experiment là phần cần thiết của phân tích. Việc leak xuất hiện gần status 305 chưa đủ để gán nguyên nhân cho 305; status và redirect depth phải được thay đổi độc lập.
 \item Phòng thủ cần nhiều lớp: per-hop URL policy, redirect allowlist, error sanitization, egress control và least privilege. Regression phải chỉ ra lớp nào ngăn request và lớp nào ngăn tiết lộ.
 \end{enumerate}
-
-\section{Câu hỏi ôn tập}
-
-Mỗi câu trả lời cần viện dẫn bằng chứng từ CP1--CP4.
-
-\begin{enumerate}[label=\arabic*.]
-\item Ở CP1, bằng chứng nào cho thấy server đã gọi Metadata Mock, và bằng chứng nào cho thấy attacker chưa đọc được body? Vì sao hai kết luận này không đồng nhất?
-\item Từ $O_{parse}$ và $O_{network}$, có thể suy ra gì về redirect pipeline? Điều gì vẫn chưa thể kết luận nếu không có control test?
-\item Vì sao response HTTP 500 giúp tìm ra nhánh verbose nhưng chưa trực tiếp giải quyết bài toán đọc metadata HTTP 200?
-\item Dùng kết quả ``một 305'' và ``sáu 302'' để đánh giá giả thuyết trigger phụ thuộc status hay redirect depth. Cần thêm test nào nếu kết quả chưa phân biệt được hai giả thuyết?
-\item Credential là JSON hợp lệ. Vì sao victim vẫn đi vào schema error, và sự khác nhau giữa JSON syntax với schema nghiệp vụ có vai trò gì trong oracle?
-\item So sánh ba thay đổi: ẩn raw trace, validate từng hop và bỏ route tới metadata. Thay đổi nào giảm disclosure, thay đổi nào ngăn SSRF, và rủi ro nào còn lại khi chỉ dùng một lớp?
-\item Viết hai assertion hồi quy cho DNS pinning hoặc DNS rebinding: một tại application layer và một tại network/observer layer.
-\item Chọn webhook, tải avatar hoặc URL preview; ánh xạ source, sink, oracle và per-hop policy từ Lab 03 sang chức năng đó.
-\end{enumerate}
