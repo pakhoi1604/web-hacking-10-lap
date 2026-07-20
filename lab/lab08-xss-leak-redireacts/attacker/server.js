@@ -660,6 +660,133 @@ function poolCalibrationPage() {
               separatorElapsedMs: performance.now() - startedAt
             };
           };
+
+          const thresholdTrials = new Map();
+
+          function thresholdTrial(trialId) {
+            if (!thresholdTrials.has(trialId)) thresholdTrials.set(trialId, { controllers: [] });
+            return thresholdTrials.get(trialId);
+          }
+
+          window.startPoolThresholdBatch = function startPoolThresholdBatch(options) {
+            const trialId = String(options.trialId);
+            const startIndex = Number(options.startIndex);
+            const count = Number(options.count);
+            const trial = thresholdTrial(trialId);
+            const nonce = encodeURIComponent(trialId + "-" + Date.now() + "-" + startIndex);
+            for (let index = startIndex; index < startIndex + count; index += 1) {
+              const controller = new AbortController();
+              trial.controllers.push(controller);
+              fetch("https://" + blockerHost(index) + "/hold?trial=" + encodeURIComponent(trialId)
+                + "&nonce=" + nonce + "-" + index, {
+                mode: "no-cors",
+                cache: "no-store",
+                signal: controller.signal
+              }).catch(() => {});
+            }
+            return trial.controllers.length;
+          };
+
+          window.measurePoolThresholdSeparator = async function measurePoolThresholdSeparator(options) {
+            const trialId = String(options.trialId);
+            const stallWindowMs = Number(options.stallWindowMs || 350);
+            const nonce = encodeURIComponent(trialId + "-" + Date.now());
+            const startedAt = performance.now();
+            let settled = false;
+            let outcome = "pending";
+            let separatorSettledAtMs = null;
+            const frame = document.createElement("iframe");
+            frame.hidden = true;
+            const completion = new Promise((resolve) => {
+              const settle = (nextOutcome) => {
+                if (settled) return;
+                settled = true;
+                outcome = nextOutcome;
+                separatorSettledAtMs = performance.now() - startedAt;
+                resolve();
+              };
+              frame.onload = () => settle("load");
+              frame.onerror = () => settle("error");
+            });
+            frame.src = "https://ajj.pool.attacker.test/separator?trial=" + encodeURIComponent(trialId) + "&nonce=" + nonce;
+            document.body.appendChild(frame);
+            await wait(stallWindowMs);
+            const pendingAtStallWindow = !settled;
+            thresholdTrial(trialId).release = async () => {
+              for (const controller of thresholdTrial(trialId).controllers) controller.abort();
+              await Promise.race([completion, wait(5000)]);
+              frame.remove();
+              thresholdTrials.delete(trialId);
+            };
+            return {
+              trialId,
+              pendingAtStallWindow,
+              separatorOutcome: outcome,
+              separatorSettledAtMs,
+              stallWindowMs
+            };
+          };
+
+          window.releasePoolThresholdTrial = async function releasePoolThresholdTrial(trialId) {
+            const release = thresholdTrial(String(trialId)).release;
+            if (release) await release();
+          };
+
+          const orderingTrials = new Map();
+          function orderingTrial(trialId) {
+            if (!orderingTrials.has(trialId)) orderingTrials.set(trialId, { controllers: new Map(), frames: new Map() });
+            return orderingTrials.get(trialId);
+          }
+          function orderingHold(trialId, label, host) {
+            const controller = new AbortController();
+            const nonce = encodeURIComponent(trialId + "-" + label + "-" + Date.now());
+            orderingTrial(trialId).controllers.set(label, controller);
+            fetch("https://" + host + "/hold?trial=" + encodeURIComponent(trialId) + "&nonce=" + nonce, {
+              mode: "no-cors", cache: "no-store", signal: controller.signal
+            }).catch(() => {});
+            return { host, nonce: decodeURIComponent(nonce) };
+          }
+          window.startPoolOrderingHold = function(options) {
+            return orderingHold(String(options.trialId), String(options.label), String(options.host));
+          };
+          window.startPoolOrderingBatch = function(options) {
+            const trialId = String(options.trialId);
+            const startIndex = Number(options.startIndex);
+            const count = Number(options.count);
+            for (let index = startIndex; index < startIndex + count; index += 1) {
+              orderingHold(trialId, "fill-" + index, blockerHost(index + 1));
+            }
+          };
+          window.abortPoolOrderingHold = function(options) {
+            orderingTrial(String(options.trialId)).controllers.get(String(options.label))?.abort();
+          };
+          window.startPoolOrderingFrame = function(options) {
+            const trialId = String(options.trialId);
+            const label = String(options.label);
+            const startedAt = performance.now();
+            const frame = document.createElement("iframe");
+            frame.hidden = true;
+            const state = { startedAt, settledAtMs: null, outcome: "pending", frame };
+            frame.onload = () => { if (state.outcome === "pending") { state.outcome = "load"; state.settledAtMs = performance.now() - startedAt; } };
+            frame.onerror = () => { if (state.outcome === "pending") { state.outcome = "error"; state.settledAtMs = performance.now() - startedAt; } };
+            frame.src = String(options.url);
+            document.body.appendChild(frame);
+            orderingTrial(trialId).frames.set(label, state);
+          };
+          window.poolOrderingFrameState = function(options) {
+            const state = orderingTrial(String(options.trialId)).frames.get(String(options.label));
+            return state ? { outcome: state.outcome, settledAtMs: state.settledAtMs } : null;
+          };
+          window.clearPoolOrderingFrame = function(options) {
+            const state = orderingTrial(String(options.trialId)).frames.get(String(options.label));
+            if (state) { state.frame.src = "about:blank"; state.frame.remove(); orderingTrial(String(options.trialId)).frames.delete(String(options.label)); }
+          };
+          window.clearPoolOrderingTrial = function(trialId) {
+            const trial = orderingTrial(String(trialId));
+            for (const controller of trial.controllers.values()) controller.abort();
+            for (const state of trial.frames.values()) { state.frame.src = "about:blank"; state.frame.remove(); }
+            orderingTrials.delete(String(trialId));
+          };
         </script>
       </body>
     </html>`);

@@ -1,4 +1,7 @@
-\documentclass[a4paper,13pt]{extreport}
+\documentclass[oneside,a4paper]{extreport}
+
+% Khai báo cỡ chữ 13pt theo mẫu main (1).tex.
+\usepackage[fontsize=13pt]{scrextend}
 
 \usepackage{fontspec}
 \setmainfont{Times New Roman}
@@ -10,13 +13,12 @@
 \usepackage{xurl}
 \urlstyle{tt}
 \usepackage{array}
-\setlength{\parindent}{0pt}
 \usepackage{indentfirst}
 \usepackage{amsmath}
 \usepackage{graphicx}
 \usepackage{float}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning}
+\usetikzlibrary{arrows.meta,positioning,fit,shapes.geometric}
 \usepackage{titlesec}
 \usepackage{subcaption}
 \usepackage{enumitem}
@@ -31,6 +33,7 @@
 \usepackage{multicol}
 \usepackage{multirow}
 \usepackage{setspace}
+\usepackage{etoolbox}
 \usepackage{longtable}
 \usepackage{pdflscape}
 \usepackage{adjustbox}
@@ -39,7 +42,15 @@
 \usepackage{listings}
 \usepackage[backend=biber,style=ieee,sorting=none]{biblatex}
 
-\onehalfspacing
+% Đồng bộ định dạng với mẫu main (1).tex: Times New Roman 13pt,
+% giãn dòng 1.45, thụt đầu đoạn và khoảng cách đoạn 6pt.
+\setstretch{1.45}
+\setlength{\parskip}{6pt}
+
+% Bảng dùng chữ nhỏ hơn thân bài một bậc và giãn dòng đơn để giữ độ đọc được.
+% Các bảng quá rộng vẫn có thể đặt \scriptsize cục bộ khi thật sự cần thiết.
+\AtBeginEnvironment{table}{\small\setstretch{1.0}}
+\AtBeginEnvironment{longtable}{\small\setstretch{1.0}}
 \setlength{\emergencystretch}{3em}
 
 \usepackage[top=3cm, bottom=3.5cm, left=3.5cm, right=2cm]{geometry}
@@ -111,6 +122,10 @@ VỀ CÁC KỸ THUẬT WEB HACKING CHUYÊN SÂU}\\
 \newpage
 
 \input{content/danhmucbang.tex}
+
+\newpage
+
+\input{content/danmuchinh.tex}
 
 \newpage
 

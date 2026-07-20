@@ -1,7 +1,7 @@
 ---
 phase: 2
 title: "CP2a capacity calibration"
-status: blocked
+status: completed
 priority: P1
 dependencies: [1]
 ---
@@ -83,7 +83,13 @@ unstable `L` a stop condition.
 
 ## Outcome (2026-07-19)
 
-The pinned local runtime completed the bounded 16--320 blocker sweep with
-three samples per count and observed no pre-release separator stalls. The
-runner wrote `capacity-calibration-failed` with zero leaked holds. This phase
-is blocked and CP2b must not begin; see `context/research/job020/`.
+The initial bounded sweep established only a coarse 256--512 saturation
+bracket. A later paced, fresh-process threshold search ran three independent
+sessions under the same pinned profile. Although 256 was consistently admitted
+and 512 consistently saturated, identical midpoint counts (320 and 384) had
+both admitted and saturated outcomes with no server rejection/expiry and with
+proxy/FD headroom. The aggregate is therefore `dynamic-or-inconclusive`, not
+an empirical integer `L`. This is a completed Chromium 149 negative-control
+finding, not a general capacity result. CP2b must instead use the distinct
+direct-HTTP Chromium 140 profile in
+`plans/260720-0900-lab08-paper-140-http-reproduction/`.

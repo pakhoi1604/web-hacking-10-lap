@@ -1,35 +1,75 @@
 \chapter{KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}\label{chap:conclusion-future-work}
 
-\section{Kết quả đạt được}
+\section{Kết quả đạt được và đóng góp}
 
-Khóa luận đã hệ thống hóa mười kỹ thuật web hacking thành các micro-lab có cùng ranh giới: mô tả vấn đề và mô hình đe dọa, cơ chế kỹ thuật, thiết kế lab, phòng thủ và bài học thực tế. Mỗi lab sử dụng dữ liệu giả lập, phạm vi cục bộ và phân tách rõ tín hiệu attacker-visible với log ground truth. Cách tổ chức này giúp người học không chỉ quan sát một payload thành công mà còn xác định điều kiện tiền đề, oracle hoặc logic gap, và tiêu chí xác nhận bản vá.
+Khóa luận đã chuyển hóa mười kỹ thuật web hacking thành một bộ micro-lab có cùng cấu trúc: mô tả vấn đề và mô hình đe dọa; cơ chế oracle, side-channel hoặc logic gap; thiết kế kiến trúc, dữ liệu và điều kiện; phòng thủ; và bài học thực tế. Các lab sử dụng dữ liệu giả lập, phạm vi cục bộ và cơ chế giới hạn capability để giữ mục tiêu giáo dục. Mỗi chương phân biệt tín hiệu attacker-visible với ground truth dành cho observer, qua đó tránh dùng log nội bộ để chứng minh một oracle mà attacker không thể quan sát.
 
-Kết quả tổng hợp ở Chương~\ref{chap:evaluation} cho thấy các lab có thể quy về bốn nhóm cơ chế: oracle/rò rỉ gián tiếp; khoảng lệch representation; capability mạng hoặc thực thi; và trạng thái cache/framework. Dù khác nhau về giao thức và công nghệ, các bản vá có giá trị nhất đều cùng hướng tới nguyên nhân gốc: không để input trở thành code, không cấp capability ngoài ý định, không ra quyết định trên biểu diễn cũ và không để trạng thái bí mật quyết định một tín hiệu quan sát được.
+Ba đóng góp chính có thể được xác định như sau:
+
+\begin{enumerate}
+    \item \textbf{Bộ artifact cho các kỹ thuật mới và liên tầng.} Khóa luận cung cấp thiết kế thống nhất cho mười micro-lab, gồm victim hoặc helper service, dữ liệu fixture, checkpoint, secure mode và tiêu chí hồi quy. Các lab core hướng tới khả năng chạy cục bộ bằng Docker; các lab phụ thuộc browser, Windows hoặc proxy được công bố riêng dưới dạng extension.
+    \item \textbf{Mô hình bằng chứng thống nhất.} Mỗi cơ chế được mô tả bằng điều kiện tiền đề, invariant bị phá vỡ, oracle từ vị trí attacker và ground truth xác nhận side effect. Mô hình này cho phép phân biệt quan sát bề mặt với quan hệ nhân quả.
+    \item \textbf{Phương pháp kiểm chứng bản vá.} Cặp insecure/secure được kết hợp với positive control, negative control và regression fixture để phân biệt biện pháp khôi phục invariant với biện pháp chỉ che lỗi, giảm quyền hoặc làm oracle khó quan sát hơn.
+\end{enumerate}
+
+Các đóng góp trên được phát biểu ở mức artifact và design rationale. Khóa luận không tuyên bố đã tái tạo toàn bộ exploit chain của từng sản phẩm thực tế, cũng không suy rộng kết quả lab thành đánh giá an toàn cho hệ thống production.
+
+\section{Trả lời câu hỏi nghiên cứu}
+
+\subsection{RQ1: Nhóm invariant chung}
+
+Kết quả ở Chương~\ref{chap:evaluation} cho thấy mười kỹ thuật có thể quy về bốn nhóm: dữ liệu trở thành ngữ nghĩa thực thi; capability được cấp rộng hơn ý định; các tầng sử dụng representation khác nhau; và trạng thái bí mật đi vào observable. Phân nhóm này giải thích vì sao một skeleton lab chung có thể áp dụng cho nhiều công nghệ, đồng thời cho biết phần nào phải được tùy biến: loại ground truth, negative control, điều kiện pin và tiêu chí secure mode.
+
+\subsection{RQ2: Khả năng phân biệt vá gốc}
+
+Cặp insecure/secure chỉ đủ mạnh khi secure mode đồng thời loại bỏ side effect trái policy, làm oracle mất khả năng phân loại, giữ được chức năng hợp lệ và vượt qua regression ở biên nguyên nhân gốc. Nếu chỉ thay response, thêm rate limit, giảm quyền hoặc ẩn log, kết quả nên được mô tả là defense-in-depth hoặc symptom mitigation. Vì vậy, phương pháp của khóa luận có thể phân biệt hai nhóm biện pháp, nhưng không thể dựa riêng vào khác biệt response giữa hai mode.
+
+\subsection{RQ3: Ảnh hưởng của môi trường}
+
+Các lab application logic có xu hướng ổn định hơn các lab phụ thuộc parser, framework, browser, Windows transport hoặc proxy protocol. Pin phiên bản, image digest, browser metadata và startup contract là điều kiện để tái lập một profile cụ thể. Chúng không chứng minh cơ chế tồn tại ở mọi phiên bản. Khi dependency thay đổi, insecure baseline và secure regression phải được chạy lại; nếu baseline biến mất, artifact cần được đánh dấu không còn thỏa điều kiện thay vì coi đó là bản vá.
+
+\subsection{RQ4: Giá trị sư phạm ở mức thiết kế}
+
+Chuỗi checkpoint Hiểu--Vận dụng--Phân tích--Đánh giá tạo ra một progression nhất quán: người học xác định threat model, tái hiện tín hiệu, liên hệ tín hiệu với root cause và đánh giá bản vá. Ánh xạ CLO/PLO trong Chương~\ref{chap:evaluation} cho thấy bộ lab bao phủ kiến thức, thực nghiệm, thiết kế phòng thủ và trách nhiệm nghề nghiệp ở mức thiết kế. Tuy nhiên, chưa có dữ liệu cho phép kết luận về mức tăng kết quả học tập, thời gian hoàn thành hoặc độ phù hợp với từng nhóm sinh viên.
 
 \section{Hạn chế}
 
-Thứ nhất, khóa luận tái hiện primitive cốt lõi trong môi trường giáo dục chứ không tái tạo toàn bộ exploit chain ngoài thực tế. Do đó, kết quả chứng minh quan hệ nhân quả của lab, không thay cho đánh giá an toàn của một hệ thống production.
+\subsection{Phạm vi kỹ thuật và tính khái quát}
 
-Thứ hai, độ ổn định của một số lab phụ thuộc phiên bản browser, framework, proxy và runtime. Các lab ETag length leak, XS-Leak và Next.js đặc biệt cần ghi nhận điều kiện chạy vì thay đổi implementation có thể làm oracle biến mất, thay đổi hoặc tạo nhiễu. SOAPwn cũng có ràng buộc riêng do phụ thuộc .NET Framework và Windows.
+Các lab tái dựng primitive cốt lõi trong môi trường giáo dục, không tái tạo đầy đủ mọi điều kiện, quyền và sink của sản phẩm thực tế. Dữ liệu giả lập giúp kiểm soát rủi ro nhưng không phản ánh thiệt hại nghiệp vụ. Kết quả vì vậy chứng minh causal chain trong profile đã công bố, không thay thế pentest hoặc risk assessment của một hệ thống bên ngoài.
 
-Thứ ba, đánh giá hiện tại dựa trên các checkpoint và kiểm thử hồi quy của từng lab. Khóa luận chưa đo hiệu quả sư phạm với lớp học quy mô lớn, chưa có benchmark hiệu năng giữa các máy, và chưa tự động hóa toàn bộ quá trình reset, thu evidence và báo cáo kết quả.
+\subsection{Độ hoàn thiện không đồng đều}
+
+Maturity của mười lab không đồng nhất. Nhóm core có thể đạt mức hồi quy cao hơn, trong khi SOAPwn, ETag, XS-Leak redirect và HTTP/2 CONNECT phụ thuộc môi trường đặc thù. Việc công bố core/extension và mức M0--M3 giúp giới hạn tuyên bố, nhưng bảng maturity vẫn cần được đồng bộ với artifact manifest và kết quả CI cuối cùng trước khi nộp.
+
+\subsection{Phụ thuộc phiên bản}
+
+Cơ chế lập lịch của browser, cache/history, cách framework phân loại response, thư viện Unicode, parser và HTTP client có thể thay đổi. Pinning giảm biến thiên trong một lần thực nghiệm nhưng tạo chi phí bảo trì. Khóa luận chưa đánh giá đầy đủ độ bền của oracle trên nhiều hệ điều hành, kiến trúc CPU hoặc phiên bản browser/framework.
+
+\subsection{Đánh giá sư phạm}
+
+Ánh xạ Bloom và CLO/PLO mới chứng minh cấu trúc nhiệm vụ có chủ đích. Khóa luận chưa có đánh giá độc lập của nhiều chuyên gia, pilot với sinh viên hoặc pre-test/post-test. Vì vậy, ``giá trị sư phạm'' được giới hạn ở design rationale và khả năng sử dụng làm artifact dạy học, không được trình bày như hiệu quả đã được kiểm chứng thực nghiệm.
 
 \section{Hướng phát triển}
 
-\subsection{Automation}
+\subsection{Ưu tiên 1: Hoàn thiện artifact và phụ lục tái lập}
 
-Hướng đầu tiên là chuẩn hóa runner chung cho các lab: khởi tạo môi trường, reset trạng thái, chạy insecure/secure mode, thu metadata phiên bản và tạo một báo cáo pass/fail theo checkpoint. Runner chỉ nên gọi các test đã định nghĩa, giữ local-only và không biến bộ lab thành công cụ quét tổng quát. Evidence gồm log đã lọc, request/response fixture, browser metadata và kết quả test cần được tách khỏi dữ liệu nhạy cảm. Việc lưu kết quả theo từng lần chạy cũng cho phép đối chiếu khi image, browser hay framework được nâng cấp.
+Ưu tiên đầu tiên là đưa các lab M1--M2 lên mức có đối chứng và hồi quy. Mỗi lab cần một manifest gồm image digest, phiên bản runtime/browser/proxy, checksum dữ liệu, lệnh reset, checkpoint và expected evidence. SOAPwn cần duy trì trace ghi sẵn cho tuyến phân tích và profile chạy trực tiếp trên Windows; các lab browser cần startup contract để phát hiện oracle đã thay đổi.
 
-\subsection{Fuzzing}
+\subsection{Ưu tiên 2: Runner chung và CI}
 
-Hướng thứ hai là dùng fuzzing có mục tiêu để kiểm tra các invariant thay vì chỉ sinh payload ngẫu nhiên. Với parser differential, cùng corpus nên được chạy qua validator và executor rồi so sánh AST hoặc normalized output. Với Unicode, property-based test có thể kiểm tra rằng validation và thao tác sử dụng cùng canonical representation. Với SSRF, cache và HTTP header, corpus cần tập trung vào redirect, URL encoding, cache key, header biến thể và các ranh giới policy. Bất kỳ input nào làm hai tầng khác nhau về quyết định an toàn phải được lưu lại thành regression fixture.
+Runner chung cần thực hiện theo thứ tự: kiểm tra phạm vi local-only, dựng môi trường, reset trạng thái, chạy insecure baseline, chạy secure regression, thu metadata và xuất báo cáo pass/fail. Runner chỉ gọi các test đã định nghĩa, không nhận dải IP hoặc URL tùy ý và không trở thành công cụ quét tổng quát.
 
-\subsection{CI}
+CI nên chạy ma trận core/extension và insecure/secure. Pipeline phải fail khi secure mode tái xuất hiện oracle, khi side effect vẫn còn hoặc khi insecure baseline không còn phù hợp với profile đã pin. Log đã lọc, request/response fixture, screenshot và trace có thể được lưu làm artifact phục vụ phân tích; artifact dùng để lưu kết quả chạy, không thay thế dependency cache \cite{github-actions-artifacts}. Workflow cần dùng quyền token tối thiểu, dependency và image đã pin, đồng thời không thực thi mã không tin cậy với quyền ghi. Việc tích hợp kiểm thử an ninh vào vòng đời phát triển phù hợp với định hướng secure development và bảo vệ CI/CD \cite{owasp-secure-development,owasp-ci-cd-security}.
 
-Hướng thứ ba là đưa runner và regression suite vào CI theo ma trận insecure/secure. Pipeline nên kiểm tra phiên bản pin, build image, chạy test từng lab và fail khi secure mode tái xuất hiện oracle hoặc khi insecure mode không còn tái hiện được trong điều kiện đã pin. Log, test result, screenshot hoặc trace cần được lưu như artifact để phục vụ phân tích sau lần chạy; artifact phù hợp để lưu kết quả build/test, không phải cơ chế cache dependency \cite{github-actions-artifacts}. Security testing cần được tích hợp vào vòng đời phát triển thay vì là một bước tách rời \cite{owasp-secure-development,owasp-ci-cd-security}.
+\subsection{Ưu tiên 3: Fuzzing theo invariant}
 
-CI cũng cần được bảo vệ như một thành phần có đặc quyền: secrets tối thiểu, quyền token giới hạn, image và dependency được pin, còn workflow không thực thi mã không tin cậy với quyền ghi. Vì vậy, mục tiêu không chỉ là ``chạy test tự động'', mà là duy trì một đường kiểm chứng tái lập được mà bản thân nó không mở rộng attack surface của bộ lab.
+Fuzzing nên kiểm tra quan hệ giữa các tầng thay vì chỉ sinh payload ngẫu nhiên. Parser differential cần so sánh AST hoặc phép chiếu bảo mật giữa validator và executor. Unicode cần property-based test để validation và use-site dùng cùng dạng chuẩn hóa. SSRF cần sinh chuỗi redirect và kiểm tra policy đích sau từng hop. Cache lab cần biến đổi header, query và representation để phát hiện cache-key collision. Mọi input làm hai tầng khác nhau về quyết định bảo mật phải được thu nhỏ và lưu thành regression fixture.
+
+\subsection{Ưu tiên 4: Đánh giá sư phạm}
+
+Bước tối thiểu là dùng rubric chuyên gia để chấm độ trung thực kỹ thuật, độ rõ của checkpoint, tính an toàn và khả năng tái lập. Bước tiếp theo là pilot với một nhóm sinh viên nhỏ, sử dụng pre-test/post-test cho các khái niệm invariant, oracle và root-cause mitigation; đồng thời ghi nhận thời gian hoàn thành, checkpoint gây khó và lỗi thao tác. Kết quả này mới cho phép chuyển phát biểu từ ``thiết kế có căn cứ sư phạm'' sang ``hiệu quả học tập được quan sát''.
 
 \section{Kết luận}
 
-Giá trị của bộ lab nằm ở việc biến các kỹ thuật web hacking liên tầng thành bằng chứng có thể quan sát, phản biện và kiểm thử lại trong môi trường an toàn. Khi kết hợp automation, fuzzing và CI theo các ranh giới đã nêu, bộ lab có thể tiếp tục theo dõi thay đổi của browser, framework và proxy mà vẫn giữ trọng tâm: chứng minh và loại bỏ nguyên nhân gốc của logic gap, oracle hoặc capability bị cấp sai phạm vi.
+Giá trị của khóa luận nằm ở việc biến các kỹ thuật web hacking liên tầng thành causal chain có thể quan sát, phản biện và kiểm thử lại trong môi trường giới hạn. Bộ lab không chỉ yêu cầu tái hiện một tín hiệu, mà yêu cầu xác định invariant bị phá vỡ, tách oracle khỏi ground truth và chứng minh bản vá bằng đối chứng. Kết quả này tạo nền tảng cho một artifact đào tạo có thể tiếp tục được hoàn thiện bằng manifest tái lập, CI, fuzzing và đánh giá sư phạm, đồng thời giữ nguyên ranh giới: local-only, dữ liệu giả lập, capability bị kiểm soát và không tổng quát hóa vượt quá bằng chứng.

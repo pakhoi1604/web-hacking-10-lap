@@ -93,12 +93,17 @@ Job019 rejected the CSP `form-action` popup probe as a CP2 oracle. Its repeated
 all-violation result is retained only as a negative-control observation; it
 does not distinguish the redirect target or logged-in role.
 
-Job020 then tested the source-aligned prerequisite: whether an attacker-owned
-separator iframe could stall while a bounded pool of HTTP/1.1 holds was active.
-The CP2a calibration failed: no blocker count from 16 through 320, with three
-samples per count and a 350 ms stall window, produced the required pending
-separator navigation. Consequently CP2b ordering control and CP2c redirect
-inference are not implemented or claimed.
+Job020's 16--320 calibration remains a historical negative record, but it is
+not the current CP2 conclusion. A later Chromium 149 threshold search found
+256 consistently admitted, 512 consistently saturated, and mixed outcomes at
+320/384. This is variable post-publication capacity and cannot supply the
+fixed threshold required by the paper's choreography.
+
+The existing Chromium 136 HTTPS/reverse-proxy control is **inconclusive**, not
+a lexical-ordering failure: it used an inverted `aaa`/`zzz` expectation and
+did not prove that the redirect and comparator were simultaneously stalled at
+equal priority. CP2b now awaits the isolated `paper-140-http` source-faithful
+profile. CP2c redirect inference remains blocked and is not taught.
 
 The exact CP2a command and results are:
 
@@ -110,9 +115,13 @@ RUNNER_MODE=pool-calibration docker compose --profile runner run --build --rm br
 - Machine-readable result: `results/pool-calibration/result.json`
 - Research record: `context/research/job020/job020.md`
 
-The recorded decision is `capacity-calibration-failed`. Do not infer a role,
-rank probes, or treat a timeout, CSP event, popup outcome, or server-side
-correlation as CP2 evidence.
+The old recorded decision is `capacity-calibration-failed`; the newer Chromium
+149 aggregate is `dynamic-or-inconclusive`. Neither is an oracle. The next
+plan pins Playwright 1.55.1 / Chromium 140.0.7339.186 and uses direct HTTP :80,
+255 background blockers plus one transient blocker, a real click-created
+popup/opener, and an iframe comparator. Its controls are `aaa` fast and `zzz`
+slow for comparator `ajjjjjjj`. Do not infer a role or treat a timeout, CSP
+event, popup outcome, or server-side correlation as CP2 evidence.
 
 Forbidden CP2 evidence:
 

@@ -1,61 +1,68 @@
 {
   "pass": false,
-  "reason": "allocation-incomplete",
+  "reason": "controlled-slot-boundary-unresolved",
   "summaries": [
     {
       "blockerCount": 128,
       "samples": 3,
       "stalledSamples": 0,
       "stallRate": 0,
-      "medianElapsedMs": 393,
-      "allocationCompleteSamples": 0,
-      "cleanupCompleteSamples": 3
+      "medianElapsedMs": 391.5,
+      "allocationCompleteSamples": 3,
+      "cleanupCompleteSamples": 3,
+      "saturatedSamples": 0
     },
     {
       "blockerCount": 256,
       "samples": 3,
       "stalledSamples": 0,
       "stallRate": 0,
-      "medianElapsedMs": 383.5,
-      "allocationCompleteSamples": 0,
-      "cleanupCompleteSamples": 3
+      "medianElapsedMs": 450.20000000298023,
+      "allocationCompleteSamples": 3,
+      "cleanupCompleteSamples": 3,
+      "saturatedSamples": 0
     },
     {
       "blockerCount": 512,
       "samples": 3,
-      "stalledSamples": 0,
-      "stallRate": 0,
-      "medianElapsedMs": 394.80000000074506,
+      "stalledSamples": 3,
+      "stallRate": 1,
+      "medianElapsedMs": 701.7000000029802,
       "allocationCompleteSamples": 0,
-      "cleanupCompleteSamples": 3
+      "cleanupCompleteSamples": 3,
+      "saturatedSamples": 3
     },
     {
       "blockerCount": 1024,
       "samples": 3,
-      "stalledSamples": 0,
-      "stallRate": 0,
-      "medianElapsedMs": 387.6000000014901,
+      "stalledSamples": 3,
+      "stallRate": 1,
+      "medianElapsedMs": 986.5,
       "allocationCompleteSamples": 0,
-      "cleanupCompleteSamples": 3
+      "cleanupCompleteSamples": 3,
+      "saturatedSamples": 3
     },
     {
       "blockerCount": 2048,
       "samples": 3,
-      "stalledSamples": 0,
-      "stallRate": 0,
-      "medianElapsedMs": 398.80000000074506,
+      "stalledSamples": 3,
+      "stallRate": 1,
+      "medianElapsedMs": 856.1999999955297,
       "allocationCompleteSamples": 0,
-      "cleanupCompleteSamples": 3
+      "cleanupCompleteSamples": 3,
+      "saturatedSamples": 3
     },
     {
       "blockerCount": 4096,
       "samples": 3,
-      "stalledSamples": 0,
-      "stallRate": 0,
-      "medianElapsedMs": 395.3999999985099,
+      "stalledSamples": 3,
+      "stallRate": 1,
+      "medianElapsedMs": 878.1000000014901,
       "allocationCompleteSamples": 0,
-      "cleanupCompleteSamples": 3
+      "cleanupCompleteSamples": 3,
+      "saturatedSamples": 3
     }
   ],
-  "capacity": null
+  "lowerBound": 256,
+  "upperBound": 512
 }

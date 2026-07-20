@@ -5,7 +5,7 @@ status: blocked
 priority: P2
 branch: "main"
 tags: [feature, infra, security, experimental, lab08, xs-leak]
-blockedBy: [260719-1425-lab08-cp2a-4096-recalibration]
+blockedBy: []
 blocks: []
 created: "2026-07-15T09:18:37.486Z"
 createdBy: "ck:plan"
@@ -74,8 +74,8 @@ observer: validation-only blind sequence and post-run ground truth
 | Phase | Name | Status |
 |-------|------|--------|
 | 1 | [CP0 topology and protocol](./phase-01-cp0-topology-and-protocol.md) | Completed: environment audit passed |
-| 2 | [CP2a capacity calibration](./phase-02-cp2a-capacity-calibration.md) | Blocked: no valid capacity signal |
-| 3 | [CP2b ordering control](./phase-03-cp2b-ordering-control.md) | Pending: blocked by CP2a |
+| 2 | [CP2a capacity calibration](./phase-02-cp2a-capacity-calibration.md) | Chromium 149: variable post-publication capacity observed |
+| 3 | [CP2b ordering control](./phase-03-cp2b-ordering-control.md) | Pending: paper-140-http source-faithful validation |
 | 4 | [CP2c blind inference](./phase-04-cp2c-blind-inference.md) | Pending: blocked by CP2b |
 | 5 | [CP3 defense and documentation](./phase-05-cp3-defense-and-documentation.md) | Pending: blocked by CP2c |
 

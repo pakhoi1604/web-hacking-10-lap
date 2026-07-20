@@ -324,7 +324,8 @@ test("guide documents debug endpoint boundaries", () => {
   assert.match(guide, /Job019/);
   assert.match(guide, /Job020/);
   assert.match(guide, /capacity-calibration-failed/);
-  assert.match(guide, /CP2b ordering control and CP2c redirect\s+inference/);
+  assert.match(guide, /paper-140-http/);
+  assert.match(guide, /CP2c redirect inference remains blocked/i);
   assert.match(guide, /attacker-origin browser behavior/);
 });
 
@@ -353,7 +354,7 @@ test("CP1 doc teaches insecure state-dependent Location headers", () => {
   assert.doesNotMatch(cp1, /admin -> http:\/\/admin\.lab08\.test:8080\/landing/);
 });
 
-test("CP2 docs record rejected oracle and bounded capacity failure", () => {
+test("CP2 docs record rejected oracle and current capacity/ordering status", () => {
   const cp2 = read("docs/CP2.md");
   const reasoning = read("cp/cp2_guide.md");
   for (const content of [cp2, reasoning]) {
@@ -363,7 +364,7 @@ test("CP2 docs record rejected oracle and bounded capacity failure", () => {
     assert.match(content, /Job020/);
     assert.match(content, /16--320/);
     assert.match(content, /capacity-calibration-failed/);
-    assert.match(content, /CP2b.*CP2c/i);
+    assert.match(content, /CP2b[\s\S]*CP2c/i);
     assert.match(content, /RUNNER_MODE=pool-calibration/);
     assert.match(content, /results\/pool-calibration\/summary\.md/);
     assert.match(content, /results\/pool-calibration\/result\.json/);
@@ -388,18 +389,19 @@ test("CP2 docs record rejected oracle and bounded capacity failure", () => {
   }
 });
 
-test("CP2 guide and report require a feasibility failure record", () => {
+test("CP2 guide and report require an evidence status record", () => {
   const guide = read("cp/cp2_guide.md");
   const report = read("report.md");
   assert.match(guide, /CP2 Feasibility Reasoning Guide/);
   assert.match(guide, /separator iframe never remained pending/i);
-  assert.match(guide, /not as a no-signal role result/i);
+  assert.match(guide, /not as a no-signal role\s+result/i);
   assert.match(guide, /not.*role inference/i);
-  assert.match(report, /CP2 Feasibility Failure Record/i);
+  assert.match(report, /CP2 Evidence Status/i);
   assert.match(report, /Job019/);
   assert.match(report, /capacity-calibration-failed/);
-  assert.match(report, /16--320 blockers/i);
-  assert.match(report, /CP2b and\s+CP2c remain unimplemented/i);
+  assert.match(report, /dynamic-or-inconclusive/);
+  assert.match(report, /paper-140-http/);
+  assert.match(report, /CP2c\s+remains blocked/i);
   assert.match(report, /CP3 secure collapse comparison/i);
 });
 
@@ -495,6 +497,8 @@ test("attacker and runners use victim entrypoint for probes", () => {
 test("proxy routes HTTPS fake domains and keeps observer internal", () => {
   const proxy = read("infra/nginx.conf");
   assert.match(proxy, /listen 443 ssl/);
+  assert.match(proxy, /validation\/proxy-status/);
+  assert.match(proxy, /stub_status/);
   assert.match(proxy, /ssl_certificate \/etc\/lab08-certs\/connection-pool\.crt/);
   for (const host of [
     "victim.lab08.test",
@@ -563,8 +567,9 @@ test("CP2a keeps pool calibration attacker-owned and validation-separated", () =
   assert.match(runner, /results", "pool-calibration/);
   assert.match(runner, /capacity-calibration-failed/);
   assert.match(read("browser-runner/runner.js"), /pool-calibration"\)\.main/);
-  assert.match(runner, /controlled-slot-verification-failed/);
+  assert.match(runner, /controlled-slot-boundary-unresolved/);
   assert.match(runner, /validationOnly/);
+  assert.match(runner, /verificationTrials/);
   assert.doesNotMatch(runner, /victim\.test/);
   assert.doesNotMatch(runner, /observer/);
   for (const route of ["/hold", "/separator", "/clock", "/validation/snapshot"]) {
@@ -572,6 +577,16 @@ test("CP2a keeps pool calibration attacker-owned and validation-separated", () =
   }
   assert.match(pool, /MAX_ACTIVE_HOLDS/);
   assert.match(pool, /res\.on\("close"/);
+});
+
+test("threshold search keeps attacker-visible and validation-only artifacts separate", () => {
+  const runner = read("browser-runner/pool-threshold-search.js");
+  const compose = read("docker-compose.yml");
+  assert.match(runner, /attacker-observed\.json/);
+  assert.match(runner, /validationOnly/);
+  assert.match(runner, /proxyPreflightHealthy/);
+  assert.match(runner, /proxyResponse\.status === 200/);
+  assert.match(compose, /THRESHOLD_SESSION_IDS/);
 });
 
 test("browser service provides noVNC and DevTools primary workflow", () => {

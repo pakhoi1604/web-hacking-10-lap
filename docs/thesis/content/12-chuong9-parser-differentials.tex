@@ -1,283 +1,428 @@
-% Chương 9: Parser Differentials
-% Gói cần có trong preamble: amsmath, amssymb, booktabs, tabularx,
-% array, enumitem, hyperref, longtable, listings, xcolor
+% Chương: Parser Differentials
+% Gói cần có trong preamble:
+% amsmath, booktabs, tabularx, array, enumitem, listings, xcolor,
+% graphicx, tikz, float
+% \usetikzlibrary{arrows.meta,positioning,fit,shapes.geometric}
 
 \lstset{
   basicstyle=\ttfamily\small,
   breaklines=true,
   frame=single,
-  columns=fullflexible
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false
 }
 
-\chapter{PARSER DIFFERENTIALS: WHEN INTERPRETATION BECOMES A VULNERABILITY}
-\label{chap:parser-differentials}
+\section{Sai khác diễn giải giữa các bộ phân tích cú pháp}
+\label{sec:lab-parser-differentials}
 
-\noindent\textbf{Phạm vi và mục tiêu.}
+\noindent\textbf{Phạm vi chương.}
+Parser differential xuất hiện khi nhiều thành phần cùng tiếp nhận một chuỗi byte nhưng tạo ra các biểu diễn dữ liệu khác nhau. Bài trình bày tại OffensiveCon 2025 sử dụng YAML làm trường hợp nghiên cứu để chỉ ra rằng khác biệt về cách xử lý đặc tả, trường hợp biên và lỗi phân tích có thể trở thành lỗ hổng khi các parser nằm ở các ranh giới bảo mật khác nhau \cite{offensivecon-parser-differentials-2025}. PortSwigger xếp nghiên cứu này ở vị trí thứ mười trong danh sách các kỹ thuật Web Hacking nổi bật của năm 2025, đồng thời lưu ý rằng công trình không có whitepaper đi kèm \cite{portswigger-top10-2025}. Vì vậy, lab trong chương này được xác định là một \emph{tái dựng bảo toàn cơ chế}: tái hiện quan hệ ``kiểm tra bằng biểu diễn A nhưng thực thi bằng biểu diễn B'', không tuyên bố sao chép đầy đủ một sản phẩm hoặc chuỗi khai thác thực tế.
 
-Chương này tập trung vào một lớp lỗi khó phát hiện nhưng có tác động rất thực tế: cùng một dữ liệu đầu vào được nhiều thành phần xử lý, nhưng mỗi thành phần lại \emph{hiểu} dữ liệu theo cách khác nhau. Trong bài nói \emph{Parser Differentials: When Interpretation Becomes a Vulnerability}, Joern Schneeweisz cho thấy vấn đề này xuất hiện trên nhiều ngôn ngữ, framework và ranh giới bảo mật khác nhau, với YAML là case study đặc biệt giàu khác biệt để quan sát \cite{offensivecon2025}. Đến đầu năm 2026, PortSwigger đã xếp nghiên cứu này vào vị trí số 10 trong \emph{Top 10 Web Hacking Techniques of 2025}, xem đây là một hướng nghiên cứu có giá trị lâu dài cho cả người kiểm thử lẫn người thiết kế hệ thống \cite{portswigger-top10-2025}.
+\subsection{Mô tả vấn đề và mô hình đe dọa}
 
-Theo đúng tinh thần syllabus, chương này không lặp lại các khái niệm nhập môn về parsing, input validation hay secure design đã đi ở phần mở đầu. Thay vào đó, chương đi thẳng vào năm ý cần học trong lab này:
+\subsubsection{Bản chất của vấn đề}
 
-\begin{enumerate}[label=\arabic*.]
-    \item nhận diện rủi ro khi một request đi qua nhiều parser trong chuỗi xử lý
-    \item hiểu vì sao \emph{logic gap} giữa parser kiểm tra và parser thực thi có thể tạo ra bypass
-    \item xây được một lab hai thành phần với dữ liệu YAML tạo ra kết quả parse khác nhau
-    \item đánh giá được các biện pháp phòng thủ như \emph{single source of truth}, canonicalization và differential fuzzing
-    \item rút ra bài học thiết kế hệ thống thực tế thay vì chỉ nhớ payload
-\end{enumerate}
+Gọi $x$ là tài liệu đầu vào, $P_A$ là parser tại lớp kiểm tra và $P_B$ là parser tại lớp thực thi. Hệ thống có parser differential khi:
 
-\section{Mô tả vấn đề và mô hình đe dọa}
+\begin{equation}
+P_A(x) \not\equiv P_B(x).
+\end{equation}
 
-\subsection{Bản chất của vấn đề}
+Khác biệt này chưa tự động tạo thành lỗ hổng. Điều kiện bảo mật xuất hiện khi quyết định cho phép được tính trên $P_A(x)$, trong khi hành vi nhạy cảm lại được tính trên $P_B(x)$:
 
-Parser differential xuất hiện khi hai parser cùng xử lý một input nhưng sinh ra hai cách diễn giải khác nhau. Bài nói tại OffensiveCon nhấn mạnh rằng hiện tượng này không chỉ là khác biệt cài đặt đơn thuần, mà trở thành lỗ hổng khi một parser nằm ở \emph{biên kiểm tra bảo mật} còn parser kia nằm ở \emph{điểm thực thi nhạy cảm} \cite{offensivecon2025}. Nói cách khác, vấn đề không phải là ``A parse khác B'' theo nghĩa kỹ thuật thuần túy, mà là hệ thống đã ra quyết định an toàn dựa trên một cách hiểu nhưng lại hành động dựa trên một cách hiểu khác.
+\begin{equation}
+V(P_A(x)) = \texttt{allow}
+\quad\land\quad
+E(P_B(x)) = \texttt{sensitive\_action}.
+\end{equation}
 
-PortSwigger đánh giá nghiên cứu này đáng chú ý không phải vì một payload cụ thể, mà vì nó mở ra cả một phương pháp tìm lỗi: đi tìm những nơi mà hệ thống \emph{validate} bằng parser này nhưng \emph{execute} bằng parser khác \cite{portswigger-top10-2025}. Đây là mẫu thiết kế nguy hiểm, đặc biệt phổ biến ở các pipeline kiểu gateway $\rightarrow$ service $\rightarrow$ library $\rightarrow$ backend.
+Nói cách khác, validator và executor đang nói về hai đối tượng khác nhau dù cùng nhận một input. Điểm yếu không nằm riêng trong parser A hoặc parser B, mà nằm trong \emph{hợp đồng dữ liệu} giữa hai thành phần.
 
-\subsection{Mô hình đe dọa cho lab}
+YAML phù hợp để minh họa vì đây là ngôn ngữ tuần tự hóa có mapping, sequence, scalar, tag, alias và nhiều bước chuyển từ presentation stream sang native data structure. Đặc tả YAML 1.2.2 quy định key trong mapping phải duy nhất, đồng thời cho phép tag cục bộ mang ngữ nghĩa phụ thuộc ứng dụng; việc construction và tag resolution vì thế có thể tạo khác biệt giữa các implementation nếu cấu hình hoặc mức hỗ trợ không đồng nhất \cite{yaml-spec-1-2-2}.
 
-Lab đề xuất trong chương này dùng mô hình đe dọa tối giản nhưng sát thực tế:
+\subsubsection{Mô hình đe dọa}
 
-\begin{itemize}[leftmargin=2em]
-    \item kẻ tấn công là người dùng hợp lệ của hệ thống lab, có quyền gửi một tài liệu YAML vào endpoint đầu vào
-    \item thành phần A làm nhiệm vụ kiểm tra chính sách, ví dụ cấm khóa \texttt{parent} hoặc cấm hành vi thừa kế cấu hình
-    \item thành phần B là nơi thực thi logic nghiệp vụ, và nó sẽ parse lại chính dữ liệu thô vừa được A chấp nhận
-    \item A và B dùng hai parser khác nhau, hoặc cùng định dạng nhưng khác implementation và khác chính sách xử lý edge case
-    \item nếu B nhìn thấy trường mà A không nhìn thấy, B sẽ thực hiện một hành vi nhạy cảm như nạp cấu hình cha, ghi file trong thư mục làm việc, hoặc bật cờ đặc quyền trong môi trường lab
-\end{itemize}
-
-Mô hình này phản ánh trực tiếp bài học từ case GitLab Devfile. Theo ghi chú kỹ thuật của GitLab, hệ thống Ruby đã cố chặn trường \texttt{parent} trong Devfile, nhưng YAML sau đó lại được chuyển cho một thành phần Go parse lại. Do Ruby và Go xử lý khóa có gắn tag \texttt{!binary} khác nhau, một tài liệu có thể \emph{đi qua kiểm tra} ở Ruby nhưng \emph{kích hoạt nhánh logic \texttt{parent}} ở Go \cite{gitlab2024}. Chính khoảng lệch này mở đường cho chuỗi khai thác.
-
-\subsection{Tài sản cần bảo vệ và giả định an toàn}
-
-Trong lab giáo dục, tài sản cần bảo vệ không phải là hệ điều hành thật hay command execution thật. Thay vào đó, tài sản được mô phỏng bằng ba đối tượng có thể quan sát được:
-
-\begin{enumerate}[label=\alph*.]
-    \item \textbf{policy state} --- request nào được A cho phép hay từ chối
-    \item \textbf{execution state} --- B dựng ra AST gì từ cùng một input
-    \item \textbf{sensitive sink} --- file mô phỏng, cờ quyền hạn, hoặc cấu hình được nhập thêm vào workspace
-\end{enumerate}
-
-Giả định an toàn quan trọng nhất mà hệ thống mắc phải là: \emph{nếu A không thấy khóa bị cấm thì B cũng sẽ không thấy}. Lab này tồn tại để làm sinh viên bác bỏ giả định đó bằng thực nghiệm.
-
-\section{Cơ chế kỹ thuật: logic gap parser differential}
-
-\subsection{Logic gap là cơ chế trung tâm của bài lab}
-
-Trong ba nhóm cơ chế thường dùng để phân tích tấn công --- oracle, side-channel và logic gap --- parser differential trong lab này chủ yếu là \textbf{logic gap}. Ở đây không cần timing leak hay phản hồi vi mô để suy ra bí mật. Kẻ tấn công thắng vì hệ thống tự mâu thuẫn với chính nó: parser kiểm tra và parser thực thi không đồng thuận về cùng một input.
-
-Phần abstract của OffensiveCon mô tả đúng điểm cốt lõi này khi nhấn mạnh rằng các parser khác nhau có thể diễn giải cùng thông điệp theo những cách hơi khác nhau, và những sai khác nhỏ đó có thể dẫn tới lỗ hổng trong hệ thống thật \cite{offensivecon2025}. Bản chất của bài lab vì thế là cho sinh viên thấy rằng một \emph{security decision} chỉ có ý nghĩa nếu nó được đưa ra trên đúng biểu diễn dữ liệu mà phần thực thi thật sự dùng.
-
-\subsection{Mẫu chuỗi tấn công tổng quát}
-
-Chuỗi tấn công của parser differential có thể mô tả bằng bốn bước:
-
-\begin{enumerate}[label=\arabic*.]
-    \item attacker gửi input mơ hồ hoặc có edge case hợp lệ về cú pháp
-    \item parser A dựng biểu diễn thứ nhất và dùng biểu diễn đó để kiểm tra chính sách
-    \item raw input hoặc bán-thô tiếp tục được chuyển sang parser B
-    \item parser B dựng biểu diễn khác, làm lộ ra trường hoặc giá trị mà A không kiểm soát
-\end{enumerate}
-
-Một khi B điều khiển điểm nhạy cảm như merge cấu hình, ghi file, cấp quyền, gọi backend hoặc chọn đường dẫn xử lý, khác biệt parse sẽ biến thành lỗ hổng bảo mật thực thụ.
-
-\subsection{Case study GitLab Devfile}
-
-Case GitLab là ví dụ gần nhất với mục tiêu của chương này. Ghi chú kỹ thuật của GitLab cho biết phía Ruby có đoạn kiểm tra từ chối Devfile nếu xuất hiện khóa \texttt{parent}. Tuy nhiên, với payload kiểu \texttt{!binary parent:}, Ruby và Go nhìn thấy hai khóa khác nhau. Ruby giải mã khóa đó thành một giá trị nhị phân không còn là chuỗi \texttt{parent}, còn Go lại bỏ local tag và nhận ra khóa \texttt{parent}. Hệ quả là kiểm tra ở Ruby pass, nhưng phần xử lý Devfile ở Go lại đi vào nhánh nạp \texttt{parent} \cite{gitlab2024}.
-
-Sau khi vượt qua được tầng kiểm tra, chuỗi khai thác của GitLab tiếp tục tận dụng logic import và lỗi path traversal để đạt arbitrary file write. GitLab mô tả rất rõ đây là một exploit có nhiều lớp, trong đó parser differential là primitive dùng để \emph{mở khóa con đường} tới hành vi nhạy cảm phía sau \cite{gitlab2024}. Đây là điểm sư phạm quan trọng: parser differential không nhất thiết tự nó là RCE. Nó thường là bước \emph{bypass} hoặc \emph{state confusion} để đi tới sink nguy hiểm hơn.
-
-\subsection{Vì sao YAML đặc biệt phù hợp cho lab}
-
-Phần recap của 0day.click cho thấy YAML là lựa chọn rất tốt cho lab parser differential vì nó vừa giàu tính biểu đạt vừa giàu edge case. Chỉ với các khóa trùng, global tag \texttt{!!binary} và local tag \texttt{!binary}, Ruby, Go và Python đã có thể tạo ra các AST khác nhau hoặc phản ứng lỗi khác nhau \cite{zerodayclick2025}. Điều này giúp sinh viên quan sát rõ ba hiện tượng:
-
-\begin{enumerate}[label=\alph*.]
-    \item cùng một input nhưng parser A và parser B sinh AST khác nhau
-    \item parser có thể chấp nhận, ghi đè, hoặc từ chối duplicate key theo các cách khác nhau
-    \item tag cục bộ hoặc quy tắc giải mã kiểu dữ liệu có thể làm một khóa ``ẩn'' ở parser này nhưng ``hiện'' ở parser kia
-\end{enumerate}
-
-Từ góc nhìn giảng dạy, YAML có thêm một ưu điểm nữa: sinh viên nhìn payload bằng mắt thường vẫn \emph{có cảm giác là hợp lý}. Chính cảm giác ``trông có vẻ bình thường'' đó giúp làm nổi bật bài học rằng trực giác của con người không đủ để dự đoán parser behavior.
-
-\subsection{Một ví dụ ngoài YAML để mở rộng trực giác}
-
-Ngoài YAML, bài nói còn nhắc lại case CouchDB nơi Erlang và JavaScript xử lý duplicate key trong JSON khác nhau. Theo phần recap của 0day.click, khi tài liệu JSON chứa hai khóa \texttt{roles}, Erlang có thể nhìn thấy cặp đầu tiên còn JavaScript lại giữ giá trị cuối cùng. Nếu script kiểm tra nằm phía JavaScript nhưng logic phân quyền thật nằm phía Erlang, attacker có thể tạo người dùng có quyền quản trị dù lớp validation tưởng rằng vai trò là rỗng \cite{zerodayclick2025}. Ví dụ này hữu ích để nhấn mạnh rằng parser differential không gói gọn trong YAML và không phụ thuộc vào một ngôn ngữ cụ thể.
-
-\section{Thiết kế lab}
-
-\subsection{Lý do chọn thiết kế hai thành phần}
-
-Syllabus nêu rõ mục tiêu là để sinh viên hiểu rủi ro ``nhiều parser trong chuỗi xử lý'' và tự tay vá bằng thống nhất parser, canonicalization và fuzzing. Vì vậy, thiết kế phù hợp nhất là một kiến trúc hai thành phần, với ranh giới chức năng rõ ràng:
+Lab sử dụng mô hình đe dọa tối giản sau:
 
 \begin{itemize}[leftmargin=2em]
-    \item \textbf{component A} là validator service, nhận YAML và kiểm tra policy
-    \item \textbf{component B} là executor service, parse lại YAML và thực hiện hành vi downstream
+    \item attacker là người dùng hợp lệ, có quyền gửi một tài liệu YAML tới endpoint tạo workspace mô phỏng
+    \item \textbf{Validator A} kiểm tra chính sách ``không cho phép thuộc tính \texttt{parent}'' bằng Ruby Psych
+    \item nếu A không thấy trường bị cấm, A chuyển tiếp \emph{raw body} sang \textbf{Executor B}
+    \item B parse lại raw body bằng Go \texttt{yaml.v3}; nếu thấy \texttt{parent}, B nạp một cấu hình cha từ registry nội bộ
+    \item registry chỉ chứa fixture an toàn; hành vi nhạy cảm được thay bằng việc áp dụng profile \texttt{import-demo} và ghi marker trong volume của lab
 \end{itemize}
 
-Để bám sát case GitLab, lựa chọn tốt nhất là dùng Ruby ở A và Go ở B. Tuy vậy, nếu môi trường môn học muốn giảm chi phí triển khai, có thể thay A bằng Python parser có hành vi khác tương đương. Trong chương này, phương án chuẩn vẫn là \textbf{Ruby Psych ở A} và \textbf{Go yaml.v3 ở B} vì nó sát nhất với case thật của GitLab \cite{gitlab2024}.
+Tài sản cần bảo vệ gồm: tính đúng đắn của quyết định policy, tính toàn vẹn của cấu hình workspace và ranh giới giữa dữ liệu người dùng với chức năng import. Attacker không có quyền truy cập Docker socket, filesystem host hoặc Internet. Toàn bộ endpoint và registry chỉ tồn tại trong mạng cục bộ của lab.
 
-\subsection{Kiến trúc đề xuất}
+\subsubsection{Quan hệ với trường hợp GitLab Devfile}
 
-Kiến trúc lab đề xuất như sau:
+Trường hợp công khai của GitLab cho thấy một Devfile được parse bằng Ruby để kiểm tra trường \texttt{parent}, sau đó dữ liệu YAML lại được chuyển sang mã Go trong \texttt{devfile-gem}. Với input có key gắn tag cục bộ \texttt{!binary}, Ruby và Go tạo hai kết quả khác nhau: Ruby không còn nhìn thấy key chuỗi \texttt{parent}, trong khi Go vẫn dựng key \texttt{parent}. Kết quả này làm lớp validation cho phép tài liệu nhưng phần xử lý downstream lại đi vào nhánh import parent \cite{gitlab-devfile-parser-differential-2024}.
 
-\begin{longtable}{>{\raggedright\arraybackslash}p{3cm} >{\raggedright\arraybackslash}p{10cm}}
+Chuỗi thực tế còn kết hợp thêm một lỗi path traversal trong xử lý archive để đạt arbitrary file write. Lab này dừng trước primitive đó. Việc nạp profile nội bộ và ghi marker chỉ đóng vai trò sink an toàn nhằm chứng minh parser differential đã vượt qua policy.
+
+\subsection{Cơ chế kỹ thuật: oracle, side-channel và logic gap}
+
+\subsubsection{Logic gap là cơ chế trung tâm}
+
+Chuỗi xử lý ở insecure mode gồm bốn bước:
+
+\begin{enumerate}[label=\arabic*.]
+    \item attacker gửi tài liệu YAML có cấu trúc hợp lệ nhưng chứa key được gắn tag
+    \item A dựng $P_A(x)$ và chỉ tìm key chuỗi chính xác \texttt{parent}
+    \item khi policy pass, A chuyển nguyên chuỗi byte $x$ sang B thay vì chuyển cấu trúc đã kiểm tra
+    \item B dựng $P_B(x)$, nhận ra \texttt{parent} và gọi nhánh import
+\end{enumerate}
+
+Logic gap có thể biểu diễn bằng mệnh đề:
+
+\begin{equation}
+\texttt{"parent"} \notin keys(P_A(x))
+\quad\land\quad
+\texttt{"parent"} \in keys(P_B(x)).
+\end{equation}
+
+Điểm cần nhấn mạnh là payload cụ thể chỉ là một witness cho bất biến trên. Nếu chỉ chặn chuỗi \texttt{!binary}, hệ thống vẫn chưa chứng minh được rằng mọi biểu diễn được A cho phép sẽ có cùng ý nghĩa tại B.
+
+\subsubsection{Oracle quan sát từ vị trí attacker}
+
+Oracle của lab không dựa trên log nội bộ. Attacker chỉ được quan sát response của API và trạng thái job công khai. Với input $x$, oracle được định nghĩa:
+
+\begin{equation}
+O(x) = (s_{submit}, s_{job}, p_{job}),
+\end{equation}
+
+trong đó:
+
+\begin{itemize}[leftmargin=2em]
+    \item $s_{submit}$ là HTTP status của \texttt{POST /submit}
+    \item $s_{job}$ là trạng thái từ \texttt{GET /jobs/\{id\}}
+    \item $p_{job}$ là profile công khai của workspace mô phỏng
+\end{itemize}
+
+Ba lớp kết quả được chuẩn hóa:
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\linewidth}{>{\ttfamily}p{3.2cm} X X}
 \toprule
-\textbf{Thành phần} & \textbf{Vai trò} \\
+\textbf{Kết quả} & \textbf{Diễn giải} & \textbf{Attacker-visible evidence} \\
 \midrule
-Gateway/Client & gửi tài liệu YAML tới endpoint \texttt{/submit} \\
-Validator A & parse YAML bằng Ruby Psych, từ chối nếu thấy khóa \texttt{parent}, rồi chuyển nguyên request body sang B nếu policy pass \\
-Executor B & parse lại cùng request body bằng Go yaml.v3, nếu thấy \texttt{parent.uri} thì nạp ``cấu hình cha'' từ registry giả lập và ghi một file mô phỏng vào thư mục lab \\
-Mock registry & cung cấp một tài liệu YAML ``cha'' đặt trong cùng Docker network, không truy cập Internet thật \\
-Volume quan sát & nơi B ghi file mô phỏng như \texttt{/lab/workdir/imported.flag} để sinh viên chứng minh exploit \\
+POLICY\_DENIED & A nhìn thấy trường bị cấm & HTTP 403 \\
+DEFAULT\_APPLIED & A cho phép, B không import parent & HTTP 202; job hoàn tất với profile \texttt{default} \\
+PARENT\_APPLIED & A cho phép, B nhận ra parent & HTTP 202; job hoàn tất với profile \texttt{import-demo} \\
 \bottomrule
-\end{longtable}
+\end{tabularx}
+\end{center}
 
-Điểm quan trọng là A \emph{không được} canonicalize hoặc serialize lại document sau khi parse. Nó phải chuyển tiếp raw body gần như nguyên vẹn để khác biệt giữa A và B còn tồn tại. Nếu giảng viên vô tình biến đổi tài liệu ở A trước khi forward, lab sẽ mất tác dụng.
+Sự khác biệt giữa \texttt{DEFAULT\_APPLIED} và \texttt{PARENT\_APPLIED} là oracle trực tiếp về state transition của ứng dụng. AST dump, concrete key type và marker file không được dùng làm oracle vì attacker trong mô hình không có quyền đọc chúng.
 
-\subsection{Dữ liệu và payload của lab}
+\subsubsection{Vai trò của side-channel}
 
-Payload gợi ý gần với case GitLab nhất là:
+Side-channel không phải primitive bắt buộc của kỹ thuật này. Trong profile chuẩn, ứng dụng cố ý trả trạng thái job rõ ràng để sinh viên tập trung vào logic gap. Nếu profile được thiết kế ``blind'', attacker có thể chỉ quan sát khác biệt gián tiếp như kích thước response, số request tới registry hoặc thời gian hoàn tất job; khi đó các tín hiệu này mới trở thành side-channel.
+
+Chương không dùng timing làm bằng chứng chính vì timing có thể bị nhiễu bởi scheduler và container. Việc ghi rõ ``không cần side-channel'' giúp tránh đánh đồng mọi oracle với timing leak: parser differential có thể tạo bypass trực tiếp ngay cả khi toàn bộ response có thời gian và kích thước giống nhau.
+
+\subsubsection{Ground truth cho giảng viên}
+
+Observer ghi lại bốn bằng chứng chỉ dùng để giải thích và chấm lab:
+
+\begin{enumerate}[label=\alph*.]
+    \item digest của raw body
+    \item normalized snapshot từ parser A
+    \item normalized snapshot từ parser B
+    \item marker \texttt{/evidence/parent-applied.flag}
+\end{enumerate}
+
+Một lần thử chỉ được xác nhận là parser differential khi cùng một raw-body digest tạo ra snapshot khác nhau trên trường bảo mật. Marker chứng minh sink đã chạy; nó không thay thế việc so sánh hai biểu diễn.
+
+\subsection{Thiết kế lab: kiến trúc, dữ liệu và điều kiện}
+
+\subsubsection{Mục tiêu thiết kế}
+
+Lab cần thỏa bốn yêu cầu:
+
+\begin{itemize}[leftmargin=2em]
+    \item tái hiện đúng quan hệ validate--reparse--execute
+    \item tách attacker-visible evidence khỏi ground truth
+    \item có cặp insecure/secure dùng cùng dữ liệu và cùng chức năng nghiệp vụ
+    \item có regression test phân biệt vá nguyên nhân gốc với che triệu chứng
+\end{itemize}
+
+\subsubsection{Kiến trúc}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  node distance=0.9cm and 1.5cm,
+  box/.style={
+    draw,
+    rounded corners,
+    align=center,
+    text width=4.0cm,
+    minimum height=0.95cm
+  },
+  store/.style={
+    draw,
+    cylinder,
+    shape border rotate=90,
+    aspect=0.25,
+    align=center,
+    text width=3.0cm,
+    minimum height=1.05cm
+  },
+  arrow/.style={-{Latex[length=2.3mm]}, thick}
+]
+\node[box] (client) {Client/attacker\\\texttt{POST /submit}};
+\node[box, below=of client] (validator) {Validator A: Ruby + Psych\\kiểm tra policy};
+\node[box, below=of validator] (executor) {Executor B: Go + yaml.v3\\thực thi logic nghiệp vụ};
+\node[box, right=of executor] (registry) {Mock registry\\fixture nội bộ};
+\node[store, left=of executor] (observer) {Observer\\snapshot A/B\\marker volume};
+
+\draw[arrow] (client) -- node[right, fill=white, inner sep=1pt]{raw YAML} (validator);
+\draw[arrow] (validator) -- (executor);
+\draw[arrow] (executor) -- (registry);
+\draw[arrow] (executor) -- (observer);
+\draw[arrow, dashed] (validator.west) -| (observer.north);
+\draw[arrow, bend right=34] (executor.east) to node[right, xshift=2mm, fill=white, inner sep=1pt]{job state} (client.east);
+\end{tikzpicture}
+\caption{Kiến trúc lab Parser Differential và hai lớp bằng chứng}
+\label{fig:parser-differential-architecture}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.05}
+\caption{Vai trò của các thành phần}
+\label{tab:parser-differential-components}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.1cm} X}
+\toprule
+\textbf{Thành phần} & \textbf{Trách nhiệm} \\
+\midrule
+Gateway/API & Cấp trace ID, nhận raw bytes, trả trạng thái job; không tự parse YAML \\
+Validator A & Parse bằng Psych, kiểm tra policy, tạo snapshot A; insecure mode chuyển raw bytes \\
+Executor B & Parse bằng yaml.v3, tạo snapshot B, áp dụng profile nếu thấy \texttt{parent} \\
+Mock registry & Chỉ phục vụ \texttt{mock://registry/base-demo}; không hỗ trợ URL tùy ý \\
+Observer & Lưu evidence theo trace ID; không được expose qua attacker API \\
+Regression runner & Chạy cùng corpus trên insecure và secure mode, so sánh kết quả \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Dữ liệu kiểm thử}
+
+Corpus tối thiểu gồm bốn mẫu:
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.05}
+\caption{Bộ dữ liệu đối chứng}
+\label{tab:parser-differential-corpus}
+\begin{tabularx}{\linewidth}{>{\ttfamily\raggedright\arraybackslash}p{2.5cm} X >{\raggedright\arraybackslash}p{4.0cm}}
+\toprule
+\textbf{Mẫu} & \textbf{Mục đích} & \textbf{Kết quả insecure mong đợi} \\
+\midrule
+benign.yaml & baseline không có parent & DEFAULT\_APPLIED \\
+explicit.yaml & parent viết trực tiếp & POLICY\_DENIED \\
+tagged.yaml & witness tạo parser differential & PARENT\_APPLIED \\
+invalid.yaml & YAML lỗi cú pháp & PARSE\_ERROR \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Mẫu \texttt{tagged.yaml} bảo toàn ý tưởng từ trường hợp GitLab nhưng sử dụng registry giả lập:
 
 \begin{lstlisting}[language={}]
-schemaVersion: 1.0
+schemaVersion: 2.2.0
 name: student-workspace
 !binary parent:
-  uri: local://registry/base-admin.yaml
+  uri: mock://registry/base-demo
+components:
+  - name: app
+    image: local/demo:1
 \end{lstlisting}
 
-Ý tưởng của payload này là:
-
-\begin{itemize}[leftmargin=2em]
-    \item tại phía Ruby, khóa \texttt{!binary parent} không còn xuất hiện dưới dạng chuỗi \texttt{parent}
-    \item tại phía Go, local tag có thể bị bỏ qua và khóa được hiểu là \texttt{parent}
-    \item kết quả là chính sách ``cấm \texttt{parent}'' bị bypass
-\end{itemize}
-
-Trong môi trường lab, \texttt{base-admin.yaml} không cần là một tài liệu phức tạp. Nó chỉ cần tạo một tác động quan sát được, ví dụ:
+Fixture \texttt{base-demo} không chứa lệnh hoặc đường dẫn tùy ý:
 
 \begin{lstlisting}[language={}]
+profile: import-demo
 capabilities:
-  - import-demo
-write_marker: true
+  - parent-import-observed
+writeMarker: true
 \end{lstlisting}
 
-Khi B merge tài liệu cha này, nó sẽ ghi một file \texttt{imported.flag} vào thư mục làm việc của lab. Như vậy, sinh viên được thấy một \emph{sensitive sink} rõ ràng nhưng vẫn an toàn, không cần tái hiện file write lên host thật hay command execution.
+Executor chỉ chấp nhận đúng identifier \texttt{mock://registry/base-demo}; mọi scheme, host hoặc path khác đều bị từ chối. Thiết kế này giữ được nhánh import nhưng loại bỏ SSRF, path traversal và arbitrary file write khỏi phạm vi lab.
 
-\subsection{Điều kiện cần để exploit xảy ra}
+\subsubsection{Điều kiện môi trường và tính tái lập}
 
-Lab chỉ hoạt động nếu đồng thời thỏa bốn điều kiện:
-
-\begin{enumerate}[label=\arabic*.]
-    \item A và B dùng parser khác nhau hoặc cấu hình parser khác nhau
-    \item A đưa ra quyết định bảo mật dựa trên AST của riêng A
-    \item raw input còn được chuyển tiếp để B parse lại
-    \item B có một hành vi nhạy cảm gắn với trường mà A cố cấm
-\end{enumerate}
-
-Nếu thiếu một trong bốn điều kiện trên, parser differential sẽ chỉ còn là ``khác biệt thú vị'' chứ chưa thành lỗ hổng.
-
-\subsection{Ba checkpoint của lab}
-
-\paragraph{CP1 --- tạo được differential}
-Sinh viên nộp một YAML sao cho log của A và log của B biểu diễn hai cấu trúc khác nhau. Yêu cầu tối thiểu là A không thấy \texttt{parent} nhưng B thấy. Đây là thời điểm sinh viên xác nhận được bản chất của parser differential.
-
-\paragraph{CP2 --- chứng minh bypass}
-Sinh viên dùng chính payload đó để vượt qua kiểm tra ở A và kích hoạt hành vi import ở B. Bằng chứng thành công có thể là file \texttt{imported.flag} xuất hiện trong volume quan sát hoặc trạng thái \texttt{write\_marker=true} trong log downstream.
-
-\paragraph{CP3 --- vá và kiểm thử hồi quy}
-Sinh viên sửa hệ thống theo một trong ba cách:
-\begin{itemize}[leftmargin=2em]
-    \item bỏ re-parse, tức A parse một lần rồi chuyển cấu trúc chuẩn hóa cho B
-    \item thống nhất parser giữa A và B
-    \item chặn tài liệu mơ hồ bằng policy stricter, ví dụ từ chối local tag, duplicate key và unknown tag
-\end{itemize}
-
-Sau khi vá, sinh viên phải thêm test hồi quy để đảm bảo payload cũ không còn bypass được nữa.
-
-\subsection{Gợi ý triển khai hạ tầng}
-
-Để giảng dạy thuận tiện, nên triển khai lab bằng Docker Compose với ba container:
-
-\begin{enumerate}[label=\alph*.]
-    \item \texttt{validator-ruby}
-    \item \texttt{executor-go}
-    \item \texttt{registry-mock}
-\end{enumerate}
-
-Một volume chung \texttt{lab-data} được mount chỉ cho mục đích quan sát. Không nên nối lab ra Internet thật. Điều này giúp bài học tập trung vào differential chứ không trôi sang SSRF, external fetch hay artifact poisoning ngoài phạm vi chương.
-
-\section{Phòng thủ và giảm thiểu}
-
-\subsection{Single source of truth cho parsing}
-
-Biện pháp mạnh nhất là không để hai thành phần tự dựng hai biểu diễn độc lập từ cùng một input. Validator phải tạo ra \emph{canonical representation} và phần thực thi chỉ được dùng đúng representation đó. Đây là bài học khái quát rút trực tiếp từ case GitLab: khi Ruby kiểm tra một biểu diễn nhưng Go lại thực thi trên biểu diễn khác, lớp bảo vệ phía trước trở nên kém tin cậy \cite{gitlab2024}.
-
-Về mặt thiết kế, có thể thực hiện nguyên tắc này theo hai cách:
-
-\begin{enumerate}[label=\arabic*.]
-    \item parse một lần, serialize sang schema nội bộ đơn nghĩa rồi truyền cho downstream
-    \item gom validation và execution vào cùng một parser implementation nếu kiến trúc cho phép
-\end{enumerate}
-
-\subsection{Canonicalization và từ chối cấu trúc mơ hồ}
-
-Nếu vì lý do hệ thống phải tiếp nhận YAML hoặc JSON từ bên ngoài, lớp nhập liệu cần từ chối các trường hợp mơ hồ ngay từ đầu. Với YAML, những nhóm cần xem là \emph{nguy cơ cao} trong lab này gồm:
+Profile tham chiếu pin các thành phần sau:
 
 \begin{itemize}[leftmargin=2em]
-    \item local tag như \texttt{!binary}
-    \item global tag có thay đổi kiểu dữ liệu
-    \item duplicate key
-    \item unknown tag
-    \item alias, anchor, merge key nếu không thực sự cần dùng
+    \item Ruby 3.1.4 cho validator, tương ứng môi trường được ghi trong báo cáo GitLab
+    \item Go toolchain cố định và dependency \texttt{gopkg.in/yaml.v3} được khóa bằng \texttt{go.sum}
+    \item Docker image được ghi bằng tag bất biến hoặc digest
+    \item corpus YAML được checksum để tránh thay đổi ngoài ý muốn
 \end{itemize}
 
-Phần recap của 0day.click cho thấy chỉ riêng \texttt{!!binary}, \texttt{!binary} và duplicate key đã đủ để tạo các AST không thống nhất giữa parser \cite{zerodayclick2025}. Do đó, một chính sách \emph{reject ambiguous constructs} là hoàn toàn hợp lý trong bối cảnh cấu hình bảo mật.
+Do hành vi parser có thể thay đổi theo phiên bản, lab phải có \textbf{startup contract test}. Trước CP1, script chạy \texttt{tagged.yaml} qua cả hai parser và kiểm tra invariant:
 
-\subsection{Differential fuzzing}
+\begin{equation}
+\texttt{parent}_A = \texttt{absent}
+\quad\land\quad
+\texttt{parent}_B = \texttt{present}.
+\end{equation}
 
-Syllabus của chương yêu cầu sinh viên biết vì sao differential fuzzing là cần thiết. Đây là bước kiểm thử mà nhóm phát triển nên tự động hóa như một guardrail kỹ thuật: cho cùng một tập input sinh ngẫu nhiên hoặc sinh có chủ đích, chạy qua parser A và parser B, rồi so sánh AST hoặc normalized output. Nếu hai bên khác nhau ở các trường nhạy cảm, test phải fail.
+Nếu invariant không còn đúng, lab phải fail-fast với thông báo ``parser profile drift'' thay vì cho sinh viên làm trên một môi trường không còn tái hiện được cơ chế.
 
-Trong thực tế, differential fuzzing đặc biệt hữu ích ở ba điểm:
+\subsubsection{Checkpoint và ánh xạ Bloom}
 
-\begin{enumerate}[label=\alph*.]
-    \item khi nâng phiên bản parser
-    \item khi thay đổi chế độ loader hoặc strict mode
-    \item khi thêm một service mới vào pipeline nhưng vẫn giữ định dạng dữ liệu cũ
-\end{enumerate}
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.05}
+\caption{Checkpoint thực hành và mức nhận thức}
+\label{tab:parser-differential-bloom}
+\begin{tabularx}{\linewidth}{>{\ttfamily}p{1.2cm} >{\raggedright\arraybackslash}p{2.1cm} X}
+\toprule
+\textbf{CP} & \textbf{Bloom} & \textbf{Yêu cầu bằng chứng} \\
+\midrule
+CP1 & Hiểu & So sánh snapshot A/B của benign và explicit input; mô tả security invariant \\
+CP2 & Vận dụng & Dùng tagged input để đạt PARENT\_APPLIED chỉ từ attacker-visible API \\
+CP3 & Phân tích & Đối chiếu oracle với raw-body digest, snapshot A/B và marker; xác định đúng logic gap \\
+CP4 & Đánh giá & Bật secure mode, chạy regression matrix và kết luận biện pháp nào loại bỏ nguyên nhân gốc \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-Nếu đội ngũ chỉ có unit test cho ``case đúng chuẩn'', parser differential sẽ rất dễ lọt vì bản chất của nó nằm ở edge case.
+\subsubsection{Secure mode và regression matrix}
 
-\subsection{Thiết kế biên tin cậy đúng cách}
+Secure mode áp dụng thiết kế \emph{parse once}: Validator A không chuyển raw YAML sang B. Sau khi parse và validate, A ánh xạ dữ liệu sang DTO nội bộ có schema cố định; DTO này không có trường \texttt{parent}. B chỉ nhận JSON DTO và không chứa YAML parser trong request path.
 
-Một biện pháp ít được nhắc tới nhưng rất quan trọng là \emph{không forward raw input qua biên tin cậy sau khi đã ra quyết định an toàn}. Nếu A đã kiểm tra xong, thứ được chuyển tiếp nên là dữ liệu chuẩn hóa hoặc quyết định chuẩn hóa, không phải chuỗi byte ban đầu. Khi tiếp tục forward raw body, hệ thống đang âm thầm cho downstream một cơ hội thứ hai để hiểu dữ liệu theo nghĩa khác.
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.05}
+\caption{Bộ kiểm thử hồi quy bắt buộc}
+\label{tab:parser-differential-regression}
+\begin{tabularx}{\linewidth}{>{\ttfamily\raggedright\arraybackslash}p{2.2cm} X X}
+\toprule
+\textbf{Test} & \textbf{Insecure mode} & \textbf{Secure mode} \\
+\midrule
+benign & accepted; default profile & accepted; default profile \\
+explicit & POLICY\_DENIED & POLICY\_DENIED \\
+tagged & PARENT\_APPLIED & denied before execution \\
+malformed & PARSE\_ERROR & PARSE\_ERROR \\
+raw-forward & fail & pass: B không nhận raw YAML \\
+marker & fail với tagged input & pass: marker không được tạo \\
+functional & baseline hoạt động & baseline vẫn hoạt động \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-\section{Bài học cho thực tế}
+Một bản vá chỉ được coi là đạt khi đồng thời: payload cũ không kích hoạt parent, raw YAML không được re-parse sau security decision và chức năng baseline vẫn hoạt động. Chỉ đổi mã lỗi hoặc giấu trạng thái job không đáp ứng tiêu chí này.
 
-\subsection{Bài học kiến trúc}
+\subsection{Phòng thủ và giảm thiểu}
 
-Bài học lớn nhất của lab này không phải là nhớ cú pháp \texttt{!binary parent}. Payload chỉ là ví dụ. Điều sinh viên cần giữ lại là một nguyên tắc kiến trúc:
+\subsubsection{Parse once và truyền biểu diễn đã kiểm tra}
+
+Biện pháp mạnh nhất là tạo một nguồn sự thật duy nhất. Thành phần đã thực hiện security decision phải chuyển tiếp đúng cấu trúc đã được kiểm tra, hoặc một DTO được sinh từ cấu trúc đó. Downstream không được quay lại raw bytes và tự diễn giải lần nữa.
+
+Với kiến trúc bắt buộc dùng nhiều ngôn ngữ, DTO nên có schema nhỏ, kiểu dữ liệu rõ và serialization đơn nghĩa. Việc chuyển YAML sang JSON không tự động an toàn nếu downstream vẫn giữ một bản raw YAML khác để xử lý song song.
+
+\subsubsection{Thống nhất parser và cấu hình}
+
+Dùng cùng parser implementation và cùng cấu hình giảm xác suất differential nhưng chưa phải bằng chứng tuyệt đối. Phiên bản library, schema mode, duplicate-key policy, unknown-tag handling và alias behavior đều phải được pin và test. Đặc tả YAML yêu cầu key mapping là duy nhất, nhưng loading failure và tag resolution vẫn phụ thuộc mức hỗ trợ của processor; hệ thống không nên giả định mọi implementation sẽ tạo native object giống nhau \cite{yaml-spec-1-2-2}.
+
+\subsubsection{Từ chối cấu trúc không cần thiết}
+
+Đối với input cấu hình bảo mật, nên áp dụng allowlist cú pháp:
+
+\begin{itemize}[leftmargin=2em]
+    \item từ chối local tag và unknown tag nếu domain không sử dụng chúng
+    \item từ chối duplicate key thay vì chọn first-wins hoặc last-wins
+    \item tắt alias, anchor và merge key nếu không cần
+    \item giới hạn depth, node count và scalar size
+    \item validate schema trên chính biểu diễn được dùng để thực thi
+\end{itemize}
+
+Đây là giảm attack surface, không thay thế parse-once. Regex tìm chuỗi \texttt{!binary} chỉ chặn một witness đã biết và không chứng minh được parser equivalence.
+
+\subsubsection{Differential testing và fuzzing}
+
+Khi hệ thống không thể bỏ nhiều parser, CI cần chạy cùng corpus qua tất cả implementation rồi so sánh các trường bảo mật đã chuẩn hóa. Test phải fail nếu có một trong các điều kiện:
+
+\begin{equation}
+keys_{sec}(P_A(x)) \neq keys_{sec}(P_B(x)),
+\end{equation}
+
+\begin{equation}
+types_{sec}(P_A(x)) \neq types_{sec}(P_B(x)),
+\end{equation}
+
+hoặc một parser chấp nhận trong khi parser còn lại từ chối. Corpus nên bao gồm tag, duplicate key, kiểu số, null, Unicode, alias và malformed boundary. Differential fuzzing đặc biệt cần chạy khi nâng dependency hoặc thêm một service mới vào pipeline.
+
+\subsubsection{Phân loại hiệu quả biện pháp}
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.05}
+\caption{Phân biệt vá nguyên nhân gốc và che triệu chứng}
+\label{tab:parser-differential-defense-classification}
+\begin{tabularx}{\linewidth}{X >{\raggedright\arraybackslash}p{4.0cm}}
+\toprule
+\textbf{Biện pháp} & \textbf{Đánh giá} \\
+\midrule
+Parse một lần, truyền DTO đã validate & Loại bỏ quan hệ validate-A/execute-B trên raw input \\
+Bỏ raw forwarding nhưng giữ chức năng baseline & Vá nguyên nhân gốc trong lab \\
+Cùng parser, cùng config, có contract test & Giảm mạnh rủi ro; vẫn cần regression khi nâng phiên bản \\
+Strict schema và reject ambiguous constructs & Giảm bề mặt tấn công \\
+Chặn riêng chuỗi \texttt{!binary} & Vá hẹp theo payload \\
+Ẩn log, đổi status hoặc làm response đồng nhất & Chỉ giảm khả năng quan sát oracle \\
+Chạy executor quyền thấp & Giảm tác động nếu bypass khác còn tồn tại \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Bài học cho thực tế}
+
+\subsubsection{Bài học kiến trúc}
+
+Parser là một phần của trust boundary. Một validation rule không thể được đánh giá độc lập với cách dữ liệu được xây dựng và sử dụng downstream. Khi review hệ thống, cần truy dấu cả chuỗi byte lẫn chuỗi biểu diễn:
 
 \begin{quote}
-Nếu một hệ thống validate bằng parser này nhưng execute bằng parser khác, thì lớp kiểm tra phía trước chỉ mạnh đến mức hai parser còn đồng thuận với nhau
+Input nào được parse ở đâu, security decision dùng AST nào, và sink cuối cùng dùng chính AST đó hay một lần parse khác?
 \end{quote}
 
-PortSwigger xem nghiên cứu này là một ``điểm khởi đầu tuyệt vời'' để người làm bảo mật tự đào sâu thêm các attack surface mới \cite{portswigger-top10-2025}. Giá trị lâu dài của chủ đề nằm ở chính tư duy này: mỗi khi thấy pipeline có nhiều lớp cùng xử lý một định dạng, phải tự hỏi \emph{ai là nguồn sự thật duy nhất}.
+Trường hợp GitLab minh họa rằng parser differential thường là primitive mở đường cho một sink khác, chứ không nhất thiết tự tạo RCE hoặc file write \cite{gitlab-devfile-parser-differential-2024}. Vì vậy, đánh giá tác động phải tách rõ bypass primitive và downstream capability.
 
-\subsection{Bài học cho kiểm thử và review code}
+\subsubsection{Bài học kiểm thử}
 
-Sau khi hoàn thành lab, sinh viên nên hình thành hai phản xạ khi đọc hệ thống thật:
+Test chỉ dùng input ``đúng chuẩn'' không đủ để kiểm chứng hợp đồng giữa parser. Bộ test cần bao gồm input mơ hồ, input được một parser chấp nhận nhưng parser khác từ chối và input tạo kiểu dữ liệu khác nhau. Khi dependency thay đổi, việc pass unit test nghiệp vụ không chứng minh parser contract vẫn ổn định.
+
+Một quy trình thực tế nên gồm:
 
 \begin{enumerate}[label=\arabic*.]
-    \item truy dấu request theo chiều dọc để xem nó bị parse lại bao nhiêu lần
-    \item đặt câu hỏi ``AST nào đang quyết định authorization, policy, allowlist, import hay file write''
+    \item liệt kê tất cả điểm parse và re-parse
+    \item xác định trường ảnh hưởng authorization, import, routing, file path hoặc policy
+    \item xây normalized snapshot chỉ cho các trường bảo mật
+    \item chạy differential corpus trong CI
+    \item fail deployment nếu contract thay đổi nhưng chưa được review
 \end{enumerate}
 
-Case GitLab là ví dụ điển hình cho việc review code chỉ nhìn một lớp sẽ không đủ. Nếu chỉ nhìn Ruby validation thì tưởng đã an toàn. Nếu chỉ nhìn Go parser thì chưa thấy vì sao một Devfile có \texttt{parent} lại lọt qua được. Chỉ khi ghép hai phía lại mới thấy logic gap \cite{gitlab2024}.
+\subsubsection{Câu hỏi ôn tập và thảo luận}
 
-\subsection{Bài học cho DevSecOps}
+\begin{enumerate}[label=\arabic*.]
+    \item Vì sao ``A không thấy \texttt{parent}'' không đủ để kết luận request an toàn?
+    \item Oracle trong lab là bằng chứng nào? Vì sao marker file không được coi là attacker-visible oracle?
+    \item Parser differential có bắt buộc tạo side-channel hay không? Nêu một biến thể blind có thể tạo side-channel.
+    \item Vì sao chặn riêng \texttt{!binary} là vá theo payload thay vì vá nguyên nhân gốc?
+    \item Nếu A và B dùng cùng thư viện nhưng khác phiên bản, invariant nào cần được regression test?
+    \item Khi không thể bỏ re-parse, differential fuzzing nên so sánh toàn bộ AST hay chỉ security-relevant projection? Giải thích lựa chọn.
+\end{enumerate}
 
-Parser differential đặc biệt nguy hiểm trong các bối cảnh DevSecOps và Infrastructure as Code, nơi YAML đi qua scanner, CI policy, admission layer, operator và runtime. Phần recap của 0day.click còn nêu khả năng bypass scanner IaC do các parser không đồng thuận về phần ``thật sự có ý nghĩa'' của tài liệu YAML \cite{zerodayclick2025}. Vì vậy, bài học thực tế ở đây không chỉ dành cho backend engineer mà còn dành cho đội platform, AppSec và tool vendor.
-
-\section{Kết luận}
-
-Lab này phù hợp với syllabus vì nó biến một ý tưởng tưởng như trừu tượng --- ``cùng input nhưng hai parser hiểu khác nhau'' --- thành một chuỗi khai thác có thể quan sát và có thể vá. Giá trị học tập lớn nhất nằm ở chỗ sinh viên tự nhìn thấy rằng bảo mật không chỉ là chặn chuỗi nguy hiểm, mà còn là đảm bảo các thành phần trong hệ thống cùng nói về \emph{một dữ liệu giống nhau}. Khi điều đó không còn đúng, khoảng lệch diễn giải sẽ trở thành khoảng lệch bảo mật.
+Sau lab, sinh viên cần có khả năng phân biệt ba lớp bằng chứng: input được validator cho phép, biểu diễn downstream thực sự sử dụng và tác động tại sink. Mục tiêu không phải ghi nhớ một cú pháp YAML, mà là hình thành phản xạ kiểm tra tính nhất quán diễn giải tại mọi ranh giới dữ liệu.

@@ -10,13 +10,17 @@ dependencies: [2]
 
 ## Overview
 
-Demonstrate the ordering primitive using only attacker-controlled hostnames.
-This gate proves that the browser build and timing choreography can distinguish
-known lexical order before any victim session or role is involved.
+This historical HTTPS phase is superseded as the CP2b primary gate by the
+direct-HTTP Chromium 140 plan at
+`plans/260720-0900-lab08-paper-140-http-reproduction/`. The existing Chromium
+136 HTTPS/proxy smoke is inconclusive: its `aaa`/`zzz` direction was inverted
+and it did not validate equal-priority co-stall. Do not interpret it as a
+lexical-ordering failure.
 
 ## Requirements
 
-- Comparator and synthetic candidate must be HTTPS :443 iframe navigations.
+- The source-faithful primary comparator and candidate must be HTTP :80 iframe
+  navigations. HTTPS :443 is historical Lab08 topology only.
 - Candidate hostnames must isolate hostname as the only deliberate ordering
   variable: equal scheme, port, response behavior, and priority class.
 - Timing direction and threshold are calibrated from known controls, then
@@ -68,8 +72,8 @@ not invoked.
 - [ ] Before/after controls yield separated timing distributions with a
   pre-registered threshold and acceptable timeout rate.
 - [ ] The chosen threshold/direction is written before CP2c begins.
-- [ ] Failure leaves a reproducible `ordering-control-failed` report and blocks
-  role implementation.
+- [ ] A timing miss without equal-priority co-stall validation is recorded as a
+  `choreography-miss`, not `ordering-control-failed`.
 
 ## Risk Assessment
 

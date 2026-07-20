@@ -2,7 +2,7 @@
 
 Result: **FAIL**
 
-- Decision: allocation-incomplete
-- Empirical capacity: not established
-- Controlled-slot verification: false
+- Decision: controlled-slot-boundary-unresolved
+- Saturation bracket: 256--512
+- Controlled-slot verification: controlled-slot-boundary-unresolved
 - Active holds after cleanup: 0

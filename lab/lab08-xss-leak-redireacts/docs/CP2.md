@@ -1,4 +1,4 @@
-# CP2 - Feasibility Failure Record
+# CP2 - Evidence Status
 
 CP2 is not a working exploitation checkpoint in the current Lab08 release. No
 attacker-visible oracle has been validated for inferring the victim redirect
@@ -6,9 +6,17 @@ role, so students must not attempt or report role inference.
 
 Job019 rejected the CSP `form-action` popup behavior as an oracle: repeated
 all-violation results are a negative control, not a distinguishing signal.
-Job020 then tested the first source-aligned connection-pool prerequisite and
-failed to establish capacity. CP2b ordering control and CP2c blind redirect
-inference are therefore not implemented or claimed.
+Job020's original 16--320 calibration is retained as a bounded historical
+negative result. Later Chromium 149 measurements established a different
+fact: 256 holds were consistently admitted, 512 consistently saturated, and
+320/384 were mixed across fresh sessions. That is variable post-publication
+capacity, not a fixed threshold suitable for the paper's `L-1 + 1` sequence.
+
+The Chromium 136 HTTPS/reverse-proxy smoke is **inconclusive**. Its original
+`aaa`/`zzz` oracle direction was inverted and it did not prove that redirect
+and comparator were simultaneously stalled at equal priority. It must not be
+reported as a browser non-reproduction. CP2b is now pending a separate
+source-faithful `paper-140-http` profile; CP2c remains blocked.
 
 ## Predict
 
@@ -44,7 +52,7 @@ Then open:
 https://attacker.evil.test/
 ```
 
-## Recorded CP2a Calibration
+## Recorded Capacity Evidence
 
 Job020 allocated cache-busted, long-lived HTTP/1.1 holds across unique
 attacker-owned pool hostnames, then measured only whether an independent
@@ -62,10 +70,29 @@ Inspect:
 - `results/pool-calibration/summary.md`
 - `results/pool-calibration/result.json`
 
-The pinned run swept 16--320 blockers in steps of 16, with three samples per
-count and a pre-registered 350 ms stall window. It returned
-`capacity-calibration-failed`: no count left the separator iframe pending before
-release. This blocks CP2b ordering control and CP2c role inference.
+The original pinned run swept 16--320 blockers in steps of 16, with three
+samples per count and a pre-registered 350 ms stall window. It returned
+`capacity-calibration-failed`. That result does not settle the later Chromium
+149 adaptive search, which found 256 admitted, 512 saturated, and mixed
+midpoints. Record the 149 outcome as `dynamic-or-inconclusive`, not as an
+exact capacity or as CP2b ordering evidence.
+
+The next CP2b experiment is not this HTTPS command. It is the isolated
+`paper-140-http` plan: Playwright 1.55.1 / Chromium 140.0.7339.186, direct
+HTTP/1.1 port 80, 255 sequential blockers plus one transient blocker, a
+DOM-click popup/opener, and an iframe comparator. It must prove co-stall and
+`VeryHigh` priority through validation-only NetLog/CDP before timing can be
+called an ordering result.
+
+For the comparator `ajjjjjjj`, the required lexical controls are:
+
+```text
+aaa < admin < ajjjjjjj < app < zzz
+aaa control: fast comparator
+zzz control: slow comparator
+admin role: slow comparator
+app/user role: fast comparator
+```
 
 The attacker must not use:
 
@@ -103,16 +130,18 @@ RUNNER_MODE=fetch-audit SAMPLE_COUNT=100 docker compose --profile runner run --r
 
 The CSP `form-action` popup probe was not the source-aligned connection-pool
 technique. Job019 rejected its all-violation result as a primary CP2 oracle.
-Job020 tested the connection-pool capacity prerequisite in pinned Chromium and
-failed honestly. These findings preserve the laboratory boundary: browser
-version, protocol behavior, and raw measurements must support a claim before
-the lab teaches it.
+The historical results preserve the laboratory boundary: browser version,
+protocol behavior, and raw measurements must support a claim before the lab
+teaches it. A fast result in both arms is a choreography miss unless validation
+proves the intended competing navigations co-stalled with equal priority.
 
 Read the supporting records before proposing a new, reviewed experiment design:
 
 - `context/research/job019/job019.md`
 - `context/research/job020/job020.md`
 - `context/research/job020/validation.md`
+- `plans/260719-1530-lab08-fixed-threshold/results/threshold-stability.md`
+- `plans/260720-0900-lab08-paper-140-http-reproduction/plan.md`
 
 ## Evidence
 
@@ -125,6 +154,8 @@ or validation-only data.
 Write a short note answering:
 
 - Why the CSP popup result is a negative control rather than an oracle.
-- Which CP2a capacity condition failed and over what bounded range.
-- Why that failure blocks CP2b and CP2c.
+- Why Chromium 149's variable capacity is a modern negative-control finding.
+- Why the Chromium 136 HTTPS/proxy result is inconclusive rather than a
+  lexical-ordering failure.
+- Why CP2c remains blocked until the paper-140-http CP2b gate passes.
 - Why ground truth is not allowed to turn a failed measurement into inference.

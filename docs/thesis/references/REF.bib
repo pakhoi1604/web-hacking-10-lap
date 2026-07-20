@@ -20,13 +20,6 @@
   url = {https://slcyber.io/research-center/novel-ssrf-technique-involving-http-redirect-loops/}
 }
 
-@techreport{unicode-uax15,
-  author = {{Unicode Consortium}},
-  title = {Unicode Standard Annex \#15: Unicode Normalization Forms},
-  institution = {Unicode Consortium},
-  year = {2025},
-  url = {https://www.unicode.org/reports/tr15/}
-}
 
 @techreport{unicode-uts39,
   author = {{Unicode Consortium}},
@@ -51,14 +44,6 @@
   url = {https://www.blackhat.com/us-25/briefings/schedule/\#lost-in-translation-exploiting-unicode-normalization-44923}
 }
 
-@online{watchtowr-blog,
-  author       = {Bazydło, Piotr},
-  title        = {{SOAPwn}: Pwning .{NET} Framework Applications Through {HTTP} Client Proxies and {WSDL}},
-  organization = {watchTowr Labs},
-  date         = {2025-12-10},
-  url          = {https://labs.watchtowr.com/soapwn-pwning-net-framework-applications-through-http-client-proxies-and-wsdl/},
-  urldate      = {2026-07-13}
-}
 
 @online{watchtowr-whitepaper,
   author       = {Bazydło, Piotr},
@@ -84,6 +69,14 @@
   organization = {Microsoft Learn},
   url          = {https://learn.microsoft.com/en-us/dotnet/api/system.net.webrequest.create?view=netframework-4.8.1},
   urldate      = {2026-07-13}
+}
+
+@online{microsoft-filewebrequest,
+  author       = {{Microsoft}},
+  title        = {FileWebRequest Class ({System.Net})},
+  organization = {Microsoft Learn},
+  url          = {https://learn.microsoft.com/en-us/dotnet/api/system.net.filewebrequest?view=netframework-4.8.1},
+  urldate      = {2026-07-20}
 }
 
 @online{docker-compose-networking,
@@ -122,25 +115,7 @@
   urldate      = {2026-07-16}
 }
 
-@techreport{rfc9110-http-semantics,
-  author       = {Fielding, Roy T. and Nottingham, Mark and Reschke, Julian},
-  title        = {{RFC} 9110: {HTTP} Semantics},
-  institution  = {Internet Engineering Task Force},
-  number       = {RFC 9110},
-  date         = {2022-06},
-  url          = {https://www.rfc-editor.org/rfc/rfc9110.html},
-  urldate      = {2026-07-13}
-}
 
-@techreport{rfc9111-http-caching,
-  author       = {Fielding, Roy T. and Nottingham, Mark and Reschke, Julian},
-  title        = {{RFC} 9111: {HTTP} Caching},
-  institution  = {Internet Engineering Task Force},
-  number       = {RFC 9111},
-  date         = {2022-06},
-  url          = {https://www.rfc-editor.org/rfc/rfc9111.html},
-  urldate      = {2026-07-13}
-}
 
 @techreport{rfc6585-status-codes,
   author       = {Nottingham, Mark and Fielding, Roy},
@@ -152,15 +127,6 @@
   urldate      = {2026-07-13}
 }
 
-@inproceedings{cosi-xsleaks-ndss2020,
-  author       = {Sudhodanan, Avinash and Khodayari, Soheil and Caballero, Juan},
-  title        = {Cross-Origin State Inference ({COSI}) Attacks: Leaking Web Site States through {XS-Leaks}},
-  booktitle    = {Proceedings of the Network and Distributed System Security Symposium (NDSS)},
-  date         = {2020-02},
-  doi          = {10.14722/ndss.2020.24278},
-  url          = {https://www.ndss-symposium.org/ndss-paper/cross-origin-state-inference-cosi-attacks-leaking-web-site-states-through-xs-leaks/},
-  urldate      = {2026-07-13}
-}
 
 @online{abello-xss-leak-redirects,
   author       = {Abello, Salvatore},
@@ -169,6 +135,37 @@
   date         = {2025-09-18},
   url          = {https://blog.babelo.xyz/posts/cross-site-subdomain-leak/},
   urldate      = {2026-07-16}
+}
+
+
+
+
+@online{offensivecon-parser-differentials-2025,
+  author       = {Schneeweisz, Joern},
+  title        = {Parser Differentials: When Interpretation Becomes a Vulnerability},
+  organization = {OffensiveCon},
+  year         = {2025},
+  url          = {https://www.offensivecon.org/speakers/2025/joernchen.html},
+  urldate      = {2026-07-20},
+  note         = {Conference presentation abstract}
+}
+
+@online{gitlab-devfile-parser-differential-2024,
+  author       = {{GitLab}},
+  title        = {Devfile Parser Arbitrary File Write (Issue 437819)},
+  organization = {GitLab},
+  year         = {2024},
+  url          = {https://gitlab.com/gitlab-org/gitlab/-/issues/437819},
+  urldate      = {2026-07-20}
+}
+
+@manual{yaml-spec-1-2-2,
+  author       = {{YAML Language Development Team}},
+  title        = {{YAML Ain't Markup Language (YAML)} Version 1.2, Revision 1.2.2},
+  year         = {2021},
+  month        = oct,
+  url          = {https://yaml.org/spec/1.2.2/},
+  urldate      = {2026-07-20}
 }
 
 @online{abello-css-exfil,
@@ -214,45 +211,22 @@
   urldate      = {2026-07-15}
 }
 
-@online{nextjs-self-hosting,
-  author       = {{Vercel}},
-  title        = {Next.js Pages Router Guide: Self-Hosting},
+
+@online{nextjs-self-hosting-pages,
+  author       = {{Vercel, Inc.}},
+  title        = {Next.js Documentation: Self-Hosting with the Pages Router},
   organization = {Next.js Documentation},
-  year         = {2025},
+  year         = {2026},
   url          = {https://nextjs.org/docs/pages/guides/self-hosting},
-  urldate      = {2026-07-15}
+  urldate      = {2026-07-20}
 }
 
 % =============================================================================
 % Chapter 9 -- Parser Differentials
 % =============================================================================
 
-@online{offensivecon2025,
-  author       = {Schneeweisz, Joern},
-  title        = {Parser Differentials: When Interpretation Becomes a Vulnerability},
-  organization = {OffensiveCon},
-  date         = {2025},
-  url          = {https://www.offensivecon.org/speakers/2025/joernchen.html},
-  urldate      = {2026-07-16}
-}
 
-@online{gitlab2024,
-  author       = {Schneeweisz, Joern},
-  title        = {Devfile file write vulnerability in {GitLab}},
-  organization = {GitLab Security Tech Notes},
-  date         = {2024},
-  url          = {https://gitlab-com.gitlab.io/gl-security/security-tech-notes/security-research-tech-notes/devfile/},
-  urldate      = {2026-07-16}
-}
 
-@online{zerodayclick2025,
-  author       = {{0day.click}},
-  title        = {Parser diff talk {OC}25},
-  organization = {0day.click},
-  date         = {2025},
-  url          = {https://0day.click/parser-diff-talk-oc25/},
-  urldate      = {2026-07-16}
-}
 
 % =============================================================================
 % Chapter 10 -- Playing with HTTP/2 CONNECT
@@ -266,17 +240,6 @@
   urldate      = {2026-07-16}
 }
 
-@techreport{rfc9113-http2,
-  author       = {Thomson, Martin and Benfield, Cory},
-  title        = {{HTTP}/2},
-  institution  = {Internet Engineering Task Force},
-  type         = {RFC},
-  number       = {9113},
-  date         = {2022-06},
-  doi          = {10.17487/RFC9113},
-  url          = {https://www.rfc-editor.org/rfc/rfc9113.html},
-  urldate      = {2026-07-16}
-}
 
 @online{envoy-connect-docs,
   author       = {{Envoy Project}},
@@ -289,14 +252,6 @@
 % Foundation chapters
 % =============================================================================
 
-@online{nextjs-caching-previous-model,
-  author       = {{Vercel}},
-  title        = {Caching (Previous Model)},
-  organization = {Next.js Documentation},
-  year         = {2026},
-  url          = {https://nextjs.org/docs/app/building-your-application/caching},
-  urldate      = {2026-07-16}
-}
 
 % =============================================================================
 % Chapter 1 -- Successful Errors
@@ -347,13 +302,6 @@
   urldate      = {2026-07-16}
 }
 
-@online{django-query-api-52,
-  author       = {{Django Software Foundation}},
-  title        = {Making Queries -- {Django} 5.2 Documentation},
-  year         = {2026},
-  url          = {https://docs.djangoproject.com/en/5.2/topics/db/queries/},
-  urldate      = {2026-07-16}
-}
 
 @online{owasp-api3-2023,
   author       = {{OWASP Foundation}},
@@ -506,13 +454,6 @@
   note         = {Flagship project; truy cập ngày 2026-07-19}
 }
 
-@misc{owasp-wstg-business-logic,
-  author       = {{OWASP Foundation}},
-  title        = {{OWASP Web Security Testing Guide -- Business Logic Testing}},
-  year         = {2026},
-  howpublished = {\url{https://owasp.org/www-project-web-security-testing-guide/stable/4-Web_Application_Security_Testing/10-Business_Logic_Testing/README}},
-  note         = {Truy cập ngày 2026-07-19}
-}
 
 @techreport{rfc9110,
   author       = {Roy T. Fielding and Mark Nottingham and Julian Reschke},

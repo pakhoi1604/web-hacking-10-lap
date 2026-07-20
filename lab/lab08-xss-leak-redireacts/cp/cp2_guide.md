@@ -1,8 +1,7 @@
 # CP2 Feasibility Reasoning Guide
 
-CP2 is a documented feasibility failure, not a role-classification exercise.
-Use this guide to explain why the rejected CSP popup behavior and the failed
-connection-pool calibration do not support an attacker oracle.
+CP2 is not yet a role-classification exercise. Use this guide to distinguish
+historical negative evidence from an evidence-backed browser non-reproduction.
 
 ## Record the Failed Prerequisite
 
@@ -12,8 +11,18 @@ attacker-owned HTTP/1.1 blockers in steps of 16, with three samples per count
 and a 350 ms stall window.
 
 The separator iframe never remained pending before holds were released. Record
-the decision as `capacity-calibration-failed`, not as a no-signal role result.
-This failure blocks CP2b ordering control and CP2c blind redirect inference.
+that bounded result as `capacity-calibration-failed`, not as a no-signal role
+result. A later Chromium 149 search instead found 256 admitted, 512 saturated,
+and mixed 320/384 outcomes: `dynamic-or-inconclusive`, not a usable fixed
+capacity.
+
+The Chromium 136 HTTPS/reverse-proxy smoke is also inconclusive. Its old
+control direction was inverted: for `aaa < admin < ajj < app < zzz`, `aaa`
+must make the `ajj` comparator fast and `zzz` must make it slow. Because the
+smoke lacked validation that redirect and comparator co-stalled at equal
+priority, its fast `zzz` arm is a choreography miss—not lexical-ordering
+failure. CP2b now awaits the direct HTTP `paper-140-http` profile on Playwright
+1.55.1 / Chromium 140.0.7339.186. CP2c stays blocked pending that gate.
 
 Reproduce and inspect the bounded record with:
 
@@ -24,6 +33,7 @@ RUNNER_MODE=pool-calibration docker compose --profile runner run --build --rm br
 - `results/pool-calibration/summary.md`
 - `results/pool-calibration/result.json`
 - `context/research/job020/job020.md`
+- `plans/260720-0900-lab08-paper-140-http-reproduction/plan.md`
 
 ## Boundaries
 

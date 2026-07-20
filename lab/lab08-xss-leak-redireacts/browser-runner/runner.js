@@ -12,6 +12,12 @@ if (runnerMode === "baseline") {
   require("./environment-audit");
 } else if (runnerMode === "pool-calibration") {
   require("./pool-calibration").main();
+} else if (runnerMode === "pool-threshold-search") {
+  require("./pool-threshold-search").main();
+} else if (runnerMode === "pool-threshold-aggregate") {
+  require("./pool-threshold-search").aggregate();
+} else if (runnerMode === "pool-ordering-feasibility") {
+  require("./pool-ordering-feasibility").main();
 } else {
   throw new Error(`unknown browser-runner mode: ${runnerMode}`);
 }

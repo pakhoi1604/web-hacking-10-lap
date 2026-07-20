@@ -3,8 +3,8 @@
 % Nội dung được viết cho tài liệu luận văn; các gói dùng chung nằm trong main.tex.
 % =============================================================================
 
-\chapter{XSS-LEAK: LEAKING CROSS-ORIGIN REDIRECTS}
-\label{chap:xss-leak-redirects}
+\section{XSS-Leak: Rò rỉ liên nguồn qua chuyển hướng}
+\label{sec:lab-xs-leak-redirect}
 
 \noindent\textbf{Tóm tắt.}
 
@@ -12,9 +12,9 @@ Kỹ thuật \emph{XSS-Leak: Leaking Cross-Origin Redirects} được PortSwigge
 
 Về mặt sư phạm, lab tập trung vào ba tầng: mô hình đe dọa XS-Leak, side-channel của trình duyệt, và gốc rễ ở tầng ứng dụng---mã hóa trạng thái nhạy cảm vào hostname đích của redirect. Mục tiêu không phải khai thác hệ thống ngoài phạm vi kiểm soát, mà là tái hiện hiện tượng trong môi trường cô lập, có hiệu chuẩn và kiểm định thống kê, đồng thời so sánh trước/sau khi vá \cite{abello-xss-leak-redirects,xsleaks-connection-pool}.
 
-\section{Mô tả vấn đề và mô hình đe dọa}
+\subsection{Mô tả vấn đề và mô hình đe dọa}
 
-\subsection{Vấn đề bảo mật}
+\subsubsection{Vấn đề bảo mật}
 
 Một ứng dụng có thể chuyển người dùng tới hostname khác nhau sau đăng nhập. Ví dụ, \texttt{admin} được chuyển đến \texttt{admin.victim.test}, trong khi người dùng thường tới \texttt{app.victim.test}. Same-Origin Policy ngăn trang attacker đọc trực tiếp response hoặc header \texttt{Location}, nhưng không ngăn browser phát sinh navigation và không loại bỏ hoàn toàn side-channel về thời gian. Trang attacker có thể khiến các navigation cạnh tranh socket, rồi suy ra hostname redirect và trạng thái người dùng \cite{abello-xss-leak-redirects}.
 
@@ -28,13 +28,13 @@ Mô hình đe dọa của lab gồm các điều kiện sau:
   \item Attacker không đọc response cross-origin, nhưng có thể tạo navigation và đo timing request tới origin của mình.
 \end{enumerate}
 
-\subsection{Giả định cần khóa trong lab}
+\subsubsection{Giả định cần khóa trong lab}
 
 Các giá trị về browser, socket limit và comparator là phụ thuộc phiên bản, không phải hằng số của web platform. Lab phải khóa phiên bản Chromium và ghi lại \texttt{chromium --version}. Dùng HTTP/1.1, cùng scheme và cùng port cho mọi hostname so sánh; tắt QUIC và không dùng HTTP/2/HTTP/3 để giảm ảnh hưởng của connection reuse hoặc connection coalescing. Cookie phiên lab dùng \texttt{SameSite=Lax} để top-level navigation gửi được cookie. DNS cục bộ ánh xạ wildcard \texttt{*.victim.test} và \texttt{*.attacker.test} về gateway chung \cite{abello-xss-leak-redirects,xsleaks-connection-pool}.
 
-\section{Cơ chế kỹ thuật: oracle, side-channel và logic gap}
+\subsection{Cơ chế kỹ thuật: oracle, side-channel và logic gap}
 
-\subsection{Oracle thứ tự hostname}
+\subsubsection{Oracle thứ tự hostname}
 
 Kỹ thuật không đọc \texttt{Location}; nó biến câu hỏi ``redirect đi đâu?'' thành phép so sánh:
 
@@ -52,7 +52,7 @@ Trong lab, chọn:
 
 Nếu redirect là \texttt{admin}, redirect thắng cuộc đua và probe \texttt{ajj} bị trễ. Nếu redirect là \texttt{app}, probe được cấp socket sớm hơn. Một request \texttt{000.attacker.test/delay/500}, luôn đứng trước các hostname khác, được dùng để khuếch đại khác biệt timing \cite{abello-xss-leak-redirects}.
 
-\subsection{Chuỗi quan sát trong lab}
+\subsubsection{Chuỗi quan sát trong lab}
 
 \begin{enumerate}[label=\textbf{B\arabic*.},leftmargin=2.2em]
   \item Ứng dụng mã hóa role vào hostname redirect.
@@ -64,7 +64,7 @@ Nếu redirect là \texttt{admin}, redirect thắng cuộc đua và probe \textt
   \item Request \texttt{000.attacker.test/delay/500} khuếch đại kết quả thành chênh lệch đo được.
 \end{enumerate}
 
-\subsection{Hiệu chuẩn và kiểm định}
+\subsubsection{Hiệu chuẩn và kiểm định}
 
 Không dùng ngưỡng cứng từ PoC. Trước hết đo nhiều lần navigation nhanh \texttt{/fast} và navigation chậm có chủ đích \texttt{/delay/500}. Với $P95_{fast}$ và $P05_{delay}$, ngưỡng lab là:
 
@@ -74,7 +74,7 @@ Không dùng ngưỡng cứng từ PoC. Trước hết đo nhiều lần navigat
 
 Sau đó chạy oracle ít nhất 20 lần cho mỗi role và báo cáo median, phân vị, accuracy cùng confusion matrix. Một tiêu chí giảng dạy hợp lý là vulnerable mode có accuracy $\geq 90\%$ và khoảng cách median $\geq 250$ ms; secure mode có khoảng cách median $<100$ ms và không phân loại tốt hơn mức nền một cách ổn định. Đây là tiêu chí của lab, không phải kết quả chuẩn hóa từ nghiên cứu gốc.
 
-\section{Thiết kế lab}
+\subsection{Thiết kế lab}
 
 \noindent\textbf{Mục tiêu học tập.}
 
@@ -88,7 +88,7 @@ Sau chương này, sinh viên cần có thể:
   \item Chứng minh việc dùng một hostname redirect chung loại bỏ oracle tốt hơn chỉ thêm security headers.
 \end{enumerate}
 
-\subsection{Kiến trúc và hostname}
+\subsubsection{Kiến trúc và hostname}
 
 Lab gồm \texttt{gateway}, \texttt{victim}, \texttt{attacker}, \texttt{sleeper}, \texttt{observer}, \texttt{dnsmasq} và \texttt{browser-runner}. Browser chỉ truy cập gateway tại cổng \texttt{8080}; gateway route theo \texttt{Host} header. Các backend không publish trực tiếp, còn browser-runner sử dụng Chromium/Playwright đã khóa phiên bản.
 
@@ -112,9 +112,9 @@ Lab gồm \texttt{gateway}, \texttt{victim}, \texttt{attacker}, \texttt{sleeper}
 
 Tất cả hostname trong phép so sánh phải dùng cùng scheme và port; nếu không, port hoặc scheme sẽ trở thành khóa phân biệt trước hostname \cite{abello-css-exfil,abello-xss-leak-redirects}.
 
-\subsection{Docker Compose và định tuyến}
+\subsubsection{Docker Compose và định tuyến}
 
-\begin{lstlisting}[caption={Docker Compose skeleton cho lab},label={lst:xsr-compose}]
+\begin{lstlisting}[style=academiccode,caption={Docker Compose skeleton cho lab},label={lst:xsr-compose}]
 services:
   gateway:
     image: nginx:stable
@@ -132,18 +132,18 @@ services:
     shm_size: "1gb"
 \end{lstlisting}
 
-\begin{lstlisting}[caption={Cấu hình DNS cục bộ tối giản}]
+\begin{lstlisting}[style=academiccode,caption={Cấu hình DNS cục bộ tối giản}]
 no-resolv
 no-hosts
 address=/.victim.test/172.28.0.10
 address=/.attacker.test/172.28.0.10
 \end{lstlisting}
 
-\subsection{Victim và hai chế độ}
+\subsubsection{Victim và hai chế độ}
 
 Ở vulnerable mode, \texttt{/login} redirect sang hostname khác nhau; secure mode luôn dùng \texttt{portal.victim.test}. Đây là thay đổi phòng thủ cốt lõi.
 
-\begin{lstlisting}[caption={Express snippet cho victim}]
+\begin{lstlisting}[style=academiccode,caption={Express snippet cho victim}]
 app.get("/seed/:role", (req, res) => {
   const role = req.params.role === "admin" ? "admin" : "user";
   res.cookie("lab_session", role, { httpOnly: true, sameSite: "lax", path: "/" });
@@ -161,9 +161,9 @@ app.get("/login", (req, res) => {
 });
 \end{lstlisting}
 
-\subsection{Primitive đo ở mức lab-only}
+\subsubsection{Primitive đo ở mức lab-only}
 
-\begin{lstlisting}[caption={Đo iframe navigation}]
+\begin{lstlisting}[style=academiccode,caption={Đo iframe navigation}]
 function measureFrameNavigation(url) {
   return new Promise((resolve) => {
     const frame = document.createElement("iframe");
@@ -180,7 +180,7 @@ function measureFrameNavigation(url) {
 
 Primitive này chỉ tạo số đo; attacker UI không được đọc \texttt{Location}, body, header, cookie, DevTools trace hay observer log của victim.
 
-\subsection{Checkpoints và regression}
+\subsubsection{Checkpoints và regression}
 
 \begin{table}[H]
 \centering
@@ -201,7 +201,7 @@ CP6 & Secure mode làm hai phân phối timing hội tụ về mức nền.\\
 
 Regression vulnerable mode kiểm tra độ tách lớp; regression secure mode kiểm tra rằng \texttt{/login} luôn redirect về cùng host và classifier không còn ý nghĩa thống kê. Không được coi log server hoặc DevTools là bằng chứng thay thế cho oracle timing.
 
-\section{Phòng thủ và giảm thiểu}
+\subsection{Phòng thủ và giảm thiểu}
 
 Phòng thủ đúng trọng tâm là loại bỏ ánh xạ
 \[
@@ -209,8 +209,8 @@ Phòng thủ đúng trọng tâm là loại bỏ ánh xạ
 \]
 Khi mọi role redirect tới \texttt{portal.victim.test} và authorization diễn ra sau đó trong cùng host, oracle hostname mất dữ liệu để suy luận. SameSite cookies, \texttt{X-Frame-Options}/\texttt{frame-ancestors}, COOP và isolation policies chỉ là biện pháp bổ sung; chúng không thay thế việc collapse redirect topology \cite{abello-xss-leak-redirects,xsleaks-connection-pool}.
 
-\section{Bài học cho thực tế}
+\subsection{Bài học cho thực tế}
 
-\section{Kết luận}
+\subsection{Kết luận}
 
 XSS-Leak cho thấy SOP không đồng nghĩa với việc không thể suy luận dữ liệu cross-origin. Khi ứng dụng để trạng thái nhạy cảm quyết định hostname redirect, còn browser có cơ chế phân bổ socket phân biệt được các request, kết hợp của hai tầng có thể tạo side-channel. Vì vậy, lab cần đánh giá bằng số đo lặp lại và vá ở tầng thiết kế ứng dụng: bỏ topology redirect phụ thuộc bí mật \cite{portswigger-top10-2025,abello-xss-leak-redirects}.

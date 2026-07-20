@@ -7,22 +7,23 @@
 - Evidence captured:
 - Explanation:
 
-## CP2 Feasibility Failure Record
+## CP2 Evidence Status
 
 - Job019 CSP `form-action` popup finding: rejected as an oracle; retain only
   as a negative-control observation.
-- CP2a command: `RUNNER_MODE=pool-calibration docker compose --profile runner run --build --rm browser-runner`
-- Bounded calibration: 16--320 blockers, step 16, three samples per count,
-  350 ms stall window.
-- Decision: `capacity-calibration-failed`
-- Result summary: `results/pool-calibration/summary.md`
-- Result JSON: `results/pool-calibration/result.json`
-- CP2 conclusion: no working exploit or role inference is taught; CP2b and
-  CP2c remain unimplemented.
+- Historical CP2a: 16--320 calibration returned `capacity-calibration-failed`.
+- Chromium 149 CP2a: 256 admitted, 512 saturated, and 320/384 mixed;
+  record `dynamic-or-inconclusive`, not a fixed capacity.
+- Chromium 136 HTTPS/proxy CP2b: inconclusive. `aaa` was fast as expected;
+  `zzz` was also fast, but no equal-priority co-stall evidence was captured.
+- Primary pending CP2b: `plans/260720-0900-lab08-paper-140-http-reproduction/`
+  (Playwright 1.55.1 / Chromium 140.0.7339.186, direct HTTP :80).
+- CP2 conclusion: no working exploit or role inference is taught yet; CP2c
+  remains blocked pending the source-faithful CP2b gate.
 
 ## Validation / Not Attacker-Visible
 
-- Validation data checked after the failed calibration:
+- Validation data checked after capacity and ordering controls:
 - Why this cannot be used to manufacture a CP2 oracle:
 
 ## CP3 Secure Collapse Comparison

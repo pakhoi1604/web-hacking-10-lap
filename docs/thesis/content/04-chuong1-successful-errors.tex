@@ -1,5 +1,8 @@
-\chapter{SUCCESSFUL ERRORS: ORACLE DỰA TRÊN LỖI TRONG BLIND SSTI}
-\label{chap:successful-errors}
+\chapter{TRIỂN KHAI CÁC LAB THỰC HÀNH}
+\label{chap:lab-implementation}
+
+\section{Successful Errors: Oracle dựa trên lỗi trong SSTI mù}
+\label{sec:lab-successful-errors}
 
 \lstdefinestyle{academiccode}{
     basicstyle=\ttfamily\small,
@@ -30,9 +33,9 @@
 
 Trong phạm vi Lab~01, chương này lựa chọn blind SSTI trên Jinja2 làm trường hợp nghiên cứu. Lab không mô phỏng thoát sandbox, thực thi lệnh hệ điều hành hoặc khai thác mục tiêu bên ngoài; dữ liệu bí mật và primitive lỗi được giới hạn trong một ngữ cảnh giả lập. Nội dung tập trung vào mô hình đe dọa, cơ chế oracle, thiết kế lab, tiêu chí kiểm chứng và biện pháp phòng thủ.
 
-\section{Mô tả vấn đề và mô hình đe dọa}
+\subsection{Mô tả vấn đề và mô hình đe dọa}
 
-\subsection{Bài toán blind SSTI}
+\subsubsection{Bài toán blind SSTI}
 
 SSTI xuất hiện khi dữ liệu do người dùng kiểm soát trở thành một phần của \emph{template source} và được template engine phân tích, thay vì chỉ được truyền vào như dữ liệu cho một template cố định. Quy trình kiểm thử thường gồm ba bước: phát hiện khả năng đánh giá biểu thức, nhận diện engine và xác định primitive có thể sử dụng trong ngữ cảnh thực thi \cite{kettle-ssti-2015}.
 
@@ -40,7 +43,7 @@ Trong trường hợp thông thường, biểu thức như \texttt{\{\{7*7\}\}} 
 
 Vì vậy, việc không nhìn thấy đầu ra không chứng minh rằng biểu thức không được thực thi. Câu hỏi cần kiểm chứng là quá trình parse hoặc evaluation có tạo ra tín hiệu khác mà phía gửi yêu cầu quan sát được hay không. Trong \textit{Successful Errors}, tín hiệu đó đến từ lỗi thực thi: nội dung lỗi có thể trực tiếp chứa giá trị cần lấy, hoặc sự xuất hiện của lỗi có thể biểu diễn kết quả đúng--sai của một predicate.
 
-\subsection{Mô hình đe dọa}
+\subsubsection{Mô hình đe dọa}
 
 \begin{table}[htbp]
     \centering
@@ -80,7 +83,7 @@ Mô hình phân biệt ba mức quan sát:
     \item \textbf{Lỗi tổng quát}: cả đầu ra lẫn exception đều bị ẩn, nhưng nhánh lỗi vẫn tạo khác biệt ổn định; trường hợp này có thể tạo Boolean Error-Based Blind oracle.
 \end{enumerate}
 
-\subsection{Chuỗi kiểm thử}
+\subsubsection{Chuỗi kiểm thử}
 
 Lab tái hiện năm giai đoạn:
 
@@ -92,9 +95,9 @@ Lab tái hiện năm giai đoạn:
     \item \textbf{Phòng thủ và hồi quy}: chuyển input thành dữ liệu thuần, chạy lại cùng bộ probe và kiểm tra quan hệ bí mật--tín hiệu đã bị loại bỏ.
 \end{enumerate}
 
-\section{Cơ chế kỹ thuật: logic gap và oracle}
+\subsection{Cơ chế kỹ thuật: logic gap và oracle}
 
-\subsection{Logic gap trong đường xử lý lỗi}
+\subsubsection{Logic gap trong đường xử lý lỗi}
 
 Gọi $s$ là template source do phía kiểm thử kiểm soát, $c$ là context và $E(s,c)$ là quá trình parse rồi đánh giá. Ở endpoint blind, kết quả bình thường được ánh xạ thành phản hồi cố định $r_0$:
 
@@ -123,7 +126,7 @@ trong đó $F$ phân loại yêu cầu thành nhánh có lỗi hoặc không l�
 
 Lỗi cú pháp thường dừng ở giai đoạn parse nên phù hợp cho phát hiện và nhận diện, nhưng không tự động tạo khả năng trích xuất dữ liệu. Error-Based SSTI yêu cầu một lỗi runtime xuất hiện sau khi giá trị mục tiêu đã được tính và đưa giá trị đó vào exception \cite{korchagin-successful-errors}.
 
-\subsection{Phát hiện và nhận diện Jinja2}
+\subsubsection{Phát hiện và nhận diện Jinja2}
 
 Lab sử dụng ba nhóm probe: biểu thức đánh giá, error polyglot và probe theo cú pháp engine. Polyglot sau được dùng ở bước phát hiện ban đầu:
 
@@ -159,7 +162,7 @@ Probe runtime để quan sát signature cũng phải nằm trong delimiters Jinj
 
 Kết luận về engine phải dựa trên nhiều quan sát thay vì một phản hồi đơn lẻ. Quy trình detect--identify--exploit được kế thừa từ phương pháp kiểm thử SSTI, còn polyglot giúp giảm số lượng probe ban đầu \cite{kettle-ssti-2015,hildebrand-template-polyglots}.
 
-\subsection{Error-Based: biến exception thành kênh dữ liệu}
+\subsubsection{Error-Based: biến exception thành kênh dữ liệu}
 
 Một primitive Error-Based phù hợp cần thỏa ba điều kiện: giá trị mục tiêu được tính trước khi lỗi phát sinh; exception chứa giá trị đó; và nội dung exception xuất hiện trong phản hồi phía ngoài.
 
@@ -179,7 +182,7 @@ Toán tử \texttt{\textasciitilde} nối chuỗi theo cú pháp Jinja2. Tiền 
     \text{exception phản chiếu giá trị}.
 \end{equation}
 
-\subsection{Boolean Error-Based Blind}
+\subsubsection{Boolean Error-Based Blind}
 
 Khi ứng dụng không trả nội dung exception, phía kiểm thử vẫn có thể đặt một predicate vào biểu thức sao cho một nhánh hoàn tất bình thường và nhánh còn lại phát sinh lỗi:
 
@@ -203,7 +206,7 @@ Hai payload đối chứng kiểm tra ký tự đầu của secret là:
 
 Nếu predicate đúng, endpoint đi qua nhánh thành công. Nếu predicate sai, \texttt{ZeroDivisionError} kích hoạt đường xử lý lỗi. Phía kiểm thử chỉ cần phân biệt hai lớp phản hồi. Lab giới hạn yêu cầu ở việc suy ra một thuộc tính ngắn của secret để tập trung vào cơ chế oracle, không tối ưu hóa trích xuất.
 
-\subsection{Tiêu chí xác nhận oracle}
+\subsubsection{Tiêu chí xác nhận oracle}
 
 Một khác biệt đơn lẻ không đủ chứng minh có oracle. Lab áp dụng các tiêu chí sau:
 
@@ -219,13 +222,13 @@ Một khác biệt đơn lẻ không đủ chứng minh có oracle. Lab áp dụ
 
 Oracle được xem là hiện diện khi ít nhất một đặc trưng phía ngoài phân tách lặp lại được giữa hai nhánh và observer xác nhận khác biệt bắt nguồn từ exception dự kiến.
 
-\subsection{Giới hạn mô phỏng}
+\subsubsection{Giới hạn mô phỏng}
 
 Hai helper được cung cấp có chủ đích để cô lập invariant của kỹ thuật. \texttt{lab.read\_secret()} đại diện cho một biểu thức nội bộ đã có thể truy cập; \texttt{lab.missing\_attr()} đại diện cho primitive runtime phản chiếu toán hạng. Vì vậy, kết quả lab chứng minh cơ chế oracle dựa trên lỗi, không chứng minh mọi cấu hình Jinja2 đều có cùng primitive hoặc cùng khả năng khai thác. Thiết kế này giữ phạm vi an toàn nhưng vẫn bảo toàn quan hệ nhân quả cần quan sát.
 
-\section{Thiết kế và kiểm chứng Lab~01}
+\subsection{Thiết kế và kiểm chứng Lab~01}
 
-\subsection{Mục tiêu học tập và checkpoint}
+\subsubsection{Mục tiêu học tập và checkpoint}
 
 \begin{table}[htbp]
     \centering
@@ -259,7 +262,7 @@ Hai helper được cung cấp có chủ đích để cô lập invariant của 
     \end{tabular}
 \end{table}
 
-\subsection{Kiến trúc lab}
+\subsubsection{Kiến trúc lab}
 
 \begin{figure}[htbp]
     \centering
@@ -291,7 +294,7 @@ Hai helper được cung cấp có chủ đích để cô lập invariant của 
 
 Gateway là thành phần duy nhất được bind vào \texttt{127.0.0.1:8080}; cache, retry và compression được tắt ở endpoint đo. Hai victim dùng cùng logic SSTI nhưng khác đường xử lý lỗi. Endpoint defense render template cố định. Observer chỉ đọc log nội bộ theo mã tương quan và không publish cổng cho phía kiểm thử. \texttt{FLASK\_DEBUG} luôn bằng 0; chế độ lỗi chi tiết không sử dụng Werkzeug interactive debugger.
 
-\subsection{Dữ liệu và hành vi ứng dụng}
+\subsubsection{Dữ liệu và hành vi ứng dụng}
 
 Mỗi instance dùng một secret giả lập, ví dụ:
 
@@ -342,7 +345,7 @@ def render_safe(request):
 
 Điểm gây lỗi là \texttt{from\_string(source)}: input được parse như source. Ở endpoint an toàn, chuỗi có cú pháp Jinja2 chỉ được xử lý như dữ liệu và không đi qua vòng parse thứ hai.
 
-\subsection{Điều kiện tái lập và kiểm thử}
+\subsubsection{Điều kiện tái lập và kiểm thử}
 
 Cấu hình lab pin phiên bản Python, Flask, Jinja2 và Nginx; chỉ publish gateway; tắt egress Internet; giới hạn CPU, bộ nhớ, timeout và kích thước request. Test runner ghi status, số byte, loại nội dung, redirect, URL cuối và thời gian. Observer ghi request ID, profile, hash của template source, loại sự kiện, lớp exception và duration. Secret không được ghi vào access log.
 
@@ -378,9 +381,9 @@ Cấu hình lab pin phiên bản Python, Flask, Jinja2 và Nginx; chỉ publish 
 
 Endpoint an toàn không bắt buộc mọi phản hồi có cùng kích thước vì input có thể được hiển thị lại. Tiêu chí đúng là khác biệt phản hồi không còn phụ thuộc vào dữ liệu bí mật hoặc việc payload có gây lỗi template hay không.
 
-\section{Phòng thủ và giảm thiểu}
+\subsection{Phòng thủ và giảm thiểu}
 
-\subsection{Loại bỏ nguyên nhân gốc}
+\subsubsection{Loại bỏ nguyên nhân gốc}
 
 Biện pháp ưu tiên là không tạo template source từ input không tin cậy. Template được lưu trong repository hoặc kho cấu hình tin cậy, còn dữ liệu người dùng được truyền qua biến context và escape theo ngữ cảnh. Việc chuyển từ:
 
@@ -399,7 +402,7 @@ render_template(
 
 loại bỏ vòng parse thứ hai và xử lý trực tiếp nguyên nhân SSTI. Validation và giới hạn độ dài vẫn hữu ích, nhưng blacklist tên thuộc tính hoặc module không thay thế được biện pháp này.
 
-\subsection{Giảm khả năng quan sát và phạm vi ảnh hưởng}
+\subsubsection{Giảm khả năng quan sát và phạm vi ảnh hưởng}
 
 Client chỉ nhận schema lỗi chung; exception và stack trace được ghi nội bộ kèm mã tương quan. Tuy nhiên, ẩn nội dung exception chỉ cắt kênh Error-Based trực tiếp. Nếu status, redirect hoặc timing vẫn phụ thuộc vào nhánh lỗi, Boolean oracle có thể còn tồn tại.
 
@@ -433,7 +436,7 @@ Khi nghiệp vụ bắt buộc hỗ trợ template tùy biến, cần dùng sand
     \end{tabular}
 \end{table}
 
-\section{Bài học cho thực tế}
+\subsection{Bài học cho thực tế}
 
 Lab cho thấy một endpoint có thể blind ở lớp giao diện nhưng vẫn để lộ tín hiệu qua đường xử lý lỗi. Kiểm thử không nên dừng ở câu hỏi phản hồi có in kết quả hay không, mà phải xem toàn bộ khác biệt do parse và evaluation tạo ra.
 
@@ -441,7 +444,7 @@ Lỗi parse và lỗi runtime có vai trò khác nhau. Polyglot hoặc payload s
 
 Bằng chứng phải đúng vị trí quan sát. Log nội bộ giúp xác nhận nguyên nhân kỹ thuật, nhưng kết luận có oracle chỉ hợp lệ khi phía kiểm thử phân loại được phản hồi từ bên ngoài. Tương tự, template cố định xử lý nguyên nhân gốc, trong khi lỗi chung, sandbox và cô lập container chỉ tạo defense-in-depth.
 
-\section{Kết luận chương}
+\subsection{Kết luận chương}
 
 \textit{Successful Errors} mở rộng cách kiểm thử SSTI từ việc tìm đầu ra render sang phân tích đường xử lý lỗi. Trong chế độ lỗi chi tiết, exception có thể phản chiếu kết quả biểu thức. Trong chế độ lỗi tổng quát, predicate điều khiển lỗi có thể tạo oracle đúng--sai dù nội dung exception bị ẩn.
 

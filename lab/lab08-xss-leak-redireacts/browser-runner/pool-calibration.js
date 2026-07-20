@@ -55,28 +55,44 @@ function summarizeCounts(rows) {
     stallRate: samples.filter((sample) => sample.stalledBeforeRelease).length / samples.length,
     medianElapsedMs: median(samples.map((sample) => sample.separatorElapsedMs)),
     allocationCompleteSamples: samples.filter((sample) => sample.allocationComplete).length,
-    cleanupCompleteSamples: samples.filter((sample) => sample.cleanupComplete).length
+    cleanupCompleteSamples: samples.filter((sample) => sample.cleanupComplete).length,
+    saturatedSamples: samples.filter((sample) => sample.poolSaturated).length
   }));
 }
 
 function deriveCapacity(rows, expectedSamples, stallWindowMs) {
   const summaries = summarizeCounts(rows);
-  const stable = summaries.find((summary) => summary.samples >= expectedSamples
+  const stableIndex = summaries.findIndex((summary) => summary.samples >= expectedSamples
     && summary.stallRate === 1
-    && summary.allocationCompleteSamples === summary.samples
     && summary.cleanupCompleteSamples === summary.samples
+    && summary.saturatedSamples === summary.samples
     && summary.medianElapsedMs >= stallWindowMs);
-  if (!stable && rows.some((row) => !row.allocationComplete)) {
-    return { pass: false, reason: "allocation-incomplete", summaries, capacity: null };
-  }
+  const stable = summaries[stableIndex];
   if (!stable) {
-    return { pass: false, reason: "capacity-calibration-failed", summaries, capacity: null };
+    const incompleteBaseline = summaries.some((summary) => summary.stallRate === 0
+      && summary.allocationCompleteSamples !== summary.samples);
+    if (incompleteBaseline) {
+      return { pass: false, reason: "baseline-allocation-incomplete", summaries, lowerBound: null, upperBound: null };
+    }
+    return { pass: false, reason: "capacity-calibration-failed", summaries, lowerBound: null, upperBound: null };
   }
-  const prior = summaries.filter((summary) => summary.blockerCount < stable.blockerCount).at(-1);
-  if (prior && prior.stallRate > 0) {
-    return { pass: false, reason: "capacity-transition-not-clean", summaries, capacity: null };
+  const prior = summaries[stableIndex - 1];
+  if (!prior
+    || prior.stallRate !== 0
+    || prior.allocationCompleteSamples !== prior.samples
+    || prior.cleanupCompleteSamples !== prior.samples) {
+    return { pass: false, reason: "capacity-transition-not-clean", summaries, lowerBound: null, upperBound: null };
   }
-  return { pass: true, reason: "stable-capacity-transition", summaries, capacity: stable.blockerCount };
+  if (rows.some((row) => !row.cleanupComplete)) {
+    return { pass: false, reason: "hold-cleanup-failed", summaries, lowerBound: null, upperBound: null };
+  }
+  return {
+    pass: true,
+    reason: "stable-capacity-transition",
+    summaries,
+    lowerBound: prior.blockerCount,
+    upperBound: stable.blockerCount
+  };
 }
 
 function requestJson(rawUrl, ca) {
@@ -131,6 +147,10 @@ async function runAttempt(page, runId, blockerCount, sampleIndex, checkpoints, c
   const allocation = validation.find((entry) => entry.stage === "allocation-ready");
   const preRelease = validation.find((entry) => entry.stage === "pre-release");
   const postCleanup = validation.find((entry) => entry.stage === "post-cleanup");
+  const activeHoldsBeforeRelease = preRelease?.snapshot.trial?.activeHolds ?? null;
+  const rejectedBeforeRelease = preRelease?.snapshot.trial?.rejected ?? null;
+  const expiredBeforeRelease = preRelease?.snapshot.trial?.expired ?? null;
+  const controlledSlotAccepted = controlledSlot && Boolean(preRelease?.snapshot.holds?.some((hold) => hold.host === "controlled.pool.attacker.test"));
   return {
     ...row,
     allocationComplete: Boolean(allocation && preRelease
@@ -138,6 +158,11 @@ async function runAttempt(page, runId, blockerCount, sampleIndex, checkpoints, c
       && preRelease.snapshot.trial?.activeHolds === row.attemptedHolds
       && preRelease.snapshot.trial?.rejected === 0),
     cleanupComplete: Boolean(postCleanup && postCleanup.snapshot.trial?.activeHolds === 0),
+    poolSaturated: Boolean(preRelease
+      && activeHoldsBeforeRelease < row.attemptedHolds
+      && rejectedBeforeRelease === 0
+      && expiredBeforeRelease === 0),
+    controlledSlotAccepted,
     validation
   };
 }
@@ -164,7 +189,15 @@ async function main() {
   const page = await context.newPage();
   await page.exposeBinding("poolCalibrationCheckpoint", async (_source, payload) => {
     const trialId = String(payload.trialId);
-    const snapshot = await requestJson(`${VALIDATION_ORIGIN}/validation/snapshot?trial=${encodeURIComponent(trialId)}`, ca);
+    const checkpointUrl = `${VALIDATION_ORIGIN}/validation/snapshot?trial=${encodeURIComponent(trialId)}`;
+    let snapshot = await requestJson(checkpointUrl, ca);
+    if (payload.stage === "post-cleanup") {
+      const deadline = Date.now() + 5000;
+      while (snapshot.body.trial?.activeHolds !== 0 && Date.now() < deadline) {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        snapshot = await requestJson(checkpointUrl, ca);
+      }
+    }
     if (!checkpoints.has(trialId)) checkpoints.set(trialId, []);
     checkpoints.get(trialId).push({
       stage: String(payload.stage),
@@ -183,30 +216,26 @@ async function main() {
   }
 
   const coarseRows = await runSamples(page, runId, counts, checkpoints);
-  let decision = deriveCapacity(coarseRows, SAMPLE_COUNT, STALL_WINDOW_MS);
-
-  let verification = null;
-  if (decision.pass && decision.capacity > 1) {
-    const verificationRows = [];
-    for (let sampleIndex = 0; sampleIndex < SAMPLE_COUNT; sampleIndex += 1) {
-      verificationRows.push(await runAttempt(page, runId, decision.capacity - 1, sampleIndex, checkpoints, true));
-    }
-    verification = {
-      blockerCount: decision.capacity - 1,
-      controlledSlot: true,
-      rows: verificationRows,
-      pass: verificationRows.every((row) => row.allocationComplete && row.cleanupComplete
-        && row.stalledBeforeRelease && row.separatorElapsedMs >= STALL_WINDOW_MS)
-    };
-    if (!verification.pass) decision = { ...decision, pass: false, reason: "controlled-slot-verification-failed" };
-  }
+  const transition = deriveCapacity(coarseRows, SAMPLE_COUNT, STALL_WINDOW_MS);
+  const verification = transition.pass ? {
+    pass: false,
+    reason: "controlled-slot-boundary-unresolved",
+    lowerBound: transition.lowerBound,
+    upperBound: transition.upperBound,
+    rows: []
+  } : null;
+  const decision = transition.pass
+    ? { ...transition, pass: false, reason: verification.reason }
+    : transition;
 
   const snapshot = await requestJson(`${VALIDATION_ORIGIN}/validation/snapshot`, ca);
   const browserVersion = browser.version();
   await context.close();
   await browser.close();
 
-  const attackerRows = coarseRows.map(({ validation, allocationComplete, cleanupComplete, ...row }) => ({
+  const attackerRows = coarseRows.map(({
+    validation, allocationComplete, cleanupComplete, poolSaturated, controlledSlotAccepted, ...row
+  }) => ({
     schemaVersion: "lab08.cp2a.attacker-observed.v1",
     runId,
     ...row,
@@ -232,6 +261,7 @@ async function main() {
     schemaVersion: "lab08.cp2a.pool-calibration.v1",
     runId,
     pass: decision.pass && Boolean(verification?.pass) && snapshot.body.activeHolds === 0,
+    transition,
     decision,
     verification,
     validationOnly: {
@@ -241,7 +271,6 @@ async function main() {
     },
     metadata
   };
-  if (!result.pass && decision.pass) result.decision.reason = "hold-cleanup-failed";
 
   await writeJson(path.join(OUT_DIR, "raw", "attacker-observed", "pool-calibration-attacker-observed.json"), attackerRows);
   await writeJson(path.join(OUT_DIR, "validation", "pool-calibration-pool-snapshot.json"), {
@@ -252,13 +281,24 @@ async function main() {
       attemptedHolds: row.attemptedHolds,
       allocationComplete: row.allocationComplete,
       cleanupComplete: row.cleanupComplete,
+      poolSaturated: row.poolSaturated,
+      controlledSlotAccepted: row.controlledSlotAccepted,
       checkpoints: row.validation
-    }))
+    })),
+    verificationTrials: verification?.rows.map((row) => ({
+      trialId: row.trialId,
+      attemptedHolds: row.attemptedHolds,
+      allocationComplete: row.allocationComplete,
+      cleanupComplete: row.cleanupComplete,
+      poolSaturated: row.poolSaturated,
+      controlledSlotAccepted: row.controlledSlotAccepted,
+      checkpoints: row.validation
+    })) || []
   });
   await writeJson(path.join(OUT_DIR, "debug-trace", "pool-calibration-decision.json"), decision);
   await writeJson(path.join(OUT_DIR, "browser-metadata.json"), metadata);
   await writeJson(path.join(OUT_DIR, "result.json"), result);
-  await fs.writeFile(path.join(OUT_DIR, "summary.md"), `# Lab08 CP2a Capacity Calibration\n\nResult: **${result.pass ? "PASS" : "FAIL"}**\n\n- Decision: ${result.decision.reason}\n- Empirical capacity: ${result.decision.capacity ?? "not established"}\n- Controlled-slot verification: ${verification?.pass ?? false}\n- Active holds after cleanup: ${snapshot.body.activeHolds}\n`);
+  await fs.writeFile(path.join(OUT_DIR, "summary.md"), `# Lab08 CP2a Capacity Calibration\n\nResult: **${result.pass ? "PASS" : "FAIL"}**\n\n- Decision: ${result.decision.reason}\n- Saturation bracket: ${transition.lowerBound ?? "not established"}--${transition.upperBound ?? "not established"}\n- Controlled-slot verification: ${verification?.reason ?? "not attempted"}\n- Active holds after cleanup: ${snapshot.body.activeHolds}\n`);
   if (!result.pass) process.exitCode = 1;
 }
 

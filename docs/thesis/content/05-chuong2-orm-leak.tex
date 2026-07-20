@@ -1,106 +1,110 @@
-% Chương Lab 02 -- ORM Leaking More Than You Joined For
-% Gói cần có trong tài liệu chính:
-% enumitem, amsmath, amssymb, tabularx, array, hyperref và biblatex.
+% Lab 02 -- ORM Leaking More Than You Joined For.
+% Các gói cần có trong preamble của tài liệu chính:
+% enumitem, amsmath, tabularx, array, hyperref, biblatex, listings, tikz
+% và \usetikzlibrary{arrows.meta,positioning,fit,shapes.geometric}.
 
-\chapter{ORM LEAKING MORE THAN YOU JOINED FOR}
-\label{chap:orm-leak}
+\section{Rò rỉ dữ liệu qua bộ lọc ORM}
+\label{sec:lab-orm-leak}
 
-PortSwigger giới thiệu \textit{ORM Leaking More Than You Joined For} như một phương pháp tổng quát để phân tích các API tìm kiếm và lọc dữ liệu, thay vì một lỗi chỉ gắn với Django, Prisma hay Beego \cite{portswigger-top10-2025,brown-orm-leaking-2025}. Chương này chuyển hóa chuỗi nghiên cứu đó thành Lab 02: client điều khiển biểu thức lọc, tiếp cận trường bí mật qua quan hệ, tạo oracle và trích xuất mù; sau đó cùng tập phép thử được dùng để đánh giá bản vá.
+Kỹ thuật \textit{ORM Leaking More Than You Joined For} được xếp thứ hai trong danh sách các kỹ thuật web hacking nổi bật năm 2025 của PortSwigger. Điểm đáng chú ý của nghiên cứu không nằm ở một ORM cụ thể, mà ở một lớp sai sót tổng quát: API cho phép phía gửi yêu cầu điều khiển trường, quan hệ hoặc toán tử lọc, trong khi ứng dụng chỉ kiểm soát dữ liệu được trả về mà không kiểm soát đầy đủ dữ liệu được phép dùng làm điều kiện truy vấn \cite{portswigger-top10-2025,brown-orm-leaking-2025}.
 
-\section{Mô tả vấn đề và mô hình đe dọa}
+Lab~02 mô phỏng chuỗi nghiên cứu theo hướng Harbor/Beego: một API tìm kiếm chuyển biểu thức lọc từ client qua bộ phân tích cú pháp, lớp kiểm tra chính sách và Beego ORM. Chế độ không an toàn tạo oracle từ tập kết quả; hai bản vá từng phần tiếp tục để lộ khoảng hở giữa biểu thức được kiểm tra và biểu thức mà ORM thực thi. Chế độ phòng thủ thay thế cú pháp ORM mở bằng một hợp đồng lọc tường minh và được đánh giá bằng cùng bộ kiểm thử hồi quy.
 
-\subsection{Vấn đề nghiên cứu}
+\subsection{Mô tả vấn đề và mô hình đe dọa}
 
-Một endpoint tìm kiếm thường chỉ trả về các trường công khai. Tuy nhiên, nếu tên trường, đường quan hệ hoặc toán tử do client cung cấp được chuyển trực tiếp vào ORM, client còn nhận được \emph{quyền đặt predicate} trên object graph của ứng dụng. Quyền này có thể rộng hơn response schema.
+\subsubsection{Bài toán phân quyền trên điều kiện lọc}
 
-Ví dụ, serializer chỉ trả \texttt{Story.title} và \texttt{User.username}, nhưng câu truy vấn vẫn có thể lọc theo \nolinkurl{author__password_hash} hoặc \nolinkurl{author__secrets__reset_token}. Bí mật không xuất hiện trực tiếp trong JSON; việc predicate đúng hay sai làm thay đổi tập bản ghi và trở thành tín hiệu suy luận. Đây là khoảng hở về thẩm quyền truy vấn, không phải SQL injection: ORM vẫn có thể sinh SQL tham số hóa đúng cú pháp.
+Một endpoint tìm kiếm có thể chỉ tuần tự hóa các thuộc tính công khai như \texttt{id}, \texttt{username} và \texttt{role}. Tuy nhiên, nếu client được chọn tên trường và toán tử cho câu truy vấn, client có thể có quyền đặt điều kiện trên các thuộc tính không xuất hiện trong phản hồi, chẳng hạn \texttt{password\_hash}, \texttt{salt} hoặc \texttt{reset\_token}. Khi đó, bộ tuần tự hóa không ngăn được rò rỉ: bí mật không cần xuất hiện trực tiếp trong JSON; việc một bản ghi có hoặc không thỏa điều kiện đã tạo ra tín hiệu quan sát được.
 
-\subsection{Chuỗi tấn công tham chiếu}
+Đây không phải SQL injection theo nghĩa truyền thống. ORM vẫn có thể sinh câu SQL tham số hóa hợp lệ. Sai sót nằm ở \emph{thẩm quyền truy vấn}: ứng dụng cho phép người dùng đặt câu hỏi về một thuộc tính mà họ không được phép đọc. Vì vậy, kiểm soát danh sách trường trả về và kiểm soát danh sách trường được lọc là hai quyết định phân quyền độc lập.
 
-Chuỗi tấn công dùng trong chương gồm năm bước:
+\subsubsection{Chuỗi tấn công tham chiếu}
+
+Chuỗi thực nghiệm của Lab~02 gồm năm giai đoạn:
 
 \begin{enumerate}[label=\textbf{B\arabic*.}]
-\item \textbf{Tìm điểm vào lọc dữ liệu:} xác định endpoint có tham số như \texttt{field}, \texttt{filter}, \texttt{search}, \texttt{where} hoặc một DSL tương đương.
-\item \textbf{Xác định ngữ pháp:} thay đổi field path và operator; so sánh status, lỗi, kích thước hoặc số bản ghi để biết biểu thức nào được chấp nhận.
-\item \textbf{Tiếp cận thuộc tính nhạy cảm:} dùng field trực tiếp hoặc duyệt từ model công khai sang model liên kết.
-\item \textbf{Tạo oracle:} ánh xạ câu hỏi ``bí mật có thỏa predicate $P$ không?'' thành hai trạng thái hit/miss, lỗi/không lỗi hoặc nhanh/chậm.
-\item \textbf{Trích xuất và thử bản vá:} lặp predicate để mở rộng tiền tố; sau đó kiểm tra liệu denylist hoặc validator từng phần còn để parser phía sau diễn giải biểu thức theo cách khác hay không.
+    \item \textbf{Nhận diện bộ lọc động:} xác định tham số \texttt{q} cho phép client chọn trường, giá trị và kiểu so khớp.
+    \item \textbf{Thiết lập oracle:} so sánh số bản ghi, độ dài phản hồi hoặc trạng thái để ánh xạ một mệnh đề về bí mật thành hai lớp đúng--sai.
+    \item \textbf{Suy luận mù:} lặp phép thử tiền tố trên thuộc tính nhạy cảm mà không đọc trực tiếp thuộc tính đó.
+    \item \textbf{Vượt bản vá từng phần:} khai thác khác biệt giữa cách lớp kiểm tra tách biểu thức và cách Beego phân tích toàn bộ biểu thức.
+    \item \textbf{Kiểm chứng bản vá gốc:} chạy lại cùng tập yêu cầu sau khi thay cú pháp ORM mở bằng hợp đồng lọc cho phép tường minh.
 \end{enumerate}
 
-Nghiên cứu gốc minh họa bước cuối qua Harbor CVE-2025-30086. Bản vá đầu chỉ kiểm tra segment đầu của filter expression; đặc điểm parse của Beego khiến \nolinkurl{email__password__startswith} được diễn giải tương đương lookup trên \texttt{password}. Bản vá tiếp theo giới hạn số dấu phân cách, nhưng cú pháp fuzzy của ứng dụng lại bổ sung \texttt{\_\_icontains} sau bước kiểm tra. Bản vá sau cùng kiểm tra operator theo allowlist. Chuỗi này cho thấy validator cần bao phủ toàn bộ biểu thức mà lớp thực thi sẽ nhận \cite{brown-orm-leaking-2025}.
+Nghiên cứu gốc minh họa logic gap này qua Harbor CVE-2025-30086. Lớp kiểm tra ban đầu chỉ xét thành phần đầu của biểu thức. Với hành vi phân tích của Beego, biểu thức dạng \nolinkurl{email__password__startswith} có thể được diễn giải như một lookup trên \texttt{password}, dù thành phần đầu \texttt{email} được phép lọc. Bản vá tiếp theo giới hạn số dấu phân cách, nhưng lớp ánh xạ fuzzy lại bổ sung toán tử \texttt{\_\_icontains} sau bước kiểm tra. Trường hợp này cho thấy chính sách phải đánh giá biểu thức cuối cùng được thực thi, không chỉ chuỗi đầu vào ở một giai đoạn trung gian \cite{brown-orm-leaking-2025}.
 
 \begin{table}[htbp]
-\centering
-\small
-\caption{Đối chiếu chuỗi nghiên cứu gốc với Lab 02}
-\label{tab:orm-source-chain}
-\begin{tabularx}{\textwidth}{|p{0.31\textwidth}|X|}
-\hline
-\textbf{Giai đoạn tham chiếu} & \textbf{Cách mô phỏng trong lab} \\
-\hline
-Field và operator do client điều khiển & Victim chuyển \texttt{filter\_field} cùng \texttt{filter\_value} vào Django QuerySet. \\
-\hline
-Chỉ kiểm tra segment đầu & Test fixture \texttt{prefix\_only} chấp nhận field công khai ở đầu nhưng để phần còn lại đi tới parser. \\
-\hline
-Giới hạn dấu phân cách nhưng còn mapping ngầm & Test fixture \texttt{separator\_limit} kiểm tra chuỗi trước khi adapter fuzzy bổ sung operator. \\
-\hline
-Kiểm tra toàn bộ hợp đồng lọc & Defense ánh xạ chính xác từng filter công khai sang một lookup nội bộ cố định; input không được parse như cú pháp ORM tổng quát. \\
-\hline
-\end{tabularx}
+    \centering
+    \small
+    \caption{Đối chiếu chuỗi nghiên cứu gốc với Lab~02}
+    \label{tab:orm-source-chain}
+    \begin{tabularx}{\textwidth}{|p{0.30\textwidth}|X|}
+        \hline
+        \textbf{Cơ chế tham chiếu} & \textbf{Cách mô phỏng trong lab} \\
+        \hline
+        Client điều khiển trường và toán tử & Tham số \texttt{q} được phân tích thành cặp trường--toán tử--giá trị và chuyển tới Beego ORM. \\
+        \hline
+        Oracle từ tập kết quả & API chỉ trả các trường công khai, nhưng số bản ghi thay đổi theo điều kiện trên trường bí mật. \\
+        \hline
+        Kiểm tra thành phần đầu & Chính sách trung gian chỉ kiểm tra segment trước dấu \texttt{\_\_} đầu tiên. \\
+        \hline
+        Parser Beego diễn giải khác lớp kiểm tra & Một trường không quan hệ được đặt ở giữa biểu thức làm kết quả phân tích khác với giả định của bộ kiểm tra. \\
+        \hline
+        Ánh xạ toán tử sau kiểm tra & Cú pháp fuzzy bổ sung \texttt{\_\_icontains} sau bước giới hạn segment. \\
+        \hline
+        Bản vá cuối theo hợp đồng & Chế độ phòng thủ ánh xạ tên bộ lọc công khai sang lookup nội bộ cố định và từ chối mặc định. \\
+        \hline
+    \end{tabularx}
 \end{table}
 
-\subsection{Mô hình đe dọa}
+\subsubsection{Mô hình đe dọa}
 
 \begin{table}[htbp]
-\centering
-\small
-\caption{Mô hình đe dọa của Lab 02}
-\label{tab:orm-threat-model}
-\begin{tabularx}{\textwidth}{|l|X|}
-\hline
-\textbf{Thành phần} & \textbf{Giả định} \\
-\hline
-Đối thủ & Client không xác thực hoặc quyền thấp; gửi lặp HTTP request và đọc body, status, kích thước cùng thời gian phản hồi. \\
-\hline
-Mục tiêu & \texttt{GET /api/stories/search/} nhận \texttt{filter\_field} và \texttt{filter\_value}, rồi tạo Django QuerySet. \\
-\hline
-Tài sản & \texttt{password\_hash}, \texttt{reset\_token}, \texttt{api\_secret}, \texttt{mfa\_secret}, \texttt{session\_token}. \\
-\hline
-Ranh giới tin cậy & Chuỗi từ HTTP trở thành khóa của biểu thức ORM, tức dữ liệu điều khiển truy vấn chứ không chỉ là giá trị so sánh. \\
-\hline
-Điều kiện thành công & Suy luận được một phần bí mật không được phép đọc trực tiếp. Đối thủ không cần tài khoản cơ sở dữ liệu hoặc SQL payload. \\
-\hline
-\end{tabularx}
+    \centering
+    \small
+    \caption{Mô hình đe dọa của Lab~02}
+    \label{tab:orm-threat-model}
+    \begin{tabularx}{\textwidth}{|p{0.22\textwidth}|X|}
+        \hline
+        \textbf{Thành phần} & \textbf{Giả định} \\
+        \hline
+        Đối thủ & Người dùng đã xác thực với quyền liệt kê tài khoản hoặc vai trò thử nghiệm tương đương; có thể gửi lặp yêu cầu HTTP nhưng không có quyền quản trị cơ sở dữ liệu. \\
+        \hline
+        Điểm vào & \texttt{GET /api/users?q=...} nhận biểu thức lọc và trả danh sách chỉ gồm thuộc tính công khai. \\
+        \hline
+        Tài sản & Dữ liệu giả lập \texttt{password\_hash}, \texttt{salt}, \texttt{reset\_token} và \texttt{mfa\_secret}. \\
+        \hline
+        Ranh giới tin cậy & Dữ liệu HTTP đi qua parser của API, lớp kiểm tra chính sách và parser biểu thức của ORM trước khi trở thành điều kiện truy vấn. \\
+        \hline
+        Năng lực không có & Không đọc log ứng dụng, SQL trace, volume cơ sở dữ liệu, biến môi trường hoặc mạng Docker nội bộ. \\
+        \hline
+        Điều kiện thành công & Suy luận đúng một tiền tố bí mật bằng dữ liệu quan sát từ phản hồi HTTP; không dùng log nội bộ làm oracle. \\
+        \hline
+    \end{tabularx}
 \end{table}
 
-Một oracle có thể khai thác khi đồng thời có bốn điều kiện: client ảnh hưởng đến biểu thức lọc; trường bí mật reachable từ model gốc; operator đủ mạnh để đặt predicate; và kết quả predicate tạo khác biệt quan sát được.
+Oracle chỉ hình thành khi đồng thời thỏa bốn điều kiện: client ảnh hưởng đến biểu thức lọc; thuộc tính bí mật có thể được ORM tham chiếu; toán tử đủ mạnh để đặt mệnh đề phân biệt; và kết quả mệnh đề làm thay đổi tín hiệu HTTP. Log và SQL trace chỉ là \emph{ground truth} cho giảng viên kiểm tra cơ chế, không phải bằng chứng phía người học dùng để suy luận.
 
-\section{Cơ chế kỹ thuật: logic gap và oracle}
+\subsection{Cơ chế kỹ thuật: oracle, side-channel và logic gap}
 
-\subsection{Lookup động và duyệt quan hệ}
+\subsubsection{Từ bộ lọc động đến oracle kết quả}
 
-Sink tối giản của lab có dạng:
+Điểm nhận lookup động trong chế độ không an toàn có dạng rút gọn như sau:
 
-\begin{verbatim}
-lookup = request.query_params.get("filter_field", "")
-value  = request.query_params.get("filter_value", "")
-queryset = Story.objects.select_related("author")
-if lookup:
-    queryset = queryset.filter(**{lookup: value})
-return StorySerializer(queryset, many=True).data
-\end{verbatim}
+\begin{lstlisting}[
+    style=academiccode,
+    caption={Sink nhận biểu thức lọc do client kiểm soát},
+    label={lst:orm-insecure-sink}
+]
+filterExpr, filterValue := parseQuery(request.URL.Query().Get("q"))
+query := orm.NewOrm().QueryTable(new(User))
+query = query.Filter(filterExpr, filterValue)
+users := selectPublicFields(query)
+returnJSON(users)
+\end{lstlisting}
 
-Serializer chỉ kiểm soát representation; \texttt{filter()} đã dùng predicate trước bước serialization. Django biểu diễn lookup theo dạng \nolinkurl{field__lookuptype=value} và cho phép nối nhiều quan hệ bằng dấu gạch dưới kép \cite{django-query-api-52}. Vì vậy,
+Vấn đề không nằm ở \texttt{filterValue} vì giá trị vẫn có thể được tham số hóa. Biến \texttt{filterExpr} quyết định trường, đường quan hệ và toán tử. Khi client kiểm soát biến này, API đã để lộ một phần ngôn ngữ truy vấn nội bộ.
 
-\begin{center}
-\nolinkurl{author__secrets__reset_token__startswith}
-\end{center}
-
-được hiểu là: \texttt{Story} $\rightarrow$ \texttt{User} $\rightarrow$ \texttt{UserSecret} $\rightarrow$ \texttt{reset\_token}, rồi áp dụng toán tử \texttt{startswith}. Đây là lookup hợp lệ của ORM nhưng không thuộc hợp đồng lọc mà API dự định công khai.
-
-\subsection{Oracle và trích xuất mù}
-
-Với tiền tố ứng viên $p$, đặt $R(p)$ là tập story được trả về. Oracle kết quả là
+Với tiền tố ứng viên $p$, gọi $R(p)$ là tập người dùng được trả về khi lọc \texttt{password\_hash} theo tiền tố $p$. Oracle kết quả được mô hình hóa bởi
 
 \[
 O(p)=
@@ -110,196 +114,251 @@ O(p)=
 \end{cases}
 \]
 
-Nếu dữ liệu seed bảo đảm chỉ token mục tiêu khớp với tiền tố ban đầu, $O(p)=1$ cho biết $p$ vẫn là tiền tố đúng. Thuật toán trích xuất:
+Nếu dữ liệu seed bảo đảm chỉ bản ghi mục tiêu khớp với tiền tố ban đầu, $O(p)=1$ cho biết $p$ vẫn phù hợp với bí mật. Một vòng suy luận tuyến tính có dạng:
 
-\begin{verbatim}
-prefix = "FLAG{"
+\begin{lstlisting}[
+    style=academicpython,
+    caption={Suy luận tiền tố bằng oracle có kết quả/không có kết quả},
+    label={lst:orm-prefix-oracle}
+]
+prefix = "LAB{"
 while not prefix.endswith("}"):
+    matched = False
     for c in charset:
-        if oracle(prefix + c):
+        if has_result(prefix + c):
             prefix += c
+            matched = True
             break
-\end{verbatim}
+    if not matched:
+        raise RuntimeError("oracle or dataset is inconsistent")
+\end{lstlisting}
 
-Với bí mật dài $L$ và charset $\Sigma$, số request kỳ vọng của thử tuyến tính xấp xỉ
+Với bí mật dài $L$ và bảng ký tự $\Sigma$, số yêu cầu kỳ vọng khi thử tuyến tính xấp xỉ
 
 \[
 E[N] \approx L\frac{|\Sigma|+1}{2}.
 \]
 
-Kết quả phụ thuộc thứ tự charset, số bản ghi cùng khớp, rate limit và collation. Lab dùng \texttt{startswith} để quan hệ giữa request và ký tự dễ quan sát; nếu endpoint cho phép \texttt{gt}/\texttt{lt} và thứ tự collation ổn định, một chiến lược gần tìm kiếm nhị phân có thể giảm số phép thử.
+Tín hiệu trực tiếp của lab là số bản ghi và độ dài phản hồi. Đây là side-channel ở mức ứng dụng: thuộc tính bí mật không xuất hiện trong payload, nhưng ảnh hưởng đến một đặc tính quan sát được của phản hồi. Lab không thêm độ trễ nhân tạo vì một tín hiệu được cài riêng cho mục đích minh họa có thể bị hiểu nhầm là hành vi tự nhiên của ORM.
 
-Ngoài oracle kết quả, Victim Service có endpoint timing: predicate đúng đi qua nhánh có độ trễ kiểm soát, predicate sai không đi qua nhánh đó. Sinh viên đo nhiều mẫu và so sánh trung vị; một cặp hit/miss đơn lẻ không đủ để tách tín hiệu khỏi jitter. Oracle lỗi chỉ dùng cho enumeration: lookup hợp lệ và lookup không tồn tại có thể tạo response khác nhau.
+\subsubsection{Khoảng hở giữa kiểm tra và thực thi}
 
-\subsection{Logic gap trong bản vá từng phần}
+Bản vá từng phần thứ nhất kiểm tra thành phần đầu của biểu thức:
 
-Denylist theo tên trường hoặc kiểm tra chuỗi trước \texttt{\_\_} đầu tiên không mô hình hóa đầy đủ ngữ pháp. Một middleware cũng có thể tự ánh xạ cú pháp ``fuzzy'' sang toán tử \texttt{icontains}, làm xuất hiện operator sau thời điểm validator chạy. Trong bộ test \texttt{patch\_chain}, hai validator từng phần được thực thi trước adapter mô phỏng parser; cả hai được kỳ vọng vẫn cho thấy một đường đi tới field nhạy cảm. Test cuối dùng cùng request trên filter map fail-closed và xác nhận lookup không được tạo.
+\begin{lstlisting}[
+    style=academiccode,
+    caption={Kiểm tra tiền tố không bao phủ toàn bộ biểu thức},
+    label={lst:orm-prefix-validation}
+]
+first := strings.SplitN(filterExpr, "__", 2)[0]
+if !isFilterable(first) {
+    reject()
+}
+query = query.Filter(filterExpr, filterValue)
+\end{lstlisting}
 
-Bài học kỹ thuật là lớp phòng thủ phải dùng cùng mô hình parse với lớp thực thi, hoặc phù hợp hơn là không nhận cú pháp ORM nội bộ từ client. Lab kiểm tra nguyên tắc này bằng path nhiều mức, operator lạ, segment rỗng, lặp dấu phân cách, mapping fuzzy và field mới thêm vào schema.
+Lớp kiểm tra kết luận dựa trên \texttt{first}, còn Beego phân tích lại toàn bộ \texttt{filterExpr}. Khi một trường không phải quan hệ được dùng như thành phần trung gian, parser có thể ghi đè trường hiện tại bằng segment tiếp theo. Do đó, kết quả thực thi không còn tương ứng với thuộc tính đã được kiểm tra.
 
-\section{Thiết kế lab}
+Bản vá từng phần thứ hai giới hạn số segment trước khi lớp ánh xạ kiểu giá trị chạy. Tuy nhiên, cú pháp fuzzy có thể biến cặp \texttt{field=\textasciitilde value} thành lookup \texttt{field\_\_icontains} sau bước kiểm tra. Đây là một trường hợp \emph{validate-before-transform}: chính sách đánh giá biểu diễn A, nhưng ORM nhận biểu diễn B.
 
-\subsection{Mục tiêu học tập}
+Ba lớp cần được phân biệt rõ:
 
-Sau lab, sinh viên cần:
-
-\begin{enumerate}[label=\arabic*.]
-\item Nhận diện filter endpoint có quyền truy vấn rộng hơn response schema.
-\item Xây dựng oracle hit/miss và suy luận một bí mật không được trả trực tiếp.
-\item Phân tích vì sao validator từng phần không tương đương với kiểm tra biểu thức sau parsing.
-\item Áp dụng allowlist cho trường, quan hệ và operator; phân biệt bản vá nguyên nhân gốc với biện pháp làm chậm.
-\item Viết regression test để thay đổi schema không tự mở thêm bề mặt lọc.
+\begin{enumerate}[label=\alph*)]
+    \item \textbf{Oracle}: hàm phân loại đúng--sai dựa trên tín hiệu quan sát được
+    \item \textbf{Side-channel}: số bản ghi hoặc độ dài phản hồi mang thông tin về trường không được trả về
+    \item \textbf{Logic gap}: lớp kiểm tra và lớp thực thi không thống nhất về biểu thức cuối cùng
 \end{enumerate}
 
-\subsection{Kiến trúc, dữ liệu và điều kiện}
+Việc làm phản hồi đồng đều hơn có thể làm oracle khó đo nhưng không loại bỏ logic gap. Bản vá nguyên nhân gốc phải ngăn client tạo điều kiện trên trường bí mật trước khi QuerySet được xây dựng.
 
-Luồng xử lý:
+\subsection{Thiết kế lab}
 
-\begin{center}
-\texttt{client} $\rightarrow$ \texttt{Nginx observer} $\rightarrow$
-\texttt{Victim:5002 / Defense:5003} $\rightarrow$ \texttt{PostgreSQL}
-\end{center}
+\subsubsection{Kiến trúc và ranh giới quan sát}
 
-\begin{table}[htbp]
-\centering
-\small
-\caption{Thành phần của Lab 02}
-\label{tab:orm-lab-components}
-\begin{tabularx}{\textwidth}{|l|X|}
-\hline
-\textbf{Thành phần} & \textbf{Vai trò} \\
-\hline
-Victim Service & Chuyển trực tiếp lookup do client gửi vào Django ORM; endpoint timing cung cấp kênh đo bổ sung. \\
-\hline
-Defense Service & Dùng cùng schema nhưng ánh xạ filter công khai sang lookup nội bộ đã phê duyệt; có schema validation và rate limit. \\
-\hline
-PostgreSQL & Lưu \texttt{Story}, \texttt{User}, \texttt{UserSecret}; dữ liệu được seed lại cho mỗi lần thực hành. \\
-\hline
-Nginx observer & Ghi access log để phân tích chuỗi request; có thể proxy hai cổng host tới app container tương ứng. \\
-\hline
-Tests & Chứa wordlist enumeration, oracle script giới hạn vào dữ liệu seed, test \texttt{patch\_chain} và bộ test vulnerable/secure. \\
-\hline
-\end{tabularx}
-\end{table}
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[
+        node distance=12mm and 16mm,
+        box/.style={draw, rounded corners, align=center, minimum height=10mm, text width=31mm},
+        data/.style={draw, cylinder, shape border rotate=90, aspect=0.25, align=center, minimum height=13mm, text width=22mm},
+        arrow/.style={-{Latex[length=2mm]}, thick},
+        dashedarrow/.style={-{Latex[length=2mm]}, dashed}
+    ]
+        \node[box] (tester) {Máy kiểm thử\\chỉ quan sát HTTP};
+        \node[box, right=of tester] (api) {API công khai\\\texttt{/api/users}};
+        \node[box, right=of api] (parser) {Parser \texttt{q}\\và ánh xạ toán tử};
+        \node[box, below=of parser] (policy) {Chính sách lọc\\hai chế độ};
+        \node[box, left=of policy] (orm) {Beego ORM\\parser biểu thức};
+        \node[data, left=of orm] (db) {PostgreSQL};
+        \node[box, below=20mm of orm] (observer) {Log và SQL trace\\ground truth giảng viên};
 
-Docker Compose publish HTTP trên \texttt{127.0.0.1:5002} và \texttt{127.0.0.1:5003}; PostgreSQL chỉ nằm trên mạng nội bộ của lab. Hai application service dùng cùng migration và seed để việc so sánh không bị ảnh hưởng bởi khác biệt dữ liệu.
+        \draw[arrow] (tester) -- node[above, font=\scriptsize]{request} (api);
+        \draw[arrow] (api) -- (parser);
+        \draw[arrow] (parser) -- (policy);
+        \draw[arrow] (policy) -- (orm);
+        \draw[arrow] (orm) -- (db);
+        \draw[arrow] (api) to[bend left=25] node[below, font=\scriptsize]{status, số bản ghi, số byte} (tester);
+        \draw[dashedarrow] (parser) -- (observer);
+        \draw[dashedarrow] (policy) -- (observer);
+        \draw[dashedarrow] (orm) -- (observer);
+    \end{tikzpicture}
+    \caption{Kiến trúc và ranh giới bằng chứng của Lab~02}
+    \label{fig:orm-lab-architecture}
+\end{figure}
 
-\begin{table}[htbp]
-\centering
-\small
-\caption{Ranh giới dữ liệu của Lab 02}
-\label{tab:orm-data-model}
-\begin{tabularx}{\textwidth}{|l|X|X|}
-\hline
-\textbf{Model} & \textbf{Trường công khai} & \textbf{Trường không cho phép lọc} \\
-\hline
-\texttt{Story} & \texttt{id}, \texttt{title}, \texttt{genre}, \texttt{author} & \texttt{internal\_note} và field nội bộ \\
-\hline
-\texttt{User} & \texttt{id}, \texttt{username}, \texttt{role} & \texttt{email}, \texttt{password\_hash} \\
-\hline
-\texttt{UserSecret} & Không serialize & \texttt{reset\_token}, \texttt{api\_secret}, \texttt{mfa\_secret}, \texttt{session\_token} \\
-\hline
-\end{tabularx}
-\end{table}
+Lab dùng một API, một cơ sở dữ liệu và hai chính sách chạy trên cùng mã nguồn. Biến cấu hình chọn \texttt{FILTER\_POLICY=insecure} hoặc \texttt{FILTER\_POLICY=secure}; dữ liệu seed và hợp đồng phản hồi không thay đổi giữa hai chế độ. Cổng API chỉ bind vào \texttt{127.0.0.1:5002}; PostgreSQL không công khai cổng ra host. Log và SQL trace nằm trên mạng nội bộ, tách khỏi đường quan sát của máy kiểm thử.
 
-Dữ liệu seed bám theo báo cáo triển khai: bốn user, bốn bản ghi \texttt{UserSecret} và mười một story. Mỗi user có story liên kết; một reset token chứa marker dạng \texttt{FLAG\{...\}}, còn các token khác có tiền tố khác hoặc \texttt{NULL}. Password hash là dữ liệu giả lập, không dùng cho xác thực thật.
-
-Hai service giữ cùng request contract để đối chiếu:
-
-\begin{verbatim}
-GET /api/stories/search/
-    ?filter_field=title__icontains
-    &filter_value=cloud
-\end{verbatim}
-
-Victim chấp nhận mọi lookup ORM hợp lệ từ \texttt{Story}. Defense chỉ chấp nhận các lookup nghiệp vụ đã phê duyệt như \texttt{title\_\_icontains}, \texttt{genre\_\_iexact} và \nolinkurl{author__username}; mọi relation path hoặc operator khác đều bị từ chối trước khi tạo QuerySet.
-
-Điều kiện tái lập gồm: Victim và Defense dùng cùng seed; secret không xuất hiện trong response; token mục tiêu có tiền tố duy nhất; charset và collation được test trước khi trích xuất; Victim không rate-limit ở CP1--CP2, còn Defense bật rate limit ở CP3.
-
-\subsection{Checkpoint thực hành}
+\subsubsection{Dữ liệu và điều kiện tái lập}
 
 \begin{table}[htbp]
-\centering
-\small
-\caption{Checkpoint và bằng chứng cần nộp}
-\label{tab:orm-checkpoints}
-\begin{tabularx}{\textwidth}{|l|X|X|}
-\hline
-\textbf{Checkpoint} & \textbf{Hoạt động} & \textbf{Bằng chứng học tập} \\
-\hline
-CP1 -- Over-permissive filtering & Tạo baseline bằng field công khai; kiểm tra lookup tới \texttt{password\_hash} và quan hệ \texttt{secrets}. & Request/response cho thấy field không có trong JSON vẫn ảnh hưởng kết quả; chỉ ra ranh giới tin cậy bị vượt qua. \\
-\hline
-CP2 -- Blind extraction & Xây oracle rỗng/không rỗng và mở rộng tiền tố reset token; tùy chọn lặp lại bằng timing. & Chuỗi request tăng dần, số phép thử và giải thích vì sao tín hiệu đủ để suy luận bí mật. \\
-\hline
-CP3 -- Phòng thủ & So sánh hai validator từng phần với filter map cuối; bổ sung schema validation, cấm secret path và bật rate limit. & Hai bản vá từng phần còn test bypass; filter map từ chối lookup bí mật nhưng filter nghiệp vụ vẫn hoạt động. \\
-\hline
-CP4 -- Hồi quy & Test field hợp lệ, secret lookup, operator lạ, path nhiều mức, mapping fuzzy, sai kiểu và field mới. & Test suite fail-closed: schema mở rộng không làm API tự nhận thêm khả năng lọc. \\
-\hline
-\end{tabularx}
+    \centering
+    \small
+    \caption{Ranh giới dữ liệu của Lab~02}
+    \label{tab:orm-data-model}
+    \begin{tabularx}{\textwidth}{|p{0.21\textwidth}|X|X|}
+        \hline
+        \textbf{Model} & \textbf{Thuộc tính công khai} & \textbf{Thuộc tính không được phép lọc} \\
+        \hline
+        \texttt{User} & \texttt{id}, \texttt{username}, \texttt{role}, \texttt{email} & \nolinkurl{password_hash}, \texttt{salt}, \nolinkurl{internal_note} \\
+        \hline
+        \texttt{UserSecret} & Không được tuần tự hóa & \nolinkurl{reset_token}, \nolinkurl{mfa_secret} \\
+        \hline
+    \end{tabularx}
 \end{table}
 
-\section{Phòng thủ và giảm thiểu}
+Dữ liệu seed gồm một tài khoản mục tiêu và các bản ghi đối chứng. Bí mật mục tiêu dùng marker giả lập dạng \texttt{LAB\{...\}}; không giá trị nào được dùng cho xác thực thật. Các bản ghi đối chứng được chọn sao cho tiền tố khởi đầu của marker là duy nhất, nhưng các ký tự đầu thông thường vẫn xuất hiện ở nhiều bản ghi để tránh một oracle vô tình quá dễ.
 
-\subsection{Filter contract tường minh}
+Các điều kiện tái lập gồm:
 
-Biện pháp chính là không parse trực tiếp lookup tùy ý. API công khai tập filter nhỏ và ánh xạ tường minh:
+\begin{itemize}
+    \item Beego được pin ở phiên bản thể hiện hành vi parser được nghiên cứu; image, module và PostgreSQL được khóa phiên bản hoặc digest
+    \item cùng một migration và dữ liệu seed được dùng cho insecure/secure mode
+    \item lệnh reset xóa volume dữ liệu và tạo lại seed trước mỗi lần đối chiếu
+    \item collation, phân biệt hoa--thường và semantics của toán tử được kiểm tra bằng test khởi động
+    \item phân trang, thứ tự sắp xếp và cấu trúc JSON được cố định để tín hiệu giữa các lần chạy có thể so sánh
+\end{itemize}
 
-\begin{verbatim}
-PUBLIC_FILTERS = {
-    "title__icontains": ("title__icontains", 100),
-    "genre__iexact": ("genre__iexact", 40),
-    "author__username": ("author__username__exact", 80),
+\subsubsection{Checkpoint và giá trị sư phạm}
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Checkpoint, mức nhận thức và bằng chứng của Lab~02}
+    \label{tab:orm-checkpoints}
+    \begin{tabularx}{\textwidth}{|p{0.07\textwidth}|X|p{0.18\textwidth}|X|}
+        \hline
+        \textbf{CP} & \textbf{Nhiệm vụ} & \textbf{Mức Bloom} & \textbf{Bằng chứng bắt buộc} \\
+        \hline
+        CP1 & Xác định API trao quyền lọc rộng hơn lược đồ phản hồi và mô tả ranh giới tin cậy bị vượt qua. & Hiểu--Phân tích & Bảng request/response, trường được trả về và trường vẫn ảnh hưởng đến truy vấn. \\
+        \hline
+        CP2 & Dùng oracle có kết quả/không có kết quả để suy luận một tiền tố ngắn của dữ liệu giả lập. & Vận dụng--Phân tích & Chuỗi giả thuyết, số phép thử, kết quả đối chứng và tiền tố suy luận. \\
+        \hline
+        CP3 & So sánh hai bản vá từng phần; giải thích vì sao kiểm tra segment và giới hạn dấu phân cách chưa bao phủ biểu thức thực thi. & Phân tích & Biểu thức trước/sau ánh xạ và kết quả parser ở từng tầng. \\
+        \hline
+        CP4 & Bật hợp đồng lọc tường minh và chạy bộ test hồi quy trên bộ lọc hợp lệ, trường bí mật, toán tử lạ và trường mới. & Đánh giá & Báo cáo trước--sau chứng minh đường truy vấn bí mật bị loại bỏ, không chỉ oracle bị làm nhiễu. \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+CP1 và CP2 yêu cầu người học quan sát và vận dụng cơ chế. CP3 chuyển trọng tâm sang phân tích nguyên nhân gốc qua nhiều tầng parser. CP4 yêu cầu đánh giá bản vá bằng bằng chứng hồi quy. Cách tổ chức này tránh đồng nhất ``khai thác thành công'' với mục tiêu học tập cuối cùng; đầu ra cao nhất là khả năng phân biệt bản vá cấu trúc với biện pháp chỉ giảm tín hiệu.
+
+\subsubsection{Tiêu chí xác nhận oracle và hồi quy}
+
+Một phản hồi đơn lẻ không đủ chứng minh oracle. CP2 phải có ít nhất một điều kiện dương, hai điều kiện âm và lặp lại phép thử sau khi reset dữ liệu. Người học chỉ được dùng status, số phần tử và số byte từ phía HTTP. Ground truth được giảng viên dùng để xác nhận rằng ORM đã tạo điều kiện dự kiến, nhưng không được đưa vào thuật toán suy luận.
+
+Bộ hồi quy CP4 gồm năm nhóm:
+
+\begin{enumerate}[label=\textbf{T\arabic*.}]
+    \item bộ lọc nghiệp vụ hợp lệ vẫn trả kết quả đúng
+    \item trường bí mật trực tiếp bị từ chối trước khi tạo truy vấn
+    \item biểu thức nhiều segment và parser-confusion bị từ chối
+    \item toán tử được bổ sung qua fuzzy/range không vượt được chính sách
+    \item trường hoặc quan hệ mới trong model vẫn bị từ chối mặc định
+\end{enumerate}
+
+Bản vá chỉ đạt khi test xác nhận client không còn khả năng tạo điều kiện trên thuộc tính bí mật. Việc trả lỗi chung, giảm số bản ghi, thêm jitter hoặc rate limit không đủ để kết luận đã vá nguyên nhân gốc.
+
+\subsection{Phòng thủ và giảm thiểu}
+
+\subsubsection{Hợp đồng lọc tường minh}
+
+Biện pháp chính là không chuyển trực tiếp cú pháp ORM nội bộ từ client. API công khai một tập tên bộ lọc nghiệp vụ và ánh xạ chính xác sang lookup cố định:
+
+\begin{lstlisting}[
+    style=academiccode,
+    caption={Hợp đồng lọc từ chối mặc định},
+    label={lst:orm-safe-contract}
+]
+var publicFilters = map[string]FilterSpec{
+    "username_contains": {Field: "username", Operator: "icontains"},
+    "role_exact":        {Field: "role",     Operator: "exact"},
+    "email_exact":       {Field: "email",    Operator: "exact"},
 }
 
-name = request.query_params.get("filter_field", "")
-if name not in PUBLIC_FILTERS:
-    raise ValidationError("invalid filter")
-lookup, limit = PUBLIC_FILTERS[name]
-clean = check_text(value, limit)
-base = authorized_stories(request.user)
-qs = base.filter(**{lookup: clean})
-\end{verbatim}
+spec, ok := publicFilters[input.Filter]
+if !ok {
+    return invalidFilter()
+}
+value := validateScalar(input.Value, spec)
+expr := spec.Field + "__" + spec.Operator
+query = authorizedUsers(currentUser).Filter(expr, value)
+\end{lstlisting}
 
-Tên công khai có thể giữ tương thích với client hiện tại, nhưng server chỉ so khớp toàn chuỗi với khóa đã phê duyệt; server không tách segment rồi ghép lại thành lookup. Nếu use case cần client chọn operator riêng, allowlist phải khai báo theo cặp \texttt{(field, operator)}. QuerySet cũng được giới hạn theo tenant hoặc owner trước khi áp dụng filter.
+Server so khớp toàn bộ tên công khai với một khóa đã phê duyệt; không tách chuỗi do client cung cấp rồi ghép lại thành lookup. Nếu nghiệp vụ cho phép nhiều toán tử trên cùng trường, mỗi cặp trường--toán tử phải được khai báo riêng. QuerySet nền cũng phải áp dụng điều kiện tenant, vai trò hoặc phạm vi sở hữu trước khi thêm bộ lọc nghiệp vụ.
 
-OWASP API3:2023 xem quyền truy cập thuộc tính là một quyết định phân quyền riêng và khuyến nghị schema chỉ chứa thuộc tính cần thiết \cite{owasp-api3-2023}. Với ORM leak, cùng nguyên tắc được áp dụng cho thuộc tính được phép dùng trong predicate, không chỉ thuộc tính được trả về.
+OWASP API3:2023 xem quyền truy cập thuộc tính là một quyết định phân quyền riêng. Đối với ORM leak, nguyên tắc này cần được mở rộng từ thuộc tính được trả về sang thuộc tính được phép tham gia điều kiện lọc \cite{owasp-api3-2023}.
 
-\subsection{Kiểm soát bổ sung và hồi quy}
+\subsubsection{Kiểm soát hỗ trợ}
 
 \begin{table}[htbp]
-\centering
-\small
-\caption{Kiểm soát và phép kiểm chứng tương ứng}
-\label{tab:orm-defenses}
-\begin{tabularx}{\textwidth}{|X|X|}
-\hline
-\textbf{Kiểm soát} & \textbf{Regression test} \\
-\hline
-Allowlist field--operator; chỉ nhận relation path đã phê duyệt & Secret lookup, path nhiều mức và operator lạ đều nhận cùng lỗi tổng quát trước khi tạo QuerySet. \\
-\hline
-Schema, kiểu và giới hạn độ dài & Object, array, chuỗi quá dài và segment bất thường bị từ chối. \\
-\hline
-Fail-closed khi schema thay đổi & Thêm field hoặc relation mới nhưng không sửa filter contract; test xác nhận field mới vẫn không truy vấn được. \\
-\hline
-Giảm oracle & Không trả stack trace hoặc tên model; bỏ nhánh delay có chủ ý; giới hạn count và page size khi không cần. \\
-\hline
-Rate limit và logging & Vượt ngưỡng nhận 429; log ghi filter công khai, outcome và nhịp request nhưng không ghi đầy đủ giá trị đang được đoán. \\
-\hline
-\end{tabularx}
+    \centering
+    \small
+    \caption{Kiểm soát và vai trò trong phòng thủ}
+    \label{tab:orm-defenses}
+    \begin{tabularx}{\textwidth}{|p{0.31\textwidth}|X|}
+        \hline
+        \textbf{Kiểm soát} & \textbf{Vai trò và giới hạn} \\
+        \hline
+        Allowlist toàn bộ trường--toán tử & Kiểm soát gốc; loại bỏ quyền đặt điều kiện trên trường bí mật trước khi tạo QuerySet. \\
+        \hline
+        Schema và kiểm tra kiểu & Ngăn object, array, giá trị quá dài hoặc biểu diễn gây type confusion đi vào lớp ORM. \\
+        \hline
+        Normalize rồi mới authorize & Đảm bảo chính sách đánh giá đúng biểu thức cuối cùng; không bổ sung toán tử sau bước kiểm tra. \\
+        \hline
+        Phản hồi lỗi tối giản & Giảm schema oracle và tránh lộ tên model/field; không thay thế allowlist. \\
+        \hline
+        Rate limit và giới hạn phân trang & Tăng chi phí tự động hóa và giảm tài nguyên bị lạm dụng; không xóa quan hệ bí mật--tín hiệu. \\
+        \hline
+        Logging và cảnh báo & Phát hiện nhịp thử tiền tố, nhiều lookup bị từ chối hoặc nhiều toán tử bất thường; không ghi toàn bộ giá trị bí mật. \\
+        \hline
+        Regression khi model thay đổi & Xác nhận trường/quan hệ mới không tự động trở thành filterable. \\
+        \hline
+    \end{tabularx}
 \end{table}
 
-Rate limit làm tăng chi phí trích xuất nhưng không sửa quyền lọc. CP3 chỉ đạt khi đường truy vấn tới secret không còn nằm trong filter contract. Với timing, không dùng một ngưỡng mili-giây cứng làm unit test; kiểm tra mã nguồn không còn nhánh delay có chủ ý và chạy phép đo thống kê riêng trong integration test.
+Phòng thủ nên ưu tiên xóa quan hệ giữa bí mật và tín hiệu. Các biện pháp giảm khả năng quan sát chỉ đóng vai trò hỗ trợ vì vẫn có thể bị vượt qua bằng thêm mẫu, thay oracle hoặc thay chiến lược suy luận.
 
-\section{Bài học cho thực tế}
+\subsection{Bài học cho thực tế}
 
 \begin{enumerate}[label=\arabic*.]
-\item \textbf{Khả năng lọc là một quyền truy cập dữ liệu.} Field không xuất hiện trong response vẫn có thể tiết lộ thông tin qua predicate.
-\item \textbf{Parameterization và allowlist giải quyết hai vấn đề khác nhau.} Cơ chế thứ nhất bảo vệ cú pháp SQL; cơ chế thứ hai giới hạn thẩm quyền truy vấn.
-\item \textbf{Validator phải hiểu cùng ngữ pháp với executor.} Kiểm tra segment đầu hoặc đếm dấu phân cách có thể bỏ sót parser và mapping chạy phía sau.
-\item \textbf{Oracle gồm mọi observable.} Body, status, count, lỗi và thời gian đều cần được xem xét khi kiểm chứng bản vá.
-\item \textbf{Schema evolution phải fail-closed.} Field hoặc relation mới chỉ được query khi được thêm tường minh vào filter contract và test.
+    \item \textbf{Khả năng lọc là một quyền đọc gián tiếp.} Thuộc tính không xuất hiện trong phản hồi vẫn có thể bị suy luận qua điều kiện đúng--sai.
+    \item \textbf{Tham số hóa không giải quyết thẩm quyền truy vấn.} ORM có thể ngăn SQL injection nhưng vẫn thực thi một điều kiện mà client không được phép đặt.
+    \item \textbf{Chính sách phải áp dụng trên biểu diễn cuối cùng.} Mọi bước chuẩn hóa, ánh xạ toán tử và parsing phải hoàn tất trước khi quyết định cho phép.
+    \item \textbf{Denylist và kiểm tra từng phần không mô hình hóa ngôn ngữ truy vấn.} Một segment hợp lệ không bảo đảm toàn bộ biểu thức hợp lệ.
+    \item \textbf{Oracle phải được chứng minh từ vị trí đối thủ.} Log, SQL trace và dữ liệu seed chỉ là ground truth; không được dùng thay bằng chứng HTTP.
+    \item \textbf{Regression test phải bảo vệ cả thay đổi tương lai.} Trường hoặc quan hệ mới phải mặc định không thể lọc cho tới khi được thêm có chủ đích vào hợp đồng.
 \end{enumerate}
 
-\section{Kết luận chương}
+Các câu hỏi thảo luận cuối lab gồm:
 
-Lab 02 mô phỏng chuỗi ORM leak từ lookup động đến duyệt quan hệ, oracle mù và logic gap trong bản vá từng phần. Ranh giới phòng thủ phù hợp là filter contract fail-closed, kiểm tra đầy đủ field--operator--kiểu dữ liệu trước khi tạo QuerySet. Rate limit, lỗi tổng quát, logging và kiểm thử timing hỗ trợ ranh giới đó, nhưng không thay thế allowlist và regression test khi schema thay đổi.
+\begin{enumerate}[label=\textbf{Q\arabic*.}]
+    \item Vì sao chỉ giới hạn trường trong JSON response không ngăn được ORM leak?
+    \item Sự khác nhau giữa oracle, side-channel và logic gap trong Lab~02 là gì?
+    \item Tại sao kiểm tra segment đầu của biểu thức có thể cho kết quả khác với parser ORM?
+    \item Biện pháp nào xóa nguyên nhân gốc, và biện pháp nào chỉ làm suy luận tốn kém hơn?
+    \item Một trường mới được thêm vào model cần đi qua quy trình nào trước khi được phép dùng làm bộ lọc công khai?
+\end{enumerate}
+
+\subsection{Kết luận chương}
+
+Lab~02 tái hiện một chuỗi ORM leak gồm ba lớp: bộ lọc động mở rộng thẩm quyền truy vấn, oracle kết quả làm lộ thông tin không có trong phản hồi, và logic gap giữa kiểm tra với parser ORM cho phép vượt bản vá từng phần. Thiết kế insecure/secure dùng cùng dữ liệu và cùng bộ kiểm thử, nhờ đó có thể phân biệt việc giảm tín hiệu với việc loại bỏ đường truy vấn tới bí mật. Ranh giới phòng thủ chính là hợp đồng lọc từ chối mặc định trên toàn bộ cặp trường--toán tử sau mọi bước chuẩn hóa và trước khi QuerySet được tạo.

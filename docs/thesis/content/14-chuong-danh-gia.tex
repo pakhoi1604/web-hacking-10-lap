@@ -1,32 +1,97 @@
 \chapter{ĐÁNH GIÁ VÀ BÀN LUẬN}\label{chap:evaluation}
 
-Chương này tổng hợp các kết quả thiết kế và kiểm chứng được mô tả ở mười chương lab. Mục tiêu không phải là xếp hạng mức độ nghiêm trọng tuyệt đối của các kỹ thuật ngoài thực tế, mà là so sánh các đặc tính của chúng trong mô hình đe dọa, dữ liệu giả lập và điều kiện thực nghiệm đã công bố trong khóa luận.
+Chương này tổng hợp kết quả thiết kế và kiểm chứng của mười micro-lab theo cùng một khung bằng chứng. Mục tiêu không phải là xếp hạng mức độ nghiêm trọng tuyệt đối của các kỹ thuật ngoài thực tế, mà là trả lời các câu hỏi nghiên cứu trong phạm vi mô hình đe dọa, dữ liệu giả lập và điều kiện thực nghiệm đã công bố. Vì vậy, mọi kết luận trong chương chỉ có giá trị đối với primitive được tái dựng và mức bằng chứng tương ứng của từng lab.
 
-\section{Phương pháp đánh giá}
+\section{Câu hỏi nghiên cứu và đơn vị đánh giá}
 
-Mỗi lab được đối chiếu theo bốn nhóm tiêu chí. Tác động được tách thành Confidentiality (C), Integrity (I) và Availability (A), mỗi thuộc tính chấm từ 0 đến 3. Điểm thể hiện khả năng tác động của primitive đã mô tả trong lab, không phải điểm CVSS và không được cộng thành một điểm duy nhất. Hai tiêu chí còn lại dùng thang 1--5: độ khó phát hiện từ góc nhìn của bên phòng thủ, và điều kiện tiền đề từ ít đến nhiều ràng buộc. Độ bền bản vá cũng dùng thang 1--5, trong đó điểm cao yêu cầu bản vá xử lý nguyên nhân gốc và có phép kiểm thử hồi quy.
+Chương sử dụng bốn câu hỏi nghiên cứu:
+
+\begin{itemize}
+    \item \textbf{RQ1:} Mười kỹ thuật có thể quy về những nhóm invariant chung nào, và các nhóm này định hướng thiết kế lab ra sao?
+    \item \textbf{RQ2:} Cặp insecure/secure kết hợp kiểm thử hồi quy có phân biệt được bản vá nguyên nhân gốc với biện pháp chỉ che triệu chứng hay không?
+    \item \textbf{RQ3:} Điều kiện môi trường đã pin, gồm browser, framework, proxy và runtime, ảnh hưởng đến độ ổn định của oracle ở mức nào?
+    \item \textbf{RQ4:} Chuỗi checkpoint và mô hình bằng chứng của bộ lab bao phủ các mức nhận thức và chuẩn đầu ra dự kiến như thế nào?
+\end{itemize}
+
+Đơn vị đánh giá không phải là tên lỗ hổng, mà là một \emph{causal chain} gồm bốn thành phần: điều kiện tiền đề, invariant bị phá vỡ, tín hiệu attacker-visible và side effect được xác nhận bằng ground truth. Một lab chỉ được xem là kiểm chứng được cơ chế khi tín hiệu quan sát từ vị trí attacker phù hợp với side effect hoặc trạng thái nội bộ do observer xác nhận. Log nội bộ, AST dump, browser trace hoặc marker file không được dùng thay cho oracle nếu attacker trong mô hình đe dọa không có quyền truy cập các bằng chứng đó.
+
+\section{Khung đánh giá}
+
+\subsection{Tác động, khả năng phát hiện và độ bền bản vá}
+
+Tác động được tách thành Confidentiality (C), Integrity (I) và Availability (A), mỗi thuộc tính chấm từ 0 đến 3. Các điểm này biểu diễn khả năng tác động của primitive trong lab, không phải điểm CVSS và không được cộng thành một điểm tổng hợp. Ba tiêu chí còn lại dùng thang 1--5: độ khó phát hiện từ góc nhìn phòng thủ, số lượng điều kiện tiền đề và độ bền bản vá.
 
 \begin{table}[htbp]
 \centering
 \caption{Thang đo sử dụng trong đánh giá}
 \label{tab:evaluation-scale}
 \small
-\begin{tabularx}{\textwidth}{|p{0.13\textwidth}|X|X|}
+\begin{tabularx}{\textwidth}{|p{0.10\textwidth}|X|X|X|}
 \hline
-\textbf{Điểm} & \textbf{Phát hiện / tiền đề} & \textbf{Độ bền bản vá} \\
+\textbf{Mức} & \textbf{Độ khó phát hiện} & \textbf{Điều kiện tiền đề} & \textbf{Độ bền bản vá} \\
 \hline
-1 & Dấu hiệu trực tiếp, hoặc chỉ cần một điều kiện phổ biến. & Chỉ che dấu hiệu hoặc giảm một triệu chứng. \\
+1 & Dấu hiệu trực tiếp trong một request hoặc một log phổ biến. & Chỉ cần một điều kiện thường gặp. & Chỉ che dấu hiệu hoặc giảm một triệu chứng. \\
 \hline
-3 & Cần tương quan nhiều request, log hoặc cấu hình cụ thể. & Sửa một phần cơ chế và có kiểm thử cho trường hợp chính. \\
+3 & Cần tương quan nhiều request, tầng xử lý hoặc nguồn bằng chứng. & Cần cấu hình, phiên bản hoặc topology cụ thể. & Sửa một phần cơ chế và có kiểm thử cho trường hợp chính. \\
 \hline
-5 & Cần đo lặp lại, phân tích liên tầng, hoặc môi trường rất đặc thù. & Thiết lập lại invariant, xử lý nguyên nhân gốc và có regression test. \\
+5 & Cần đo lặp lại, baseline hoặc phân tích liên tầng chuyên biệt. & Phụ thuộc đồng thời nhiều điều kiện đặc thù. & Khôi phục invariant, loại bỏ side effect và có regression test cho cả negative control. \\
 \hline
 \end{tabularx}
 \end{table}
 
-Các mức trung gian được dùng khi đặc tính nằm giữa hai mô tả trên. Cách đánh giá này phù hợp với mục tiêu kiểm thử có tiêu chí và có thể điều chỉnh theo từng bề mặt ứng dụng, thay vì áp dụng một bộ test giống nhau cho mọi hệ thống \cite{owasp-wstg-v42}.
+Các mức trung gian được dùng khi đặc tính nằm giữa hai mô tả. Điểm số chỉ phục vụ so sánh trong bộ lab và không thay thế threat model của một hệ thống cụ thể. Cách tiếp cận này phù hợp với nguyên tắc kiểm thử theo bề mặt, dữ liệu và mục tiêu đã xác định, thay vì áp dụng một bộ test đồng nhất cho mọi ứng dụng \cite{owasp-wstg-v42}.
 
-\section{Ma trận so sánh}
+\subsection{Mức độ hoàn thiện của artifact}
+
+Để không đồng nhất ``có chương mô tả'' với ``đã kiểm chứng đầy đủ'', khóa luận sử dụng bốn mức maturity:
+
+\begin{itemize}
+    \item \textbf{M0 -- Thiết kế:} đã xác định kiến trúc, dữ liệu và expected evidence nhưng chưa có bằng chứng chạy.
+    \item \textbf{M1 -- Quan sát cơ chế:} insecure mode tạo được oracle hoặc side effect bằng kiểm thử thủ công.
+    \item \textbf{M2 -- Đối chứng:} có insecure/secure mode, positive control, negative control và evidence separation.
+    \item \textbf{M3 -- Hồi quy:} các đối chứng chính được tự động hóa, môi trường được pin và có manifest tái lập.
+\end{itemize}
+
+Maturity biểu diễn độ mạnh của bằng chứng, không biểu diễn mức độ nguy hiểm hoặc giá trị học thuật. Một lab extension ở M2 vẫn có thể minh họa đúng cơ chế; ngược lại, M3 không chứng minh hệ thống production bên ngoài lab an toàn.
+
+% Cần đồng bộ các mức dưới đây với artifact manifest và kết quả CI cuối cùng trước khi nộp.
+\begin{landscape}
+\begin{table}[p]
+\centering
+\caption{Ma trận độ hoàn thiện của mười micro-lab}
+\label{tab:lab-maturity}
+\small
+\begin{tabularx}{\linewidth}{|p{0.20\linewidth}|p{0.09\linewidth}|p{0.08\linewidth}|X|p{0.22\linewidth}|}
+\hline
+\textbf{Lab} & \textbf{Phân loại} & \textbf{Mức} & \textbf{Bằng chứng hiện có} & \textbf{Phụ thuộc chính} \\
+\hline
+Successful Errors / SSTI & Core & M3 & Oracle lỗi, secure mode và regression cho template boundary. & Template engine và runtime đã pin. \\
+\hline
+ORM leak & Core & M3 & Result oracle, parser ground truth, allowlist và hồi quy trường--toán tử. & ORM/filter parser và dữ liệu fixture. \\
+\hline
+SSRF redirect loop & Core & M3 & Redirect controls, response oracle, per-hop defense và regression. & HTTP client và redirect behavior. \\
+\hline
+Unicode normalization & Core & M3 & Differential corpus, canonical-first mode và negative controls. & Unicode library và normalization form. \\
+\hline
+SOAPwn & Extension & M1 & Recorded fixture cho core analysis và live execution trên Windows profile. & .NET Framework, Windows và WSDL proxy. \\
+\hline
+Cross-Site ETag Length Leak & Extension & M2 & Browser oracle, baseline và secure comparison trong profile đã pin. & Browser/history/cache implementation. \\
+\hline
+Next.js cache poisoning & Core & M2 & Version pair, cache replay controls và regression trước--sau. & Next.js version và route classification. \\
+\hline
+XS-Leak redirect & Extension & M2 & Redirect topology và oracle quan sát được ở một phần checkpoint. & Chromium connection pool và browser noise. \\
+\hline
+HTTP/2 CONNECT & Extension & M1 & Tunnel controls, destination policy và stream-level evidence. & Proxy, HTTP/2 implementation và network topology. \\
+\hline
+Parser differentials & Core & M1 & Dual-parser corpus, AST comparison, secure DTO path và regression. & Hai parser và dependency lock. \\
+\hline
+\end{tabularx}
+\end{table}
+\end{landscape}
+
+Bảng~\ref{tab:lab-maturity} chủ động công bố sự không đồng đều giữa các artifact. Các lab phụ thuộc browser, Windows hoặc giao thức proxy được xếp extension vì chi phí môi trường và độ nhạy phiên bản cao hơn; cách phân loại này tránh làm suy yếu tuyên bố tái lập của nhóm core.
+
+\section{Ma trận so sánh kỹ thuật}
 
 \begin{landscape}
 \begin{table}[p]
@@ -36,60 +101,128 @@ Các mức trung gian được dùng khi đặc tính nằm giữa hai mô tả 
 \small
 \begin{tabularx}{\linewidth}{|p{0.19\linewidth}|c|c|c|c|c|c|X|}
 \hline
-\textbf{Kỹ thuật} & \textbf{C} & \textbf{I} & \textbf{A} & \textbf{Phát hiện} & \textbf{Tiền đề} & \textbf{Bền vá} & \textbf{Nguyên nhân gốc} \\
+\textbf{Kỹ thuật} & \textbf{C} & \textbf{I} & \textbf{A} & \textbf{Phát hiện} & \textbf{Tiền đề} & \textbf{Bền vá} & \textbf{Invariant bị phá vỡ} \\
 \hline
-Successful Errors / SSTI & 3 & 3 & 2 & 2 & 2 & 5 & Input không tin cậy trở thành template source. \\
+Successful Errors / SSTI & 3 & 3 & 2 & 2 & 2 & 5 & Dữ liệu không tin cậy trở thành template source hoặc biểu thức thực thi. \\
 \hline
-ORM leak & 3 & 1 & 0 & 3 & 2 & 5 & API cấp capability lọc vượt quá filter contract. \\
+ORM leak & 3 & 1 & 0 & 3 & 2 & 5 & API cấp capability lọc vượt ngoài filter contract công khai. \\
 \hline
-SSRF redirect loop & 3 & 2 & 2 & 3 & 3 & 5 & Theo redirect nhưng không xác thực từng hop và trả diagnostic. \\
+SSRF redirect loop & 3 & 2 & 2 & 3 & 3 & 5 & Destination được xác thực ở URL đầu nhưng không được xác thực lại tại từng hop. \\
 \hline
-Unicode normalization & 1 & 2 & 1 & 4 & 3 & 5 & Kiểm tra và sử dụng hai representation khác nhau. \\
+Unicode normalization & 1 & 2 & 1 & 4 & 3 & 5 & Policy và thao tác sử dụng hai canonical representation khác nhau. \\
 \hline
-SOAPwn & 2 & 3 & 2 & 4 & 5 & 5 & Endpoint WSDL điều khiển request handler qua URI scheme. \\
+SOAPwn & 2 & 3 & 2 & 4 & 5 & 5 & WSDL không tin cậy có thể điều khiển transport handler và side effect. \\
 \hline
-ETag length leak & 2 & 0 & 0 & 5 & 5 & 3 & Validator tạo sai khác có thể khuếch đại thành history oracle. \\
+ETag length leak & 2 & 0 & 0 & 5 & 5 & 3 & Trạng thái bí mật ảnh hưởng validator có thể quan sát gián tiếp. \\
 \hline
-Next.js cache & 2 & 3 & 1 & 4 & 4 & 5 & Framework phân loại sai response động là cacheable. \\
+Next.js cache & 2 & 3 & 1 & 4 & 4 & 5 & Response động bị phân loại hoặc dùng cache key không phù hợp với representation. \\
 \hline
 XS-Leak redirect & 2 & 0 & 0 & 5 & 4 & 5 & Topology redirect phụ thuộc trạng thái bí mật. \\
 \hline
-Parser differential & 1 & 3 & 2 & 4 & 3 & 5 & Validator và executor diễn giải cùng input khác nhau. \\
+HTTP/2 CONNECT & 2 & 2 & 2 & 3 & 4 & 5 & Proxy cấp quyền kết nối tới destination rộng hơn policy dự kiến. \\
 \hline
-HTTP/2 CONNECT & 2 & 2 & 2 & 3 & 4 & 5 & Proxy cấp quyền kết nối tới destination quá rộng. \\
+Parser differential & 1 & 3 & 2 & 4 & 3 & 5 & Validator và executor diễn giải cùng input thành hai cấu trúc bảo mật khác nhau. \\
 \hline
 \end{tabularx}
 \end{table}
 \end{landscape}
 
-Điểm C cao của ORM leak và SSRF không hàm ý rằng lab truy cập dữ liệu thật: chúng phản ánh khả năng suy luận hoặc đọc dữ liệu giả lập khi primitive được đặt trong mô hình đe dọa tương ứng. Tương tự, điểm I và A của các kỹ thuật có capability thực thi, ghi file, pivot mạng hoặc poisoning chỉ mô tả hậu quả có thể có nếu capability đó không bị giới hạn; môi trường lab chủ động giới hạn đích, dữ liệu và quyền.
+Điểm C cao của ORM leak và SSRF không hàm ý lab truy cập dữ liệu thật; chúng phản ánh khả năng suy luận hoặc đọc dữ liệu giả lập trong threat model tương ứng. Tương tự, điểm I và A của các kỹ thuật có capability thực thi, ghi file, pivot mạng hoặc cache poisoning chỉ mô tả hậu quả của primitive nếu capability không được giới hạn. Môi trường lab chủ động giới hạn đích, dữ liệu và quyền.
 
-\section{Bàn luận theo nhóm cơ chế}
+\section{Trả lời các câu hỏi nghiên cứu}
 
-\subsection{Oracle và rò rỉ gián tiếp}
+\subsection{RQ1: Các nhóm invariant chung}
 
-Successful Errors, ORM leak, ETag length leak và XS-Leak redirect cùng cho thấy không cần đọc trực tiếp bí mật để tạo rủi ro. Khác biệt nằm ở độ quan sát. Error response và tập kết quả rỗng/không rỗng tương đối dễ kiểm chứng bằng request lặp lại; ngược lại, history oracle và side-channel trình duyệt đòi hỏi nhiều mẫu, baseline và metadata môi trường. Vì vậy, điểm khó phát hiện của ETag và XS-Leak cao hơn, dù tác động trong lab chủ yếu tập trung vào C.
+Mười kỹ thuật có thể quy về bốn nhóm invariant. Việc phân nhóm dựa trên quan hệ nhân quả, không dựa trên framework hoặc giao thức:
 
-Một bản vá chỉ chuẩn hóa thông báo lỗi, thêm rate limit hoặc làm nhiễu thời gian có thể hạ độ rõ của oracle nhưng không tự động xóa dữ liệu mà oracle mã hóa. Các lab này nhất quán ở tiêu chí kiểm thử secure mode: cùng phép thử phải không còn phân loại được trạng thái, hoặc kết quả phải hội tụ về baseline. Đây là cách phân biệt giảm khả năng quan sát với việc loại bỏ quan hệ bí mật--tín hiệu.
+\begin{enumerate}
+    \item \textbf{Input trở thành ngữ nghĩa thực thi:} SSTI và SOAPwn. Ranh giới cần bảo vệ là nơi input, metadata hoặc endpoint được chuyển thành code, template hoặc request handler.
+    \item \textbf{Capability được cấp rộng hơn ý định:} ORM leak, SSRF redirect loop và HTTP/2 CONNECT. Ranh giới cần bảo vệ là field/operator contract, destination ở từng hop hoặc quyền mở tunnel.
+    \item \textbf{Hai tầng dùng representation khác nhau:} Unicode normalization, parser differentials và Next.js cache. Ranh giới cần bảo vệ là canonical form, AST/DTO hoặc representation tham gia cache.
+    \item \textbf{Trạng thái bí mật đi vào observable:} ETag length leak và XS-Leak redirect. Ranh giới cần bảo vệ là quan hệ giữa secret-dependent state và tín hiệu trình duyệt có thể phân loại.
+\end{enumerate}
 
-\subsection{Khoảng lệch biểu diễn và diễn giải}
+Bốn nhóm này định hướng skeleton chung của lab: phải chỉ ra invariant, tạo một phép đối chứng làm invariant bị phá vỡ, quan sát oracle từ đúng vị trí attacker, rồi kiểm chứng secure mode khôi phục invariant. Kết quả trả lời RQ1 cho thấy một template lab thống nhất là khả thi, nhưng expected evidence và điều kiện pin phải được tùy biến theo từng nhóm cơ chế.
 
-Unicode normalization, parser differential và Next.js cache có cùng mô thức: một tầng ra quyết định trên biểu diễn A, còn tầng sau sử dụng biểu diễn B. Với Unicode và parser, khác biệt xuất hiện trong canonicalization hoặc parser; với Next.js, khác biệt xuất hiện trong phân loại route và representation được cache. Việc chỉ vá đúng payload đã biết thường không bền vì payload mới vẫn có thể đi qua cùng khoảng lệch.
+\subsection{RQ2: Phân biệt vá gốc với che triệu chứng}
 
-Điểm bền vá cao phản ánh cùng một nguyên tắc: xác định một nguồn sự thật, áp dụng policy lên representation cuối cùng, và kiểm thử hồi quy tại biên giữa các tầng. Điều này giải thích vì sao canonical-first, parse-once hoặc nâng cấp framework có kiểm thử trước--sau mạnh hơn blacklist, wrapper validation hoặc cache rule bù trừ.
+Cặp insecure/secure chỉ có giá trị khi đi kèm ít nhất bốn phép kiểm tra:
 
-\subsection{Capability mạng và thực thi}
+\begin{enumerate}
+    \item cùng input không còn tạo side effect trái policy;
+    \item attacker-visible oracle không còn phân tách trạng thái bí mật hoặc trạng thái thực thi;
+    \item positive control hợp lệ vẫn hoạt động để loại trừ bản vá kiểu vô hiệu hóa toàn bộ chức năng;
+    \item regression fixture bao phủ nguyên nhân gốc, không chỉ payload ban đầu.
+\end{enumerate}
 
-SSRF redirect loop, SOAPwn và HTTP/2 CONNECT có tác động I/A đáng kể hơn vì một thành phần đặc quyền có thể thực hiện thao tác thay cho attacker: fetch tới vùng nội bộ, tạo request handler có side effect, hoặc mở TCP tunnel. Các kỹ thuật này đòi hỏi topology, phiên bản hoặc cấu hình cụ thể hơn; SOAPwn đặc biệt phụ thuộc .NET Framework, WSDL và môi trường Windows.
+Do đó, insecure/secure mode \emph{không tự động} chứng minh đã vá gốc. Việc đổi mã lỗi, làm nhiễu timing, ẩn header hoặc giảm quyền có thể làm oracle yếu hơn nhưng vẫn để causal path tồn tại. Bản vá được xếp bền khi nó khôi phục contract: parse một lần, allowlist capability, xác thực destination sau mỗi lần biến đổi, loại bỏ secret-dependent observable hoặc nâng cấp implementation đã sửa nguyên nhân. Kết quả này trả lời RQ2 theo hướng có điều kiện: cặp mode kết hợp ground truth, control và regression có thể phân biệt hai loại biện pháp; chỉ so sánh hai response bề mặt thì chưa đủ.
 
-Điểm chung của ba bản vá là chặn thao tác nhạy cảm trước khi I/O xảy ra: xác thực redirect ở mọi hop, allowlist URI scheme/endpoint trước khi sinh proxy, hoặc authorization destination sau phân giải DNS. Network segmentation, log và response lỗi thống nhất vẫn cần thiết, nhưng chỉ là lớp bổ sung nếu tiến trình đặc quyền còn có thể mở kết nối hay tạo side effect trái phép.
+\subsection{RQ3: Ảnh hưởng của điều kiện môi trường}
 
-\section{Độ bền bản vá và giới hạn đánh giá}
+Độ ổn định của oracle được chia thành ba mức:
 
-Mười lab đều đặt bản vá gốc trước defense-in-depth và sử dụng insecure/secure mode để so sánh. Do đó, điểm bền vá cao là đánh giá đối với thiết kế phòng thủ đề xuất, không phải khẳng định mọi triển khai thực tế đã an toàn. ETag length leak được chấm thấp hơn vì cơ chế phụ thuộc browser/history và việc giảm tín hiệu cần được kiểm chứng lại theo phiên bản trình duyệt; bản vá phải chứng minh oracle mất phân tách thay vì chỉ thay đổi một giá trị ETag.
+\begin{itemize}
+    \item \textbf{E1 -- tương đối ổn định:} cơ chế chủ yếu nằm trong application logic và dữ liệu fixture, như ORM leak hoặc SSTI.
+    \item \textbf{E2 -- nhạy framework:} kết quả phụ thuộc parser, thư viện Unicode, HTTP client hoặc cache framework, như SSRF, Unicode, Next.js và parser differential.
+    \item \textbf{E3 -- phụ thuộc môi trường:} oracle phụ thuộc browser, cache/history, Windows transport hoặc proxy HTTP/2; nhóm này gồm ETag, XS-Leak, SOAPwn và HTTP/2 CONNECT.
+\end{itemize}
 
-Đánh giá này có ba giới hạn. Thứ nhất, các lab dùng dữ liệu và dịch vụ giả lập nên không đo thiệt hại nghiệp vụ. Thứ hai, nhiều oracle phụ thuộc framework, browser, proxy hoặc runtime đã pin; kết quả không nên tổng quát sang mọi phiên bản. Thứ ba, bảng không thay thế threat model của một hệ thống cụ thể: reachability, quyền attacker, dữ liệu xử lý và monitoring thực tế có thể thay đổi đáng kể thứ tự ưu tiên.
+Pin phiên bản không biến kết quả thành chân lý tổng quát; nó chỉ cố định một profile có thể tái lập. Mỗi lần nâng cấp dependency phải chạy lại startup contract, baseline và regression suite. Nếu insecure mode không còn tái hiện được, kết quả phải được ghi là ``profile không còn thỏa điều kiện'' thay vì sửa phép đo để ép oracle xuất hiện. RQ3 vì vậy được trả lời rằng pinning là thành phần bắt buộc của bằng chứng, đặc biệt ở E2 và E3, nhưng cần đi kèm metadata và negative control để tránh nhầm thay đổi môi trường với hiệu quả bản vá.
+
+\subsection{RQ4: Ánh xạ sư phạm và chuẩn đầu ra}
+
+Chuỗi checkpoint chung được ánh xạ theo bốn mức nhận thức:
+
+\begin{table}[htbp]
+\centering
+\caption{Ánh xạ checkpoint theo mức nhận thức}
+\label{tab:bloom-checkpoint}
+\small
+\begin{tabularx}{\textwidth}{|p{0.10\textwidth}|p{0.18\textwidth}|X|X|}
+\hline
+\textbf{CP} & \textbf{Mức} & \textbf{Nhiệm vụ} & \textbf{Bằng chứng tối thiểu} \\
+\hline
+CP1 & Hiểu & Giải thích threat model, invariant và điều kiện tiền đề. & Sơ đồ luồng dữ liệu hoặc bảng điều kiện. \\
+\hline
+CP2 & Vận dụng & Tái hiện oracle hoặc side effect trong insecure mode. & Request/response attacker-visible và metadata môi trường. \\
+\hline
+CP3 & Phân tích & Liên hệ oracle với ground truth và xác định logic gap. & Đối chiếu hai nguồn bằng chứng và negative control. \\
+\hline
+CP4 & Đánh giá & Kiểm chứng bản vá và phân biệt vá gốc với che triệu chứng. & Secure regression, positive control và lập luận root cause. \\
+\hline
+\end{tabularx}
+\end{table}
+
+Do khóa luận chưa nhận được bộ mã CLO/PLO chính thức của chương trình trong dữ liệu đầu vào, bảng dưới đây sử dụng mã chức năng nội bộ. Khi tích hợp vào hồ sơ đào tạo, các mã cần được thay bằng mã chính thức nhưng phải giữ nguyên nội dung chuẩn đầu ra.
+
+\begin{table}[htbp]
+\centering
+\caption{Ánh xạ chức năng giữa lab, CLO và PLO}
+\label{tab:clo-plo-mapping}
+\small
+\begin{tabularx}{\textwidth}{|p{0.16\textwidth}|X|p{0.22\textwidth}|p{0.20\textwidth}|}
+\hline
+\textbf{Nhóm lab} & \textbf{Chuẩn đầu ra học phần dự kiến} & \textbf{Mã CLO nội bộ} & \textbf{PLO chức năng} \\
+\hline
+Cả mười lab, CP1 & Phân tích threat model, trust boundary và invariant bảo mật. & CLO-A: kiến thức và phân tích & PLO-K: vận dụng kiến thức; PLO-P: phân tích vấn đề \\
+\hline
+Cả mười lab, CP2--CP3 & Thực hiện kiểm thử có kiểm soát và diễn giải bằng chứng attacker-visible/ground truth. & CLO-B: thực nghiệm và bằng chứng & PLO-T: sử dụng công cụ; PLO-P: phân tích vấn đề \\
+\hline
+Cả mười lab, CP4 & Đề xuất, cài đặt hoặc đánh giá biện pháp giảm thiểu bằng hồi quy. & CLO-C: thiết kế giải pháp & PLO-D: thiết kế; PLO-Q: đánh giá chất lượng \\
+\hline
+Core và extension & Tuân thủ local-only, dữ liệu giả lập, giới hạn capability và công bố điều kiện tái lập. & CLO-D: đạo đức và tái lập & PLO-E: trách nhiệm nghề nghiệp; PLO-L: tự học \\
+\hline
+\end{tabularx}
+\end{table}
+
+Ánh xạ này chứng minh \emph{độ bao phủ thiết kế} của checkpoint, không chứng minh hiệu quả học tập thực tế. Việc đánh giá mức tiến bộ của sinh viên cần pilot, rubric chuyên gia hoặc pre-test/post-test và được xem là hướng phát triển.
+
+\section{Giới hạn của đánh giá}
+
+Đánh giá có bốn giới hạn. Thứ nhất, điểm số do tác giả xác lập trên artifact và threat model của khóa luận, chưa có nhiều chuyên gia chấm độc lập. Thứ hai, dữ liệu và dịch vụ giả lập không đo thiệt hại nghiệp vụ. Thứ ba, maturity không đồng đều; các lab extension phụ thuộc browser, Windows hoặc proxy cần được diễn giải cùng profile đã pin. Thứ tư, ánh xạ Bloom và CLO/PLO chỉ đánh giá cấu trúc nhiệm vụ, chưa đo hiệu quả sư phạm trên người học.
+
+Vì vậy, các bảng trong chương được dùng để kiểm tra tính nhất quán của thiết kế, công bố mức bằng chứng và định hướng ưu tiên hoàn thiện. Chúng không phải thang điểm thay thế CVSS, không chứng minh tính đầy đủ của mọi exploit chain và không cho phép tổng quát kết quả sang một hệ thống production chưa được kiểm thử.
 
 \section{Kết luận chương}
 
-So sánh cho thấy khác biệt quan trọng nhất không phải là tên kỹ thuật mà là loại invariant bị phá vỡ: input trở thành code, quyền lọc hay kết nối quá rộng, hai representation không đồng nhất, hoặc trạng thái bí mật đi vào observable. Các bản vá bền vững nhất đều khôi phục invariant này và chứng minh bằng hồi quy secure mode. Ma trận vì vậy được dùng như công cụ định hướng kiểm thử và phòng thủ, không phải một thang điểm thay thế phân tích rủi ro.
+Bốn câu hỏi nghiên cứu cho thấy đóng góp chung của bộ lab không nằm ở số lượng payload, mà ở cách biến một causal chain thành bằng chứng có thể phản biện. Mười kỹ thuật quy về bốn nhóm invariant; cặp insecure/secure chỉ đáng tin khi có ground truth, control và regression; pinning là điều kiện của tính tái lập chứ không phải bằng chứng về tính phổ quát; còn checkpoint theo Bloom tạo được độ bao phủ thiết kế nhưng chưa thay thế đánh giá sư phạm thực nghiệm. Những kết quả này là cơ sở để Chương~\ref{chap:conclusion-future-work} kết luận phạm vi đóng góp và xác định thứ tự phát triển tiếp theo.
