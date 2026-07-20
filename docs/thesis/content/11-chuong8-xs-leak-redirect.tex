@@ -211,6 +211,20 @@ Khi mọi role redirect tới \texttt{portal.victim.test} và authorization di�
 
 \subsection{Bài học cho thực tế}
 
+Same-Origin Policy ngăn đọc trực tiếp response hoặc header \texttt{Location}, nhưng không loại bỏ mọi side-channel do browser tạo ra trong khi navigation và phân bổ tài nguyên mạng. Vì vậy, browser implementation, giao thức thực dùng, feature flag và topology hostname là một phần của threat model, không chỉ là chi tiết môi trường.
+
+Timing oracle cần được hiệu chuẩn bằng baseline, nhiều mẫu lặp và negative control; một phép đo đơn lẻ không đủ để suy ra role. Root cause ở cấp ứng dụng là redirect hostname phụ thuộc trạng thái bí mật. Việc đưa mọi role qua một landing host chung xóa quan hệ secret--hostname; còn security headers, SameSite hoặc isolation policy chỉ là defense-in-depth và không tự chứng minh topology đã độc lập với role.
+
+\subsubsection{Câu hỏi ôn tập và thảo luận}
+
+\begin{enumerate}[label=\textbf{Q\arabic*.}]
+    \item Vì sao Same-Origin Policy không đủ để loại bỏ một timing side-channel từ navigation?
+    \item Những thuộc tính browser nào phải được ghi trong manifest để diễn giải phép đo timing?
+    \item Vì sao baseline, nhiều mẫu và negative control cần thiết trước khi kết luận classifier có hiệu lực?
+    \item Root cause nào bị loại bỏ khi mọi role redirect tới một hostname chung?
+    \item SameSite, CSP hoặc COOP đóng vai trò gì nếu redirect topology vẫn phụ thuộc role?
+\end{enumerate}
+
 \subsection{Kết luận}
 
 XSS-Leak cho thấy SOP không đồng nghĩa với việc không thể suy luận dữ liệu cross-origin. Khi ứng dụng để trạng thái nhạy cảm quyết định hostname redirect, còn browser có cơ chế phân bổ socket phân biệt được các request, kết hợp của hai tầng có thể tạo side-channel. Vì vậy, lab cần đánh giá bằng số đo lặp lại và vá ở tầng thiết kế ứng dụng: bỏ topology redirect phụ thuộc bí mật \cite{portswigger-top10-2025,abello-xss-leak-redirects}.

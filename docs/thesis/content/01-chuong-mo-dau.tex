@@ -1,4 +1,4 @@
-\chapter{INTRODUCTION}\label{chap:introduction}
+\chapter{MỞ ĐẦU}\label{chap:introduction}
 
 Chương này xác lập bối cảnh, khoảng trống nghiên cứu, câu hỏi nghiên cứu, mục tiêu, phạm vi, ranh giới đạo đức và phương pháp xây dựng bộ lab. Phần khảo sát các nền tảng thực hành hiện có được tách thành Chương~\ref{chap:related-work}; các khái niệm giao thức dùng chung được trình bày tại Chương~\ref{chap:technical-foundations}.
 
@@ -30,9 +30,12 @@ Việc kết hợp insecure/secure mode với regression test có giúp phân bi
 
 \item[\textbf{RQ3 -- Ảnh hưởng của điều kiện môi trường.}]
 Phiên bản browser, framework, proxy, runtime và topology mạng ảnh hưởng như thế nào đến khả năng tái hiện và độ ổn định của oracle, logic gap hoặc capability trong từng lab?
+
+\item[\textbf{RQ4 -- Giá trị sư phạm ở mức thiết kế.}]
+Chuỗi checkpoint, mô hình bằng chứng và paired regression của bộ lab bao phủ các mức nhận thức và chuẩn đầu ra dự kiến như thế nào?
 \end{description}
 
-Chương đánh giá sử dụng ma trận độ hoàn thiện, kết quả thực nghiệm trước--sau và phân tích theo nhóm cơ chế để trả lời các câu hỏi trên. Khóa luận không đặt câu hỏi về mức tăng kết quả học tập của sinh viên, vì phạm vi hiện tại chưa bao gồm một nghiên cứu thực nghiệm sư phạm quy mô lớp học.
+Chương đánh giá sử dụng ma trận độ hoàn thiện, kết quả thực nghiệm trước--sau, phân tích theo nhóm cơ chế và ánh xạ checkpoint để trả lời bốn câu hỏi trên. RQ4 chỉ đánh giá độ bao phủ của thiết kế; khóa luận không đặt câu hỏi về mức tăng kết quả học tập của sinh viên vì phạm vi hiện tại chưa bao gồm một nghiên cứu thực nghiệm sư phạm quy mô lớp học.
 
 \section{Mục tiêu và sản phẩm của đề tài}
 
@@ -117,16 +120,14 @@ Mỗi lab được tổ chức như một micro-lab độc lập với sáu vai 
 
 Tiến trình thực hành gồm bốn bước: quan sát baseline; tái hiện và thu bằng chứng attacker-visible; phân tích root cause rồi áp dụng phòng thủ; chạy lại cùng phép đo để kiểm chứng hồi quy. Mô hình này tránh hai sai lệch phổ biến: coi log nội bộ là bằng chứng khai thác dù attacker không đọc được log, và coi một bản vá là đạt chỉ vì nó làm oracle nhiễu hơn trong khi nguyên nhân thiết kế vẫn tồn tại.
 
-Để tránh đánh đồng mười lab ở cùng mức hoàn thiện, khóa luận sử dụng bốn trạng thái artifact:
+Để tránh đánh đồng phạm vi triển khai với độ mạnh của bằng chứng, khóa luận sử dụng hai trục độc lập: \emph{deployment class} và \emph{evidence maturity}.
 
 \begin{description}
-\item[\textbf{Core.}] Lab build và khởi động được từ trạng thái sạch; insecure test, secure test và positive control đều có kết quả thực chạy; phiên bản được pin; evidence được lưu; kết quả lặp lại ổn định trong điều kiện đã công bố.
-\item[\textbf{Experimental.}] Lab đã được triển khai và có bằng chứng cho cơ chế chính, nhưng độ ổn định còn phụ thuộc đáng kể vào browser, runtime, timing, scheduler hoặc điều kiện môi trường; kết quả phải kèm số mẫu và giới hạn tái hiện.
-\item[\textbf{Optional.}] Lab có thể được kiểm chứng nhưng yêu cầu môi trường đặc biệt ngoài đường triển khai mặc định, chẳng hạn Windows/.NET Framework; người học không có môi trường tương ứng có thể sử dụng evidence package để phân tích nhưng không được xem đó là full reproduction.
-\item[\textbf{Design-only.}] Lab mới ở mức thiết kế hoặc prototype một phần, chưa có bằng chứng end-to-end cho cả insecure và secure mode; trạng thái này không được tính như một lab đã hoàn thành thực nghiệm.
+\item[\textbf{Core / Extension.}] \emph{Core} là lab chạy theo đường local-only mặc định; \emph{Extension} cần browser, Windows, proxy hoặc môi trường chuyên biệt ngoài đường mặc định. Đây chỉ là lớp triển khai, không phải mức hoàn thiện.
+\item[\textbf{M0--M3.}] Evidence maturity dùng bốn mức M0 (thiết kế), M1 (quan sát cơ chế), M2 (đối chứng insecure/secure) và M3 (hồi quy tự động với môi trường pin). Định nghĩa chi tiết và mức của từng lab được trình bày tại Chương~\ref{chap:evaluation}.
 \end{description}
 
-Việc gán trạng thái cụ thể cho từng lab dựa trên audit repository, test output, positive control và evidence package, sau đó được tổng hợp trong chương đánh giá. Trạng thái không được chọn trước rồi hợp thức hóa bằng mô tả thiết kế.
+Việc gán deployment class và maturity dựa trên audit repository, test output, positive control và evidence package, sau đó được tổng hợp trong chương đánh giá. Hai trục không được chọn trước rồi hợp thức hóa bằng mô tả thiết kế.
 
 \section{Phương pháp nghiên cứu và định hướng sư phạm}
 
@@ -148,4 +149,4 @@ Khóa luận hướng tới ba đóng góp có thể kiểm chứng:
 \item \textbf{Đóng góp kiểm chứng phòng thủ}: phương pháp paired insecure/secure regression kết hợp positive control để phân biệt bản vá xử lý nguyên nhân gốc với biện pháp chỉ che triệu chứng, giảm tín hiệu hoặc giới hạn blast radius.
 \end{enumerate}
 
-Chương~\ref{chap:related-work} khảo sát DVWA, WebGoat/WebWolf, OWASP Juice Shop, PortSwigger Web Security Academy, PentesterLab, Hack The Box Academy và TryHackMe, sau đó xác lập khoảng trống nghiên cứu theo các tiêu chí đã công bố. Chương~\ref{chap:technical-foundations} trình bày các khái niệm dùng chung cho từ hai lab trở lên, gồm mô hình evidence, HTTP caching và ETag, redirect, canonicalization, proxy và HTTP/2. Các chương tiếp theo phân tích mười kỹ thuật theo cùng cấu trúc: mô hình đe dọa, cơ chế, thiết kế thực nghiệm, kết quả, phòng thủ và giới hạn. Chương đánh giá tổng hợp maturity, khả năng tái lập, kết quả trước--sau, ánh xạ Bloom/CLO/PLO và trả lời RQ1--RQ3. Chương kết luận giới hạn các tuyên bố theo bằng chứng thực tế và nêu hướng hoàn thiện các lab chưa đạt mức Core.
+Chương~\ref{chap:related-work} khảo sát DVWA, WebGoat/WebWolf, OWASP Juice Shop, PortSwigger Web Security Academy, PentesterLab, Hack The Box Academy và TryHackMe, sau đó xác lập khoảng trống nghiên cứu theo các tiêu chí đã công bố. Chương~\ref{chap:technical-foundations} trình bày các khái niệm dùng chung cho từ hai lab trở lên, gồm mô hình evidence, HTTP caching và ETag, redirect, canonicalization, proxy và HTTP/2. Các chương tiếp theo phân tích mười kỹ thuật theo cùng cấu trúc: mô hình đe dọa, cơ chế, thiết kế thực nghiệm, kết quả, phòng thủ và giới hạn. Chương đánh giá tổng hợp maturity, khả năng tái lập, kết quả trước--sau, ánh xạ Bloom/CLO/PLO và trả lời RQ1--RQ4; riêng RQ4 chỉ đánh giá độ bao phủ thiết kế. Chương kết luận giới hạn các tuyên bố theo bằng chứng thực tế và nêu hướng hoàn thiện các lab chưa đạt mức Core.

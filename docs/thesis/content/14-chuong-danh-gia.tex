@@ -55,7 +55,9 @@ Các mức trung gian được dùng khi đặc tính nằm giữa hai mô tả.
 Maturity biểu diễn độ mạnh của bằng chứng, không biểu diễn mức độ nguy hiểm hoặc giá trị học thuật. Một lab extension ở M2 vẫn có thể minh họa đúng cơ chế; ngược lại, M3 không chứng minh hệ thống production bên ngoài lab an toàn.
 
 % Cần đồng bộ các mức dưới đây với artifact manifest và kết quả CI cuối cùng trước khi nộp.
+\clearpage
 \begin{landscape}
+\pagestyle{plain}
 \begin{table}[p]
 \centering
 \caption{Ma trận độ hoàn thiện của mười micro-lab}
@@ -88,12 +90,15 @@ Parser differentials & Core & M1 & Dual-parser corpus, AST comparison, secure DT
 \end{tabularx}
 \end{table}
 \end{landscape}
+\pagestyle{fancy}
 
 Bảng~\ref{tab:lab-maturity} chủ động công bố sự không đồng đều giữa các artifact. Các lab phụ thuộc browser, Windows hoặc giao thức proxy được xếp extension vì chi phí môi trường và độ nhạy phiên bản cao hơn; cách phân loại này tránh làm suy yếu tuyên bố tái lập của nhóm core.
 
 \section{Ma trận so sánh kỹ thuật}
 
+\clearpage
 \begin{landscape}
+\pagestyle{plain}
 \begin{table}[p]
 \centering
 \caption{So sánh các kỹ thuật trong phạm vi mô hình lab}
@@ -126,6 +131,7 @@ Parser differential & 1 & 3 & 2 & 4 & 3 & 5 & Validator và executor diễn gi�
 \end{tabularx}
 \end{table}
 \end{landscape}
+\pagestyle{fancy}
 
 Điểm C cao của ORM leak và SSRF không hàm ý lab truy cập dữ liệu thật; chúng phản ánh khả năng suy luận hoặc đọc dữ liệu giả lập trong threat model tương ứng. Tương tự, điểm I và A của các kỹ thuật có capability thực thi, ghi file, pivot mạng hoặc cache poisoning chỉ mô tả hậu quả của primitive nếu capability không được giới hạn. Môi trường lab chủ động giới hạn đích, dữ liệu và quyền.
 
