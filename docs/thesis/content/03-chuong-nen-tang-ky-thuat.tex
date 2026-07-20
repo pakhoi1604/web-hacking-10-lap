@@ -1,24 +1,5 @@
 \chapter{NỀN TẢNG KỸ THUẬT}\label{chap:technical-foundations}
 
-\section*{Tóm tắt điều hành}
-Chương này chỉ giữ các khái niệm và nền tảng kỹ thuật được dùng lặp lại ở nhiều hơn một lab.
-Mục tiêu của chương không phải mô tả lại từng kỹ thuật tấn công, mà là thiết lập một từ vựng
-chung để các chương lab sau đó có thể trình bày gọn hơn, nhất quán hơn và tránh lặp lại những
-phần nền đã được chuẩn hoá trong các tài liệu chính thức như WSTG, các RFC của HTTP/URI,
-Unicode TR15 và tài liệu chính thức của Next.js~\cite{owasp-wstg-stable,rfc9110,rfc9111,rfc9113,rfc3986,unicode-tr15,nextjs-caching-v15}.
-
-Trong khóa luận này, chương nền tảng chỉ giữ ba nhóm nội dung dùng chung: (i) mô hình bằng
-chứng và kiểm thử, (ii) chuẩn hoá/canonicalization và parsing, và (iii) ngữ nghĩa giao thức
-liên quan tới cache, redirect, proxy và multiplexing. Mọi chi tiết đặc thù như payload, marker,
-cách dựng oracle cụ thể, phiên bản phụ thuộc, cấu hình reverse proxy, hay kết quả thực nghiệm
-được chuyển sang các mục lab tương ứng để tránh chồng lặp với các Mục~4.1--4.10.
-
-\paragraph{Nơi tìm chi tiết lab.}
-Chi tiết triển khai, topology, payload, defense, regression test, kết quả insecure/secure và
-raw evidence không được lặp lại ở chương này. Người đọc xem các chương lab tương ứng
-(các Mục~4.1--4.10) và repository đính kèm để lấy cấu hình đầy đủ, tập dữ liệu, script,
-và bằng chứng tái lập.
-
 \section{Phạm vi và nguyên tắc biên soạn}
 Chương này chỉ giữ lại những khái niệm kỹ thuật thỏa đồng thời hai điều kiện:
 (i) xuất hiện ở ít nhất hai lab; và
@@ -94,21 +75,6 @@ Sự phân biệt này không chỉ cần cho lab HTTP/2 CONNECT, mà còn giúp
 upstream authorization và connection scheduling trong các lab liên quan side-channel trình duyệt
 và redirect~\cite{rfc9113,portswigger-top10-2025}.
 
-\subsection{Ba ghi chú nền ngắn cho các chương thực hành}
-\textbf{HTTP/2 CONNECT.} Chuẩn chỉ cung cấp từ vựng nền: stream identifier, concurrent streams, tunnel per stream,
-và giới hạn tài nguyên của proxy. Chi tiết dựng client, frame lifecycle, và cách phân loại trạng thái
-được để riêng ở Chương~13~\cite{rfc9113}.
-
-\textbf{Next.js caching.} Tài liệu chính thức của Next.js phân biệt ít nhất bốn lớp: Request Memoization,
-Data Cache, Full Route Cache và Router Cache. Chương này chỉ giữ các tên gọi và vai trò của chúng
-để dùng nhất quán ở các chương sau; bất kỳ chi tiết version-specific nào của lab cache poisoning đều
-được chuyển sang chương lab tương ứng~\cite{nextjs-caching-v15}.
-
-\textbf{Unicode normalization.} Unicode TR15 mô tả rõ canonical equivalence và compatibility equivalence.
-Chương này chỉ dùng ranh giới đó để nói về tính nhất quán biểu diễn; việc chọn chính sách cụ thể cho
-identifier, route hay principal không được coi là mặc định chung mà được trình bày riêng ở chương Unicode
-normalization~\cite{unicode-tr15}.
-
 \section{Ánh xạ khái niệm sang các bài thực hành}
 \noindent\textbf{Ký hiệu lab:}
 L1 Successful Errors/SSTI;
@@ -137,17 +103,8 @@ Attacker-visible evidence & L1--L10 \\
 Ground truth & L1--L10 \\
 Positive control & L1--L10 \\
 Negative control & L1, L2, L3, L4, L6, L8, L9 \\
-Paired regression & L1--L10 \\
+Đối chứng insecure/secure được áp dụng & L1--L4, L6--L8 \\
+Paired regression là mục tiêu thiết kế & L5, L9--L10 \\
 \bottomrule
 \end{tabularx}
 \end{table}
-
-\section{Kết luận ngắn}
-Tóm lại, chương nền tảng kỹ thuật của khóa luận không nhằm thay thế các chương lab,
-mà nhằm chuẩn hoá ngôn ngữ phân tích cho toàn bộ artifact. Ba trục nền được dùng xuyên suốt là:
-(i) mô hình bằng chứng gồm oracle, side-channel, attacker-visible evidence, ground truth và controls;
-(ii) tính nhất quán giữa parse/normalize/authorize; và
-(iii) ngữ nghĩa giao thức liên quan tới cache, redirect, proxy và multiplexing
-~\cite{owasp-wstg-stable,rfc9110,rfc9111,rfc9113,rfc3986,unicode-tr15,nextjs-caching-v15}.
-Nhờ đó, các chương lab sau có thể tập trung vào thực nghiệm, defense và regression,
-thay vì lặp lại các định nghĩa nền.

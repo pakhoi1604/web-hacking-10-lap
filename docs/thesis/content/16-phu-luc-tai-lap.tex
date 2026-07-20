@@ -2,12 +2,12 @@
 \chapter{PHỤ LỤC TÁI LẬP}
 \label{app:reproducibility}
 
-Phụ lục này là bản kê khai ở mức kho mã tại thời điểm chốt bản thảo. Mỗi dòng chỉ dẫn tới tệp cấu hình và lệnh có trong hiện vật thực nghiệm. Giá trị băm của image, giá trị băm tệp khóa hoặc kết quả CI chưa được ghi trong kho mã được đánh dấu \emph{chưa công bố}; chúng không được suy diễn từ tên image hay từ mô tả chương.
+Phụ lục này là bản kê khai ở mức kho mã tại thời điểm chốt bản thảo. Mỗi dòng chỉ dẫn tới tệp cấu hình và lệnh có trong hiện vật thực nghiệm. Trường ``cần ghi trong evidence run'' là điều kiện còn thiếu: lab tương ứng không được nâng lên M3 và không được xem là đã có hồi quy tự động hoàn chỉnh cho đến khi manifest, giá trị băm và kết quả chạy được lưu cùng evidence.
 
 \clearpage
 \begin{landscape}
 \pagestyle{plain}
-\small
+\scriptsize
 \setlength{\tabcolsep}{3pt}
 \renewcommand{\arraystretch}{1.15}
 \begin{longtable}{|p{2.3cm}|p{4.8cm}|p{5.4cm}|p{8.0cm}|}
@@ -29,59 +29,59 @@ Phụ lục này là bản kê khai ở mức kho mã tại thời điểm chố
 \hline
 \textbf{L4 Unicode} & Docker Compose; Node victim/defense & \texttt{package.json}; Dockerfile cho proxy/victim/defense & \texttt{docker compose up --build}; secure overlay; \texttt{./tests/test\_secure.sh} \\
 \hline
-\textbf{L5 SOAPwn} & Windows/.NET Framework victim; Docker helper & Windows profile là extension; version/digest phải ghi trong evidence run & \texttt{setup-lap-env.md}; Compose helper \\
+\textbf{L5 SOAPwn} & Windows/.NET Framework victim; Docker helper & Windows profile là extension; version/digest phải ghi trong evidence run & \texttt{setup-lab-env.md}; Compose helper \\
 \hline
 \textbf{L6 ETag} & Docker Compose; Node và browser runner & \texttt{package.json}; browser image/profile theo artifact & \texttt{./script.sh}; browser-runner profile test; secure overlay \\
 \hline
-\textbf{L7 Next.js} & Docker Compose; Next.js application & \texttt{package.json}; version pair phải được đọc từ lockfile/build manifest & \texttt{setup-lap-env.md} và Compose \\
+\textbf{L7 Next.js} & Docker Compose; Next.js application & \texttt{package.json}; version pair phải được đọc từ lockfile/build manifest & \texttt{setup-lab-env.md} và Compose \\
 \hline
 \textbf{L8 XS-Leak redirect} & Docker Compose; Chromium/Playwright runner & Browser-runner \texttt{package.json}; image digest cần ghi cùng result & \texttt{./script.sh}; Compose thường hoặc secure overlay \\
 \hline
-\textbf{L9 HTTP/2 CONNECT} & Docker Compose; proxy và H2 client & Proxy/client version theo Compose hoặc build artifact & \texttt{setup-lap-env.md}; Compose \\
+\textbf{L9 HTTP/2 CONNECT} & Docker Compose; proxy và H2 client & Proxy/client version theo Compose hoặc build artifact & \texttt{setup-lab-env.md}; Compose \\
 \hline
-\textbf{L10 Parser differentials} & Docker Compose; Ruby/Go parser services & Toolchain/dependency theo Dockerfile, \texttt{go.sum} hoặc bundle artifact nếu có & \texttt{setup-lap-env.md}; Compose \\
+\textbf{L10 Parser differentials} & Docker Compose; Ruby/Go parser services & Toolchain/dependency theo Dockerfile, \texttt{go.sum} hoặc bundle artifact nếu có & \texttt{setup-lab-env.md}; Compose \\
 \hline
 \end{longtable}
 \end{landscape}
 \clearpage
 \begin{landscape}
 \pagestyle{plain}
-\small
+\scriptsize
 \setlength{\tabcolsep}{3pt}
 \renewcommand{\arraystretch}{1.15}
 \begin{longtable}{|p{2.3cm}|p{6.0cm}|p{6.0cm}|p{6.2cm}|}
-\caption{Khẳng định kiểm thử và bằng chứng tối thiểu của mười bài thực hành vi mô}
+\caption{Contract kiểm thử và bằng chứng tối thiểu của mười bài thực hành vi mô}
 \label{tab:reproducibility-manifest}\\
 \hline
-\textbf{Lab} & \textbf{Khẳng định ở chế độ không an toàn} & \textbf{Khẳng định ở chế độ an toàn} & \textbf{Bằng chứng} \\
+\textbf{Lab} & \textbf{Assertion không an toàn} & \textbf{Assertion an toàn mục tiêu} & \textbf{Bằng chứng} \\
 \hline
 \endfirsthead
 \hline
-\textbf{Lab} & \textbf{Khẳng định ở chế độ không an toàn} & \textbf{Khẳng định ở chế độ an toàn} & \textbf{Bằng chứng} \\
+\textbf{Lab} & \textbf{Assertion không an toàn} & \textbf{Assertion an toàn mục tiêu} & \textbf{Bằng chứng} \\
 \hline
 \endhead
 \textbf{L1 Successful Errors} & Error/template oracle theo checkpoint & Secure mode chặn boundary template, positive flow còn chạy & \texttt{guide.md}, Compose, checkpoint/regression test \\
 \hline
 \textbf{L2 ORM leak} & Result oracle và parser gap & Allowlist field--operator từ chối lookup ngoài contract & \texttt{script.sh}, Compose, pytest và request/response fixture \\
 \hline
-\textbf{L3 SSRF redirect loop} & Redirect chain tạo response oracle & Per-hop destination policy chặn redirect nội bộ & \texttt{setup-lap-env.md}, Compose và checkpoint test \\
+\textbf{L3 SSRF redirect loop} & Redirect chain tạo response oracle & Per-hop destination policy chặn redirect nội bộ & \texttt{setup-lab-env.md}, Compose và checkpoint test \\
 \hline
 \textbf{L4 Unicode} & Principal/route differential xuất hiện & Canonical-first policy giữ Unicode positive control & \texttt{script.sh}, Compose, Node test và secure test \\
 \hline
-\textbf{L5 SOAPwn} & Recorded trace hoặc Windows profile quan sát transport side effect & Endpoint policy chặn trước request stream & \texttt{guide.md}, \texttt{setup-lap-env.md}, marker/trace evidence \\
+\textbf{L5 SOAPwn} & Mục tiêu: recorded trace hoặc Windows profile quan sát transport side effect & Mục tiêu: endpoint policy chặn trước request stream & Contract trong \texttt{guide.md} và \texttt{setup-lab-env.md}; chưa có evidence run công bố \\
 \hline
 \textbf{L6 ETag} & History oracle phân biệt hit/miss & \texttt{no-store} và CSRF defense làm oracle mất phân lớp & \texttt{script.sh}, Compose, browser output và secure test \\
 \hline
 \textbf{L7 Next.js} & Cache classification/replay ở profile dễ tổn thương & Version đã vá không replay representation poison & \texttt{guide.md}, \texttt{script.sh}, build manifest và raw response \\
 \hline
-\textbf{L8 XS-Leak redirect} & Redirect topology tạo browser-observable signal & Common redirect host làm classifier về baseline & \texttt{guide.md}, \texttt{setup-lap-env.md}, raw timing và browser metadata \\
+\textbf{L8 XS-Leak redirect} & Redirect topology tạo browser-observable signal & Common redirect host làm classifier về baseline & \texttt{guide.md}, \texttt{setup-lab-env.md}, raw timing và browser metadata \\
 \hline
-\textbf{L9 HTTP/2 CONNECT} & Stream-level 2xx/error oracle và tunnel marker & Destination ngoài allowlist bị chặn trước upstream connect & \texttt{guide.md}, \texttt{script.sh}, stream transcript và proxy log \\
+\textbf{L9 HTTP/2 CONNECT} & Mục tiêu: stream-level 2xx/error oracle và tunnel marker & Mục tiêu: destination ngoài allowlist bị chặn trước upstream connect & Contract trong \texttt{guide.md} và \texttt{script.sh}; chưa có transcript hoặc proxy log công bố \\
 \hline
-\textbf{L10 Parser differentials} & Cùng raw YAML tạo policy bypass và profile import & DTO parse-once loại raw re-parse và marker & \texttt{guide.md}, \texttt{script.sh}, snapshot A/B và regression corpus \\
+\textbf{L10 Parser differentials} & Mục tiêu: cùng raw YAML tạo policy bypass và profile import & Mục tiêu: DTO parse-once loại raw re-parse và marker & Contract trong \texttt{guide.md} và \texttt{script.sh}; chưa có snapshot A/B hoặc regression corpus công bố \\
 \hline
 \end{longtable}
 \end{landscape}
 \pagestyle{fancy}
 
-Lệnh reset có tính phá hủy volume chỉ được dùng trong network cục bộ của từng lab và phải được thực hiện từ đúng thư mục lab. Một lần tái lập hợp lệ lưu manifest môi trường, raw attacker-visible evidence và ground truth tách riêng. Với lab M1, phụ lục chỉ xác nhận đường dựng và evidence quan sát cơ chế; không suy diễn rằng secure regression đã hoàn tất.
+Lệnh reset có tính phá hủy volume chỉ được dùng trong network cục bộ của từng lab và phải được thực hiện từ đúng thư mục lab. Một lần tái lập hợp lệ lưu manifest môi trường, raw attacker-visible evidence và ground truth tách riêng. Với lab M0, phụ lục chỉ ghi contract thiết kế và đường dựng dự kiến; không suy diễn rằng đã có evidence run hoặc secure regression.

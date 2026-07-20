@@ -24,75 +24,7 @@ Không nên diễn đạt kỹ thuật này như một lỗ hổng nội tại c
 
 Trong cấu hình này, proxy không còn chỉ chuyển tiếp lưu lượng hợp lệ. Nó trở thành một \textit{capability}: client có thể yêu cầu một tiến trình nằm trong vùng mạng tin cậy mở socket TCP thay cho mình. HTTP/2 không tạo capability đó, nhưng làm nó hiệu quả hơn vì mỗi CONNECT chỉ chiếm một stream, thay vì chiếm toàn bộ kết nối như cách sử dụng CONNECT thông thường trên HTTP/1.1 \cite{flomb-http2-connect,rfc9113}.
 
-\subsubsection{Tài sản cần bảo vệ}
-
-Tài sản chính không chỉ là nội dung của một dịch vụ nội bộ cụ thể. Chuỗi tấn công có thể làm lộ hoặc làm suy giảm nhiều lớp tài sản:
-
-\begin{itemize}
-    \item \textbf{topology mạng}: sự tồn tại của host, cổng mở và dịch vụ đang lắng nghe;
-    \item \textbf{ranh giới truy cập}: khả năng đi từ vùng mạng của proxy tới backend, giao diện quản trị hoặc service mesh endpoint;
-    \item \textbf{tính bí mật}: banner, HTTP response, chứng thư TLS hoặc dữ liệu API nhận qua tunnel;
-    \item \textbf{khả năng giám sát}: một kết nối HTTP/2 bên ngoài có thể chứa nhiều tunnel khác nhau nhưng bị ghi nhận như một phiên duy nhất;
-    \item \textbf{tính toàn vẹn và sẵn sàng}: sau bước trinh sát, tunnel có thể được dùng để tương tác với một dịch vụ nội bộ có lỗi hoặc cấu hình yếu.
-\end{itemize}
-
-Bài gốc tập trung vào primitive quét cổng và khả năng truyền dữ liệu qua tunnel. Nó không chứng minh một chuỗi khai thác chung dẫn tới thực thi mã từ xa. Tác động cuối phụ thuộc vào dịch vụ được phát hiện phía sau proxy. Phân biệt này cần được giữ rõ để tránh phóng đại kết quả nghiên cứu.
-
-\subsubsection{Năng lực và giới hạn của tác nhân tấn công}
-
-Trong mô hình của chương này, attacker:
-
-\begin{itemize}
-    \item điều khiển một HTTP/2 client và có thể tạo frame, stream và pseudo-header hợp lệ;
-    \item truy cập được listener của forward proxy;
-    \item biết hoặc đoán được một tập nhỏ địa chỉ và cổng trong mạng lab;
-    \item không truy cập trực tiếp được mạng nội bộ;
-    \item không đọc log nội bộ của proxy hoặc container đích trong pha tấn công;
-    \item không có quyền sửa cấu hình proxy, route hoặc firewall.
-\end{itemize}
-
-Mục tiêu của attacker gồm hai mức. Mức thứ nhất là suy luận trạng thái cổng từ phản hồi của từng stream. Mức thứ hai là giữ lại stream thành công và chứng minh rằng nó hoạt động như một tunnel TCP hai chiều. Log proxy, log container đích và bảng ground truth chỉ được dùng sau checkpoint để kiểm chứng kết quả, không được dùng làm bằng chứng từ góc nhìn attacker.
-
-\subsubsection{Điều kiện khai thác}
-
-Chuỗi tấn công chỉ hình thành khi có đầy đủ ba nhóm điều kiện:
-
-\paragraph{Điều kiện giao thức.}
-Proxy phải chấp nhận HTTP/2 CONNECT. Với CONNECT thông thường trong HTTP/2, request sử dụng \texttt{:method = CONNECT} và \texttt{:authority = host:port}; \texttt{:scheme} và \texttt{:path} không được gửi. Khi kết nối TCP tới đích thành công, phản hồi 2xx mở tunnel và các DATA frame trên stream được ánh xạ thành byte truyền tới TCP peer \cite{rfc9113}.
-
-\paragraph{Điều kiện phân quyền.}
-Proxy phải cho phép client lựa chọn đích rộng hơn nhu cầu nghiệp vụ. Một proxy chỉ cho phép CONNECT tới một tập hostname và port đã xác định không tạo ra primitive quét mạng tùy ý, dù vẫn sử dụng HTTP/2.
-
-\paragraph{Điều kiện mạng.}
-Proxy phải có khả năng tiếp cận tài nguyên mà attacker không tiếp cận được. Nếu proxy và attacker có cùng network visibility, CONNECT không tạo thêm đường pivot đáng kể. Vì vậy, vị trí mạng của proxy là một phần của threat model, không phải chi tiết triển khai phụ.
-
 \subsection{Cơ chế kỹ thuật: khoảng hở logic, oracle và kênh quan sát}
-
-\subsubsection{Thiết lập một kết nối HTTP/2 tới proxy}
-
-Client trước hết mở kết nối TCP hoặc TLS tới proxy. Trên TLS, HTTP/2 được thương lượng bằng ALPN với định danh \texttt{h2}. Sau đó client gửi connection preface và SETTINGS frame; proxy trả SETTINGS của mình và hai phía xác nhận cấu hình. Bài gốc thực hiện bước này ở mức frame bằng thư viện \texttt{golang.org/x/net/http2}, thay vì dựa hoàn toàn vào HTTP client cấp cao \cite{flomb-http2-connect}.
-
-Bước này quan trọng về mặt thực nghiệm vì client phải quản lý quan hệ giữa stream ID và đích thử nghiệm. Nếu công cụ che giấu stream lifecycle, sinh viên khó quan sát oracle và khó chứng minh rằng nhiều CONNECT thực sự cùng chia sẻ một kết nối.
-
-\subsubsection{Gửi CONNECT trên các stream độc lập}
-
-Với mỗi đích cần kiểm tra, client tạo một stream mới và gửi HEADERS frame chứa:
-
-\begin{lstlisting}[style=academiccode]
-:method    CONNECT
-:authority 172.30.0.10:8080
-\end{lstlisting}
-
-Các stream do client khởi tạo sử dụng stream ID lẻ và tăng dần. Bài gốc ánh xạ mỗi stream ID với một cặp \texttt{host:port}. Chẳng hạn:
-
-\begin{lstlisting}[style=academiccode]
-stream 1  -> internal-web:8080
-stream 3  -> internal-tls:8443
-stream 5  -> internal-admin:9000
-stream 7  -> closed-target:65000
-\end{lstlisting}
-
-Do mỗi tunnel thuộc về một stream, client có thể phát nhiều phép thử gần như đồng thời trên cùng một kết nối HTTP/2. Đây là điểm khác biệt làm cho kỹ thuật có giá trị thực tiễn: chi phí thiết lập kết nối tới proxy được dùng chung, còn trạng thái và dữ liệu của từng tunnel vẫn được phân tách theo stream \cite{flomb-http2-connect,rfc9113}.
 
 \subsubsection{Proxy mở socket từ ngữ cảnh mạng của nó}
 
@@ -112,18 +44,6 @@ Bài gốc cho thấy client chưa cần gửi DATA frame để quét cổng. Ch
 \end{itemize}
 
 Trong thử nghiệm của tác giả với Envoy và Apache httpd, RST\_STREAM là chỉ báo thất bại ổn định hơn việc chỉ dựa vào status code, vì proxy có thể gửi status hoặc body lỗi khác nhau theo cấu hình \cite{flomb-http2-connect}. Client theo dõi phản hồi theo stream ID, ghép nó với đích tương ứng và tạo bảng phân loại cổng.
-
-\subsubsection{Ghép kênh nhiều phép thử trên một kết nối}
-
-Sau khi có bộ phân loại phản hồi, client gửi nhiều CONNECT request trên nhiều stream. Một connection bên ngoài vì vậy có thể đại diện cho nhiều socket phía sau proxy. Multiplexing mang lại ba lợi thế cho attacker:
-
-\begin{enumerate}[label=\arabic*.]
-    \item giảm số lần TCP/TLS handshake với proxy;
-    \item tăng số phép thử đồng thời trong giới hạn stream và flow control;
-    \item làm giảm hiệu quả của hệ thống giám sát chỉ đếm connection mà không bóc tách stream và destination.
-\end{enumerate}
-
-Điểm thứ ba cần được trình bày thận trọng: HTTP/2 không tự động làm traffic vô hình. Một proxy hoặc IDS hiểu HTTP/2 vẫn có thể ghi nhận từng CONNECT. Rủi ro nằm ở khoảng trống quan sát khi telemetry chỉ dừng ở lớp TCP/TLS hoặc không ghi pseudo-header và kết quả theo stream.
 
 \subsubsection{Chuyển luồng thành đường hầm TCP thực thụ}
 
@@ -149,11 +69,11 @@ Logic gap cốt lõi là sự không tương xứng giữa ý định vận hàn
 
 Có thể biểu diễn quyết định an toàn mong muốn như sau:
 
-\begin{lstlisting}[style=academiccode]
-allow(client, route, destination, port) = true
-    chỉ khi destination thuộc tập nghiệp vụ được phê duyệt
-    và client có quyền sử dụng route CONNECT tương ứng.
-\end{lstlisting}
+\[
+D_{\mathrm{safe}}=\operatorname{authenticated}(c)
+\land\operatorname{routeAllowed}(c,r)
+\land\operatorname{destinationAllowed}(c,d,p).
+\]
 
 Cấu hình lỗi thường rút gọn quyết định này thành ``request có phải CONNECT hợp lệ hay không''. Kiểm tra cú pháp không thể thay thế kiểm tra quyền đích đến.
 
@@ -174,33 +94,7 @@ Oracle này không phải timing side-channel thuần túy. Nó dựa chủ yế
 
 Để oracle đáng tin, client phải duy trì bảng trạng thái theo stream, xử lý HEADERS, DATA, RST\_STREAM và timeout, đồng thời không kết luận ``open'' chỉ từ việc không nhận lỗi ngay lập tức. Mỗi kết quả cần có lớp \texttt{indeterminate} thay vì ép mọi phản hồi thành nhị phân.
 
-\paragraph{Kênh rò rỉ và khả năng khuếch đại}
-
-Thông tin bị lộ trước tiên chỉ là khả năng proxy kết nối được tới một socket. Tuy nhiên, một bit hoặc một nhãn nhỏ có thể được lặp lại trên nhiều cặp địa chỉ--cổng để dựng lại một phần topology mạng. HTTP/2 khuếch đại tốc độ thu thập bằng multiplexing, còn tunnel thành công mở rộng kênh từ ``trạng thái socket'' thành trao đổi byte hai chiều.
-
-Vì vậy, kỹ thuật có hai pha khác nhau về bản chất:
-
-\begin{enumerate}[label=\arabic*.]
-    \item \textbf{pha suy luận}: dùng phản hồi stream như oracle, không cần gửi payload ứng dụng;
-    \item \textbf{pha truy cập}: dùng DATA frame trên stream thành công như tunnel TCP.
-\end{enumerate}
-
-Lab phải chứng minh cả hai pha. Nếu chỉ quan sát \texttt{200/503}, sinh viên mới học được port-state oracle. Nếu chỉ gửi HTTP qua một tunnel đã biết, sinh viên chưa chứng minh được cơ chế trinh sát của bài gốc.
-
 \subsection{Thiết kế lab}
-
-\subsubsection{Mục tiêu học tập}
-
-Sau khi hoàn thành lab, sinh viên cần có khả năng:
-
-\begin{enumerate}[label=\arabic*.]
-    \item mô tả chính xác root cause và phân biệt nó với tác dụng khuếch đại của multiplexing;
-    \item ánh xạ stream ID với destination và phân tích lifecycle của từng CONNECT;
-    \item xây dựng oracle có ba trạng thái \textit{reachable}, \textit{failed} và \textit{indeterminate};
-    \item chứng minh một stream 2xx là tunnel TCP bằng một trao đổi ứng dụng tối thiểu;
-    \item đề xuất và kiểm thử policy loại bỏ quyền truy cập quá rộng;
-    \item giải thích vì sao telemetry theo connection là chưa đủ đối với giao thức multiplexed.
-\end{enumerate}
 
 \subsubsection{Kiến trúc}
 
@@ -248,90 +142,6 @@ Các ràng buộc bắt buộc:
 
 Envoy phù hợp với lab vì bài gốc đã cung cấp cấu hình thử nghiệm và hỗ trợ HTTP/2 CONNECT rõ ràng. Tuy nhiên, cấu hình phải được pin theo image digest hoặc ít nhất phiên bản cố định. Tài liệu Envoy cho biết CONNECT upgrade bị tắt mặc định và cảnh báo cấu hình sai có thể tạo lỗ hổng nghiêm trọng; điều này cũng hỗ trợ checkpoint so sánh insecure/secure mode \cite{envoy-connect-docs}.
 
-\subsubsection{Các service và dữ liệu mẫu}
-
-\begin{table}[htbp]
-\centering
-\caption{Ground truth của các mục tiêu trong lab}
-\label{tab:http2-connect-ground-truth}
-\small
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{|p{3.6cm}|p{2.5cm}|p{3.5cm}|p{4.5cm}|}
-\hline
-\textbf{Mục tiêu} & \textbf{Trạng thái} & \textbf{Phản hồi dự kiến} & \textbf{Mục tiêu sư phạm} \\
-\hline
-\texttt{internal-web:8080} & Mở & 2xx, sau đó HTTP response & Chứng minh tunnel plaintext \\
-\hline
-\texttt{internal-tls:8443} & Mở & 2xx, sau đó TLS handshake & Chứng minh có thể đặt giao thức khác lên tunnel \\
-\hline
-\texttt{internal-admin:9000} & Mở nhưng không được phép ở secure mode & 2xx ở insecure mode; bị policy từ chối ở secure mode & Kiểm thử destination authorization \\
-\hline
-\texttt{closed-target:65000} & Đóng & 503, lỗi proxy, RST\_STREAM hoặc timeout có giới hạn & Quan sát oracle thất bại \\
-\hline
-\texttt{unknown.invalid:8080} & Không phân giải & Lỗi DNS hoặc lỗi proxy & Phân biệt failure class, tránh đồng nhất mọi lỗi với ``closed'' \\
-\hline
-\end{tabular}
-\end{table}
-
-Mỗi service mở trả một marker không nhạy cảm, ví dụ \texttt{LAB09-WEB-OK} hoặc \texttt{LAB09-ADMIN-OK}. Marker chỉ dùng để xác nhận tunnel; không chứa credential hoặc dữ liệu giống hệ thống thật.
-
-\subsubsection{Client thực nghiệm}
-
-Client nên là utility chuyên biệt cho lab, không phải port scanner tổng quát. Đầu vào được hard-code hoặc đọc từ một manifest ký sẵn trong repository. Chương trình chỉ cho phép các service name và port trong Bảng~\ref{tab:http2-connect-ground-truth}. Kết quả tối thiểu gồm:
-
-\begin{lstlisting}[style=academiccode]
-stream_id, destination, headers_status, rst_code,
-proxy_error, elapsed_ms, classification
-\end{lstlisting}
-
-Client phải ghi lại connection identifier chung để chứng minh mọi stream dùng cùng một kết nối. Đồng thời, client cần xử lý giới hạn concurrent streams và timeout xác định trước để kết quả có thể tái lập.
-
-Không nên yêu cầu sinh viên viết lại toàn bộ HPACK encoder hoặc HTTP/2 stack. Mục tiêu học tập là semantics của CONNECT và oracle, không phải tái hiện một thư viện giao thức. Tuy nhiên, công cụ phải để lộ stream ID, frame type và state transition đủ để sinh viên quan sát.
-
-\subsubsection{Điều kiện thực nghiệm}
-
-Để kết quả có giá trị, lab cần khóa các biến sau:
-
-\begin{itemize}
-    \item phiên bản image của proxy và client runtime;
-    \item chế độ \texttt{h2} qua TLS hoặc \texttt{h2c} trong network lab;
-    \item danh sách đích, port và service healthcheck;
-    \item số stream đồng thời tối đa;
-    \item timeout kết nối và timeout toàn bài;
-    \item trạng thái DNS cache;
-    \item insecure/secure configuration được chọn bằng file Compose hoặc profile riêng, không sửa tay giữa lần chạy.
-\end{itemize}
-
-Lab không nên lấy tốc độ quét làm chỉ số chính vì hiệu năng phụ thuộc máy, scheduler và phiên bản proxy. Chỉ số chính là tính đúng của phân loại, khả năng chứng minh multiplexing và hiệu lực của policy sau vá.
-
-\subsubsection{Các checkpoint}
-
-\paragraph{CP0 -- Xác nhận topology và ranh giới.}
-Sinh viên chứng minh attacker không thể kết nối trực tiếp tới các service nội bộ. Bằng chứng hợp lệ là thất bại từ attacker container và thành công của healthcheck chạy trong internal network. Không được publish port của service nội bộ ra host.
-
-\paragraph{CP1 -- Quan sát multiplexing.}
-Client mở một kết nối HTTP/2 tới proxy và tạo ít nhất bốn stream CONNECT tới các mục tiêu đã định. Sinh viên nộp bảng ánh xạ connection ID, stream ID và destination; đồng thời giải thích vì sao đây là nhiều tunnel logic trên một connection vật lý.
-
-\paragraph{CP2 -- Xây dựng oracle.}
-Sinh viên phân loại các đích thành \textit{reachable}, \textit{failed} hoặc \textit{indeterminate} từ phản hồi phía client. Sau đó mới đối chiếu ground truth và log proxy. Báo cáo phải nêu trường hợp nào không thể kết luận chắc chắn và vì sao.
-
-\paragraph{CP3 -- Chứng minh tunnel.}
-Trên một stream nhận 2xx, client gửi một HTTP request tối thiểu và thu marker từ \texttt{internal-web}. Với \texttt{internal-tls}, client thực hiện TLS handshake qua tunnel và ghi lại subject/SAN của chứng thư lab. Không thực hiện khai thác dịch vụ hoặc brute force.
-
-\paragraph{CP4 -- Áp dụng bản vá.}
-Sinh viên chuyển proxy sang secure mode. Policy chỉ cho phép một danh sách nhỏ destination--port phục vụ nghiệp vụ mẫu; từ chối \texttt{internal-admin}, các địa chỉ private không thuộc allowlist và mọi port khác. Cùng test suite phải chứng minh:
-
-\begin{itemize}
-    \item đích hợp lệ vẫn hoạt động;
-    \item đích nội bộ không được phê duyệt bị chặn trước khi proxy mở upstream socket;
-    \item port ngoài allowlist bị chặn;
-    \item log ghi được client identity, destination, kết quả và stream/request correlation;
-    \item việc chặn không chỉ đổi mã lỗi nhưng vẫn tạo kết nối tới upstream.
-\end{itemize}
-
-\paragraph{CP5 -- Kiểm thử hồi quy.}
-Test tự động chạy cả hai mode. Insecure mode phải tái hiện được oracle và tunnel theo ground truth. Secure mode phải giữ use case hợp lệ nhưng loại bỏ quyền pivot tới các đích ngoài allowlist. Đây là tiêu chí xác nhận bản vá đánh vào root cause.
-
 \subsection{Phòng thủ và giảm thiểu}
 
 \subsubsection{Tắt CONNECT khi không có nhu cầu}
@@ -358,46 +168,6 @@ Chỉ giới hạn port 443 là chưa đủ vì dịch vụ nội bộ cũng có
 
 Proxy chỉ nên có network reachability cần thiết cho nhiệm vụ. Một forward proxy phục vụ Internet egress không nên mặc nhiên truy cập giao diện quản trị, database, container control plane hoặc metadata endpoint. Firewall và network policy cần chặn các vùng không liên quan ngay cả khi application policy của proxy thất bại. Đây là defense in depth, không thay thế destination authorization.
 
-\subsubsection{Quan sát theo stream và destination}
-
-Telemetry cần ghi ít nhất:
-
-\begin{itemize}
-    \item client identity và source address;
-    \item connection/session identifier;
-    \item request hoặc stream correlation identifier;
-    \item giá trị authority đã chuẩn hóa;
-    \item IP và port upstream thực tế;
-    \item quyết định allow/deny và rule tương ứng;
-    \item kết quả connect, thời lượng, byte hai chiều và lý do đóng stream.
-\end{itemize}
-
-Dấu hiệu bất thường gồm nhiều CONNECT tới nhiều port trên cùng host, nhiều host trong subnet gần nhau, tỷ lệ thất bại cao, stream sống rất ngắn hoặc số stream đồng thời vượt baseline. Cảnh báo phải dựa trên workload hợp lệ, tránh mặc định xem mọi multiplexing là tấn công.
-
-\subsubsection{Giảm độ hữu ích của oracle}
-
-Chuẩn hóa error response có thể làm giảm fingerprinting, nhưng không phải bản vá chính. Nếu proxy vẫn mở socket tới đích tùy ý, việc đổi \texttt{503} thành một lỗi chung chỉ làm oracle nhiễu hơn; timing, RST\_STREAM hoặc tunnel thành công vẫn có thể cung cấp tín hiệu. Bản vá phải ngăn upstream connection trái phép trước khi nó xảy ra.
-
-\subsubsection{Kiểm thử cấu hình và thay đổi phiên bản}
-
-Mỗi thay đổi proxy, service mesh hoặc gateway cần có test cho CONNECT policy. Regression suite nên kiểm tra cả HTTP/1.1 và HTTP/2 nếu hệ thống hỗ trợ hai giao thức, vì lỗi quyền destination không phụ thuộc hoàn toàn vào phiên bản HTTP. Việc nâng cấp proxy cũng cần kiểm tra lại default, tên cấu hình upgrade và nội dung log do các hành vi này có thể thay đổi theo phiên bản.
-
 \subsection{Bài học cho thực tế}
 
-Lab này dẫn đến năm bài học chính.
-
-Thứ nhất, một tính năng giao thức hợp lệ có thể là primitive tấn công khi nó trao capability vượt quá ý định nghiệp vụ. Việc đánh giá chỉ dựa trên tính hợp lệ của frame hoặc request là chưa đủ; cần đánh giá quyền mà thao tác đó cấp cho client.
-
-Thứ hai, root cause và yếu tố khuếch đại phải được tách riêng. Root cause là proxy cho phép đích đến quá rộng và có vị trí mạng đặc quyền. Multiplexing làm hoạt động nhanh hơn và khó quan sát hơn trong một số hệ thống, nhưng tắt HTTP/2 trong khi vẫn giữ open CONNECT trên HTTP/1.1 không loại bỏ nguyên nhân gốc.
-
-Thứ ba, trong giao thức multiplexed, connection không còn là đơn vị quan sát đủ chi tiết. Một kết nối có thể chứa nhiều request, tunnel và destination. Logging, quota và phát hiện bất thường phải đi xuống cấp stream hoặc request.
-
-Thứ tư, một oracle không nhất thiết là timing. Status, stream reset, lỗi protocol và lifecycle khác biệt đều có thể trả lời câu hỏi về trạng thái nội bộ. Khi đánh giá rò rỉ, cần hỏi liệu attacker có thể lặp lại tín hiệu và khuếch đại thành bản đồ topology hay không.
-
-Thứ năm, kiểm thử bản vá phải kiểm tra hành vi upstream. Một lỗi chung phía client chưa chứng minh proxy không còn thử kết nối vào mạng nội bộ. Ground truth từ log hoặc packet capture trong test hồi quy cần xác nhận request bị chặn trước thao tác nhạy cảm.
-
-\subsection{Kết luận chương}
-
-\textit{Playing with HTTP/2 CONNECT} minh họa một nguyên tắc quan trọng của bảo mật hệ thống web hiện đại: giao thức không cần sai đặc tả để tạo ra rủi ro; chỉ cần một capability hợp lệ được cấp sai phạm vi. Trong chuỗi tấn công của bài gốc, forward proxy chấp nhận CONNECT tới đích nội bộ, phản hồi của từng stream tạo thành oracle trạng thái cổng, còn multiplexing cho phép nhiều phép thử dùng chung một kết nối HTTP/2. Khi tunnel thành công, stream tiếp tục trở thành kênh TCP hai chiều chứ không dừng ở tín hiệu trinh sát \cite{portswigger-top10-2025,flomb-http2-connect,rfc9113}.
-
-Thiết kế lab của chương giữ đúng cơ chế này nhưng giới hạn trong Docker network, dùng danh sách đích cố định và không phát hành scanner tổng quát. Giá trị sư phạm không nằm ở tốc độ quét mà ở khả năng phân biệt root cause với yếu tố khuếch đại, xây dựng oracle có mức bất định, chứng minh tunnel, rồi xác nhận destination authorization và network segmentation thực sự loại bỏ đường pivot.
+CONNECT hợp lệ theo RFC vẫn là capability nguy hiểm nếu proxy ủy quyền destination quá rộng. Multiplexing chỉ tăng hiệu quả; stream mới là đơn vị phù hợp cho log, quota và oracle. Một phản hồi 403 chỉ là bằng chứng bản vá khi observer xác nhận proxy không mở upstream TCP connection trái chính sách. DNS resolution, nếu cần để đánh giá địa chỉ sau phân giải, không được dẫn đến kết nối tới destination bị từ chối. Lab giới hạn ở manifest nội bộ, không là công cụ quét hay bằng chứng về RCE.

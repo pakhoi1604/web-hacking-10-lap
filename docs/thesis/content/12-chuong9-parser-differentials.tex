@@ -118,252 +118,27 @@ PARENT\_APPLIED & A cho phép, B nhận ra parent & HTTP 202; job hoàn tất v�
 
 Sự khác biệt giữa \texttt{DEFAULT\_APPLIED} và \texttt{PARENT\_APPLIED} là oracle trực tiếp về state transition của ứng dụng. AST dump, concrete key type và marker file không được dùng làm oracle vì attacker trong mô hình không có quyền đọc chúng.
 
-\subsubsection{Vai trò của side-channel}
+\subsection{Thiết kế lab}
 
-Side-channel không phải primitive bắt buộc của kỹ thuật này. Trong profile chuẩn, ứng dụng cố ý trả trạng thái job rõ ràng để sinh viên tập trung vào logic gap. Nếu profile được thiết kế ``blind'', attacker có thể chỉ quan sát khác biệt gián tiếp như kích thước response, số request tới registry hoặc thời gian hoàn tất job; khi đó các tín hiệu này mới trở thành side-channel.
+Gateway chuyển raw YAML cùng trace ID cho Validator~A; ở insecure mode, raw bytes tiếp tục sang Executor~B. Corpus chỉ gồm \texttt{benign}, \texttt{explicit}, \texttt{tagged} và \texttt{invalid}; registry chỉ chấp nhận identifier giả lập. Secure mode tạo DTO schema cố định sau khi A validate, nên B không còn parser YAML trong request path. Job state/profile là oracle; digest và snapshot A/B là ground truth dự kiến. Maturity M0 chỉ xác nhận thiết kế và bằng chứng kỳ vọng; paired regression cần evidence bổ sung.
 
-Chương không dùng timing làm bằng chứng chính vì timing có thể bị nhiễu bởi scheduler và container. Việc ghi rõ ``không cần side-channel'' giúp tránh đánh đồng mọi oracle với timing leak: parser differential có thể tạo bypass trực tiếp ngay cả khi toàn bộ response có thời gian và kích thước giống nhau.
-
-\subsubsection{Bằng chứng đối chiếu nội bộ cho giảng viên}
-
-Observer ghi lại bốn bằng chứng chỉ dùng để giải thích và chấm lab:
-
-\begin{enumerate}[label=\alph*.]
-    \item digest của raw body
-    \item normalized snapshot từ parser A
-    \item normalized snapshot từ parser B
-    \item marker \texttt{/evidence/parent-applied.flag}
-\end{enumerate}
-
-Một lần thử chỉ được xác nhận là parser differential khi cùng một raw-body digest tạo ra snapshot khác nhau trên trường bảo mật. Marker chứng minh sink đã chạy; nó không thay thế việc so sánh hai biểu diễn.
-
-\subsection{Thiết kế lab: kiến trúc, dữ liệu và điều kiện}
-
-\subsubsection{Mục tiêu thiết kế}
-
-Lab cần thỏa bốn yêu cầu:
-
-\begin{itemize}[leftmargin=2em]
-    \item tái hiện đúng quan hệ validate--reparse--execute
-    \item tách attacker-visible evidence khỏi ground truth
-    \item có cặp insecure/secure dùng cùng dữ liệu và cùng chức năng nghiệp vụ
-    \item có regression test phân biệt vá nguyên nhân gốc với che triệu chứng
-\end{itemize}
-
-\subsubsection{Kiến trúc}
+\subsection{Phòng thủ và giảm thiểu}
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[
-  font=\small,
-  node distance=0.9cm and 1.5cm,
-  box/.style={
-    draw,
-    rounded corners,
-    align=center,
-    text width=4.0cm,
-    minimum height=0.95cm
-  },
-  store/.style={
-    draw,
-    cylinder,
-    shape border rotate=90,
-    aspect=0.25,
-    align=center,
-    text width=3.0cm,
-    minimum height=1.05cm
-  },
-  arrow/.style={-{Latex[length=2.3mm]}, thick}
-]
-\node[box] (client) {Client/attacker\\\texttt{POST /submit}};
-\node[box, below=of client] (validator) {Validator A: Ruby + Psych\\kiểm tra policy};
-\node[box, below=of validator] (executor) {Executor B: Go + yaml.v3\\thực thi logic nghiệp vụ};
-\node[box, right=of executor] (registry) {Mock registry\\fixture nội bộ};
-\node[store, left=of executor] (observer) {Observer\\snapshot A/B\\marker volume};
-
-\draw[arrow] (client) -- node[right, fill=white, inner sep=1pt]{raw YAML} (validator);
-\draw[arrow] (validator) -- (executor);
-\draw[arrow] (executor) -- (registry);
-\draw[arrow] (executor) -- (observer);
-\draw[arrow, dashed] (validator.west) -| (observer.north);
-\draw[arrow, bend right=34] (executor.east) to node[right, xshift=2mm, fill=white, inner sep=1pt]{job state} (client.east);
+\begin{tikzpicture}[node distance=8mm and 10mm,box/.style={draw,rounded corners,align=center,text width=3.0cm,minimum height=9mm},arr/.style={-{Latex[length=1.8mm]},thick}]
+\node[box](c){Client\\raw YAML};\node[box,right=of c](a){Validator A\\Ruby Psych};\node[box,right=of a](b){Executor B\\Go yaml.v3};\node[box,below=of b](r){Mock registry\\marker};\node[box,below=of a](o){Observer\\snapshot A/B};
+\draw[arr](c)--(a);\draw[arr](a)--(b);\draw[arr](b)--(r);\draw[arr,dashed](a)--(o);\draw[arr,dashed](b)--(o);
 \end{tikzpicture}
-\caption{Kiến trúc lab Parser Differential và hai lớp bằng chứng}
+\caption{Validate--reparse--execute của Lab~10}
 \label{fig:parser-differential-architecture}
 \end{figure}
-
-\begin{table}[H]
-\centering
-\small
-\renewcommand{\arraystretch}{1.05}
-\caption{Vai trò của các thành phần}
-\label{tab:parser-differential-components}
-\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.1cm} X}
-\toprule
-\textbf{Thành phần} & \textbf{Trách nhiệm} \\
-\midrule
-Gateway/API & Cấp trace ID, nhận raw bytes, trả trạng thái job; không tự parse YAML \\
-Validator A & Parse bằng Psych, kiểm tra policy, tạo snapshot A; insecure mode chuyển raw bytes \\
-Executor B & Parse bằng yaml.v3, tạo snapshot B, áp dụng profile nếu thấy \texttt{parent} \\
-Mock registry & Chỉ phục vụ \texttt{mock://registry/base-demo}; không hỗ trợ URL tùy ý \\
-Observer & Lưu evidence theo trace ID; không được expose qua attacker API \\
-Regression runner & Chạy cùng corpus trên insecure và secure mode, so sánh kết quả \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\subsubsection{Dữ liệu kiểm thử}
-
-Corpus tối thiểu gồm bốn mẫu:
-
-\begin{table}[H]
-\centering
-\small
-\renewcommand{\arraystretch}{1.05}
-\caption{Bộ dữ liệu đối chứng}
-\label{tab:parser-differential-corpus}
-\begin{tabularx}{\linewidth}{>{\ttfamily\raggedright\arraybackslash}p{2.5cm} X >{\raggedright\arraybackslash}p{4.0cm}}
-\toprule
-\textbf{Mẫu} & \textbf{Mục đích} & \textbf{Kết quả insecure mong đợi} \\
-\midrule
-benign.yaml & baseline không có parent & DEFAULT\_APPLIED \\
-explicit.yaml & parent viết trực tiếp & POLICY\_DENIED \\
-tagged.yaml & witness tạo parser differential & PARENT\_APPLIED \\
-invalid.yaml & YAML lỗi cú pháp & PARSE\_ERROR \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-Mẫu \texttt{tagged.yaml} bảo toàn ý tưởng từ trường hợp GitLab nhưng sử dụng registry giả lập:
-
-\begin{lstlisting}[language={}]
-schemaVersion: 2.2.0
-name: student-workspace
-!binary parent:
-  uri: mock://registry/base-demo
-components:
-  - name: app
-    image: local/demo:1
-\end{lstlisting}
-
-Fixture \texttt{base-demo} không chứa lệnh hoặc đường dẫn tùy ý:
-
-\begin{lstlisting}[language={}]
-profile: import-demo
-capabilities:
-  - parent-import-observed
-writeMarker: true
-\end{lstlisting}
-
-Executor chỉ chấp nhận đúng identifier \texttt{mock://registry/base-demo}; mọi scheme, host hoặc path khác đều bị từ chối. Thiết kế này giữ được nhánh import nhưng loại bỏ SSRF, path traversal và arbitrary file write khỏi phạm vi lab.
-
-\subsubsection{Điều kiện môi trường và tính tái lập}
-
-Profile tham chiếu pin các thành phần sau:
-
-\begin{itemize}[leftmargin=2em]
-    \item Ruby 3.1.4 cho validator, tương ứng môi trường được ghi trong báo cáo GitLab
-    \item Go toolchain cố định và dependency \texttt{gopkg.in/yaml.v3} được khóa bằng \texttt{go.sum}
-    \item Docker image được ghi bằng tag bất biến hoặc digest
-    \item corpus YAML được checksum để tránh thay đổi ngoài ý muốn
-\end{itemize}
-
-Do hành vi parser có thể thay đổi theo phiên bản, lab phải có \textbf{startup contract test}. Trước CP1, script chạy \texttt{tagged.yaml} qua cả hai parser và kiểm tra invariant:
-
-\begin{equation}
-\texttt{parent}_A = \texttt{absent}
-\quad\land\quad
-\texttt{parent}_B = \texttt{present}.
-\end{equation}
-
-Nếu invariant không còn đúng, lab phải fail-fast với thông báo ``parser profile drift'' thay vì cho sinh viên làm trên một môi trường không còn tái hiện được cơ chế.
-
-\subsubsection{Checkpoint và ánh xạ Bloom}
-
-\begin{table}[H]
-\centering
-\small
-\renewcommand{\arraystretch}{1.05}
-\caption{Checkpoint thực hành và mức nhận thức}
-\label{tab:parser-differential-bloom}
-\begin{tabularx}{\linewidth}{>{\ttfamily}p{1.2cm} >{\raggedright\arraybackslash}p{2.1cm} X}
-\toprule
-\textbf{CP} & \textbf{Bloom} & \textbf{Yêu cầu bằng chứng} \\
-\midrule
-CP1 & Hiểu & So sánh snapshot A/B của benign và explicit input; mô tả security invariant \\
-CP2 & Vận dụng & Dùng tagged input để đạt PARENT\_APPLIED chỉ từ attacker-visible API \\
-CP3 & Phân tích & Đối chiếu oracle với raw-body digest, snapshot A/B và marker; xác định đúng logic gap \\
-CP4 & Đánh giá & Bật secure mode, chạy regression matrix và kết luận biện pháp nào loại bỏ nguyên nhân gốc \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\subsubsection{Chế độ an toàn và ma trận hồi quy}
-
-Secure mode áp dụng thiết kế \emph{parse once}: Validator A không chuyển raw YAML sang B. Sau khi parse và validate, A ánh xạ dữ liệu sang DTO nội bộ có schema cố định; DTO này không có trường \texttt{parent}. B chỉ nhận JSON DTO và không chứa YAML parser trong request path.
-
-\begin{table}[H]
-\centering
-\small
-\renewcommand{\arraystretch}{1.05}
-\caption{Bộ kiểm thử hồi quy bắt buộc}
-\label{tab:parser-differential-regression}
-\begin{tabularx}{\linewidth}{>{\ttfamily\raggedright\arraybackslash}p{2.2cm} X X}
-\toprule
-\textbf{Test} & \textbf{Insecure mode} & \textbf{Secure mode} \\
-\midrule
-benign & accepted; default profile & accepted; default profile \\
-explicit & POLICY\_DENIED & POLICY\_DENIED \\
-tagged & PARENT\_APPLIED & denied before execution \\
-malformed & PARSE\_ERROR & PARSE\_ERROR \\
-raw-forward & fail & pass: B không nhận raw YAML \\
-marker & fail với tagged input & pass: marker không được tạo \\
-functional & baseline hoạt động & baseline vẫn hoạt động \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-Một bản vá chỉ được coi là đạt khi đồng thời: payload cũ không kích hoạt parent, raw YAML không được re-parse sau security decision và chức năng baseline vẫn hoạt động. Chỉ đổi mã lỗi hoặc giấu trạng thái job không đáp ứng tiêu chí này.
-
-\subsection{Phòng thủ và giảm thiểu}
 
 \subsubsection{Phân tích cú pháp một lần và truyền biểu diễn đã kiểm tra}
 
 Biện pháp mạnh nhất là tạo một nguồn sự thật duy nhất. Thành phần đã thực hiện security decision phải chuyển tiếp đúng cấu trúc đã được kiểm tra, hoặc một DTO được sinh từ cấu trúc đó. Downstream không được quay lại raw bytes và tự diễn giải lần nữa.
 
 Với kiến trúc bắt buộc dùng nhiều ngôn ngữ, DTO nên có schema nhỏ, kiểu dữ liệu rõ và serialization đơn nghĩa. Việc chuyển YAML sang JSON không tự động an toàn nếu downstream vẫn giữ một bản raw YAML khác để xử lý song song.
-
-\subsubsection{Thống nhất parser và cấu hình}
-
-Dùng cùng parser implementation và cùng cấu hình giảm xác suất differential nhưng chưa phải bằng chứng tuyệt đối. Phiên bản library, schema mode, duplicate-key policy, unknown-tag handling và alias behavior đều phải được pin và test. Đặc tả YAML yêu cầu key mapping là duy nhất, nhưng loading failure và tag resolution vẫn phụ thuộc mức hỗ trợ của processor; hệ thống không nên giả định mọi implementation sẽ tạo native object giống nhau \cite{yaml-spec-1-2-2}.
-
-\subsubsection{Từ chối cấu trúc không cần thiết}
-
-Đối với input cấu hình bảo mật, nên áp dụng allowlist cú pháp:
-
-\begin{itemize}[leftmargin=2em]
-    \item từ chối local tag và unknown tag nếu domain không sử dụng chúng
-    \item từ chối duplicate key thay vì chọn first-wins hoặc last-wins
-    \item tắt alias, anchor và merge key nếu không cần
-    \item giới hạn depth, node count và scalar size
-    \item validate schema trên chính biểu diễn được dùng để thực thi
-\end{itemize}
-
-Đây là giảm attack surface, không thay thế parse-once. Regex tìm chuỗi \texttt{!binary} chỉ chặn một witness đã biết và không chứng minh được parser equivalence.
-
-\subsubsection{Differential testing và fuzzing}
-
-Khi hệ thống không thể bỏ nhiều parser, CI cần chạy cùng corpus qua tất cả implementation rồi so sánh các trường bảo mật đã chuẩn hóa. Test phải fail nếu có một trong các điều kiện:
-
-\begin{equation}
-keys_{sec}(P_A(x)) \neq keys_{sec}(P_B(x)),
-\end{equation}
-
-\begin{equation}
-types_{sec}(P_A(x)) \neq types_{sec}(P_B(x)),
-\end{equation}
-
-hoặc một parser chấp nhận trong khi parser còn lại từ chối. Corpus nên bao gồm tag, duplicate key, kiểu số, null, Unicode, alias và malformed boundary. Differential fuzzing đặc biệt cần chạy khi nâng dependency hoặc thêm một service mới vào pipeline.
 
 \subsubsection{Phân loại hiệu quả biện pháp}
 
@@ -399,30 +174,3 @@ Input nào được parse ở đâu, security decision dùng AST nào, và sink 
 \end{quote}
 
 Trường hợp GitLab minh họa rằng parser differential thường là primitive mở đường cho một sink khác, chứ không nhất thiết tự tạo RCE hoặc file write \cite{gitlab-devfile-parser-differential-2024}. Vì vậy, đánh giá tác động phải tách rõ bypass primitive và downstream capability.
-
-\subsubsection{Bài học kiểm thử}
-
-Test chỉ dùng input ``đúng chuẩn'' không đủ để kiểm chứng hợp đồng giữa parser. Bộ test cần bao gồm input mơ hồ, input được một parser chấp nhận nhưng parser khác từ chối và input tạo kiểu dữ liệu khác nhau. Khi dependency thay đổi, việc pass unit test nghiệp vụ không chứng minh parser contract vẫn ổn định.
-
-Một quy trình thực tế nên gồm:
-
-\begin{enumerate}[label=\arabic*.]
-    \item liệt kê tất cả điểm parse và re-parse
-    \item xác định trường ảnh hưởng authorization, import, routing, file path hoặc policy
-    \item xây normalized snapshot chỉ cho các trường bảo mật
-    \item chạy differential corpus trong CI
-    \item fail deployment nếu contract thay đổi nhưng chưa được review
-\end{enumerate}
-
-\subsubsection{Câu hỏi ôn tập và thảo luận}
-
-\begin{enumerate}[label=\arabic*.]
-    \item Vì sao ``A không thấy \texttt{parent}'' không đủ để kết luận request an toàn?
-    \item Oracle trong lab là bằng chứng nào? Vì sao marker file không được coi là attacker-visible oracle?
-    \item Parser differential có bắt buộc tạo side-channel hay không? Nêu một biến thể blind có thể tạo side-channel.
-    \item Vì sao chặn riêng \texttt{!binary} là vá theo payload thay vì vá nguyên nhân gốc?
-    \item Nếu A và B dùng cùng thư viện nhưng khác phiên bản, invariant nào cần được regression test?
-    \item Khi không thể bỏ re-parse, differential fuzzing nên so sánh toàn bộ AST hay chỉ security-relevant projection? Giải thích lựa chọn.
-\end{enumerate}
-
-Sau lab, sinh viên cần có khả năng phân biệt ba lớp bằng chứng: input được validator cho phép, biểu diễn downstream thực sự sử dụng và tác động tại sink. Mục tiêu không phải ghi nhớ một cú pháp YAML, mà là hình thành phản xạ kiểm tra tính nhất quán diễn giải tại mọi ranh giới dữ liệu.

@@ -3,7 +3,7 @@
 % Nội dung được viết cho tài liệu luận văn; các gói dùng chung nằm trong main.tex.
 % =============================================================================
 
-\section{Rò rỉ liên nguồn qua chuyển hướng (\textit{XSS-Leak: Leaking Cross-Origin Redirects})}
+\section{Rò rỉ đích chuyển hướng khác nguồn (\textit{XSS-Leak: Leaking Cross-Origin Redirects})}
 \label{sec:lab-xs-leak-redirect}
 
 \noindent\textbf{Tóm tắt.}
@@ -81,7 +81,7 @@ Sau đó chạy oracle ít nhất 20 lần cho mỗi role và báo cáo median, 
 Sau chương này, sinh viên cần có thể:
 
 \begin{enumerate}[label=\textbf{LO\arabic*.},leftmargin=2.4em]
-  \item Phân biệt XSS với XS-Leak và giải thích vì sao tên XSS-Leak không chỉ script injection.
+  \item Phân biệt XSS với XS-Leak và giải thích rằng ``XSS'' trong tên XSS-Leak là Cross-Site-Subdomain Leak, không phải Cross-Site Scripting.
   \item Mô tả chuỗi state-dependent redirect, socket-pool ordering, probe và timing classification.
   \item Nêu các giả định Chromium, HTTP/1.1, scheme/port chung, DNS cục bộ và cấu hình cookie.
   \item Hiệu chuẩn ngưỡng, lặp phép đo và dùng thống kê thay vì suy luận từ một mẫu đơn.
@@ -112,73 +112,10 @@ Lab gồm \texttt{gateway}, \texttt{victim}, \texttt{attacker}, \texttt{sleeper}
 
 Tất cả hostname trong phép so sánh phải dùng cùng scheme và port; nếu không, port hoặc scheme sẽ trở thành khóa phân biệt trước hostname \cite{abello-css-exfil,abello-xss-leak-redirects}.
 
-\subsubsection{Docker Compose và định tuyến}
-
-\begin{lstlisting}[style=academiccode,caption={Docker Compose skeleton cho lab},label={lst:xsr-compose}]
-services:
-  gateway:
-    image: nginx:stable
-    ports: ["127.0.0.1:8080:8080"]
-    depends_on: [victim, attacker, sleeper, observer]
-  victim: { build: ./victim }
-  attacker: { build: ./attacker }
-  sleeper: { build: ./sleeper }
-  observer: { build: ./observer }
-  dnsmasq:
-    image: dockurr/dnsmasq
-    volumes: ["./infra/dnsmasq.conf:/etc/dnsmasq.conf:ro"]
-  browser-runner:
-    build: ./browser
-    shm_size: "1gb"
-\end{lstlisting}
-
-\begin{lstlisting}[style=academiccode,caption={Cấu hình DNS cục bộ tối giản}]
-no-resolv
-no-hosts
-address=/.victim.test/172.28.0.10
-address=/.attacker.test/172.28.0.10
-\end{lstlisting}
-
 \subsubsection{Victim và hai chế độ}
 
 Ở vulnerable mode, \texttt{/login} redirect sang hostname khác nhau; secure mode luôn dùng \texttt{portal.victim.test}. Đây là thay đổi phòng thủ cốt lõi.
 
-\begin{lstlisting}[style=academiccode,caption={Express snippet cho victim}]
-app.get("/seed/:role", (req, res) => {
-  const role = req.params.role === "admin" ? "admin" : "user";
-  res.cookie("lab_session", role, { httpOnly: true, sameSite: "lax", path: "/" });
-  res.send(`session=${role}`);
-});
-
-app.get("/login", (req, res) => {
-  const role = req.cookies.lab_session || "user";
-  if ((process.env.LAB_MODE || "vulnerable") === "vulnerable") {
-    return res.redirect(303, role === "admin"
-      ? "http://admin.victim.test:8080/dashboard"
-      : "http://app.victim.test:8080/dashboard");
-  }
-  return res.redirect(303, "http://portal.victim.test:8080/dashboard");
-});
-\end{lstlisting}
-
-\subsubsection{Primitive đo ở mức lab-only}
-
-\begin{lstlisting}[style=academiccode,caption={Đo iframe navigation}]
-function measureFrameNavigation(url) {
-  return new Promise((resolve) => {
-    const frame = document.createElement("iframe");
-    frame.hidden = true;
-    const t0 = performance.now();
-    const done = () => { const dt = performance.now() - t0; frame.remove(); resolve(dt); };
-    frame.onload = done;
-    frame.onerror = done;
-    frame.src = url;
-    document.body.appendChild(frame);
-  });
-}
-\end{lstlisting}
-
-Primitive này chỉ tạo số đo; attacker UI không được đọc \texttt{Location}, body, header, cookie, DevTools trace hay observer log của victim.
 
 \subsubsection{Điểm kiểm tra và hồi quy}
 
@@ -203,6 +140,16 @@ Regression vulnerable mode kiểm tra độ tách lớp; regression secure mode 
 
 \subsection{Phòng thủ và giảm thiểu}
 
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=8mm and 10mm,box/.style={draw,rounded corners,align=center,text width=3.0cm,minimum height=9mm},arr/.style={-{Latex[length=1.8mm]},thick}]
+\node[box](b){Chromium đã pin\\pool bão hòa};\node[box,below left=of b](v){Victim\\redirect theo role};\node[box,below right=of b](a){Attacker/probe\\đo timing};\node[box,below=of a](o){Observer\\redirect host};
+\draw[arr](b)--(v);\draw[arr](b)--(a);\draw[arr,dashed](v)--(o);
+\end{tikzpicture}
+\caption{Ranh giới quan sát của Lab~08}
+\label{fig:xsr-architecture}
+\end{figure}
+
 Phòng thủ đúng trọng tâm là loại bỏ ánh xạ
 \[
 \texttt{role} \;\longrightarrow\; \texttt{redirect hostname}.
@@ -214,17 +161,3 @@ Khi mọi role redirect tới \texttt{portal.victim.test} và authorization di�
 Same-Origin Policy ngăn đọc trực tiếp response hoặc header \texttt{Location}, nhưng không loại bỏ mọi side-channel do browser tạo ra trong khi navigation và phân bổ tài nguyên mạng. Vì vậy, browser implementation, giao thức thực dùng, feature flag và topology hostname là một phần của threat model, không chỉ là chi tiết môi trường.
 
 Timing oracle cần được hiệu chuẩn bằng baseline, nhiều mẫu lặp và negative control; một phép đo đơn lẻ không đủ để suy ra role. Root cause ở cấp ứng dụng là redirect hostname phụ thuộc trạng thái bí mật. Việc đưa mọi role qua một landing host chung xóa quan hệ secret--hostname; còn security headers, SameSite hoặc isolation policy chỉ là defense-in-depth và không tự chứng minh topology đã độc lập với role.
-
-\subsubsection{Câu hỏi ôn tập và thảo luận}
-
-\begin{enumerate}[label=\textbf{Q\arabic*.}]
-    \item Vì sao Same-Origin Policy không đủ để loại bỏ một timing side-channel từ navigation?
-    \item Những thuộc tính browser nào phải được ghi trong manifest để diễn giải phép đo timing?
-    \item Vì sao baseline, nhiều mẫu và negative control cần thiết trước khi kết luận classifier có hiệu lực?
-    \item Root cause nào bị loại bỏ khi mọi role redirect tới một hostname chung?
-    \item SameSite, CSP hoặc COOP đóng vai trò gì nếu redirect topology vẫn phụ thuộc role?
-\end{enumerate}
-
-\subsection{Kết luận}
-
-XSS-Leak cho thấy SOP không đồng nghĩa với việc không thể suy luận dữ liệu cross-origin. Khi ứng dụng để trạng thái nhạy cảm quyết định hostname redirect, còn browser có cơ chế phân bổ socket phân biệt được các request, kết hợp của hai tầng có thể tạo side-channel. Vì vậy, lab cần đánh giá bằng số đo lặp lại và vá ở tầng thiết kế ứng dụng: bỏ topology redirect phụ thuộc bí mật \cite{portswigger-top10-2025,abello-xss-leak-redirects}.

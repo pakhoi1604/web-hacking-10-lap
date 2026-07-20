@@ -41,6 +41,16 @@
 \usepackage{booktabs}
 \usepackage{listings}
 \usepackage[backend=biber,style=ieee,sorting=none]{biblatex}
+\DefineBibliographyStrings{english}{%
+  urlseen = {truy cập ngày},
+  january = {tháng 1}, february = {tháng 2}, march = {tháng 3},
+  april = {tháng 4}, may = {tháng 5}, june = {tháng 6},
+  july = {tháng 7}, august = {tháng 8}, september = {tháng 9},
+  october = {tháng 10}, november = {tháng 11}, december = {tháng 12}}
+\renewbibmacro*{urldate}{%
+  \iffieldundef{urlyear}
+    {}
+    {\printtext{truy cập ngày~\printfield{urlday}\printtext{-}\printfield{urlmonth}\printtext{-}\printfield{urlyear}}}}
 
 % Đồng bộ định dạng với mẫu main (1).tex: Times New Roman 13pt,
 % giãn dòng 1.45, thụt đầu đoạn và khoảng cách đoạn 6pt.
@@ -54,7 +64,7 @@
 \setlength{\emergencystretch}{3em}
 
 \usepackage[top=3cm, bottom=3.5cm, left=3.5cm, right=2cm]{geometry}
-\setlength{\headheight}{14.5pt}
+\setlength{\headheight}{15pt}
 
 \hypersetup{
     colorlinks=true,

@@ -2,46 +2,13 @@
 
 Chương này tổng hợp kết quả thiết kế và kiểm chứng của mười micro-lab theo cùng một khung bằng chứng. Mục tiêu không phải là xếp hạng mức độ nghiêm trọng tuyệt đối của các kỹ thuật ngoài thực tế, mà là trả lời các câu hỏi nghiên cứu trong phạm vi mô hình đe dọa, dữ liệu giả lập và điều kiện thực nghiệm đã công bố. Vì vậy, mọi kết luận trong chương chỉ có giá trị đối với primitive được tái dựng và mức bằng chứng tương ứng của từng lab.
 
-\section{Câu hỏi nghiên cứu và đơn vị đánh giá}
-
-Chương sử dụng bốn câu hỏi nghiên cứu:
-
-\begin{itemize}
-    \item \textbf{RQ1:} Mười kỹ thuật có thể quy về những nhóm invariant chung nào, và các nhóm này định hướng thiết kế lab ra sao?
-    \item \textbf{RQ2:} Cặp insecure/secure kết hợp kiểm thử hồi quy có phân biệt được bản vá nguyên nhân gốc với biện pháp chỉ che triệu chứng hay không?
-    \item \textbf{RQ3:} Điều kiện môi trường đã pin, gồm browser, framework, proxy và runtime, ảnh hưởng đến độ ổn định của oracle ở mức nào?
-    \item \textbf{RQ4:} Chuỗi checkpoint và mô hình bằng chứng của bộ lab bao phủ các mức nhận thức và chuẩn đầu ra dự kiến như thế nào?
-\end{itemize}
-
-Đơn vị đánh giá không phải là tên lỗ hổng, mà là một \emph{causal chain} gồm bốn thành phần: điều kiện tiền đề, invariant bị phá vỡ, tín hiệu attacker-visible và side effect được xác nhận bằng ground truth. Một lab chỉ được xem là kiểm chứng được cơ chế khi tín hiệu quan sát từ vị trí attacker phù hợp với side effect hoặc trạng thái nội bộ do observer xác nhận. Log nội bộ, AST dump, browser trace hoặc marker file không được dùng thay cho oracle nếu attacker trong mô hình đe dọa không có quyền truy cập các bằng chứng đó.
+Đơn vị đánh giá của bốn RQ là một \emph{causal chain}: điều kiện tiền đề, invariant bị phá vỡ, tín hiệu attacker-visible và side effect được observer xác nhận. Log, AST dump, browser trace hoặc marker chỉ là ground truth; chúng không thay oracle khi tác nhân không có quyền truy cập.
 
 \section{Khung đánh giá}
 
-\subsection{Tác động, khả năng phát hiện và độ bền bản vá}
+Các điểm trong Bảng~\ref{tab:technique-comparison} chỉ so sánh primitive trong threat model của lab, không phải CVSS và không được cộng thành điểm tổng hợp. C/I/A dùng thang 0--3: 0 là không đáng kể, 1 là hạn chế, 2 là đáng kể và 3 là trực tiếp/cao trong phạm vi lab. Ba thang còn lại có chiều tăng dần từ 1 đến 5: phát hiện từ dễ đến khó; tiền đề từ ít đến nhiều điều kiện đặc thù; và độ bền bản vá từ vá hẹp đến khôi phục invariant hoặc loại bỏ nguyên nhân. Điểm được gán từ contract, transcript và regression hiện có; khi evidence chưa đủ, bảng không suy diễn mức cao hơn.
 
-Tác động được tách thành Confidentiality (C), Integrity (I) và Availability (A), mỗi thuộc tính chấm từ 0 đến 3. Các điểm này biểu diễn khả năng tác động của primitive trong lab, không phải điểm CVSS và không được cộng thành một điểm tổng hợp. Ba tiêu chí còn lại dùng thang 1--5: độ khó phát hiện từ góc nhìn phòng thủ, số lượng điều kiện tiền đề và độ bền bản vá.
-
-\begin{table}[htbp]
-\centering
-\caption{Thang đo sử dụng trong đánh giá}
-\label{tab:evaluation-scale}
-\small
-\begin{tabularx}{\textwidth}{|p{0.10\textwidth}|X|X|X|}
-\hline
-\textbf{Mức} & \textbf{Độ khó phát hiện} & \textbf{Điều kiện tiền đề} & \textbf{Độ bền bản vá} \\
-\hline
-1 & Dấu hiệu trực tiếp trong một request hoặc một log phổ biến. & Chỉ cần một điều kiện thường gặp. & Chỉ che dấu hiệu hoặc giảm một triệu chứng. \\
-\hline
-3 & Cần tương quan nhiều request, tầng xử lý hoặc nguồn bằng chứng. & Cần cấu hình, phiên bản hoặc topology cụ thể. & Sửa một phần cơ chế và có kiểm thử cho trường hợp chính. \\
-\hline
-5 & Cần đo lặp lại, baseline hoặc phân tích liên tầng chuyên biệt. & Phụ thuộc đồng thời nhiều điều kiện đặc thù. & Khôi phục invariant, loại bỏ side effect và có regression test cho cả negative control. \\
-\hline
-\end{tabularx}
-\end{table}
-
-Các mức trung gian được dùng khi đặc tính nằm giữa hai mô tả. Điểm số chỉ phục vụ so sánh trong bộ lab và không thay thế threat model của một hệ thống cụ thể. Cách tiếp cận này phù hợp với nguyên tắc kiểm thử theo bề mặt, dữ liệu và mục tiêu đã xác định, thay vì áp dụng một bộ test đồng nhất cho mọi ứng dụng \cite{owasp-wstg-v42}.
-
-\subsection{Mức độ hoàn thiện của hiện vật thực nghiệm}
+\subsection{Mức độ hoàn thiện của sản phẩm thực nghiệm}
 
 Để không đồng nhất ``có chương mô tả'' với ``đã kiểm chứng đầy đủ'', khóa luận sử dụng bốn mức hoàn thiện:
 
@@ -60,32 +27,32 @@ Mức độ hoàn thiện biểu diễn độ mạnh của bằng chứng, khôn
 \pagestyle{plain}
 \begin{table}[p]
 \centering
-\caption{Ma trận độ hoàn thiện của mười bài thực hành vi mô}
+\caption{Ma trận độ hoàn thiện của mười micro-lab}
 \label{tab:lab-maturity}
 \small
 \begin{tabularx}{\linewidth}{|p{0.20\linewidth}|p{0.09\linewidth}|p{0.08\linewidth}|X|p{0.22\linewidth}|}
 \hline
 \textbf{Lab} & \textbf{Loại triển khai} & \textbf{Mức} & \textbf{Bằng chứng hiện có} & \textbf{Phụ thuộc chính} \\
 \hline
-Successful Errors / SSTI & Cốt lõi & M3 & Oracle lỗi, chế độ an toàn và hồi quy cho ranh giới mẫu. & Bộ máy mẫu và môi trường chạy đã pin. \\
+Successful Errors / SSTI & Cốt lõi & M2 & Oracle lỗi, chế độ an toàn và hồi quy cho ranh giới mẫu. & Bộ máy mẫu và môi trường chạy. \\
 \hline
-ORM leak & Cốt lõi & M3 & Oracle kết quả, bằng chứng đối chiếu nội bộ của bộ phân tích cú pháp, danh sách cho phép và hồi quy trường--toán tử. & Bộ phân tích ORM/bộ lọc và dữ liệu mẫu. \\
+ORM leak & Cốt lõi & M2 & Oracle kết quả, bằng chứng đối chiếu nội bộ của bộ phân tích cú pháp, danh sách cho phép và hồi quy trường--toán tử. & Bộ phân tích ORM/bộ lọc và dữ liệu mẫu. \\
 \hline
-SSRF redirect loop & Cốt lõi & M3 & Đối chứng chuyển hướng, oracle phản hồi, phòng thủ tại từng bước và hồi quy. & HTTP client và hành vi chuyển hướng. \\
+SSRF redirect loop & Cốt lõi & M2 & Đối chứng chuyển hướng, oracle phản hồi, phòng thủ tại từng bước và hồi quy. & HTTP client và hành vi chuyển hướng. \\
 \hline
-Unicode normalization & Cốt lõi & M3 & Tập dữ liệu sai khác, chế độ chuẩn hóa trước và đối chứng âm. & Thư viện Unicode và dạng chuẩn hóa. \\
+Unicode normalization & Cốt lõi & M2 & Tập dữ liệu sai khác, chế độ chuẩn hóa trước và đối chứng âm. & Thư viện Unicode và dạng chuẩn hóa. \\
 \hline
-SOAPwn & Mở rộng & M1 & Dữ liệu mẫu ghi sẵn cho phân tích cốt lõi và chạy trực tiếp trên hồ sơ Windows. & .NET Framework, Windows và proxy WSDL. \\
+SOAPwn & Mở rộng & M0 & Thiết kế fixture, Windows profile, oracle và endpoint policy; chưa có evidence run được công bố. & .NET Framework, Windows và lớp proxy SOAP sinh từ WSDL. \\
 \hline
 Cross-Site ETag Length Leak & Mở rộng & M2 & Oracle trình duyệt, đường cơ sở và so sánh chế độ an toàn trong hồ sơ đã pin. & Cách cài đặt trình duyệt/lịch sử/bộ nhớ đệm. \\
 \hline
 Next.js cache poisoning & Cốt lõi & M2 & Cặp phiên bản, đối chứng phát lại bộ nhớ đệm và hồi quy trước--sau. & Phiên bản Next.js và phân loại tuyến. \\
 \hline
-XS-Leak redirect & Mở rộng & M2 & Topology chuyển hướng và oracle quan sát được ở một phần điểm kiểm tra. & Nhóm kết nối Chromium và nhiễu trình duyệt. \\
+XS-Leak redirect & Mở rộng & M2 & Oracle timing ở insecure mode, common redirect host ở secure mode, baseline/negative control và so sánh phân phối trước--sau trong profile Chromium đã pin. & Nhóm kết nối Chromium và nhiễu trình duyệt. \\
 \hline
-HTTP/2 CONNECT & Mở rộng & M1 & Đối chứng đường hầm, chính sách đích đến và bằng chứng cấp luồng. & Proxy, cách cài đặt HTTP/2 và topology mạng. \\
+HTTP/2 CONNECT & Mở rộng & M0 & Thiết kế oracle cấp stream, tunnel marker và destination policy; chưa có evidence run hoặc paired regression được công bố. & Proxy, cách cài đặt HTTP/2 và topology mạng. \\
 \hline
-Parser differentials & Cốt lõi & M1 & Tập dữ liệu hai bộ phân tích cú pháp, so sánh AST, đường DTO an toàn và hồi quy. & Hai bộ phân tích cú pháp và khóa phụ thuộc. \\
+Parser differentials & Cốt lõi & M0 & Thiết kế corpus hai parser, oracle bypass và DTO parse-once; chưa có evidence run được công bố. & Hai bộ phân tích cú pháp và khóa phụ thuộc. \\
 \hline
 \end{tabularx}
 \end{table}
@@ -177,27 +144,7 @@ Pin phiên bản không biến kết quả thành chân lý tổng quát; nó ch
 
 \subsection{RQ4: Ánh xạ sư phạm và chuẩn đầu ra}
 
-Chuỗi checkpoint chung được ánh xạ theo bốn mức nhận thức:
-
-\begin{table}[htbp]
-\centering
-\caption{Ánh xạ checkpoint theo mức nhận thức}
-\label{tab:bloom-checkpoint}
-\small
-\begin{tabularx}{\textwidth}{|p{0.10\textwidth}|p{0.18\textwidth}|X|X|}
-\hline
-\textbf{CP} & \textbf{Mức} & \textbf{Nhiệm vụ} & \textbf{Bằng chứng tối thiểu} \\
-\hline
-CP1 & Hiểu & Giải thích threat model, invariant và điều kiện tiền đề. & Sơ đồ luồng dữ liệu hoặc bảng điều kiện. \\
-\hline
-CP2 & Vận dụng & Tái hiện oracle hoặc side effect trong insecure mode. & Request/response attacker-visible và metadata môi trường. \\
-\hline
-CP3 & Phân tích & Liên hệ oracle với ground truth và xác định logic gap. & Đối chiếu hai nguồn bằng chứng và negative control. \\
-\hline
-CP4 & Đánh giá & Kiểm chứng bản vá và phân biệt vá gốc với che triệu chứng. & Secure regression, positive control và lập luận root cause. \\
-\hline
-\end{tabularx}
-\end{table}
+Chuỗi checkpoint chung đi từ CP1 (Hiểu: threat model, invariant và điều kiện tiền đề), qua CP2 (Vận dụng: tái hiện oracle hoặc hiệu ứng phụ), CP3 (Phân tích: đối chiếu oracle với ground truth và đối chứng âm), đến CP4 (Đánh giá: secure regression, positive control và lập luận nguyên nhân gốc). Mỗi bước yêu cầu sơ đồ/bảng điều kiện, transcript attacker-visible, bằng chứng đối chiếu hoặc hồi quy tương ứng. Ánh xạ này dùng phiên bản sửa đổi của Bloom như một design rationale, không phải phép đo learning gain \cite{anderson-krathwohl-2001}.
 
 Do khóa luận chưa nhận được bộ mã CLO/PLO chính thức của chương trình trong dữ liệu đầu vào, bảng dưới đây sử dụng mã chức năng nội bộ. Khi tích hợp vào hồ sơ đào tạo, các mã cần được thay bằng mã chính thức nhưng phải giữ nguyên nội dung chuẩn đầu ra.
 
@@ -228,7 +175,3 @@ Core và extension & Tuân thủ local-only, dữ liệu giả lập, giới h�
 Đánh giá có bốn giới hạn. Thứ nhất, điểm số do tác giả xác lập trên artifact và threat model của khóa luận, chưa có nhiều chuyên gia chấm độc lập. Thứ hai, dữ liệu và dịch vụ giả lập không đo thiệt hại nghiệp vụ. Thứ ba, maturity không đồng đều; các lab extension phụ thuộc browser, Windows hoặc proxy cần được diễn giải cùng profile đã pin. Thứ tư, ánh xạ Bloom và CLO/PLO chỉ đánh giá cấu trúc nhiệm vụ, chưa đo hiệu quả sư phạm trên người học.
 
 Vì vậy, các bảng trong chương được dùng để kiểm tra tính nhất quán của thiết kế, công bố mức bằng chứng và định hướng ưu tiên hoàn thiện. Chúng không phải thang điểm thay thế CVSS, không chứng minh tính đầy đủ của mọi exploit chain và không cho phép tổng quát kết quả sang một hệ thống production chưa được kiểm thử.
-
-\section{Kết luận chương}
-
-Bốn câu hỏi nghiên cứu cho thấy đóng góp chung của bộ lab không nằm ở số lượng payload, mà ở cách biến một causal chain thành bằng chứng có thể phản biện. Mười kỹ thuật quy về bốn nhóm invariant; cặp insecure/secure chỉ đáng tin khi có ground truth, control và regression; pinning là điều kiện của tính tái lập chứ không phải bằng chứng về tính phổ quát; còn checkpoint theo Bloom tạo được độ bao phủ thiết kế nhưng chưa thay thế đánh giá sư phạm thực nghiệm. Những kết quả này là cơ sở để Chương~\ref{chap:conclusion-future-work} kết luận phạm vi đóng góp và xác định thứ tự phát triển tiếp theo.

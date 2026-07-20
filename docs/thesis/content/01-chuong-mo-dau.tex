@@ -15,15 +15,15 @@ Các kỹ thuật trên khó được giảng dạy chỉ bằng mô tả lý th
 
 Các nền tảng thực hành web security hiện có có thể chia thành hai nhóm chính. Nhóm thứ nhất gồm các ứng dụng cố ý dễ tổn thương có thể triển khai cục bộ, chẳng hạn DVWA, WebGoat/WebWolf và OWASP Juice Shop. Nhóm thứ hai gồm các nền tảng đào tạo trực tuyến hoặc theo mô hình bài tập, chẳng hạn PortSwigger Web Security Academy, PentesterLab, Hack The Box Academy và TryHackMe. Các nền tảng này cung cấp nhiều nội dung thực hành có giá trị, từ lỗ hổng phổ biến đến bài tập có hướng dẫn, môi trường mô phỏng và theo dõi tiến độ.
 
-Tuy nhiên, khảo sát tài liệu công khai được trình bày tại Chương~\ref{chap:related-work} chưa tìm thấy một artifact kết hợp đồng thời bốn đặc tính sau: (1) tập trung vào các kỹ thuật nghiên cứu mới được công bố trong năm 2025; (2) triển khai local-only với topology và dữ liệu giả lập do người học kiểm soát; (3) sử dụng một mô hình bằng chứng thống nhất, phân tách tín hiệu mà attacker quan sát được với log hoặc trace nội bộ dùng làm ground truth; và (4) tổ chức cặp insecure/secure kèm regression test để kiểm chứng bản vá trên cùng điều kiện thực nghiệm. Khoảng trống này là cơ sở để định vị đóng góp của đề tài. Khóa luận không nhằm thay thế các nền tảng hiện có về độ phủ nội dung hoặc quy mô cộng đồng, mà tập trung vào độ mới của kỹ thuật, tính kiểm toán được của bằng chứng và khả năng kiểm chứng phòng thủ.
+Tuy nhiên, khảo sát tài liệu công khai được trình bày tại Chương~\ref{chap:related-work} chưa tìm thấy một artifact kết hợp đồng thời bốn đặc tính sau: (1) tập trung vào các kỹ thuật nghiên cứu mới được công bố trong năm 2025; (2) triển khai local-only với topology và dữ liệu giả lập do người học kiểm soát; (3) sử dụng một mô hình bằng chứng thống nhất, phân tách tín hiệu mà attacker quan sát được với log hoặc trace nội bộ dùng làm ground truth; và (4) tổ chức cặp insecure/secure kèm regression test để kiểm chứng bản vá trên cùng điều kiện thực nghiệm. Khoảng trống này là cơ sở để định vị đóng góp của đề tài. Khóa luận không nhằm thay thế các nền tảng hiện có về độ phủ nội dung hoặc quy mô cộng đồng, mà tập trung vào độ mới của kỹ thuật, khả năng kiểm tra và đối chiếu bằng chứng, cùng khả năng kiểm chứng phòng thủ.
 
 \section{Câu hỏi nghiên cứu}
 
-Khóa luận trả lời ba câu hỏi nghiên cứu sau:
+Khóa luận trả lời bốn câu hỏi nghiên cứu sau:
 
 \begin{description}
-\item[\textbf{RQ1 -- Tính tái lập và độ trung thực kỹ thuật.}]
-Các kỹ thuật web hacking được khảo sát có thể được chuyển hóa thành micro-lab cục bộ đến mức nào mà vẫn giữ đúng cơ chế nhân quả, ranh giới tin cậy và quyền quan sát của attacker?
+\item[\textbf{RQ1 -- Các nhóm invariant chung.}]
+Mười kỹ thuật được khảo sát có thể quy về những nhóm invariant chung nào, và việc phân nhóm đó định hướng thiết kế micro-lab, mô hình bằng chứng và biện pháp phòng thủ như thế nào?
 
 \item[\textbf{RQ2 -- Hiệu lực của paired regression.}]
 Việc kết hợp insecure/secure mode với regression test có giúp phân biệt bản vá xử lý nguyên nhân gốc với biện pháp chỉ che, làm nhiễu hoặc giảm tác động của triệu chứng hay không?
@@ -55,35 +55,11 @@ Các mục tiêu cụ thể gồm:
 
 \section{Đối tượng và phạm vi nghiên cứu}\label{sec:thesis-scope}
 
-Đối tượng nghiên cứu là mười kỹ thuật được PortSwigger xếp hạng từ các công trình công bố trong năm 2025:
-
-\begin{sloppypar}
-\begin{enumerate}[label=\arabic*.]
-\item \textit{Successful Errors}: New Code Injection and SSTI Techniques.
-\item \textit{ORM Leaking More Than You Joined For}.
-\item \textit{Novel SSRF Technique Involving HTTP Redirect Loops}.
-\item \textit{Lost in Translation: Exploiting Unicode Normalization}.
-\item \textit{SOAPwn: Pwning .NET Framework Apps Through HTTP Client Proxies and WSDL}.
-\item \textit{Cross-Site ETag Length Leak}.
-\item \textit{Next.js, Cache, and Chains: The Stale Elixir}.
-\item \textit{XSS-Leak: Leaking Cross-Origin Redirects}.
-\item \textit{Playing with HTTP/2 CONNECT}.
-\item \textit{Parser Differentials: When Interpretation Becomes a Vulnerability}.
-\end{enumerate}
-\end{sloppypar}
+Đối tượng nghiên cứu là mười kỹ thuật trong danh sách PortSwigger 2025: Successful Errors, ORM leak, SSRF redirect loop, Unicode normalization, SOAPwn, ETag length leak, Next.js cache poisoning, XS-Leak redirect, HTTP/2 CONNECT và Parser Differentials. Tên gốc, phạm vi tái dựng và nguồn của từng kỹ thuật được nêu tại các Mục~4.1--4.10.
 
 Phạm vi của khóa luận là tái hiện primitive hoặc quan hệ nhân quả cốt lõi trong môi trường giáo dục, không tái tạo toàn bộ exploit chain ngoài thực tế. Mỗi lab phải chỉ rõ cấu hình hoặc logic không an toàn, tín hiệu quan sát được, ground truth dùng để xác nhận và điều kiện khiến biện pháp phòng thủ được xem là đạt. Dữ liệu bí mật, metadata service, redirect target, tài khoản và dịch vụ nội bộ đều là dữ liệu giả lập.
 
-Phạm vi không bao gồm:
-
-\begin{enumerate}[label=\arabic*.]
-\item Kiểm thử hoặc khai thác hệ thống không thuộc quyền sở hữu hoặc không được cấp quyền rõ ràng.
-\item Triển khai mặc định các dịch vụ lab ra Internet.
-\item Sử dụng endpoint thật của nhà cung cấp cloud, hệ thống định danh hoặc dịch vụ thanh toán.
-\item Phát triển công cụ quét, brute-force hoặc khai thác tổng quát có thể chuyển trực tiếp sang mục tiêu bên ngoài.
-\item Tối ưu payload nhằm vượt qua sản phẩm phòng thủ thương mại hoặc mở rộng primitive lab thành chuỗi gây hại thực tế.
-\item Khẳng định hiệu quả học tập trên quy mô lớp học khi chưa có thiết kế pilot, dữ liệu pre-test/post-test hoặc đánh giá chuyên gia tương ứng.
-\end{enumerate}
+Ngoài phạm vi là kiểm thử hệ thống không được cấp quyền, publish dịch vụ ra Internet, endpoint/credential thật, công cụ quét hoặc khai thác tổng quát, tối ưu vượt qua sản phẩm phòng thủ thương mại và tuyên bố hiệu quả học tập khi chưa có pilot hay đánh giá chuyên gia.
 
 Phần lớn lab ưu tiên container hóa. Riêng SOAPwn phụ thuộc .NET Framework và Windows, do đó được triển khai theo mô hình hybrid gồm Windows victim và các helper service cục bộ; đây là ngoại lệ môi trường được công bố rõ, không làm thay đổi nguyên tắc local-only của đề tài.
 
@@ -104,6 +80,8 @@ Mọi thí nghiệm phải tuân theo các nguyên tắc sau:
 \end{enumerate}
 
 Docker Compose được dùng để cô lập service, đặt tên miền nội bộ và chỉ publish các cổng cần thiết. Tuy nhiên, container không tự động tạo ra ranh giới an toàn tuyệt đối; cấu hình port, network, volume, capability và quyền truy cập vẫn phải được kiểm tra trong từng lab~\cite{docker-compose-networking}.
+
+OWASP Web Security Testing Guide (WSTG) được dùng như khung phương pháp, không phải danh sách thay thế mười kỹ thuật. Mỗi lab kế thừa chu trình xác định mục tiêu và mô hình đe dọa, chuẩn bị điều kiện, thu bằng chứng từ đúng vị trí quan sát, phân tích tác động, áp dụng giảm thiểu và kiểm thử lại. Nhóm kiểm thử input handling áp dụng cho L1, L2, L4 và L10; server-side request cho L3, L5 và L9; cache/HTTP behavior cho L6--L7; còn client-side testing cho L8. Cơ chế và checkpoint cụ thể vẫn xuất phát từ nghiên cứu gốc của từng lab \cite{owasp-wstg-v42}.
 
 \section{Mô hình thiết kế và tiêu chí độ hoàn thiện của lab}
 
@@ -129,16 +107,6 @@ Tiến trình thực hành gồm bốn bước: quan sát baseline; tái hiện 
 
 Việc gán deployment class và maturity dựa trên audit repository, test output, positive control và evidence package, sau đó được tổng hợp trong chương đánh giá. Hai trục không được chọn trước rồi hợp thức hóa bằng mô tả thiết kế.
 
-\section{Phương pháp nghiên cứu và định hướng sư phạm}
-
-Đề tài kết hợp bốn hoạt động: khảo cứu tài liệu, thiết kế artifact, thực nghiệm có đối chứng và đánh giá tổng hợp. Bài tổng hợp của PortSwigger được dùng để xác lập tập kỹ thuật; mỗi chương sử dụng công trình gốc, advisory và tài liệu chuẩn hoặc tài liệu chính thức của framework để kiểm tra điều kiện và cơ chế. Khảo sát công trình liên quan sử dụng tài liệu chính thức của các nền tảng, đồng thời tránh suy diễn từ việc không tìm thấy một tính năng thành khẳng định tuyệt đối rằng tính năng đó không tồn tại.
-
-Mỗi lab được kiểm chứng theo cùng một nguyên tắc: thiết lập baseline; chạy insecure mode; thu attacker-visible evidence và ground truth độc lập; áp dụng biện pháp phòng thủ; chạy lại cùng tập phép đo trên secure mode; cuối cùng kiểm tra positive control để bảo đảm chức năng hợp lệ không bị phá vỡ. Với oracle phụ thuộc timing hoặc browser, kết quả phải báo cáo số mẫu, độ phân tán và trường hợp không tái hiện thay vì dựa vào một lần chạy đơn lẻ.
-
-OWASP Web Security Testing Guide (WSTG) được dùng như khung phương pháp, không phải như danh sách thay thế mười kỹ thuật. WSTG cung cấp cấu trúc để xác định phạm vi, điều kiện tiền đề, bước kiểm thử, bằng chứng, tác động và remediation~\cite{owasp-wstg-v42}. Các kỹ thuật mới được ánh xạ vào các nhóm kiểm thử tương ứng nhằm giữ quy trình có thể giảng dạy và đánh giá, thay vì trình bày như các ``mẹo khai thác'' rời rạc.
-
-Về thiết kế sư phạm, checkpoint của bộ lab được ánh xạ theo tiến trình nhận thức: quan sát và giải thích tương ứng với mức \textit{Understand}; tái hiện tương ứng với \textit{Apply}; xác định invariant và root cause tương ứng với \textit{Analyze}; kiểm chứng bản vá bằng paired regression tương ứng với \textit{Evaluate}; còn việc xây dựng test hoặc biến thể mới có thể đạt mức \textit{Create}~\cite{anderson-krathwohl-2001}. Chương đánh giá trình bày ánh xạ checkpoint--Bloom và Lab--CLO--PLO dựa trên chuẩn đầu ra chính thức. Ánh xạ này chứng minh sự phù hợp của thiết kế với mục tiêu học tập, không được diễn giải thành bằng chứng về learning gain khi chưa có pilot người học.
-
 \section{Đóng góp và cấu trúc khóa luận}
 
 Khóa luận hướng tới ba đóng góp có thể kiểm chứng:
@@ -149,4 +117,4 @@ Khóa luận hướng tới ba đóng góp có thể kiểm chứng:
 \item \textbf{Đóng góp kiểm chứng phòng thủ}: phương pháp paired insecure/secure regression kết hợp positive control để phân biệt bản vá xử lý nguyên nhân gốc với biện pháp chỉ che triệu chứng, giảm tín hiệu hoặc giới hạn blast radius.
 \end{enumerate}
 
-Chương~\ref{chap:related-work} khảo sát DVWA, WebGoat/WebWolf, OWASP Juice Shop, PortSwigger Web Security Academy, PentesterLab, Hack The Box Academy và TryHackMe, sau đó xác lập khoảng trống nghiên cứu theo các tiêu chí đã công bố. Chương~\ref{chap:technical-foundations} trình bày các khái niệm dùng chung cho từ hai lab trở lên, gồm mô hình evidence, HTTP caching và ETag, redirect, canonicalization, proxy và HTTP/2. Các chương tiếp theo phân tích mười kỹ thuật theo cùng cấu trúc: mô hình đe dọa, cơ chế, thiết kế thực nghiệm, kết quả, phòng thủ và giới hạn. Chương đánh giá tổng hợp maturity, khả năng tái lập, kết quả trước--sau, ánh xạ Bloom/CLO/PLO và trả lời RQ1--RQ4; riêng RQ4 chỉ đánh giá độ bao phủ thiết kế. Chương kết luận giới hạn các tuyên bố theo bằng chứng thực tế và nêu hướng hoàn thiện các lab chưa đạt mức Core.
+Chương~\ref{chap:related-work} khảo sát DVWA, WebGoat/WebWolf, OWASP Juice Shop, PortSwigger Web Security Academy, PentesterLab, Hack The Box Academy và TryHackMe, sau đó xác lập khoảng trống nghiên cứu theo các tiêu chí đã công bố. Chương~\ref{chap:technical-foundations} trình bày các khái niệm dùng chung cho từ hai lab trở lên, gồm mô hình evidence, HTTP caching và ETag, redirect, canonicalization, proxy và HTTP/2. Các chương tiếp theo phân tích mười kỹ thuật theo cùng cấu trúc: mô hình đe dọa, cơ chế, thiết kế thực nghiệm, kết quả, phòng thủ và giới hạn. Chương đánh giá tổng hợp maturity, khả năng tái lập, kết quả trước--sau, ánh xạ Bloom/CLO/PLO và trả lời RQ1--RQ4; riêng RQ4 chỉ đánh giá độ bao phủ thiết kế. Chương kết luận giới hạn các tuyên bố theo bằng chứng thực tế và nêu hướng hoàn thiện các lab còn ở mức M0--M2, đặc biệt trong nhóm Extension.

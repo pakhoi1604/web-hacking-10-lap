@@ -25,38 +25,6 @@ Blind SSRF và disclosure là hai tính chất khác nhau:
 
 Redirect loop không tự tạo quyền truy cập mạng. Nó tác động lên state machine của HTTP client và ứng dụng. Khi một error state được bật nhưng tiến trình fetch vẫn tiếp tục, raw redirect chain có thể được giữ lại và đưa vào lỗi trả cho client. Vì vậy chuỗi cần phân tích đồng thời ba ranh giới: chính sách URL, xử lý redirect và serialization của lỗi.
 
-\subsubsection{Đối chiếu với chuỗi nghiên cứu gốc}
-
-Nghiên cứu gốc ghi nhận tiến trình kiểm thử sau:
-
-\begin{enumerate}[label=\textbf{S\arabic*.}]
-    \item Một hoặc vài redirect kết thúc bằng HTTP~200 dẫn tới lỗi \texttt{Invalid JSON}; body cuối không được trả về
-    \item Khi vượt khoảng 30 redirect, lỗi chuyển thành \texttt{NetworkException}; đây là oracle về giới hạn redirect nhưng chưa tạo disclosure
-    \item Response HTTP~500 làm ứng dụng trả toàn bộ HTTP response, cho thấy có nhánh diagnostic khác với nhánh parse error
-    \item Một redirector lần lượt phát các status 3xx tăng dần rồi chuyển tới target HTTP~200
-    \item Ứng dụng trả chuỗi response từ vùng 305 trở đi và cả response cuối; tác giả nghiêng về giả thuyết ứng dụng vào error state sau hơn năm redirect, không quy kết đây là lỗi của libcurl hoặc đặc tính riêng của 305 \cite{ref61}
-\end{enumerate}
-
-\begin{table}[htbp]
-    \centering
-    \small
-    \caption{Giới hạn của việc tái dựng Lab~03}
-    \label{tab:ssrf-reconstruction-scope}
-    \begin{tabularx}{\textwidth}{|p{0.29\textwidth}|X|}
-        \hline
-        \textbf{Bằng chứng từ nghiên cứu} & \textbf{Phạm vi mô phỏng trong lab} \\
-        \hline
-        Sản phẩm dùng native C++ bindings và libcurl & Victim dùng một fetch state machine tường minh để kết quả có thể quan sát và lặp lại; lab không gán lỗi cho libcurl \\
-        \hline
-        Short chain, redirect-limit error và HTTP~500 tạo ba lớp phản hồi & Lab giữ ba lớp oracle tương ứng để sinh viên tái dựng phương pháp kiểm thử hộp đen \\
-        \hline
-        Status sweep 301--310 làm lộ chain và final~200 & Lab mô phỏng cùng quan hệ giữa redirect depth, error state và raw trace; không coi 305 là trigger độc lập \\
-        \hline
-        Root cause chính xác của sản phẩm chưa được công bố & Kết luận của lab giới hạn ở invariant: error state và fetch state không đồng bộ, sau đó diagnostic serializer làm lộ response \\
-        \hline
-    \end{tabularx}
-\end{table}
-
 \subsubsection{Mô hình đe dọa}
 
 \begin{table}[htbp]
@@ -93,31 +61,14 @@ Ranh giới local-only, dữ liệu giả lập và việc tách attacker-visibl
 
 Gọi $R(x)$ là phản hồi của Victim khi fetch chuỗi redirect $x$. Lab phân loại phản hồi thành bốn lớp:
 
-\begin{table}[htbp]
-    \centering
-    \small
-    \caption{Oracle quan sát từ phía attacker}
-    \label{tab:ssrf-oracle-classes}
-    \begin{tabularx}{\textwidth}{|p{0.18\textwidth}|p{0.27\textwidth}|X|}
-        \hline
-        \textbf{Lớp} & \textbf{Biểu hiện} & \textbf{Suy luận cho phép} \\
-        \hline
-        $O_{ok}$ & HTTP~200, manifest hợp lệ & Chức năng nghiệp vụ hoạt động bình thường \\
-        \hline
-        $O_{parse}$ & HTTP~502, \texttt{E\_SCHEMA}, không có upstream body & Upstream đã trả response nhưng body không phù hợp schema \\
-        \hline
-        $O_{network}$ & HTTP~504, \texttt{E\_NETWORK} & Redirect, timeout hoặc transport đã vượt giới hạn xử lý \\
-        \hline
-        $O_{trace}$ & HTTP~502, \texttt{E\_UPSTREAM}, có \texttt{trace} & Ứng dụng đã vào diagnostic state; raw chain có thể chứa response cuối \\
-        \hline
-    \end{tabularx}
-\end{table}
 
 Oracle có thể biểu diễn bởi
 
 \[
 O(x) \in \{O_{ok}, O_{parse}, O_{network}, O_{trace}\}.
 \]
+
+Trong đó, $O_{ok}$ là manifest hợp lệ, $O_{parse}$ là lỗi parse hoặc schema, $O_{network}$ là lỗi transport hoặc redirect, còn $O_{trace}$ là lỗi có chứa raw response chain.
 
 Status code, mã lỗi và cấu trúc JSON là side-channel về trạng thái nội bộ. Khi $O_{trace}$ chứa body cuối, tín hiệu không còn chỉ là inference mà đã chuyển thành disclosure trực tiếp. Timing không phải tín hiệu bắt buộc của lab và không được thêm độ trễ nhân tạo.
 
@@ -171,20 +122,6 @@ while true:
         return schema_error()
 \end{lstlisting}
 
-\subsubsection{Thí nghiệm đối chứng}
-
-Một status sweep thành công chưa đủ chứng minh nguyên nhân. Lab thay đổi độc lập \emph{độ sâu} và \emph{mã trạng thái} bằng các control sau:
-
-\begin{itemize}
-    \item một response 305 rồi chuyển ngay tới target~200
-    \item sáu response 302 rồi chuyển tới target~200
-    \item chuỗi 301--310 với cùng target cuối
-    \item chuỗi ngắn kết thúc ở HTTP~500
-    \item chuỗi ngắn và dài kết thúc bằng manifest JSON hợp lệ
-\end{itemize}
-
-Nếu một 305 đơn lẻ không leak nhưng sáu response 302 làm leak, bằng chứng phù hợp hơn với giả thuyết redirect depth/state transition. Nếu chỉ status sweep làm leak, cần xem lại cách từng status được application wrapper phân loại. Kết luận phải dựa trên ma trận control, không dựa trên tương quan ``trace bắt đầu tại 305''.
-
 \subsection{Thiết kế lab}
 
 \subsubsection{Kiến trúc và ranh giới bằng chứng}
@@ -219,85 +156,6 @@ Nếu một 305 đơn lẻ không leak nhưng sáu response 302 làm leak, bằn
 
 Docker Compose tạo hai mạng \texttt{internal: true}. Mạng \texttt{edge\_net} nối Victim với Redirector; mạng \texttt{metadata\_net} nối Victim với Metadata Mock. Chỉ Victim được bind vào \nolinkurl{127.0.0.1:5003}. Metadata Mock không publish cổng và dùng hostname nội bộ \nolinkurl{metadata.lab}. Đích giả lập giữ nguyên chênh lệch quyền truy cập mà không tạo kết nối ngoài phạm vi lab.
 
-\begin{table}[htbp]
-    \centering
-    \small
-    \caption{Dịch vụ và trách nhiệm trong Lab~03}
-    \label{tab:ssrf-services}
-    \begin{tabularx}{\textwidth}{|p{0.20\textwidth}|p{0.30\textwidth}|X|}
-        \hline
-        \textbf{Dịch vụ} & \textbf{Endpoint chính} & \textbf{Trách nhiệm} \\
-        \hline
-        Victim & \nolinkurl{/api/import?url=} & Validate URL, fetch từng hop, parse manifest và tạo các lớp oracle \\
-        \hline
-        Redirector & \nolinkurl{/start}, \nolinkurl{/chain}, \nolinkurl{/loop}, \nolinkurl{/status/500} & Tạo chain cố định, chain vượt giới hạn, status sweep và target đối chứng \\
-        \hline
-        Metadata Mock & \nolinkurl{/latest/meta-data/iam/security-credentials/} & Trả role giả lập \texttt{lab-web-role} \\
-        \cline{2-3}
-        & \nolinkurl{/latest/meta-data/iam/security-credentials/lab-web-role} & Trả credential và flag giả lập; cấu trúc hai bước chỉ mô phỏng dạng tài nguyên metadata, không dùng credential thật \cite{ref37} \\
-        \hline
-        Observer & Không công khai endpoint & Ghi request ID, hop, status và target để giảng viên đối chiếu; không cấp dữ liệu này cho thuật toán của người học \\
-        \hline
-    \end{tabularx}
-\end{table}
-
-\subsubsection{Dữ liệu và điều kiện tái lập}
-
-Manifest hợp lệ có schema cố định:
-
-\begin{lstlisting}[style=academiccode]
-{
-  "type": "package-index",
-  "version": 1,
-  "items": [{"name": "demo", "sha256": "..."}]
-}
-\end{lstlisting}
-
-Credential giả lập dùng marker không có giá trị ngoài Docker:
-
-\begin{lstlisting}[style=academiccode]
-{
-  "AccessKeyId": "LABACCESSKEY",
-  "SecretAccessKey": "FLAG{redirect_state_leaked_final_200}",
-  "Token": "LAB-TOKEN-NOT-VALID-OUTSIDE-DOCKER"
-}
-\end{lstlisting}
-
-Các điều kiện tái lập gồm:
-
-\begin{itemize}
-    \item image, runtime và HTTP client được pin theo version hoặc digest; cùng một build được dùng cho insecure/secure mode
-    \item redirect limit, diagnostic threshold, timeout và body limit được đặt bằng cấu hình cố định và ghi trong phụ lục tái lập
-    \item dữ liệu, hostname, network topology và request ID được reset trước mỗi lượt đánh giá
-    \item Redirector tạo chain xác định; không phụ thuộc DNS hoặc Internet bên ngoài
-    \item response của Victim có schema ổn định để so sánh giữa các lần chạy
-\end{itemize}
-
-Chế độ lab có thể dùng redirect limit nhỏ hơn sản phẩm gốc để phù hợp thời lượng thực hành, nhưng phải giữ quan hệ thứ tự: short chain $\rightarrow O_{parse}$, over-limit chain $\rightarrow O_{network}$ và diagnostic chain $\rightarrow O_{trace}$. Giá trị cấu hình mô phỏng không được trình bày như tham số của sản phẩm thực tế.
-
-\subsubsection{Checkpoint và giá trị sư phạm}
-
-\begin{table}[htbp]
-    \centering
-    \small
-    \caption{Checkpoint, mức Bloom và bằng chứng của Lab~03}
-    \label{tab:ssrf-checkpoints}
-    \begin{tabularx}{\textwidth}{|p{0.07\textwidth}|X|p{0.18\textwidth}|X|}
-        \hline
-        \textbf{CP} & \textbf{Nhiệm vụ} & \textbf{Mức Bloom} & \textbf{Bằng chứng bắt buộc} \\
-        \hline
-        CP1 & Chứng minh one-hop redirect làm Victim gọi Metadata Mock nhưng response phía client chỉ thuộc $O_{parse}$. & Hiểu--Phân tích & Request/response attacker-visible; ground truth xác nhận hit nội bộ nhưng không được dùng làm oracle \\
-        \hline
-        CP2 & Lập ma trận short chain, over-limit chain, HTTP~500, một 305, nhiều 302 và status sweep. & Vận dụng--Phân tích & Bảng depth, status sequence, lớp oracle và kết luận loại trừ các giả thuyết yếu \\
-        \hline
-        CP3 & Dùng chuỗi phù hợp để làm lộ role rồi credential giả lập; giải thích G1 và G2 trong state machine. & Vận dụng--Phân tích & Raw HTTP response của Victim chứa final~200; không sử dụng log hoặc truy cập trực tiếp Metadata Mock \\
-        \hline
-        CP4 & Bật secure mode và chạy cùng bộ request hồi quy. & Đánh giá & Chức năng manifest hợp lệ vẫn chạy; redirect nội bộ bị chặn trước I/O; không còn raw trace hoặc secret trong response \\
-        \hline
-    \end{tabularx}
-\end{table}
-
-CP1 tách reachability khỏi disclosure. CP2 yêu cầu người học xây oracle và dùng control experiment thay vì đoán root cause. CP3 kết nối bằng chứng với state machine. CP4 chuyển mục tiêu từ tái hiện hiện tượng sang đánh giá bản vá bằng cùng tập đầu vào.
 
 \subsubsection{Bộ kiểm thử hồi quy}
 
@@ -319,51 +177,10 @@ Bản vá chỉ đạt khi vừa ngăn request trái chính sách, vừa ngăn d
 
 OWASP ưu tiên allowlist khi tập destination nghiệp vụ có thể xác định, khuyến nghị không theo redirect nếu không cần và kết hợp kiểm soát ở ứng dụng với kiểm soát mạng \cite{ref59}.
 
-\begin{table}[htbp]
-    \centering
-    \small
-    \caption{Ánh xạ logic gap và biện pháp giảm thiểu}
-    \label{tab:ssrf-defenses}
-    \begin{tabularx}{\textwidth}{|p{0.27\textwidth}|X|}
-        \hline
-        \textbf{Sai lệch} & \textbf{Biện pháp} \\
-        \hline
-        URL đầu được kiểm tra nhưng hop sau được tin cậy & Resolve \texttt{Location} theo URL hiện tại rồi validate lại scheme, userinfo, port, hostname và toàn bộ A/AAAA tại mỗi hop; từ chối loopback, private, link-local, multicast và unspecified \\
-        \hline
-        Redirect policy chấp nhận mọi 3xx & Tắt follow redirect nếu nghiệp vụ không cần; nếu cần, chỉ cho 301, 302, 303, 307 và 308, yêu cầu \texttt{Location} hợp lệ và đặt giới hạn hop thấp \\
-        \hline
-        DNS check và kết nối dùng hai kết quả khác nhau & Kết nối tới địa chỉ đã được resolve và kiểm tra, đồng thời xác minh hostname/Host/SNI phù hợp để giảm khoảng hở check--use \\
-        \hline
-        Fetch, parse và diagnostic dùng chung mutable state & Tách destination policy, transport, parser và error mapping; parse failure không được nâng mức diagnostic hoặc làm fetch tiếp tục ngoài policy \\
-        \hline
-        Error formatter chứa raw upstream response & Trả lỗi chung cùng correlation ID; raw trace chỉ lưu server-side, có redaction và giới hạn kích thước \\
-        \hline
-        Victim có egress và credential rộng & Dùng network policy/egress allowlist, chặn subnet quản trị và metadata, áp dụng least privilege; đây là lớp giảm tác động, không thay thế per-hop validation \\
-        \hline
-    \end{tabularx}
-\end{table}
 
 Secure mode áp dụng một hợp đồng destination tường minh:
 
-\begin{lstlisting}[
-    style=academiccode,
-    caption={Luồng xử lý an toàn cho mỗi redirect hop},
-    label={lst:ssrf-secure-hop}
-]
-current = validate_and_resolve(start_url, destination_policy)
-
-for hop in range(MAX_REDIRECTS + 1):
-    response = request_once(current, BODY_LIMIT, TIMEOUT)
-
-    if response.status in {301, 302, 303, 307, 308}:
-        if not response.location or hop == MAX_REDIRECTS:
-            return generic_upstream_error()
-        candidate = resolve(response.location, current.url)
-        current = validate_and_resolve(candidate, destination_policy)
-        continue
-
-    return parse_manifest_or_generic_error(response)
-\end{lstlisting}
+Với mỗi \texttt{Location}, victim resolve URL tương đối theo URL hiện tại, validate scheme, host, port và toàn bộ kết quả DNS, rồi mới gọi \texttt{request\_once}.
 
 Chỉ ẩn diagnostic body làm giảm khả năng quan sát nhưng vẫn để request nội bộ xảy ra. Chỉ cô lập mạng có thể giảm tác động trong topology hiện tại nhưng chưa sửa logic ứng dụng. Bản vá nguyên nhân gốc cần kiểm soát destination ở từng hop và bảo đảm error path không thể công bố dữ liệu upstream.
 
@@ -376,15 +193,4 @@ Chỉ ẩn diagnostic body làm giảm khả năng quan sát nhưng vẫn để 
     \item Lỗi có thể xuất hiện ở ranh giới giữa transport, parser và error formatter: một tầng đã đánh dấu thất bại nhưng tầng khác vẫn tiếp tục I/O và giữ dữ liệu nhạy cảm
     \item Phòng thủ cần phân biệt hai mục tiêu: ngăn server phát request trái chính sách và ngăn dữ liệu upstream xuất hiện trong phản hồi. Regression phải chứng minh cả hai
     \item Một lab tái lập cần ghi rõ phần nào đến từ bằng chứng công khai, phần nào là giả thuyết và phần nào là cơ chế được mô phỏng để tránh biến suy luận thành khẳng định
-\end{enumerate}
-
-\subsubsection{Câu hỏi ôn tập và thảo luận}
-
-\begin{enumerate}[label=\textbf{Q\arabic*.}]
-    \item Vì sao log của Metadata Mock chứng minh request đã xảy ra nhưng không thể được dùng làm oracle của attacker?
-    \item Nếu secure mode chỉ xóa trường \texttt{trace} khỏi JSON nhưng Metadata Mock vẫn nhận request, lỗ hổng nào đã giảm và lỗ hổng nào còn tồn tại?
-    \item Thí nghiệm nào giúp phân biệt giả thuyết ``305 gây leak'' với giả thuyết ``error state xuất hiện sau nhiều redirect''?
-    \item Vì sao blocklist chuỗi \texttt{169.254.169.254} không đủ khi URL có hostname, IPv6, nhiều A/AAAA hoặc redirect?
-    \item Trong một dịch vụ webhook hợp lệ phải theo redirect, hợp đồng destination nên chứa những trường nào và test hồi quy nào cần được giữ?
-    \item Hãy phân loại từng biện pháp sau là vá nguyên nhân gốc, giảm khả năng quan sát hoặc giảm tác động: lỗi chung, per-hop validation, egress deny, rate limit và least privilege.
 \end{enumerate}
