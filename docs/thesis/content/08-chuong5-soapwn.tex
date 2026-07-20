@@ -8,12 +8,12 @@
 % microsoft-servicedescriptionimporter, microsoft-webrequest-create,
 % microsoft-filewebrequest.
 
-\section{SOAPwn: sai lệch transport trong HTTP client proxy và WSDL}
+\section{SOAPwn: sai lệch lớp truyền tải trong proxy HTTP và WSDL (\textit{SOAPwn: Pwning .NET Framework Applications Through HTTP Client Proxies and WSDL})}
 \label{sec:lab-soapwn}
 
-Kỹ thuật \textit{SOAPwn: Pwning .NET Framework Applications Through HTTP Client Proxies and WSDL} được PortSwigger xếp thứ năm trong danh sách các kỹ thuật web hacking nổi bật năm 2025. Nghiên cứu chỉ ra rằng một SOAP proxy được mô tả là dùng HTTP vẫn có thể tạo request theo scheme khác. Với endpoint \texttt{file://}, \texttt{WebRequest.Create} trả về \texttt{FileWebRequest}; SOAP envelope có thể được ghi vào request stream của tệp thay vì gửi qua HTTP \cite{portswigger-top10-2025,watchtowr-whitepaper,microsoft-webrequest-create,microsoft-filewebrequest}.
+Kỹ thuật \textit{SOAPwn: Pwning .NET Framework Applications Through HTTP Client Proxies and WSDL} được PortSwigger xếp thứ năm trong danh sách các kỹ thuật tấn công web nổi bật năm 2025. Nghiên cứu chỉ ra rằng một proxy SOAP được mô tả là dùng HTTP vẫn có thể tạo yêu cầu theo giao thức khác. Với điểm cuối \texttt{file://}, \texttt{WebRequest.Create} trả về \texttt{FileWebRequest}; gói SOAP có thể được ghi vào luồng yêu cầu của tệp thay vì gửi qua HTTP \cite{portswigger-top10-2025,watchtowr-whitepaper,microsoft-webrequest-create,microsoft-filewebrequest}.
 
-Lab~05 là một \emph{tái dựng bảo toàn cơ chế}. Lab không tái hiện các chuỗi khai thác sản phẩm thương mại trong nghiên cứu gốc và dừng ở marker file trong thư mục riêng. UNC path, NTLM authentication, webshell, script execution và RCE nằm ngoài phạm vi.
+Lab~05 là một \emph{tái dựng bảo toàn cơ chế}. Lab không tái hiện các chuỗi khai thác sản phẩm thương mại trong nghiên cứu gốc và dừng ở tệp đánh dấu trong thư mục riêng. Đường dẫn UNC, xác thực NTLM, webshell, thực thi mã lệnh và RCE nằm ngoài phạm vi.
 
 \subsection{Mô tả vấn đề và mô hình đe dọa}
 
@@ -73,9 +73,9 @@ Chuỗi yêu cầu năm điều kiện: attacker ảnh hưởng WSDL hoặc endp
 
 Nghiên cứu gốc phân tích arbitrary file write, NTLM relay và các chuỗi RCE phụ thuộc sản phẩm. Lab chỉ chứng minh invariant ``generated SOAP proxy dùng transport ngoài HTTP và ghi request body vào filesystem''. File write không tự động đồng nghĩa với RCE nếu chưa có thêm quyền ghi vào sink thực thi, khả năng định hình nội dung và component tải hoặc diễn giải tệp.
 
-\subsection{Cơ chế kỹ thuật: oracle, side-channel và logic gap}
+\subsection{Cơ chế kỹ thuật: oracle, kênh kề và khoảng hở logic}
 
-\subsubsection{Thứ tự side effect và exception}
+\subsubsection{Thứ tự hiệu ứng phụ và ngoại lệ}
 
 Generated proxy lấy URL từ \texttt{soap:address}, sau đó gọi \texttt{Invoke}. Luồng xử lý gồm:
 
@@ -89,7 +89,7 @@ Generated proxy lấy URL từ \texttt{soap:address}, sau đó gọi \texttt{Inv
 
 Side effect ghi tệp hoàn thành ở bước 3, trước exception ở bước 5. Vì vậy, kết quả ``invocation failed'' không chứng minh hệ thống không thay đổi trạng thái. Nghiên cứu gốc cũng ghi nhận lỗi content-type đặc trưng khi proxy chờ SOAP response nhưng nhận phản hồi từ file handler \cite{watchtowr-whitepaper}.
 
-\subsubsection{Ba logic gap}
+\subsubsection{Ba khoảng hở logic}
 
 \begin{enumerate}[label=\textbf{G\arabic*.}]
     \item \textbf{Transport gap:} HTTP client proxy nhận một \texttt{WebRequest} được chọn theo scheme nhưng không enforce concrete type phải là \texttt{HttpWebRequest}
@@ -99,7 +99,7 @@ Side effect ghi tệp hoàn thành ở bước 3, trước exception ở bước
 
 G1 là root cause trong framework path được nghiên cứu. G2 làm root cause reachable từ chức năng nhập WSDL. G3 làm developer hoặc người kiểm thử dễ kết luận sai rằng request thất bại nên không có side effect.
 
-\subsubsection{Oracle và side-channel}
+\subsubsection{Oracle và kênh kề}
 
 Gọi $R(w)$ là phản hồi của Victim khi nhập fixture WSDL $w$. Oracle của lab được phân loại như sau:
 
@@ -267,7 +267,7 @@ static void ValidateSoapEndpoint(string rawUrl)
 
 Production cần dùng HTTPS và xác minh TLS. Lab dùng HTTP trên mạng host-only để tránh biến local CA thành biến thực nghiệm.
 
-\subsubsection{Checkpoint và regression}
+\subsubsection{Điểm kiểm tra và hồi quy}
 
 \begin{table}[H]
     \centering

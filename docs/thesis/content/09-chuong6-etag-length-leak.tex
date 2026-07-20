@@ -4,11 +4,11 @@
 % TikZ cần: \usetikzlibrary{positioning,arrows.meta}
 % Năm citation key được cung cấp trong refs-chuong-06-etag.bib.
 
-\section{Rò rỉ chéo site qua độ dài ETag}
+\section{Rò rỉ chéo trang qua độ dài ETag (\textit{Cross-Site ETag Length Leak})}
 \label{sec:lab-etag-length-leak}
 
 \noindent\textbf{Tóm tắt.}
-Cross-Site ETag Length Leak là một XS-Leak trong đó dữ liệu riêng tư làm thay đổi kích thước representation. Sai khác này được mã hóa gián tiếp vào độ dài \texttt{ETag}, được trình duyệt gửi lại qua \texttt{If-None-Match}, rồi được khuếch đại thành hai trạng thái navigation khác nhau tại giới hạn kích thước request. Trang tấn công không đọc response cross-origin nhưng vẫn suy ra một bit thông tin qua session history của Chromium. Kỹ thuật của Takeshi Kaneko được PortSwigger xếp thứ sáu trong Top 10 Web Hacking Techniques of 2025 \cite{portswigger-top10-2025,kaneko-etag-length-leak}.
+\textit{Cross-Site ETag Length Leak} là một XS-Leak trong đó dữ liệu riêng tư làm thay đổi kích thước biểu diễn. Sai khác này được mã hóa gián tiếp vào độ dài \texttt{ETag}, được trình duyệt gửi lại qua \texttt{If-None-Match}, rồi được khuếch đại thành hai trạng thái điều hướng khác nhau tại giới hạn kích thước yêu cầu. Trang tấn công không đọc phản hồi liên nguồn nhưng vẫn suy ra một bit thông tin qua lịch sử phiên của Chromium. Kỹ thuật của Takeshi Kaneko được PortSwigger xếp thứ sáu trong mười kỹ thuật tấn công web nổi bật năm 2025 \cite{portswigger-top10-2025,kaneko-etag-length-leak}.
 
 Các khái niệm HTTP caching, validator, conditional request, same-origin policy và XS-Leak đã được trình bày ở chương nền tảng. Chương này chỉ tập trung vào chuỗi kỹ thuật, điều kiện tái hiện, thiết kế Lab~06 và tiêu chí đánh giá bản vá.
 
@@ -56,14 +56,14 @@ Nghiên cứu gốc xuất phát từ bài \texttt{impossible-leak} của SECCON
 
 Lab được xem là thành công khi trang attacker phân biệt prefix hit và miss bằng dữ liệu attacker-visible tốt hơn đoán ngẫu nhiên. Log backend chỉ là ground truth để giải thích, không được dùng thay oracle.
 
-\subsection{Cơ chế kỹ thuật: side-channel, logic gap và oracle}
+\subsection{Cơ chế kỹ thuật: kênh kề, khoảng hở logic và oracle}
 \label{sec:etag-mechanism}
 
 \subsubsection{Phân loại cơ chế}
 
 Cơ chế chính là \textbf{cross-site side-channel}. Oracle cuối cùng là thay đổi \texttt{history.length}. Logic gap nằm ở chuỗi ghép giữa application, cache, parser và browser: mỗi tầng xử lý dữ liệu theo chức năng riêng, nhưng toàn chuỗi lại truyền và khuếch đại một bit bí mật. Đây không phải timing side-channel cốt lõi; thời gian chờ chỉ dùng để đồng bộ thí nghiệm.
 
-\subsubsection{Từ predicate bí mật tới ETag chênh một byte}
+\subsubsection{Từ điều kiện bí mật tới ETag chênh một byte}
 
 Gọi $S$ là secret và $q$ là prefix đang thử:
 \begin{equation}
@@ -104,7 +104,7 @@ Prefix đúng & $4095+\Delta\geq4096$ & \texttt{W/"1000+-..."} & $e+1$ \\
 
 Secret không nằm trực tiếp trong ETag. Secret chỉ quyết định note có được render, từ đó làm thay đổi số chữ số trong phần kích thước của validator.
 
-\subsubsection{Phản chiếu validator và khuếch đại tại parser}
+\subsubsection{Phản chiếu trình xác thực và khuếch đại tại bộ phân tích cú pháp}
 
 ETag là validator của selected representation. Khi revalidation xảy ra, user agent có thể gửi validator trong \texttt{If-None-Match} \cite{rfc9110,rfc9111}. Vì vậy, sai khác một byte ở response header xuất hiện trở lại trong request thứ hai:
 \begin{align}
@@ -119,7 +119,7 @@ R_{\mathrm{miss}}(p)\leq H<R_{\mathrm{hit}}(p).
 \end{equation}
 Request miss được xử lý bình thường; request hit vượt ngưỡng và bị từ chối với 431 \emph{Request Header Fields Too Large} \cite{rfc6585-status-codes}. Threshold chuyển sai khác một byte thành hai trạng thái rời rạc.
 
-\subsubsection{History oracle}
+\subsubsection{Oracle từ lịch sử duyệt web}
 
 Trang attacker không đọc trực tiếp status của navigation cross-origin. PoC gốc khai thác hành vi Chromium: hai navigation bình thường tới cùng URL thêm hai history entry, còn navigation thứ hai thất bại có thể thay thế entry hiện tại. Sau khi popup quay về trang cùng origin, attacker đọc được:
 \begin{equation}
@@ -231,7 +231,7 @@ Insecure mode dùng ETag biến thiên, buộc revalidation và cố ý thiếu 
     \item Body padding và URL padding được hiệu chỉnh động, không hard-code con số từ PoC.
 \end{enumerate}
 
-\subsubsection{Checkpoint và tiêu chí hoàn thành}
+\subsubsection{Điểm kiểm tra và tiêu chí hoàn thành}
 
 \begin{longtable}{
     >{\raggedright\arraybackslash}p{0.08\textwidth}

@@ -1,4 +1,4 @@
-\section{Đầu độc bộ nhớ đệm nội bộ trong Next.js}
+\section{Đầu độc bộ nhớ đệm nội bộ trong Next.js (\textit{Next.js, Cache, and Chains: The Stale Elixir})}
 \label{sec:lab-nextjs-cache}
 
 \subsection{Mô tả vấn đề và mô hình đe dọa}
@@ -7,7 +7,7 @@
 
 Chương này nghiên cứu chuỗi kỹ thuật trong bài viết
 \emph{Next.js, cache, and chains: the stale elixir} của Rachid Allam, được
-PortSwigger xếp ở vị trí thứ bảy trong các kỹ thuật Web hacking nổi bật của năm
+PortSwigger xếp ở vị trí thứ bảy trong các kỹ thuật tấn công web nổi bật của năm
 2025 \cite{portswigger-top10-2025,allam-stale-elixir-2025}. Phần cốt lõi của
 chuỗi liên quan đến CVE-2024-46982 và advisory GHSA-gp8f-8m3g-qvj9 của Next.js
 \cite{nextjs-ghsa-gp8f-8m3g-qvj9}.
@@ -97,7 +97,7 @@ Cache bên ngoài được tắt để tách lỗi framework khỏi sai cấu h�
 proxy. Cache phải được reset giữa các test case; nếu không, entry từ lần chạy
 trước có thể làm sai lệch oracle.
 
-\subsection{Cơ chế kỹ thuật: oracle, side-channel và logic gap}
+\subsection{Cơ chế kỹ thuật: oracle, kênh kề và khoảng hở logic}
 
 \subsubsection{Chuỗi nhân quả}
 
@@ -164,7 +164,7 @@ phải ``đã chứng minh phát lại cache''.
 Log server, cache trace và filesystem chỉ là ground truth cho giảng viên. Chúng
 không được dùng thay thế oracle attacker-visible.
 
-\subsubsection{Side-channel}
+\subsubsection{Kênh kề}
 
 Cơ chế chính không phải timing side-channel. Đây là một
 \emph{persistent shared-cache channel}: request thứ nhất ghi trạng thái vào cache
@@ -174,7 +174,7 @@ không cần đo độ trễ độ phân giải cao. Thời gian chỉ ảnh hư
 \texttt{s-maxage} và cơ chế stale-while-revalidate; lab không thêm độ trễ nhân tạo
 và không suy luận lỗi từ timing đơn lẻ.
 
-\subsubsection{Logic gap}
+\subsubsection{Khoảng hở logic}
 
 \begin{table}[H]
 \centering
@@ -405,7 +405,7 @@ hiện route HTML trả JSON; và purge cache ngoài sau khi vá. Tài liệu Ne
 nhận dynamic page phải dùng chính sách không lưu trữ, còn ISR mới dùng shared
 cache directive \cite{nextjs-self-hosting-pages}.
 
-\subsubsection{Regression matrix}
+\subsubsection{Ma trận hồi quy}
 
 \begin{table}[H]
 \centering

@@ -3,12 +3,12 @@
 % Nội dung được viết cho tài liệu luận văn; các gói dùng chung nằm trong main.tex.
 % =============================================================================
 
-\section{XSS-Leak: Rò rỉ liên nguồn qua chuyển hướng}
+\section{Rò rỉ liên nguồn qua chuyển hướng (\textit{XSS-Leak: Leaking Cross-Origin Redirects})}
 \label{sec:lab-xs-leak-redirect}
 
 \noindent\textbf{Tóm tắt.}
 
-Kỹ thuật \emph{XSS-Leak: Leaking Cross-Origin Redirects} được PortSwigger xếp thứ tám trong danh sách \emph{Top 10 Web Hacking Techniques of 2025}. ``XSS'' ở đây là \emph{Cross-Site-Subdomain Leak}, không phải \emph{Cross-Site Scripting}. Kỹ thuật là một \emph{XS-Leak} dựa trên kênh kề thời gian của \emph{connection pool} trong trình duyệt dựa trên Chromium: khi các yêu cầu đang chờ có cùng mức ưu tiên, thứ tự cấp socket không nhất thiết là FIFO. Trong thực nghiệm của tác giả, bộ lập lịch xét ưu tiên trước, rồi phân biệt theo \emph{port}, \emph{scheme} và \emph{host}. Điều này tạo thành một \emph{oracle} tiết lộ hostname bí mật của redirect đứng trước hay sau hostname đo thử do attacker chọn \cite{portswigger-top10-2025,abello-xss-leak-redirects,abello-css-exfil}.
+Kỹ thuật \emph{XSS-Leak: Leaking Cross-Origin Redirects} được PortSwigger xếp thứ tám trong danh sách mười kỹ thuật tấn công web nổi bật năm 2025. ``XSS'' ở đây là \emph{Cross-Site-Subdomain Leak}, không phải \emph{Cross-Site Scripting}. Kỹ thuật là một \emph{XS-Leak} dựa trên kênh kề thời gian của nhóm kết nối (\emph{connection pool}) trong trình duyệt dựa trên Chromium: khi các yêu cầu đang chờ có cùng mức ưu tiên, thứ tự cấp socket không nhất thiết là FIFO. Trong thực nghiệm của tác giả, bộ lập lịch xét ưu tiên trước, rồi phân biệt theo cổng, giao thức và máy chủ. Điều này tạo thành một \emph{oracle} tiết lộ tên máy chủ bí mật của chuyển hướng đứng trước hay sau tên máy chủ đo thử do đối thủ chọn \cite{portswigger-top10-2025,abello-xss-leak-redirects,abello-css-exfil}.
 
 Về mặt sư phạm, lab tập trung vào ba tầng: mô hình đe dọa XS-Leak, side-channel của trình duyệt, và gốc rễ ở tầng ứng dụng---mã hóa trạng thái nhạy cảm vào hostname đích của redirect. Mục tiêu không phải khai thác hệ thống ngoài phạm vi kiểm soát, mà là tái hiện hiện tượng trong môi trường cô lập, có hiệu chuẩn và kiểm định thống kê, đồng thời so sánh trước/sau khi vá \cite{abello-xss-leak-redirects,xsleaks-connection-pool}.
 
@@ -32,9 +32,9 @@ Mô hình đe dọa của lab gồm các điều kiện sau:
 
 Các giá trị về browser, socket limit và comparator là phụ thuộc phiên bản, không phải hằng số của web platform. Lab phải khóa phiên bản Chromium và ghi lại \texttt{chromium --version}. Dùng HTTP/1.1, cùng scheme và cùng port cho mọi hostname so sánh; tắt QUIC và không dùng HTTP/2/HTTP/3 để giảm ảnh hưởng của connection reuse hoặc connection coalescing. Cookie phiên lab dùng \texttt{SameSite=Lax} để top-level navigation gửi được cookie. DNS cục bộ ánh xạ wildcard \texttt{*.victim.test} và \texttt{*.attacker.test} về gateway chung \cite{abello-xss-leak-redirects,xsleaks-connection-pool}.
 
-\subsection{Cơ chế kỹ thuật: oracle, side-channel và logic gap}
+\subsection{Cơ chế kỹ thuật: oracle, kênh kề và khoảng hở logic}
 
-\subsubsection{Oracle thứ tự hostname}
+\subsubsection{Oracle về thứ tự tên máy chủ}
 
 Kỹ thuật không đọc \texttt{Location}; nó biến câu hỏi ``redirect đi đâu?'' thành phép so sánh:
 
@@ -88,7 +88,7 @@ Sau chương này, sinh viên cần có thể:
   \item Chứng minh việc dùng một hostname redirect chung loại bỏ oracle tốt hơn chỉ thêm security headers.
 \end{enumerate}
 
-\subsubsection{Kiến trúc và hostname}
+\subsubsection{Kiến trúc và tên máy chủ}
 
 Lab gồm \texttt{gateway}, \texttt{victim}, \texttt{attacker}, \texttt{sleeper}, \texttt{observer}, \texttt{dnsmasq} và \texttt{browser-runner}. Browser chỉ truy cập gateway tại cổng \texttt{8080}; gateway route theo \texttt{Host} header. Các backend không publish trực tiếp, còn browser-runner sử dụng Chromium/Playwright đã khóa phiên bản.
 
@@ -180,7 +180,7 @@ function measureFrameNavigation(url) {
 
 Primitive này chỉ tạo số đo; attacker UI không được đọc \texttt{Location}, body, header, cookie, DevTools trace hay observer log của victim.
 
-\subsubsection{Checkpoints và regression}
+\subsubsection{Điểm kiểm tra và hồi quy}
 
 \begin{table}[H]
 \centering

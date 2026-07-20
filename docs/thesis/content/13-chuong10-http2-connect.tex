@@ -1,10 +1,10 @@
 % Chương 10: Playing with HTTP/2 CONNECT
 % Gói cần có trong preamble: enumitem, booktabs, amsmath, hyperref
 
-\section{HTTP/2 CONNECT qua forward proxy}
+\section{HTTP/2 CONNECT qua proxy chuyển tiếp (\textit{Playing with HTTP/2 CONNECT})}
 \label{sec:lab-http2-connect}
 
-Chương nền tảng đã trình bày mô hình proxy, stream multiplexing, phương thức CONNECT, oracle và nguyên tắc cô lập mạng của bộ lab. Vì vậy, chương này không lặp lại các khái niệm nhập môn đó mà tập trung vào vấn đề riêng của nghiên cứu \textit{Playing with HTTP/2 CONNECT}: một forward proxy cấp quyền mở kết nối TCP tới đích do client lựa chọn, trong khi HTTP/2 cho phép thực hiện nhiều yêu cầu CONNECT độc lập trên cùng một kết nối. Trọng tâm của chương là chuỗi tấn công được chứng minh trong bài gốc, oracle dùng để suy luận trạng thái cổng, thiết kế lab có thể tái lập và các biện pháp loại bỏ nguyên nhân gốc.
+Chương nền tảng đã trình bày mô hình proxy, ghép kênh luồng, phương thức CONNECT, oracle và nguyên tắc cô lập mạng của bộ lab. Vì vậy, chương này không lặp lại các khái niệm nhập môn đó mà tập trung vào vấn đề riêng của nghiên cứu \textit{Playing with HTTP/2 CONNECT}: một proxy chuyển tiếp cấp quyền mở kết nối TCP tới đích do phía khách lựa chọn, trong khi HTTP/2 cho phép thực hiện nhiều yêu cầu CONNECT độc lập trên cùng một kết nối. Trọng tâm của chương là chuỗi tấn công được chứng minh trong bài gốc, oracle dùng để suy luận trạng thái cổng, thiết kế lab có thể tái lập và các biện pháp loại bỏ nguyên nhân gốc.
 
 \subsection{Mô tả vấn đề và mô hình đe dọa}
 
@@ -66,7 +66,7 @@ Proxy phải cho phép client lựa chọn đích rộng hơn nhu cầu nghiệp
 \paragraph{Điều kiện mạng.}
 Proxy phải có khả năng tiếp cận tài nguyên mà attacker không tiếp cận được. Nếu proxy và attacker có cùng network visibility, CONNECT không tạo thêm đường pivot đáng kể. Vì vậy, vị trí mạng của proxy là một phần của threat model, không phải chi tiết triển khai phụ.
 
-\subsection{Cơ chế kỹ thuật: logic gap, oracle và kênh quan sát}
+\subsection{Cơ chế kỹ thuật: khoảng hở logic, oracle và kênh quan sát}
 
 \subsubsection{Thiết lập một kết nối HTTP/2 tới proxy}
 
@@ -113,7 +113,7 @@ Bài gốc cho thấy client chưa cần gửi DATA frame để quét cổng. Ch
 
 Trong thử nghiệm của tác giả với Envoy và Apache httpd, RST\_STREAM là chỉ báo thất bại ổn định hơn việc chỉ dựa vào status code, vì proxy có thể gửi status hoặc body lỗi khác nhau theo cấu hình \cite{flomb-http2-connect}. Client theo dõi phản hồi theo stream ID, ghép nó với đích tương ứng và tạo bảng phân loại cổng.
 
-\subsubsection{Multiplex nhiều phép thử trên một connection}
+\subsubsection{Ghép kênh nhiều phép thử trên một kết nối}
 
 Sau khi có bộ phân loại phản hồi, client gửi nhiều CONNECT request trên nhiều stream. Một connection bên ngoài vì vậy có thể đại diện cho nhiều socket phía sau proxy. Multiplexing mang lại ba lợi thế cho attacker:
 
@@ -125,7 +125,7 @@ Sau khi có bộ phân loại phản hồi, client gửi nhiều CONNECT request
 
 Điểm thứ ba cần được trình bày thận trọng: HTTP/2 không tự động làm traffic vô hình. Một proxy hoặc IDS hiểu HTTP/2 vẫn có thể ghi nhận từng CONNECT. Rủi ro nằm ở khoảng trống quan sát khi telemetry chỉ dừng ở lớp TCP/TLS hoặc không ghi pseudo-header và kết quả theo stream.
 
-\subsubsection{Chuyển stream thành tunnel TCP thực thụ}
+\subsubsection{Chuyển luồng thành đường hầm TCP thực thụ}
 
 Khi nhận phản hồi 2xx, stream không chỉ là một oracle ``open/closed''. Theo semantics của HTTP/2 CONNECT, DATA frame gửi trên stream được chuyển thành dữ liệu TCP tới service đích, và dữ liệu từ service được trả lại bằng DATA frame trên cùng stream \cite{rfc9113}. Bài gốc bọc stream thành một đối tượng tương thích \texttt{net.Conn}, sau đó đặt TLS và HTTP/1.1 lên trên tunnel để chứng minh khả năng sử dụng như một socket thông thường \cite{flomb-http2-connect}.
 
@@ -338,7 +338,7 @@ Test tự động chạy cả hai mode. Insecure mode phải tái hiện đượ
 
 Biện pháp mạnh và đơn giản nhất là không bật CONNECT trên listener hoặc route không cần chức năng này. Việc proxy hỗ trợ HTTP/2 không đồng nghĩa phải hỗ trợ CONNECT. Secure default cần được giữ nguyên thay vì bật upgrade toàn cục vì lý do thử nghiệm hoặc tương thích \cite{envoy-connect-docs}.
 
-\subsubsection{Destination authorization theo nhiều chiều}
+\subsubsection{Phân quyền đích đến theo nhiều chiều}
 
 Nếu CONNECT là yêu cầu nghiệp vụ, policy phải kiểm tra đồng thời:
 
@@ -354,7 +354,7 @@ Nếu CONNECT là yêu cầu nghiệp vụ, policy phải kiểm tra đồng th�
 
 Chỉ giới hạn port 443 là chưa đủ vì dịch vụ nội bộ cũng có thể lắng nghe trên 443. Chỉ allowlist hostname trước DNS cũng chưa đủ nếu kết quả phân giải có thể trỏ tới private, loopback hoặc link-local address. Policy cần được áp dụng trên destination đã canonicalize và sau phân giải, đồng thời xử lý thay đổi DNS trong suốt vòng đời kết nối.
 
-\subsubsection{Phân đoạn mạng và egress control}
+\subsubsection{Phân đoạn mạng và kiểm soát lưu lượng ra}
 
 Proxy chỉ nên có network reachability cần thiết cho nhiệm vụ. Một forward proxy phục vụ Internet egress không nên mặc nhiên truy cập giao diện quản trị, database, container control plane hoặc metadata endpoint. Firewall và network policy cần chặn các vùng không liên quan ngay cả khi application policy của proxy thất bại. Đây là defense in depth, không thay thế destination authorization.
 

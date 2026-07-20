@@ -1,7 +1,7 @@
 \chapter{TRIỂN KHAI CÁC LAB THỰC HÀNH}
 \label{chap:lab-implementation}
 
-\section{Successful Errors: Oracle dựa trên lỗi trong SSTI mù}
+\section{Oracle dựa trên lỗi trong SSTI mù (\textit{Successful Errors})}
 \label{sec:lab-successful-errors}
 
 \lstdefinestyle{academiccode}{
@@ -35,7 +35,7 @@ Trong phạm vi Lab~01, chương này lựa chọn blind SSTI trên Jinja2 làm 
 
 \subsection{Mô tả vấn đề và mô hình đe dọa}
 
-\subsubsection{Bài toán blind SSTI}
+\subsubsection{Bài toán SSTI mù}
 
 SSTI xuất hiện khi dữ liệu do người dùng kiểm soát trở thành một phần của \emph{template source} và được template engine phân tích, thay vì chỉ được truyền vào như dữ liệu cho một template cố định. Quy trình kiểm thử thường gồm ba bước: phát hiện khả năng đánh giá biểu thức, nhận diện engine và xác định primitive có thể sử dụng trong ngữ cảnh thực thi \cite{kettle-ssti-2015}.
 
@@ -95,9 +95,9 @@ Lab tái hiện năm giai đoạn:
     \item \textbf{Phòng thủ và hồi quy}: chuyển input thành dữ liệu thuần, chạy lại cùng bộ probe và kiểm tra quan hệ bí mật--tín hiệu đã bị loại bỏ.
 \end{enumerate}
 
-\subsection{Cơ chế kỹ thuật: logic gap và oracle}
+\subsection{Cơ chế kỹ thuật: khoảng hở logic và oracle}
 
-\subsubsection{Logic gap trong đường xử lý lỗi}
+\subsubsection{Khoảng hở logic trong đường xử lý lỗi}
 
 Gọi $s$ là template source do phía kiểm thử kiểm soát, $c$ là context và $E(s,c)$ là quá trình parse rồi đánh giá. Ở endpoint blind, kết quả bình thường được ánh xạ thành phản hồi cố định $r_0$:
 
@@ -162,7 +162,7 @@ Probe runtime để quan sát signature cũng phải nằm trong delimiters Jinj
 
 Kết luận về engine phải dựa trên nhiều quan sát thay vì một phản hồi đơn lẻ. Quy trình detect--identify--exploit được kế thừa từ phương pháp kiểm thử SSTI, còn polyglot giúp giảm số lượng probe ban đầu \cite{kettle-ssti-2015,hildebrand-template-polyglots}.
 
-\subsubsection{Error-Based: biến exception thành kênh dữ liệu}
+\subsubsection{Dựa trên lỗi: biến ngoại lệ thành kênh dữ liệu}
 
 Một primitive Error-Based phù hợp cần thỏa ba điều kiện: giá trị mục tiêu được tính trước khi lỗi phát sinh; exception chứa giá trị đó; và nội dung exception xuất hiện trong phản hồi phía ngoài.
 
@@ -182,7 +182,7 @@ Toán tử \texttt{\textasciitilde} nối chuỗi theo cú pháp Jinja2. Tiền 
     \text{exception phản chiếu giá trị}.
 \end{equation}
 
-\subsubsection{Boolean Error-Based Blind}
+\subsubsection{Oracle Boolean dựa trên lỗi trong SSTI mù}
 
 Khi ứng dụng không trả nội dung exception, phía kiểm thử vẫn có thể đặt một predicate vào biểu thức sao cho một nhánh hoàn tất bình thường và nhánh còn lại phát sinh lỗi:
 
@@ -228,7 +228,7 @@ Hai helper được cung cấp có chủ đích để cô lập invariant của 
 
 \subsection{Thiết kế và kiểm chứng Lab~01}
 
-\subsubsection{Mục tiêu học tập và checkpoint}
+\subsubsection{Mục tiêu học tập và điểm kiểm tra}
 
 \begin{table}[htbp]
     \centering

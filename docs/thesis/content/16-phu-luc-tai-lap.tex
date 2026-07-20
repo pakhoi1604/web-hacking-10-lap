@@ -2,7 +2,7 @@
 \chapter{PHỤ LỤC TÁI LẬP}
 \label{app:reproducibility}
 
-Phụ lục này là manifest ở mức repository tại thời điểm chốt bản thảo. Mỗi dòng chỉ dẫn tới tệp cấu hình và lệnh có trong artifact. Digest image, hash lockfile hoặc kết quả CI chưa được ghi trong repository được đánh dấu \emph{chưa công bố}; chúng không được suy diễn từ tên image hay từ mô tả chương.
+Phụ lục này là bản kê khai ở mức kho mã tại thời điểm chốt bản thảo. Mỗi dòng chỉ dẫn tới tệp cấu hình và lệnh có trong hiện vật thực nghiệm. Giá trị băm của image, giá trị băm tệp khóa hoặc kết quả CI chưa được ghi trong kho mã được đánh dấu \emph{chưa công bố}; chúng không được suy diễn từ tên image hay từ mô tả chương.
 
 \clearpage
 \begin{landscape}
@@ -50,14 +50,14 @@ Phụ lục này là manifest ở mức repository tại thời điểm chốt b
 \setlength{\tabcolsep}{3pt}
 \renewcommand{\arraystretch}{1.15}
 \begin{longtable}{|p{2.3cm}|p{6.0cm}|p{6.0cm}|p{6.2cm}|}
-\caption{Assertion và evidence tối thiểu của mười micro-lab}
+\caption{Khẳng định kiểm thử và bằng chứng tối thiểu của mười bài thực hành vi mô}
 \label{tab:reproducibility-manifest}\\
 \hline
-\textbf{Lab} & \textbf{Insecure assertion} & \textbf{Secure assertion} & \textbf{Evidence} \\
+\textbf{Lab} & \textbf{Khẳng định ở chế độ không an toàn} & \textbf{Khẳng định ở chế độ an toàn} & \textbf{Bằng chứng} \\
 \hline
 \endfirsthead
 \hline
-\textbf{Lab} & \textbf{Insecure assertion} & \textbf{Secure assertion} & \textbf{Evidence} \\
+\textbf{Lab} & \textbf{Khẳng định ở chế độ không an toàn} & \textbf{Khẳng định ở chế độ an toàn} & \textbf{Bằng chứng} \\
 \hline
 \endhead
 \textbf{L1 Successful Errors} & Error/template oracle theo checkpoint & Secure mode chặn boundary template, positive flow còn chạy & \texttt{guide.md}, Compose, checkpoint/regression test \\

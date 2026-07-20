@@ -3,16 +3,16 @@
 % enumitem, amsmath, tabularx, array, float, hyperref, listings, tikz
 % va \usetikzlibrary{arrows.meta,positioning,fit,shapes.geometric}.
 
-\section{SSRF qua vòng lặp chuyển hướng HTTP}
+\section{SSRF qua vòng lặp chuyển hướng HTTP (\textit{Novel SSRF Technique Involving HTTP Redirect Loops})}
 \label{sec:lab-ssrf-redirect-loop}
 
-Kỹ thuật \textit{Novel SSRF Technique Involving HTTP Redirect Loops} được xếp thứ ba trong danh sách các kỹ thuật web hacking nổi bật năm 2025 của PortSwigger. Điểm mới của nghiên cứu không phải là tạo SSRF bằng redirect, mà là làm một SSRF khó quan sát chuyển sang trạng thái trả về toàn bộ chuỗi phản hồi, bao gồm response HTTP~200 cuối. Chuỗi được phát hiện bằng kiểm thử hộp đen: thay đổi số hop, mã trạng thái và loại lỗi để suy ra state machine nội bộ của ứng dụng \cite{portswigger-top10-2025,ref61}.
+Kỹ thuật \textit{Novel SSRF Technique Involving HTTP Redirect Loops} được xếp thứ ba trong danh sách các kỹ thuật tấn công web nổi bật năm 2025 của PortSwigger. Điểm mới của nghiên cứu không phải là tạo SSRF bằng chuyển hướng, mà là làm một SSRF khó quan sát chuyển sang trạng thái trả về toàn bộ chuỗi phản hồi, bao gồm phản hồi HTTP~200 cuối. Chuỗi được phát hiện bằng kiểm thử hộp đen: thay đổi số bước chuyển, mã trạng thái và loại lỗi để suy ra máy trạng thái nội bộ của ứng dụng \cite{portswigger-top10-2025,ref61}.
 
 Các khái niệm SSRF, URL parsing, redirect và kiểm soát egress đã được trình bày tại Chương~\ref{chap:technical-foundations}. Phần này chỉ phân tích invariant riêng của kỹ thuật: URL do người dùng ảnh hưởng được fetch ở phía server; các redirect làm thay đổi trạng thái xử lý; parser từ chối body cuối; và bộ định dạng lỗi vô tình tuần tự hóa raw response chain. Lab~03 là một \emph{tái dựng bảo toàn cơ chế} trong Docker. Do mã nguồn của sản phẩm được nghiên cứu không công khai, lab không tuyên bố tái hiện nguyên xi implementation hoặc chứng minh mã trạng thái 305 là nguyên nhân phổ quát.
 
 \subsection{Mô tả vấn đề và mô hình đe dọa}
 
-\subsubsection{Từ blind SSRF đến rò rỉ response}
+\subsubsection{Từ SSRF mù đến rò rỉ phản hồi}
 
 Victim Service cung cấp endpoint \nolinkurl{/api/import?url=} để tải một manifest JSON từ URL bên ngoài. Ứng dụng kiểm tra URL ban đầu, gửi request, tự động theo redirect và kiểm tra body cuối theo schema nghiệp vụ. Nếu body không có các trường bắt buộc, client chỉ nhận lỗi phân tích chung. Trong trạng thái này, request phía server có thể đã tới một tài nguyên nội bộ nhưng response body chưa xuất hiện ở phía attacker; đây là blind SSRF theo ranh giới quan sát của lab.
 
@@ -87,7 +87,7 @@ Nghiên cứu gốc ghi nhận tiến trình kiểm thử sau:
 
 Ranh giới local-only, dữ liệu giả lập và việc tách attacker-visible evidence khỏi ground truth tuân theo Mục~\ref{sec:lab-safety}. Điều này ngăn việc dùng access log như một oracle thay thế cho cơ chế mà lab cần kiểm chứng.
 
-\subsection{Cơ chế kỹ thuật: oracle, side-channel và logic gap}
+\subsection{Cơ chế kỹ thuật: oracle, kênh kề và khoảng hở logic}
 
 \subsubsection{Các lớp oracle}
 
@@ -121,7 +121,7 @@ O(x) \in \{O_{ok}, O_{parse}, O_{network}, O_{trace}\}.
 
 Status code, mã lỗi và cấu trúc JSON là side-channel về trạng thái nội bộ. Khi $O_{trace}$ chứa body cuối, tín hiệu không còn chỉ là inference mà đã chuyển thành disclosure trực tiếp. Timing không phải tín hiệu bắt buộc của lab và không được thêm độ trễ nhân tạo.
 
-\subsubsection{Hai logic gap độc lập}
+\subsubsection{Hai khoảng hở logic độc lập}
 
 Chuỗi chỉ hoàn chỉnh khi tồn tại đồng thời hai khoảng hở:
 

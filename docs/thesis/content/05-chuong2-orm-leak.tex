@@ -3,12 +3,12 @@
 % enumitem, amsmath, tabularx, array, hyperref, biblatex, listings, tikz
 % và \usetikzlibrary{arrows.meta,positioning,fit,shapes.geometric}.
 
-\section{Rò rỉ dữ liệu qua bộ lọc ORM}
+\section{Rò rỉ dữ liệu qua bộ lọc ORM (\textit{ORM Leaking More Than You Joined For})}
 \label{sec:lab-orm-leak}
 
-Kỹ thuật \textit{ORM Leaking More Than You Joined For} được xếp thứ hai trong danh sách các kỹ thuật web hacking nổi bật năm 2025 của PortSwigger. Điểm đáng chú ý của nghiên cứu không nằm ở một ORM cụ thể, mà ở một lớp sai sót tổng quát: API cho phép phía gửi yêu cầu điều khiển trường, quan hệ hoặc toán tử lọc, trong khi ứng dụng chỉ kiểm soát dữ liệu được trả về mà không kiểm soát đầy đủ dữ liệu được phép dùng làm điều kiện truy vấn \cite{portswigger-top10-2025,brown-orm-leaking-2025}.
+Kỹ thuật \textit{ORM Leaking More Than You Joined For} được xếp thứ hai trong danh sách các kỹ thuật tấn công web nổi bật năm 2025 của PortSwigger. Điểm đáng chú ý của nghiên cứu không nằm ở một ORM cụ thể, mà ở một lớp sai sót tổng quát: API cho phép phía gửi yêu cầu điều khiển trường, quan hệ hoặc toán tử lọc, trong khi ứng dụng chỉ kiểm soát dữ liệu được trả về mà không kiểm soát đầy đủ dữ liệu được phép dùng làm điều kiện truy vấn \cite{portswigger-top10-2025,brown-orm-leaking-2025}.
 
-Lab~02 mô phỏng chuỗi nghiên cứu theo hướng Harbor/Beego: một API tìm kiếm chuyển biểu thức lọc từ client qua bộ phân tích cú pháp, lớp kiểm tra chính sách và Beego ORM. Chế độ không an toàn tạo oracle từ tập kết quả; hai bản vá từng phần tiếp tục để lộ khoảng hở giữa biểu thức được kiểm tra và biểu thức mà ORM thực thi. Chế độ phòng thủ thay thế cú pháp ORM mở bằng một hợp đồng lọc tường minh và được đánh giá bằng cùng bộ kiểm thử hồi quy.
+Lab~02 mô phỏng chuỗi nghiên cứu theo hướng Harbor/Beego: một API tìm kiếm chuyển biểu thức lọc từ phía khách qua bộ phân tích cú pháp, lớp kiểm tra chính sách và Beego ORM. Chế độ không an toàn tạo oracle từ tập kết quả; hai bản vá từng phần tiếp tục để lộ khoảng hở giữa biểu thức được kiểm tra và biểu thức mà ORM thực thi. Chế độ phòng thủ thay thế cú pháp ORM mở bằng một hợp đồng lọc tường minh và được đánh giá bằng cùng bộ kiểm thử hồi quy.
 
 \subsection{Mô tả vấn đề và mô hình đe dọa}
 
@@ -84,7 +84,7 @@ Nghiên cứu gốc minh họa logic gap này qua Harbor CVE-2025-30086. Lớp k
 
 Oracle chỉ hình thành khi đồng thời thỏa bốn điều kiện: client ảnh hưởng đến biểu thức lọc; thuộc tính bí mật có thể được ORM tham chiếu; toán tử đủ mạnh để đặt mệnh đề phân biệt; và kết quả mệnh đề làm thay đổi tín hiệu HTTP. Log và SQL trace chỉ là \emph{ground truth} cho giảng viên kiểm tra cơ chế, không phải bằng chứng phía người học dùng để suy luận.
 
-\subsection{Cơ chế kỹ thuật: oracle, side-channel và logic gap}
+\subsection{Cơ chế kỹ thuật: oracle, kênh kề và khoảng hở logic}
 
 \subsubsection{Từ bộ lọc động đến oracle kết quả}
 

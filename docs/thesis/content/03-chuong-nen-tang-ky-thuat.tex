@@ -63,7 +63,7 @@ Trong khóa luận này, các thuật ngữ sau được dùng theo \emph{nghĩa
 
 \section{Nền tảng giao thức và xử lý dùng chung}
 
-\subsection{Cache, validator và redirect}
+\subsection{Bộ nhớ đệm, trình xác thực và chuyển hướng}
 Về mặt chuẩn, \texttt{ETag} là một \emph{validator} của biểu diễn tài nguyên; caching semantics
 được mô tả riêng trong RFC~9111, còn redirect semantics nằm trong RFC~9110
 ~\cite{rfc9110,rfc9111}. Vì vậy, trong khóa luận này:
@@ -74,7 +74,7 @@ và ground truth, thay vì suy đoán từ một phản hồi đơn lẻ.
 Cụm kiến thức này được dùng lặp lại ở các lab về SSRF redirect loops, Cross-Site ETag Length Leak,
 Next.js cache poisoning và XSS-Leak redirect~\cite{rfc9110,rfc9111,portswigger-top10-2025}.
 
-\subsection{Canonicalization, normalization và parsing}
+\subsection{Chuẩn hóa chính tắc, chuẩn hóa và phân tích cú pháp}
 RFC~3986 cho phép nhiều bước normalization ở mức URI, như case normalization,
 percent-encoding normalization và path-segment normalization; Unicode TR15 định nghĩa bốn dạng
 chuẩn hoá NFC, NFD, NFKC và NFKD~\cite{rfc3986,unicode-tr15}. Hai chuẩn này dẫn tới cùng một bài học dùng chung:
@@ -85,7 +85,7 @@ hệ thống có thể tạo ra logic gap dù từng bước cục bộ đều c
 Cụm nền tảng này được dùng ở lab Unicode normalization, Parser differentials, và một phần ở các lab
 liên quan route/cache/key derivation~\cite{rfc3986,unicode-tr15,portswigger-top10-2025}.
 
-\subsection{Proxy, CONNECT và multiplexing}
+\subsection{Proxy, CONNECT và ghép kênh}
 HTTP/2 đưa nhiều request/response độc lập lên cùng một kết nối thông qua các \emph{stream},
 còn \texttt{CONNECT} trong HTTP/2 mở tunnel trên \emph{một stream}, thay vì biến toàn bộ kết nối
 thành tunnel như cách diễn giải quen thuộc ở HTTP/1.1~\cite{rfc9113}. Do đó, ở mức nền tảng,
@@ -94,7 +94,7 @@ Sự phân biệt này không chỉ cần cho lab HTTP/2 CONNECT, mà còn giúp
 upstream authorization và connection scheduling trong các lab liên quan side-channel trình duyệt
 và redirect~\cite{rfc9113,portswigger-top10-2025}.
 
-\subsection{Ba ghi chú nền ngắn cho các chương lab}
+\subsection{Ba ghi chú nền ngắn cho các chương thực hành}
 \textbf{HTTP/2 CONNECT.} Chuẩn chỉ cung cấp từ vựng nền: stream identifier, concurrent streams, tunnel per stream,
 và giới hạn tài nguyên của proxy. Chi tiết dựng client, frame lifecycle, và cách phân loại trạng thái
 được để riêng ở Chương~13~\cite{rfc9113}.
@@ -109,7 +109,7 @@ Chương này chỉ dùng ranh giới đó để nói về tính nhất quán bi
 identifier, route hay principal không được coi là mặc định chung mà được trình bày riêng ở chương Unicode
 normalization~\cite{unicode-tr15}.
 
-\section{Ánh xạ khái niệm sang các lab}
+\section{Ánh xạ khái niệm sang các bài thực hành}
 \noindent\textbf{Ký hiệu lab:}
 L1 Successful Errors/SSTI;
 L2 ORM Leak;

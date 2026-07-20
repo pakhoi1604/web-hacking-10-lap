@@ -13,11 +13,11 @@
   showstringspaces=false
 }
 
-\section{Sai khác diễn giải giữa các bộ phân tích cú pháp}
+\section{Sai khác diễn giải giữa các bộ phân tích cú pháp (\textit{Parser Differentials: When Interpretation Becomes a Vulnerability})}
 \label{sec:lab-parser-differentials}
 
 \noindent\textbf{Phạm vi chương.}
-Parser differential xuất hiện khi nhiều thành phần cùng tiếp nhận một chuỗi byte nhưng tạo ra các biểu diễn dữ liệu khác nhau. Bài trình bày tại OffensiveCon 2025 sử dụng YAML làm trường hợp nghiên cứu để chỉ ra rằng khác biệt về cách xử lý đặc tả, trường hợp biên và lỗi phân tích có thể trở thành lỗ hổng khi các parser nằm ở các ranh giới bảo mật khác nhau \cite{offensivecon-parser-differentials-2025}. PortSwigger xếp nghiên cứu này ở vị trí thứ mười trong danh sách các kỹ thuật Web Hacking nổi bật của năm 2025, đồng thời lưu ý rằng công trình không có whitepaper đi kèm \cite{portswigger-top10-2025}. Vì vậy, lab trong chương này được xác định là một \emph{tái dựng bảo toàn cơ chế}: tái hiện quan hệ ``kiểm tra bằng biểu diễn A nhưng thực thi bằng biểu diễn B'', không tuyên bố sao chép đầy đủ một sản phẩm hoặc chuỗi khai thác thực tế.
+Sai khác giữa các bộ phân tích cú pháp (\textit{parser differential}) xuất hiện khi nhiều thành phần cùng tiếp nhận một chuỗi byte nhưng tạo ra các biểu diễn dữ liệu khác nhau. Bài trình bày tại OffensiveCon 2025 sử dụng YAML làm trường hợp nghiên cứu để chỉ ra rằng khác biệt về cách xử lý đặc tả, trường hợp biên và lỗi phân tích có thể trở thành lỗ hổng khi các bộ phân tích cú pháp nằm ở các ranh giới bảo mật khác nhau \cite{offensivecon-parser-differentials-2025}. PortSwigger xếp nghiên cứu này ở vị trí thứ mười trong danh sách các kỹ thuật tấn công web nổi bật của năm 2025, đồng thời lưu ý rằng công trình không có báo cáo kỹ thuật đi kèm \cite{portswigger-top10-2025}. Vì vậy, lab trong chương này được xác định là một \emph{tái dựng bảo toàn cơ chế}: tái hiện quan hệ ``kiểm tra bằng biểu diễn A nhưng thực thi bằng biểu diễn B'', không tuyên bố sao chép đầy đủ một sản phẩm hoặc chuỗi khai thác thực tế.
 
 \subsection{Mô tả vấn đề và mô hình đe dọa}
 
@@ -61,9 +61,9 @@ Trường hợp công khai của GitLab cho thấy một Devfile được parse 
 
 Chuỗi thực tế còn kết hợp thêm một lỗi path traversal trong xử lý archive để đạt arbitrary file write. Lab này dừng trước primitive đó. Việc nạp profile nội bộ và ghi marker chỉ đóng vai trò sink an toàn nhằm chứng minh parser differential đã vượt qua policy.
 
-\subsection{Cơ chế kỹ thuật: oracle, side-channel và logic gap}
+\subsection{Cơ chế kỹ thuật: oracle, kênh kề và khoảng hở logic}
 
-\subsubsection{Logic gap là cơ chế trung tâm}
+\subsubsection{Khoảng hở logic là cơ chế trung tâm}
 
 Chuỗi xử lý ở insecure mode gồm bốn bước:
 
@@ -124,7 +124,7 @@ Side-channel không phải primitive bắt buộc của kỹ thuật này. Trong
 
 Chương không dùng timing làm bằng chứng chính vì timing có thể bị nhiễu bởi scheduler và container. Việc ghi rõ ``không cần side-channel'' giúp tránh đánh đồng mọi oracle với timing leak: parser differential có thể tạo bypass trực tiếp ngay cả khi toàn bộ response có thời gian và kích thước giống nhau.
 
-\subsubsection{Ground truth cho giảng viên}
+\subsubsection{Bằng chứng đối chiếu nội bộ cho giảng viên}
 
 Observer ghi lại bốn bằng chứng chỉ dùng để giải thích và chấm lab:
 
@@ -298,7 +298,7 @@ CP4 & Đánh giá & Bật secure mode, chạy regression matrix và kết luận
 \end{tabularx}
 \end{table}
 
-\subsubsection{Secure mode và regression matrix}
+\subsubsection{Chế độ an toàn và ma trận hồi quy}
 
 Secure mode áp dụng thiết kế \emph{parse once}: Validator A không chuyển raw YAML sang B. Sau khi parse và validate, A ánh xạ dữ liệu sang DTO nội bộ có schema cố định; DTO này không có trường \texttt{parent}. B chỉ nhận JSON DTO và không chứa YAML parser trong request path.
 
@@ -327,7 +327,7 @@ Một bản vá chỉ được coi là đạt khi đồng thời: payload cũ kh
 
 \subsection{Phòng thủ và giảm thiểu}
 
-\subsubsection{Parse once và truyền biểu diễn đã kiểm tra}
+\subsubsection{Phân tích cú pháp một lần và truyền biểu diễn đã kiểm tra}
 
 Biện pháp mạnh nhất là tạo một nguồn sự thật duy nhất. Thành phần đã thực hiện security decision phải chuyển tiếp đúng cấu trúc đã được kiểm tra, hoặc một DTO được sinh từ cấu trúc đó. Downstream không được quay lại raw bytes và tự diễn giải lần nữa.
 
