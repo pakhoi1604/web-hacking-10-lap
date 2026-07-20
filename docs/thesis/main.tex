@@ -18,7 +18,7 @@
 \usepackage{graphicx}
 \usepackage{float}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,fit,shapes.geometric}
+\usetikzlibrary{arrows.meta,positioning,fit,shapes.geometric,calc}
 \usepackage{titlesec}
 \usepackage{subcaption}
 \usepackage{enumitem}
@@ -80,36 +80,7 @@
 \fancyhf{}
 \cfoot{\thepage}
 
-\begin{titlepage}
-
-\begin{center}
-
-{\large\bf ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH}\\
-{\large\bf TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN}\\
-{\large\bf KHOA CÔNG NGHỆ THÔNG TIN} \\[0.5cm]
-
-{———————o0o——————–}
-
-\includegraphics[width=0.4\textwidth]{images/logo_KHTN.png}\\[0.5cm]
-
-\hrulefill\\[0.25cm]
-{\large\bf KHÓA LUẬN TỐT NGHIỆP}\\[0.25cm]
-
-{\LARGE\bf \textbf{}}\\[1cm]
-
-{\large\bf {\it Chủ đề:} XÂY DỰNG BỘ LAB THỰC HÀNH
-VỀ CÁC KỸ THUẬT WEB HACKING CHUYÊN SÂU}\\
-\hrulefill\\[2cm]
-
-\begin{tabular}{r l}
-{\large \it Giảng viên hướng dẫn:} & {\large\bf Đỗ Hoàng Cường} \\ [0.5cm]
-{\large \it Người thực hiện:} & {\large\bf Phạm Anh Khôi}\\[0.5cm]
-{\large \it MSSV:} & {\large\bf 22127210} \\ [0.1cm]
-\end{tabular}
-\vfill
-{\large Thành phố Hồ Chí Minh, \MakeLowercase{\today}}
-\end{center}
-\end{titlepage}
+\input{title.tex}
 
 \pagestyle{fancy}
 \fancyhf{}
