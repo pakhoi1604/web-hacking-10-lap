@@ -238,7 +238,7 @@ test('E-INFRA-001 active lab config uses localhost ports without host-file setup
     'infra/nginx.conf',
     'attacker/public/app.js',
     'infra/browser-runner/run-oracle.js',
-    'setup-lap-env.md',
+    'setup-lab-env.md',
     'guide.md',
     'docs/CP1.md',
     'docs/CP2.md',

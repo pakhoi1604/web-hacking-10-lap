@@ -83,7 +83,7 @@ Sau khi hoàn thành Lab03, sinh viên cần đạt được:
 │   ├── minio-init/            # Khởi tạo dữ liệu mẫu cho kho lưu trữ
 │   └── redirect-server/       # Mô hình hành vi điều hướng
 ├── readme.md                  # Tổng quan và chính sách an toàn
-├── setup-lap-env.md           # Hướng dẫn thiết lập môi trường
+├── setup-lab-env.md           # Hướng dẫn thiết lập môi trường
 ├── tests/                     # Các kịch bản kiểm thử (Checkpoint & Regression)
 └── victim/                    # Mã nguồn ứng dụng MangaSync
     ├── public/                # Giao diện người dùng
