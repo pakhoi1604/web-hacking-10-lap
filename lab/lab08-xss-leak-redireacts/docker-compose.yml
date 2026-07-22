@@ -2,11 +2,15 @@ name: lab08-xss-leak-redireacts
 
 x-browser-cli: &browser-cli
   CHROME_CLI: >-
-    http://auth.victim.test/lab
-    --disable-quic
+    --user-data-dir=/tmp/lab08-chromium-profile
     --no-first-run
+    --no-default-browser-check
+    --disable-session-crashed-bubble
+    --disable-quic
     --disable-background-networking
     --disable-component-update
+    --new-window
+    http://auth.victim.test/lab
 
 services:
   victim:
@@ -58,6 +62,7 @@ services:
     networks:
       lab08-internal:
         ipv4_address: 172.28.240.30
+      lab08-gui: {}
     depends_on:
       dns:
         condition: service_healthy
@@ -85,3 +90,4 @@ networks:
     ipam:
       config:
         - subnet: 172.28.240.0/24
+  lab08-gui: {}

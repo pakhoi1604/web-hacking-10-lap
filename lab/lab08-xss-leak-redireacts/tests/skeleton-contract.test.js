@@ -24,7 +24,9 @@ test('contract freezes insecure-only service scope', () => {
     'dns',
     'browser'
   ]);
-  assert.equal(lab.contracts.services.network.internal, true);
+  assert.equal(lab.contracts.services.networks.lab.internal, true);
+  assert.equal(lab.contracts.services.networks.gui.internal, false);
+  assert.deepEqual(lab.contracts.services.networks.gui.attachedServices, ['browser']);
   assert.equal(lab.contracts.services.hostPublishedPorts.length, 1);
   assert.equal(lab.contracts.services.hostPublishedPorts[0].host, '127.0.0.1');
   assert.equal(lab.contracts.services.hostPublishedPorts[0].hostPort, 3001);

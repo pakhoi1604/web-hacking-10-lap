@@ -40,15 +40,23 @@
           "scheme": "https"
         }
       ],
-      "network": {
-        "name": "lab08-internal",
-        "internal": true,
-        "subnet": "172.28.240.0/24",
-        "addresses": {
-          "attacker": "172.28.240.10",
-          "victim": "172.28.240.20",
-          "browser": "172.28.240.30",
-          "dns": "172.28.240.53"
+      "networks": {
+        "lab": {
+          "name": "lab08-internal",
+          "internal": true,
+          "subnet": "172.28.240.0/24",
+          "addresses": {
+            "attacker": "172.28.240.10",
+            "victim": "172.28.240.20",
+            "browser": "172.28.240.30",
+            "dns": "172.28.240.53"
+          }
+        },
+        "gui": {
+          "name": "lab08-gui",
+          "internal": false,
+          "attachedServices": ["browser"],
+          "purpose": "Host-facing browser GUI boundary. Victim, attacker, and DNS remain internal-only."
         }
       }
     },
@@ -124,6 +132,7 @@
         "custom browser Dockerfile",
         "host browser profile mount",
         "host networking",
+        "attaching victim, attacker, or dns to the GUI network",
         "privileged mode",
         "Docker socket mount",
         "host device mounts",

@@ -27,6 +27,7 @@ test('compose declares exactly the four approved services', () => {
 
 test('fixed internal subnet and service IP contract are configured', () => {
   assert.match(compose, /internal:\s*true/);
+  assert.match(compose, /lab08-gui:\s*\{\}/);
   assert.match(compose, /subnet:\s*172\.28\.240\.0\/24/);
   assert.match(serviceBlock('attacker'), /ipv4_address:\s*172\.28\.240\.10/);
   assert.match(serviceBlock('victim'), /ipv4_address:\s*172\.28\.240\.20/);
@@ -39,14 +40,19 @@ test('only browser publishes loopback GUI port 3001', () => {
   assert.match(browser, /target:\s*3001/);
   assert.match(browser, /published:\s*"3001"/);
   assert.match(browser, /host_ip:\s*127\.0\.0\.1/);
+  assert.match(browser, /lab08-gui:\s*\{\}/);
   for (const service of ['victim', 'attacker', 'dns']) {
     assert.doesNotMatch(serviceBlock(service), /\n    ports:/, service);
+    assert.doesNotMatch(serviceBlock(service), /lab08-gui/);
   }
 });
 
 test('browser waits for healthy internal dependencies and uses internal DNS', () => {
   const browser = serviceBlock('browser');
   assert.match(browser, /dns:\n      - 172\.28\.240\.53/);
+  assert.match(compose, /--user-data-dir=\/tmp\/lab08-chromium-profile/);
+  assert.match(compose, /--disable-session-crashed-bubble/);
+  assert.match(compose, /--new-window/);
   assert.match(browser, /dns:\n        condition:\s*service_healthy/);
   assert.match(browser, /victim:\n        condition:\s*service_healthy/);
   assert.match(browser, /attacker:\n        condition:\s*service_healthy/);

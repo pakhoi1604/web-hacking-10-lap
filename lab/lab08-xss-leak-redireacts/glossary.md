@@ -1,28 +1,28 @@
 # Lab08 Glossary
 
-- **XS-Leak**: Cross-site information leak. The attacker cannot directly read a
-  cross-origin response, but may infer secret state through browser side
-  effects.
-- **Oracle**: The signal or rule the attacker uses to infer state. In CP2, the
-  oracle must be built only from attacker-origin browser signals.
-- **Attacker-origin signal**: Data exposed to JavaScript running on the attacker
-  origin, such as a CSP violation event or fetch outcome. It excludes victim
-  response bodies, headers, cookies, DOM, debug endpoints, and logs.
-- **CSP violation event**: A browser `securitypolicyviolation` event emitted
-  when Content Security Policy blocks an action. CP2 uses these events as a CSP
-  browser policy side-effect baseline.
-- **Redirect topology**: The shape of redirect destinations, especially target
-  origins. In insecure mode, topology differs by state even though target
-  responses are uniform.
-- **Ground truth**: Server-side or harness-side facts used to validate an
-  experiment, such as the victim state and actual redirect target. Ground truth
-  is not allowed as the attacker oracle.
-- **Debug endpoint**: A teaching, validation, or grading endpoint that exposes
-  server-side truth. Debug endpoints may be used after an experiment, but not as
-  CP2 inference sources.
-- **Negative control**: A baseline where all states redirect to the same target.
-  A valid state oracle should stop distinguishing states under this condition.
-- **Secure mode**: The defended runtime mode where all training accounts
-  redirect to one common landing origin.
-- **Validation boundary**: The line between attacker-visible evidence and
-  validation-only evidence. Lab reports should label this boundary explicitly.
+- **XS-Leak**: A cross-site information leak. The attacker cannot directly read
+  a cross-origin response but tries to infer state through browser side effects.
+- **Redirect topology**: The redirect destination graph. In this lab,
+  `auth.victim.test/login` redirects to different hostnames for fake roles.
+- **Control plane**: The training UI at `auth.victim.test/lab` that seeds a fake
+  `paper_role` cookie.
+- **Data plane**: The attacker-origin PoC at `attacker.test`, which must not
+  read victim data directly.
+- **Holder connection**: A long-running request to `N.attacker.test/sleep1234`
+  used to occupy browser connection capacity.
+- **Blocker**: The fixed `sleep1234.attacker.test/sleep1234` route used in the
+  upstream-style choreography.
+- **Comparator**: The immediate `ajjjjjjj.attacker.test/ajjjjjjj` route timed by
+  the PoC.
+- **Clock host**: `clock500.attacker.test/clock500`, which waits 500 ms before
+  responding. It is part of the frozen upstream-style choreography, not a tuned
+  mitigation bypass.
+- **Fixed threshold**: The preserved `result > 500` classifier.
+- **Fixture success**: Docker services start, DNS works, and the GUI is
+  reachable.
+- **Oracle success**: The fixed PoC reproduces the predeclared browser behavior.
+  Fixture success does not imply oracle success.
+- **Forbidden signal**: Any body, header, cookie, DOM, server log, DNS log,
+  debug endpoint, role input, or tuned threshold used as an attacker oracle.
+- **Selkies**: The web GUI mechanism bundled in the pinned LinuxServer Chromium
+  image. This lab does not use a custom noVNC/VNC browser stack.

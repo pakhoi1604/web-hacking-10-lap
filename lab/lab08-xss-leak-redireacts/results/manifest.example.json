@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "timestamp": "2026-07-22T00:00:00+07:00",
+  "outcome": "UPSTREAM_FIXED_THRESHOLD_FAILED",
+  "image": {
+    "browser": "lscr.io/linuxserver/chromium:version-11e602ae@sha256:9c02377ec07e76c02fe95cb3857981775a94428cfb79d110513815ca46ea0c79",
+    "chromiumVersion": "Chromium 150.0.7871.124 built on Debian GNU/Linux 13 (trixie)",
+    "platform": "linux/amd64"
+  },
+  "fixture": {
+    "services": ["victim", "attacker", "dns", "browser"],
+    "guiUrl": "https://127.0.0.1:3001/",
+    "attackerUrl": "http://attacker.test/",
+    "victimUrl": "http://auth.victim.test/lab"
+  },
+  "notes": "Record failed runs without deleting or retuning them."
+}
