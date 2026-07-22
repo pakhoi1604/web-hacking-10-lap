@@ -97,7 +97,7 @@
         "socketLimit": 255,
         "holderHosts": "sleep0.attacker.test through sleep254.attacker.test",
         "blockerHost": "sleep1234.attacker.test",
-        "blockerPath": "/sleep1234",
+        "blockerPath": "/360",
         "comparatorHost": "ajjjjjjj.attacker.test",
         "comparatorPath": "/ajjjjjjj",
         "clockHost": "00000000000000000000.attacker.test",

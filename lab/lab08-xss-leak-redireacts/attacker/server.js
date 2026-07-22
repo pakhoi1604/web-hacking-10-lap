@@ -5,7 +5,7 @@ const path = require('node:path');
 const PORT = Number.parseInt(process.env.PORT || '80', 10);
 const SOCKETLIMIT = 255;
 const CLOCK_DELAY_MS = 500;
-const HOLD_TIMEOUT_MS = 120000;
+const HOLD_TIMEOUT_MS = 360000;
 const ATTACKER_HOST = 'attacker.test';
 const BLOCKER_HOST = 'sleep1234.attacker.test';
 const COMPARATOR_HOST = 'ajjjjjjj.attacker.test';
@@ -74,7 +74,7 @@ function handleRequest(req, res) {
     return;
   }
 
-  if ((HOLDER_HOSTS.has(host) || host === BLOCKER_HOST) && req.method === 'GET' && url.pathname === '/sleep1234') {
+  if ((HOLDER_HOSTS.has(host) || host === BLOCKER_HOST) && req.method === 'GET' && url.pathname === '/360') {
     hold(req, res);
     return;
   }

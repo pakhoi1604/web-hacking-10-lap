@@ -8,9 +8,9 @@
   `paper_role` cookie.
 - **Data plane**: The attacker-origin PoC at `attacker.test`, which must not
   read victim data directly.
-- **Holder connection**: A long-running request to `sleepN.attacker.test/sleep1234`
+- **Holder connection**: A long-running request to `sleepN.attacker.test/360`
   used to occupy browser connection capacity.
-- **Blocker**: The fixed `sleep1234.attacker.test/sleep1234` route used in the
+- **Blocker**: The fixed `sleep1234.attacker.test/360` route used in the
   upstream-style choreography.
 - **Comparator**: The immediate `ajjjjjjj.attacker.test/ajjjjjjj` route timed by
   the PoC.

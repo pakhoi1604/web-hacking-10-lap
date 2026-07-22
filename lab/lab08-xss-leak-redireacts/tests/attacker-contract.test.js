@@ -51,8 +51,8 @@ test('attacker exposes the fixed upstream-style constants', () => {
 });
 
 test('holder and blocker routes emit no early response headers', () => {
-  const holder = request('sleep0.attacker.test', '/sleep1234?cb=1');
-  const blocker = request('sleep1234.attacker.test', '/sleep1234?cb=2');
+  const holder = request('sleep0.attacker.test', '/360?cb=1');
+  const blocker = request('sleep1234.attacker.test', '/360?cb=2');
 
   assert.equal(holder.response.statusCode, 0);
   assert.equal(holder.response.ended, false);
@@ -63,6 +63,7 @@ test('holder and blocker routes emit no early response headers', () => {
   blocker.req.emit('close');
   assert.equal(holder.response.statusCode, 0);
   assert.equal(blocker.response.statusCode, 0);
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'attacker', 'server.js'), 'utf8'), /HOLD_TIMEOUT_MS = 360000/);
 });
 
 test('comparator commits a minimal document and favicon stays empty', () => {

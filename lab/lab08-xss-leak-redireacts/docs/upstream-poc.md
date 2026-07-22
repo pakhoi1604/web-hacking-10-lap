@@ -10,7 +10,7 @@ Preserved local contract:
 
 - `SOCKETLIMIT = 255`;
 - holder hosts `sleep0.attacker.test` through `sleep254.attacker.test`;
-- long holder path `/sleep1234`;
+- long holder path `/360` with a 360-second server hold;
 - blocker host `sleep1234.attacker.test`;
 - comparator host/path `ajjjjjjj.attacker.test/ajjjjjjj`;
 - low 500 ms clock host/path `00000000000000000000.attacker.test/ssleep/500`;
