@@ -11,7 +11,8 @@
 *.cb
 *.cb2
 .*.lb
-
+plans/
+deprecated/
 ## Intermediate documents:
 *.dvi
 *.xdv
@@ -63,13 +64,24 @@ acs-*.bib
 *.atfi
 context
 deprecated
+!deprecated/
+!deprecated/lab08-legacy-cp2/
+!deprecated/lab08-legacy-cp2/**
+!deprecated/lab08-legacy-https-topology/
+!deprecated/lab08-legacy-https-topology/**
 research.md
+deprecated
+plans
 .codex
 .claude
 .opencode
 AGENTS.md
 .agents/
 context
+lab/lab07-nextjs-cache-chain/results/*
+!lab/lab07-nextjs-cache-chain/results/.gitkeep
+!lab/lab07-nextjs-cache-chain/results/README.md
+lab/lab07-nextjs-cache-chain/victim/app/.next/
 # beamer
 *.nav
 *.pre

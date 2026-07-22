@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lab08 Attacker</title>
+    <style>
+      body {
+        max-width: 720px;
+        margin: 48px auto;
+        font-family: system-ui, sans-serif;
+        line-height: 1.5;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Lab08 attacker</h1>
+    <p>
+      Open the local redirect-host PoC from a real click. The PoC keeps the
+      upstream fixed threshold and reports unsuccessful reproduction honestly.
+    </p>
+    <button id="open-poc" type="button">Open PoC window</button>
+    <script>
+      document.getElementById('open-poc').addEventListener('click', () => {
+        window.open('/poc.html', 'lab08-poc', 'popup,width=960,height=720');
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,84 @@
+services:
+  certs:
+    build: ./infra/certs
+    environment:
+      LAB07_CERT_DAYS: "7"
+    volumes:
+      - lab07_certs:/certs
+    networks:
+      - lab07_net
+
+  victim-vulnerable:
+    build:
+      context: ./victim
+      args:
+        MANIFEST_DIR: "14.2.9"
+    environment:
+      LAB07_BOOT_ID: ${LAB07_BOOT_ID_VULNERABLE:-vulnerable}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    networks:
+      - lab07_net
+
+  victim-patched:
+    build:
+      context: ./victim
+      args:
+        MANIFEST_DIR: "14.2.10"
+    environment:
+      LAB07_BOOT_ID: ${LAB07_BOOT_ID_PATCHED:-patched}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    networks:
+      - lab07_net
+
+  gateway:
+    image: nginx:1.27.3-alpine
+    depends_on:
+      certs:
+        condition: service_completed_successfully
+      victim-vulnerable:
+        condition: service_healthy
+      victim-patched:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:4707:443"
+    volumes:
+      - ./infra/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/nginx/conf.d:/etc/nginx/conf.d:ro
+      - lab07_certs:/etc/lab07-certs:ro
+    networks:
+      lab07_net:
+        aliases:
+          - vulnerable.lab07.test
+          - patched.lab07.test
+          - hardened.lab07.test
+
+  harness:
+    build: ./tests/harness
+    profiles: ["runner"]
+    environment:
+      NODE_EXTRA_CA_CERTS: /certs/ca.crt
+      LAB07_ORIGIN: ${LAB07_ORIGIN:-https://vulnerable.lab07.test}
+      LAB07_RESULTS_DIR: /results
+    volumes:
+      - ./results:/results
+      - lab07_certs:/certs:ro
+    depends_on:
+      gateway:
+        condition: service_started
+    networks:
+      - lab07_net
+
+networks:
+  lab07_net:
+    driver: bridge
+
+volumes:
+  lab07_certs:

@@ -5,7 +5,7 @@
     "path": "lab/lab08-xss-leak-redireacts",
     "title": "Cross-Platform Insecure Browser XS-Leak Redirect Fixture",
     "mode": "insecure-only",
-    "phaseScope": ["phase-01", "phase-02"],
+    "phaseScope": ["phase-01", "phase-02", "phase-03", "phase-04", "phase-05"],
     "baseline": {
       "recordedAt": "2026-07-21T00:00:00+07:00",
       "description": "Clean Lab08 runtime skeleton with retained top-level documentation and no active victim, attacker, DNS, browser, defense, observer, gateway, runner, or secure-mode service code.",
@@ -43,7 +43,13 @@
       "network": {
         "name": "lab08-internal",
         "internal": true,
-        "subnet": "172.28.8.0/24"
+        "subnet": "172.28.240.0/24",
+        "addresses": {
+          "attacker": "172.28.240.10",
+          "victim": "172.28.240.20",
+          "browser": "172.28.240.30",
+          "dns": "172.28.240.53"
+        }
       }
     },
     "dns": {
@@ -51,11 +57,11 @@
       "forwardingAllowed": false,
       "undeclaredNamePolicy": "REFUSED",
       "records": {
-        "attacker.test": "attacker",
-        "*.attacker.test": "attacker",
-        "auth.victim.test": "victim",
-        "admin.victim.test": "victim",
-        "app.victim.test": "victim"
+        "attacker.test": "172.28.240.10",
+        "*.attacker.test": "172.28.240.10",
+        "auth.victim.test": "172.28.240.20",
+        "admin.victim.test": "172.28.240.20",
+        "app.victim.test": "172.28.240.20"
       }
     },
     "victim": {
@@ -79,6 +85,14 @@
     "attacker": {
       "sourceFaithfulUpstreamContract": {
         "socketLimit": 255,
+        "holderHosts": "0.attacker.test through 254.attacker.test",
+        "blockerHost": "sleep1234.attacker.test",
+        "blockerPath": "/sleep1234",
+        "comparatorHost": "ajjjjjjj.attacker.test",
+        "comparatorPath": "/ajjjjjjj",
+        "clockHost": "clock500.attacker.test",
+        "clockPath": "/clock500",
+        "clockDelayMs": 500,
         "fixedThresholdExpression": "result > 500",
         "preservePopupOpenerAndIframeChoreography": true,
         "preserveHostSequence": true,
@@ -88,7 +102,8 @@
       },
       "allowedLocalChanges": [
         "Replace upstream public URLs with local Docker-only .test origins.",
-        "Keep the upstream measurement choreography and classifier unchanged."
+        "Keep the upstream measurement choreography and classifier unchanged.",
+        "Serve static local training UI at attacker.test without adding an oracle input."
       ],
       "forbiddenOracleInputs": [
         "response body reads",

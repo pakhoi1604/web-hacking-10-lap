@@ -6,6 +6,7 @@ const test = require('node:test');
 const root = path.resolve(__dirname, '..');
 const images = require('../contracts/images.json');
 const compose = fs.readFileSync(path.join(root, 'docker-compose.yml'), 'utf8');
+const dnsDockerfile = fs.readFileSync(path.join(root, 'infra', 'dns', 'Dockerfile'), 'utf8');
 
 function assertPinned(ref) {
   assert.match(ref, /:[^@\s]+@sha256:[a-f0-9]{64}$/);
@@ -20,8 +21,9 @@ test('production image references are version and digest pinned', () => {
   }
 
   assert.match(compose, /lscr\.io\/linuxserver\/chromium:version-11e602ae@sha256:[a-f0-9]{64}/);
-  assert.match(compose, /coredns\/coredns:1\.12\.0@sha256:[a-f0-9]{64}/);
+  assert.match(dnsDockerfile, /coredns\/coredns:1\.12\.0@sha256:[a-f0-9]{64}/);
   assert.doesNotMatch(compose, /:latest\b/);
+  assert.doesNotMatch(dnsDockerfile, /:latest\b/);
 });
 
 test('browser pin is a multi-architecture index with amd64 and arm64 children', () => {
@@ -36,7 +38,9 @@ test('browser pin is a multi-architecture index with amd64 and arm64 children', 
 
 test('browser service keeps the portable container constraints', () => {
   assert.match(compose, /shm_size:\s*2gb/);
-  assert.match(compose, /127\.0\.0\.1:3001:3001/);
+  assert.match(compose, /host_ip:\s*127\.0\.0\.1/);
+  assert.match(compose, /target:\s*3001/);
+  assert.match(compose, /published:\s*"3001"/);
   assert.match(compose, /internal:\s*true/);
   assert.doesNotMatch(compose, /privileged:\s*true/);
   assert.doesNotMatch(compose, /network_mode:\s*host/);

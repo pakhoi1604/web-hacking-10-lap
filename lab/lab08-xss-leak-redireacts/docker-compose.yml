@@ -9,6 +9,38 @@ x-browser-cli: &browser-cli
     --disable-component-update
 
 services:
+  victim:
+    build: ./victim
+    container_name: lab08-victim
+    expose:
+      - "80"
+    networks:
+      lab08-internal:
+        ipv4_address: 172.28.240.20
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get({host:'127.0.0.1',port:80,path:'/healthz',headers:{Host:'auth.victim.test'}},r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  attacker:
+    build: ./attacker
+    container_name: lab08-attacker
+    expose:
+      - "80"
+    ulimits:
+      nofile:
+        soft: 4096
+        hard: 4096
+    networks:
+      lab08-internal:
+        ipv4_address: 172.28.240.10
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get({host:'127.0.0.1',port:80,path:'/healthz',headers:{Host:'attacker.test'}},r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
   browser:
     image: lscr.io/linuxserver/chromium:version-11e602ae@sha256:9c02377ec07e76c02fe95cb3857981775a94428cfb79d110513815ca46ea0c79
     container_name: lab08-browser
@@ -16,25 +48,40 @@ services:
     environment:
       <<: *browser-cli
     ports:
-      - "127.0.0.1:3001:3001"
-    networks:
-      - lab08-internal
-    depends_on:
-      - dns
-
-  dns:
-    image: coredns/coredns:1.12.0@sha256:40384aa1f5ea6bfdc77997d243aec73da05f27aed0c5e9d65bfa98933c519d97
-    container_name: lab08-dns
-    command: ["-conf", "/etc/coredns/Corefile"]
+      - target: 3001
+        published: "3001"
+        host_ip: 127.0.0.1
+        protocol: tcp
+        mode: host
+    dns:
+      - 172.28.240.53
     networks:
       lab08-internal:
-        ipv4_address: 172.28.8.53
-    volumes:
-      - ./infra/dns/Corefile:/etc/coredns/Corefile:ro
+        ipv4_address: 172.28.240.30
+    depends_on:
+      dns:
+        condition: service_healthy
+      victim:
+        condition: service_healthy
+      attacker:
+        condition: service_healthy
+
+  dns:
+    build: ./infra/dns
+    container_name: lab08-dns
+    command: ["-conf", "/etc/coredns/Corefile"]
+    healthcheck:
+      test: ["CMD", "/coredns", "-plugins"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    networks:
+      lab08-internal:
+        ipv4_address: 172.28.240.53
 
 networks:
   lab08-internal:
     internal: true
     ipam:
       config:
-        - subnet: 172.28.8.0/24
+        - subnet: 172.28.240.0/24

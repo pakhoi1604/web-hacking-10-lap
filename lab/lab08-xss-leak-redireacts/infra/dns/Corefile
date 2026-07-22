@@ -1,22 +1,29 @@
-.test:53 {
+attacker.test:53 {
     errors
     log
     template IN A attacker.test {
-        answer "{{ .Name }} 60 IN A 172.28.8.20"
+        match ^([A-Za-z0-9-]+\.)?attacker\.test\.$
+        answer "{{ .Name }} 60 IN A 172.28.240.10"
     }
-    template IN A *.attacker.test {
-        answer "{{ .Name }} 60 IN A 172.28.8.20"
+    template IN AAAA attacker.test {
+        rcode REFUSED
     }
-    template IN A auth.victim.test {
-        answer "{{ .Name }} 60 IN A 172.28.8.10"
+    template IN HTTPS attacker.test {
+        rcode REFUSED
     }
-    template IN A admin.victim.test {
-        answer "{{ .Name }} 60 IN A 172.28.8.10"
+}
+
+victim.test:53 {
+    errors
+    log
+    template IN A victim.test {
+        match ^(auth|admin|app)\.victim\.test\.$
+        answer "{{ .Name }} 60 IN A 172.28.240.20"
     }
-    template IN A app.victim.test {
-        answer "{{ .Name }} 60 IN A 172.28.8.10"
+    template IN AAAA victim.test {
+        rcode REFUSED
     }
-    template IN A . {
+    template IN HTTPS victim.test {
         rcode REFUSED
     }
 }
@@ -24,6 +31,12 @@
 .:53 {
     errors
     template IN A . {
+        rcode REFUSED
+    }
+    template IN AAAA . {
+        rcode REFUSED
+    }
+    template IN HTTPS . {
         rcode REFUSED
     }
 }
