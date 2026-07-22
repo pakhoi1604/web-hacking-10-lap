@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-07-21T22:00:00+07:00",
+  "registryEvidence": {
+    "method": "Read-only OCI/Docker registry manifest inspection",
+    "note": "LinuxServer child config metadata was rate-limited during phase 2, so the exact chromium --version string remains a Phase 7 runtime-smoke evidence item. The pinned image tag and multi-architecture manifest digest are recorded here."
+  },
+  "images": {
+    "browser": {
+      "repository": "lscr.io/linuxserver/chromium",
+      "tag": "version-11e602ae",
+      "digest": "sha256:9c02377ec07e76c02fe95cb3857981775a94428cfb79d110513815ca46ea0c79",
+      "reference": "lscr.io/linuxserver/chromium:version-11e602ae@sha256:9c02377ec07e76c02fe95cb3857981775a94428cfb79d110513815ca46ea0c79",
+      "mediaType": "application/vnd.oci.image.index.v1+json",
+      "expectedPlatforms": ["linux/amd64", "linux/arm64"],
+      "childDigests": {
+        "linux/amd64": "sha256:6d35963fd7903bcfb944f3b70999a27ed44b729db94813da6be983a69a5bad06",
+        "linux/arm64": "sha256:c3252a43c773f91db35b8fb87d7f06d5da1d23f5b0d46c0c533cc00726ff5754"
+      },
+      "chromiumVersion": {
+        "status": "verified",
+        "value": "Chromium 150.0.7871.124 built on Debian GNU/Linux 13 (trixie)",
+        "verifiedAt": "2026-07-22T00:00:00+07:00",
+        "command": "docker run --rm lscr.io/linuxserver/chromium:version-11e602ae@sha256:9c02377ec07e76c02fe95cb3857981775a94428cfb79d110513815ca46ea0c79 chromium --version"
+      }
+    },
+    "node": {
+      "repository": "node",
+      "tag": "22.11.0-bookworm-slim",
+      "digest": "sha256:f035ba7ffee18f67200e2eb8018e0f13c954ec16338f264940f701997e3c12da",
+      "reference": "node:22.11.0-bookworm-slim@sha256:f035ba7ffee18f67200e2eb8018e0f13c954ec16338f264940f701997e3c12da",
+      "mediaType": "application/vnd.oci.image.index.v1+json",
+      "expectedPlatforms": ["linux/amd64", "linux/arm64"]
+    },
+    "dns": {
+      "repository": "coredns/coredns",
+      "tag": "1.12.0",
+      "digest": "sha256:40384aa1f5ea6bfdc77997d243aec73da05f27aed0c5e9d65bfa98933c519d97",
+      "reference": "coredns/coredns:1.12.0@sha256:40384aa1f5ea6bfdc77997d243aec73da05f27aed0c5e9d65bfa98933c519d97",
+      "mediaType": "application/vnd.docker.distribution.manifest.list.v2+json",
+      "expectedPlatforms": ["linux/amd64", "linux/arm64"]
+    }
+  },
+  "updatePolicy": {
+    "automaticUpdates": false,
+    "latestTagAllowed": false,
+    "platformChildDigestAllowedForBrowserPin": false
+  }
+}

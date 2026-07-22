@@ -1,0 +1,40 @@
+name: lab08-xss-leak-redireacts
+
+x-browser-cli: &browser-cli
+  CHROME_CLI: >-
+    http://auth.victim.test/lab
+    --disable-quic
+    --no-first-run
+    --disable-background-networking
+    --disable-component-update
+
+services:
+  browser:
+    image: lscr.io/linuxserver/chromium:version-11e602ae@sha256:9c02377ec07e76c02fe95cb3857981775a94428cfb79d110513815ca46ea0c79
+    container_name: lab08-browser
+    shm_size: 2gb
+    environment:
+      <<: *browser-cli
+    ports:
+      - "127.0.0.1:3001:3001"
+    networks:
+      - lab08-internal
+    depends_on:
+      - dns
+
+  dns:
+    image: coredns/coredns:1.12.0@sha256:40384aa1f5ea6bfdc77997d243aec73da05f27aed0c5e9d65bfa98933c519d97
+    container_name: lab08-dns
+    command: ["-conf", "/etc/coredns/Corefile"]
+    networks:
+      lab08-internal:
+        ipv4_address: 172.28.8.53
+    volumes:
+      - ./infra/dns/Corefile:/etc/coredns/Corefile:ro
+
+networks:
+  lab08-internal:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.28.8.0/24

@@ -1,41 +1,17 @@
-# Lab08 Report Template
+# Lab08 Report
 
-## CP1 Redirect Topology
+Current status: phase 1 and phase 2 contract work complete.
 
-- Account tested:
-- Observed `Location` origin:
-- Evidence captured:
-- Explanation:
+Implemented artifacts:
 
-## CP2 Evidence Status
+- `contracts/lab.json` records the clean-skeleton baseline and immutable
+  insecure-only fixture contract.
+- `contracts/images.json` records pinned image tags, manifest digests, and
+  expected `linux/amd64` plus `linux/arm64` support.
+- `docker-compose.yml` defines the pinned browser and DNS image contract with
+  only `127.0.0.1:3001` published by the browser service.
+- `tests/*.test.js` provide static regression checks for the phase 1–2
+  contracts.
 
-- Job019 CSP `form-action` popup finding: rejected as an oracle; retain only
-  as a negative-control observation.
-- Historical CP2a: 16--320 calibration returned `capacity-calibration-failed`.
-- Chromium 149 CP2a: 256 admitted, 512 saturated, and 320/384 mixed;
-  record `dynamic-or-inconclusive`, not a fixed capacity.
-- Chromium 136 HTTPS/proxy CP2b: inconclusive. `aaa` was fast as expected;
-  `zzz` was also fast, but no equal-priority co-stall evidence was captured.
-- Primary pending CP2b: `plans/260720-0900-lab08-paper-140-http-reproduction/`
-  (Playwright 1.55.1 / Chromium 140.0.7339.186, direct HTTP :80).
-- CP2 conclusion: no working exploit or role inference is taught yet; CP2c
-  remains blocked pending the source-faithful CP2b gate.
-
-## Validation / Not Attacker-Visible
-
-- Validation data checked after capacity and ordering controls:
-- Why this cannot be used to manufacture a CP2 oracle:
-
-## CP3 Secure Collapse Comparison
-
-- Insecure-mode redirect target:
-- Secure-mode redirect target:
-- Evidence that secure mode collapses to `https://landing.lab08.test/`:
-- Explanation of why the core fix is removing secret-dependent redirect
-  topology:
-
-## Status
-
-- CP1 status: supported; record the state-dependent redirect topology.
-- CP2 status: not supported as a working oracle or role-inference exercise.
-- CP3 status: supported; record collapse to the common landing target.
+No behavioral XS-Leak result is claimed yet. Victim, attacker, Compose DNS
+routing, and runtime smoke evidence are later-phase work.

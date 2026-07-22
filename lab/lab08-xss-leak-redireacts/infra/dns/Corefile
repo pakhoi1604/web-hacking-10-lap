@@ -1,0 +1,29 @@
+.test:53 {
+    errors
+    log
+    template IN A attacker.test {
+        answer "{{ .Name }} 60 IN A 172.28.8.20"
+    }
+    template IN A *.attacker.test {
+        answer "{{ .Name }} 60 IN A 172.28.8.20"
+    }
+    template IN A auth.victim.test {
+        answer "{{ .Name }} 60 IN A 172.28.8.10"
+    }
+    template IN A admin.victim.test {
+        answer "{{ .Name }} 60 IN A 172.28.8.10"
+    }
+    template IN A app.victim.test {
+        answer "{{ .Name }} 60 IN A 172.28.8.10"
+    }
+    template IN A . {
+        rcode REFUSED
+    }
+}
+
+.:53 {
+    errors
+    template IN A . {
+        rcode REFUSED
+    }
+}
