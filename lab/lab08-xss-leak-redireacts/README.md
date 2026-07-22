@@ -19,6 +19,16 @@ https://127.0.0.1:3001/
 Accept the local certificate warning. This is the LinuxServer Chromium Selkies
 web GUI, not a host-installed browser and not a custom noVNC stack.
 
+The victim opens on its local-only login page. Use either toy account:
+
+- `admin` / `admin` → `admin.victim.test/dashboard`
+- `user` / `user` → `app.victim.test/dashboard`
+
+The credentials only create the `paper_role` training session. The separate
+attacker workflow continues to target `auth.victim.test/login` and is not
+changed by this UI. Use the **Đăng xuất** button on either dashboard to clear
+the toy session and return to the login page.
+
 ## Checkpoints
 
 Đọc [guide.md](guide.md) trước. Guide nêu yêu cầu nộp bài cho CP1–CP3; các

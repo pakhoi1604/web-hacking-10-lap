@@ -33,6 +33,11 @@ Trong browser container, control plane là:
 http://auth.victim.test/lab
 ```
 
+Đăng nhập bằng một trong hai account mô phỏng: `admin / admin` hoặc
+`user / user`. Login đưa bạn tới dashboard tương ứng; chỉ dùng các account này
+trong Docker network của lab: `admin.victim.test/dashboard` hoặc
+`app.victim.test/dashboard`.
+
 Docker Compose, DNS, Chromium M138 và browser GUI là hạ tầng do lab cung cấp.
 Không thay image browser, network, DNS hoặc Docker configuration trong lúc làm
 checkpoint.

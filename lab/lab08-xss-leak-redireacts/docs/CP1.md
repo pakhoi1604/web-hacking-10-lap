@@ -17,9 +17,9 @@ Mục tiêu học tập:
 ## 2. Quy trình khám phá
 
 1. Khởi động lab, mở `http://auth.victim.test/lab` trong browser container.
-2. Seed `user`, sau đó thực hiện first-party navigation tới
+2. Đăng nhập bằng `user / user`, rồi thực hiện first-party navigation tới
    `http://auth.victim.test/login`. Ghi lại hostname cuối cùng.
-3. Lặp lại với `admin`.
+3. Đăng nhập lại bằng `admin / admin` và lặp lại quan sát.
 4. Vẽ hai redirect chain. Chưa sử dụng attacker page ở bước này.
 5. Từ attacker origin, giải thích vì sao JavaScript không thể đọc victim body,
    `Location` header, cookie hoặc destination document.
@@ -31,8 +31,8 @@ Mục tiêu học tập:
 Bài nộp CP1 phải chứng minh các chain sau:
 
 ```text
-user  -> auth.victim.test/login -> app.victim.test/0
-admin -> auth.victim.test/login -> admin.victim.test/0
+user  -> auth.victim.test/login -> app.victim.test/dashboard
+admin -> auth.victim.test/login -> admin.victim.test/dashboard
 ```
 
 - Hai login response khác nhau ở redirect destination, không phải ở response
@@ -44,7 +44,7 @@ admin -> auth.victim.test/login -> admin.victim.test/0
 
 ## 4. Evidence cần nộp
 
-- Redirect diagram hoặc DevTools Network evidence cho mỗi role đã seed.
+- Redirect diagram hoặc DevTools Network evidence cho mỗi account đã đăng nhập.
 - Giải thích ngắn về cross-origin boundary.
 - Giải thích vì sao hostname redirect phụ thuộc state là sensitive topology dù
   response body không bị đọc.

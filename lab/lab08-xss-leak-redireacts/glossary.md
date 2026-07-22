@@ -4,8 +4,8 @@
   a cross-origin response but tries to infer state through browser side effects.
 - **Redirect topology**: The redirect destination graph. In this lab,
   `auth.victim.test/login` redirects to different hostnames for fake roles.
-- **Control plane**: The training UI at `auth.victim.test/lab` that seeds a fake
-  `paper_role` cookie.
+- **Control plane**: The training UI at `auth.victim.test/lab` where a toy
+  account login creates the `paper_role` cookie.
 - **Data plane**: The attacker-origin PoC at `attacker.test`, which must not
   read victim data directly.
 - **Holder connection**: A long-running request to `sleepN.attacker.test/360`
