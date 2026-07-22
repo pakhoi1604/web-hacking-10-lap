@@ -1,96 +1,107 @@
-# Lab08 Guide
+# Lab08: XS-Leak qua Redirect Host
 
-## Goal
+## Sử dụng có đạo đức
 
-This lab demonstrates an XS-Leak design mistake: a victim login endpoint
-redirects to different hostnames based on a fake role. The attacker cannot read
-the victim response, but can attempt to infer state through browser connection
-pool side effects.
+- Chỉ chạy lab trên Docker network cục bộ được cung cấp.
+- Không public port của victim, attacker hoặc DNS ra Internet.
+- Không áp dụng kỹ thuật này lên website, tài khoản hoặc browser của người khác.
+- Mọi role, cookie và kết quả trong lab đều là dữ liệu đào tạo.
 
-## Architecture
+## Mục tiêu học tập
 
-```text
-Host browser
-  -> https://127.0.0.1:3001/
-  -> browser container GUI
+- Hiểu redirect chain và browser connection management có thể tạo side-channel.
+- Nhận thức Same-Origin Policy vẫn có lỗ hổng suy diễn dù attacker không đọc
+  được response body.
+- Tự xây dựng attacker end-to-end từ các browser-observable side effect.
+- Vá nguyên nhân: loại bỏ redirect topology phụ thuộc bí mật.
 
-Docker internal lab network, 172.28.240.0/24
-  attacker 172.28.240.10  attacker.test and *.attacker.test
-  victim   172.28.240.20  auth/admin/app.victim.test
-  browser  172.28.240.30  Chromium desktop
-  dns      172.28.240.53  authoritative lab DNS
-```
-
-The browser also attaches to `lab08-gui`, a host-facing boundary network used
-only for the GUI port. Victim, attacker, and DNS remain internal-only.
-
-## Run
+## Khởi động môi trường
 
 ```bash
 docker compose up --build
 ```
 
-Open:
+Mở GUI browser:
 
 ```text
 https://127.0.0.1:3001/
 ```
 
-Inside the streamed Chromium window, the startup page should be:
+Trong browser container, control plane là:
 
 ```text
 http://auth.victim.test/lab
 ```
 
-If a stale tab appears, open that URL manually inside the container browser.
+Docker Compose, DNS, Chromium M138 và browser GUI là hạ tầng do lab cung cấp.
+Không thay image browser, network, DNS hoặc Docker configuration trong lúc làm
+checkpoint.
 
-## Exercise
+## Checkpoint 1 — Nhận diện điều kiện leak
 
-1. On `auth.victim.test/lab`, seed `user` or `admin`.
-2. Go to `http://attacker.test/`.
-3. Click `Open upstream-adapted PoC`.
-4. In the PoC window, click `Start upstream-adapted PoC`; it creates a popunder and runs one fixed comparison.
+Sinh viên phải phân tích victim flow trước khi viết attacker.
 
-## Evidence boundary
+Yêu cầu nộp:
 
-Allowed attacker-side evidence:
+- sơ đồ redirect của `user` và `admin`;
+- ranh giới same-origin giữa attacker và victim;
+- giải thích vì sao direct read bị chặn nhưng redirect topology vẫn có thể tạo
+  tín hiệu để suy diễn.
 
-- popup/iframe timing behavior;
-- fixed upstream-style `result > 500` branch;
-- whether the fixed gate completed or failed.
+Đọc hướng dẫn chi tiết: [docs/CP1.md](docs/CP1.md).
 
-Forbidden attacker-side evidence:
+## Checkpoint 2 — Tự xây attacker
 
-- victim response body;
-- victim response headers;
-- victim cookies;
-- victim DOM;
-- server logs;
-- DNS logs;
-- debug headers;
-- role input from the user;
-- observer/verdict endpoint;
-- tuned retry loop or tuned threshold.
+Sinh viên sở hữu toàn bộ code runtime trong `attacker/`. Chỉ Dockerfile và
+Docker Compose/DNS/browser configuration là hạ tầng do lab cung cấp. Sinh viên
+phải tự viết lại:
 
-## Result interpretation
+- `attacker/server.js`: attacker-controlled HTTP behavior;
+- `attacker/public/poc.html`: browser-side attack choreography;
+- các static asset cần thiết cho attacker page.
 
-`UPSTREAM_POC_COMPLETED` means the local fixture and fixed gate ran.
+Không được dùng server log, DNS log, victim data hoặc server-side verdict làm
+oracle. Source attacker reference chỉ được dùng sau khi đã tự làm hoặc khi
+instructor cho phép.
 
-`UPSTREAM_FIXED_THRESHOLD_FAILED` means the fixed upstream threshold did not
-produce a qualifying signal. This is a valid experimental result, not a success
-claim.
+Yêu cầu nộp:
 
-`UPSTREAM_POC_BEHAVIOR_REPRODUCED` may be claimed only after the fixed gate
-meets the predeclared behavior without tuning the threshold, order, holder
-count, waits, flags, or classifier.
+- source attacker do sinh viên viết;
+- raw timing cho cả `user` và `admin`, gồm outlier/inconclusive trial;
+- giải thích cơ chế inference và các browser-observable event được đo.
 
-## Supported-platform claims
+Đọc hướng dẫn chi tiết: [docs/CP2.md](docs/CP2.md).
 
-Use `results/cross-platform/` for qualification evidence. A Compose file that
-parses is not enough. Each supported platform needs a native evidence bundle
-with Docker versions, selected image architecture, Chromium version, GUI URL
-behavior, DNS checks, session redirects, 255-holder acceptance, and a frozen
-PoC taxonomy label.
+## Checkpoint 3 — Vá và phản chứng attack
 
-Do not count QEMU, an architecture override, or a retuned PoC as a pass. If a
-platform lacks evidence, document it as pending instead of implying support.
+Sinh viên phải sửa victim flow để role không còn quyết định redirect hostname,
+sau đó giữ nguyên attacker choreography để kiểm tra attack mất tín hiệu.
+
+Yêu cầu nộp:
+
+- secure redirect design và source thay đổi;
+- evidence trước/sau remediation;
+- regression test bảo đảm mọi role có cùng redirect destination;
+- remediation note giải thích vì sao đây là topology fix, không phải timing
+  workaround.
+
+Đọc hướng dẫn chi tiết: [docs/CP3.md](docs/CP3.md).
+
+## Ràng buộc đánh giá
+
+- Không retune holder count, hostname ordering, wait sequence hoặc threshold để
+  tạo kết quả mong muốn.
+- Không coi trial chỉ hoàn thành gần holder expiry là evidence cho oracle.
+- Không coi fixture startup là exploit reproduction.
+- CORS, SameSite, COOP và cache header chỉ là hardening hỗ trợ; chúng không
+  thay thế core fix ở CP3.
+
+## Kiểm tra nền tảng
+
+```bash
+npm test
+docker compose config
+```
+
+Các lệnh này chỉ xác minh fixture/source contract. Chúng không tự chấm phần
+phân tích, attacker implementation hoặc remediation của sinh viên.

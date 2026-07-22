@@ -19,18 +19,10 @@ https://127.0.0.1:3001/
 Accept the local certificate warning. This is the LinuxServer Chromium Selkies
 web GUI, not a host-installed browser and not a custom noVNC stack.
 
-## Exercise
+## Checkpoints
 
-Inside the container browser:
-
-1. Open `http://auth.victim.test/lab`.
-2. Choose `Seed user role` or `Seed admin role`.
-3. Open `http://attacker.test/`.
-4. Click `Open upstream-adapted PoC`, then click `Start upstream-adapted PoC`.
-
-The role seed page is the control plane. The attacker page is the data plane.
-The attacker must infer only from browser-observable side effects; it must not
-read victim bodies, headers, cookies, DOM, logs, or DNS/server truth.
+Đọc [guide.md](guide.md) trước. Guide nêu yêu cầu nộp bài cho CP1–CP3; các
+file `docs/CP*.md` hướng dẫn chi tiết cách phân tích, dựng attacker và vá lab.
 
 ## Stop and reset
 
@@ -60,11 +52,13 @@ docker compose config
 Fixture startup is not the same as exploit reproduction. A fixed-threshold PoC
 can complete and still fail to reproduce the upstream behavioral signal.
 
-## Platform qualification
+## Browser version
 
-Retained evidence lives under `results/cross-platform/`. A platform is claimed
-as supported only after a native run records Docker/runtime metadata, selected
-image architecture, Chromium version, GUI behavior, DNS, session flow, holder
-capacity, and PoC taxonomy. The current Arch Linux amd64 smoke is development
-evidence only; Windows, Ubuntu, macOS Intel, and macOS Apple Silicon remain
-pending until their native bundles exist.
+`docker-compose.yml` pins the browser image by tag and immutable digest. The
+lab targets Chromium M138 because this redirect-host exercise is a
+version-sensitive Chromium experiment; do not replace the image without
+rerunning the experiment. Confirm the running version with:
+
+```bash
+docker exec lab08-browser chromium --version
+```
