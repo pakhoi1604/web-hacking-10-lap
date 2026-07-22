@@ -16,14 +16,9 @@
   <body>
     <h1>Lab08 attacker</h1>
     <p>
-      Open the local redirect-host PoC from a real click. The PoC keeps the
-      upstream fixed threshold and reports unsuccessful reproduction honestly.
+      Open the local redirect-host PoC from a real click. Its Start click
+      creates the upstream-style popunder and runs one fixed comparison.
     </p>
-    <button id="open-poc" type="button">Open PoC window</button>
-    <script>
-      document.getElementById('open-poc').addEventListener('click', () => {
-        window.open('/poc.html', 'lab08-poc', 'popup,width=960,height=720');
-      });
-    </script>
+    <a href="/poc.html">Open upstream-adapted PoC</a>
   </body>
 </html>

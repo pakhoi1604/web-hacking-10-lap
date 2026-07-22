@@ -26,7 +26,7 @@ Inside the container browser:
 1. Open `http://auth.victim.test/lab`.
 2. Choose `Seed user role` or `Seed admin role`.
 3. Open `http://attacker.test/`.
-4. Click `Open PoC window`, then run the fixed gate from the PoC page.
+4. Click `Open upstream-adapted PoC`, then click `Start upstream-adapted PoC`.
 
 The role seed page is the control plane. The attacker page is the data plane.
 The attacker must infer only from browser-observable side effects; it must not

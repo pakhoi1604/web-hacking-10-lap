@@ -3,9 +3,11 @@
   "timestamp": "2026-07-22T00:00:00+07:00",
   "outcome": "UPSTREAM_FIXED_THRESHOLD_FAILED",
   "image": {
-    "browser": "lscr.io/linuxserver/chromium:version-11e602ae@sha256:9c02377ec07e76c02fe95cb3857981775a94428cfb79d110513815ca46ea0c79",
-    "chromiumVersion": "Chromium 150.0.7871.124 built on Debian GNU/Linux 13 (trixie)",
-    "platform": "linux/amd64"
+    "browser": "linuxserver/chromium:version-cfb96b07@sha256:1de241edc4de970d4f0698e3407eedea65628d7222c291a098178f7185081207",
+    "chromiumVersion": "Chromium 138.0.7204.168 built on Debian GNU/Linux 12 (bookworm)",
+    "platform": "linux/amd64",
+    "trackingIssue": "https://issues.chromium.org/issues/415691664",
+    "changeUrl": "https://chromium-review.googlesource.com/c/chromium/src/+/6647567"
   },
   "fixture": {
     "services": ["victim", "attacker", "dns", "browser"],

@@ -46,7 +46,7 @@ services:
       retries: 3
 
   browser:
-    image: lscr.io/linuxserver/chromium:version-11e602ae@sha256:9c02377ec07e76c02fe95cb3857981775a94428cfb79d110513815ca46ea0c79
+    image: linuxserver/chromium:version-cfb96b07@sha256:1de241edc4de970d4f0698e3407eedea65628d7222c291a098178f7185081207
     container_name: lab08-browser
     shm_size: 2gb
     environment:

@@ -8,13 +8,13 @@
   `paper_role` cookie.
 - **Data plane**: The attacker-origin PoC at `attacker.test`, which must not
   read victim data directly.
-- **Holder connection**: A long-running request to `N.attacker.test/sleep1234`
+- **Holder connection**: A long-running request to `sleepN.attacker.test/sleep1234`
   used to occupy browser connection capacity.
 - **Blocker**: The fixed `sleep1234.attacker.test/sleep1234` route used in the
   upstream-style choreography.
 - **Comparator**: The immediate `ajjjjjjj.attacker.test/ajjjjjjj` route timed by
   the PoC.
-- **Clock host**: `clock500.attacker.test/clock500`, which waits 500 ms before
+- **Clock host**: `00000000000000000000.attacker.test/ssleep/500`, which waits 500 ms before
   responding. It is part of the frozen upstream-style choreography, not a tuned
   mitigation bypass.
 - **Fixed threshold**: The preserved `result > 500` classifier.

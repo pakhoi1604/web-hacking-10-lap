@@ -1,74 +1,22 @@
 {
   "schemaVersion": 1,
-  "capturedAt": "2026-07-22T05:52:34Z",
+  "capturedAt": "2026-07-22T07:24:00Z",
   "platformClaim": "local-development-smoke-only",
   "supportedPlatformPass": false,
-  "source": {
-    "gitHead": "5a5cd6c1660a88340802e8b07bddcc0b46125282",
-    "treeState": "dirty: phase 3-7 Lab08 changes are uncommitted in this workspace"
-  },
-  "host": {
-    "os": "Arch Linux",
-    "kernel": "7.1.3-arch1-1",
-    "cpuArchitecture": "x86_64",
-    "dockerOs": "linux",
-    "dockerArchitecture": "amd64"
-  },
-  "docker": {
-    "clientVersion": "29.6.1",
-    "serverVersion": "29.6.1",
-    "composeVersion": "5.3.1",
-    "containerdVersion": "v2.3.2",
-    "runcVersion": "1.5.0"
-  },
   "image": {
-    "browser": "lscr.io/linuxserver/chromium:version-11e602ae@sha256:9c02377ec07e76c02fe95cb3857981775a94428cfb79d110513815ca46ea0c79",
+    "browser": "linuxserver/chromium:version-cfb96b07@sha256:1de241edc4de970d4f0698e3407eedea65628d7222c291a098178f7185081207",
     "selectedArchitecture": "amd64",
-    "selectedOs": "linux",
-    "resolvedImageId": "sha256:9c02377ec07e76c02fe95cb3857981775a94428cfb79d110513815ca46ea0c79",
     "architectureOverrideUsed": false,
     "emulationAccepted": false
   },
   "browser": {
-    "chromiumVersion": "Chromium 150.0.7871.124 built on Debian GNU/Linux 13 (trixie)",
-    "guiUrl": "https://127.0.0.1:3001/",
-    "startupUrl": "http://auth.victim.test/lab",
-    "flags": [
-      "--user-data-dir=/tmp/lab08-chromium-profile",
-      "--no-first-run",
-      "--no-default-browser-check",
-      "--disable-session-crashed-bubble",
-      "--disable-quic",
-      "--disable-background-networking",
-      "--disable-component-update",
-      "--new-window",
-      "http://auth.victim.test/lab"
-    ]
+    "chromiumVersion": "Chromium 138.0.7204.168 built on Debian GNU/Linux 12 (bookworm)",
+    "qualification": "primary-amd64-fixture-only"
   },
   "fixture": {
-    "composeConfig": "pass",
-    "startup": "pass",
-    "serviceHealth": {
-      "victim": "healthy",
-      "attacker": "healthy",
-      "dns": "healthy",
-      "browser": "running"
-    },
-    "publishedPorts": [
-      "127.0.0.1:3001->3001/tcp"
-    ],
-    "internalDns": "pass",
-    "externalDns": "blocked",
-    "sessionFlow": "pass",
-    "holderCapacity": {
-      "requested": 255,
-      "opened": 255
-    }
+    "sessionFlow": "pass: /lab/session/admin returned 303 Location: /lab with host-only paper_role cookie",
+    "holderCapacity": "not-recaptured",
+    "oracle": "not-run"
   },
-  "upstreamPoc": {
-    "taxonomy": "UPSTREAM_POC_COMPLETED",
-    "behavioralReproduction": "not-run",
-    "notes": "This local smoke confirms fixture readiness and PoC preconditions; it does not claim oracle reproduction."
-  },
-  "notes": "Retain this bundle as local development evidence only. Recapture after committing before using it for any release/support claim."
+  "notes": "This bundle supersedes the pre-remediation evidence archived under ../deprecated/. It does not claim cross-platform support or oracle reproduction."
 }

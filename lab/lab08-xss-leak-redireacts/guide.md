@@ -48,8 +48,8 @@ If a stale tab appears, open that URL manually inside the container browser.
 
 1. On `auth.victim.test/lab`, seed `user` or `admin`.
 2. Go to `http://attacker.test/`.
-3. Click `Open PoC window`.
-4. In the PoC window, click `Run fixed gate`.
+3. Click `Open upstream-adapted PoC`.
+4. In the PoC window, click `Start upstream-adapted PoC`; it creates a popunder and runs one fixed comparison.
 
 ## Evidence boundary
 

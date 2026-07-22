@@ -59,10 +59,13 @@ test('result taxonomy distinguishes fixture success from oracle success', () => 
 
 test('image manifest captures digest, platforms, and Chromium version evidence', () => {
   const browser = images.images.browser;
-  assert.match(browser.reference, /^lscr\.io\/linuxserver\/chromium:.+@sha256:[a-f0-9]{64}$/);
+  assert.match(browser.reference, /^linuxserver\/chromium:.+@sha256:[a-f0-9]{64}$/);
   assert.deepEqual(browser.expectedPlatforms, ['linux/amd64', 'linux/arm64']);
   assert.equal(browser.chromiumVersion.status, 'verified');
-  assert.match(browser.chromiumVersion.value, /^Chromium 150\.0\.7871\.124/);
+  assert.match(browser.chromiumVersion.value, /^Chromium 138\.0\.7204\.168/);
+  assert.ok(Number.parseInt(browser.chromiumVersion.value.match(/^Chromium (\d+)\./)[1], 10) <= 138);
+  assert.equal(images.registryEvidence.trackingIssue, 'https://issues.chromium.org/issues/415691664');
+  assert.equal(images.registryEvidence.changeUrl, 'https://chromium-review.googlesource.com/c/chromium/src/+/6647567');
 });
 
 test('contract keeps only browser on the host-facing GUI boundary', () => {
@@ -75,6 +78,8 @@ test('artifact manifest example records failed runs immutably', () => {
   const manifest = JSON.parse(read('results/manifest.example.json'));
   assert.equal(manifest.schemaVersion, 1);
   assert.match(manifest.image.browser, /@sha256:[a-f0-9]{64}$/);
+  assert.equal(manifest.image.trackingIssue, 'https://issues.chromium.org/issues/415691664');
+  assert.equal(manifest.image.changeUrl, 'https://chromium-review.googlesource.com/c/chromium/src/+/6647567');
   assert.ok(manifest.fixture.services.includes('browser'));
   assert.match(manifest.notes, /Record failed runs/);
 });
@@ -89,6 +94,6 @@ test('cross-platform evidence does not overclaim unsupported hosts', () => {
   assert.equal(manifest.image.emulationAccepted, false);
   assert.match(index, /Windows 11 amd64 \| Pending external run \| Not claimed/);
   assert.match(index, /macOS Apple Silicon arm64 \| Pending external run \| Not claimed/);
-  assert.match(smoke, /does not satisfy the planned/);
-  assert.match(smoke, /requested=255 opened=255/);
+  assert.match(smoke, /303 Location: \/lab/);
+  assert.match(smoke, /does not claim holder-pool occupancy or redirect-host oracle reproduction/);
 });

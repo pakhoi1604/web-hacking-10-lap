@@ -1,24 +1,26 @@
 # Upstream PoC Provenance
 
-The local attacker follows the connection-pool timing pattern described in
-Huli's DiceCTF 2022 writeup:
+The local attacker follows Salvatore Abello's Babelo redirect-host choreography:
 
 ```text
-https://blog.huli.tw/2022/02/08/en/what-i-learned-from-dicectf-2022/
+https://blog.babelo.xyz/posts/cross-site-subdomain-leak/
 ```
 
 Preserved local contract:
 
 - `SOCKETLIMIT = 255`;
-- holder hosts `0.attacker.test` through `254.attacker.test`;
+- holder hosts `sleep0.attacker.test` through `sleep254.attacker.test`;
 - long holder path `/sleep1234`;
 - blocker host `sleep1234.attacker.test`;
 - comparator host/path `ajjjjjjj.attacker.test/ajjjjjjj`;
-- 500 ms clock host/path `clock500.attacker.test/clock500`;
-- popup plus iframe choreography;
+- low 500 ms clock host/path `00000000000000000000.attacker.test/ssleep/500`;
+- top-level victim navigation and frame-only comparisons;
 - cache busting;
 - cleanup through `AbortController`;
 - fixed `result > 500` branch.
+
+This is a Chromium M138-or-earlier runtime hypothesis, not a cross-browser
+guarantee.
 
 Permitted substitutions:
 

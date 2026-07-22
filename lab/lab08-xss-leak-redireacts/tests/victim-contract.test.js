@@ -45,7 +45,7 @@ function loginShape(response) {
 test('role seed routes set the exact host-only paper_role cookie attributes', () => {
   const response = request('auth.victim.test', '/lab/session/admin');
   assert.equal(response.statusCode, 303);
-  assert.equal(response.headers.location, 'http://attacker.test/');
+  assert.equal(response.headers.location, '/lab');
 
   const cookie = response.headers['set-cookie'];
   assert.match(cookie, /^paper_role=admin;/);
@@ -54,6 +54,11 @@ test('role seed routes set the exact host-only paper_role cookie attributes', ()
   assert.match(cookie, /SameSite=Lax/);
   assert.doesNotMatch(cookie, /Domain=/i);
   assert.doesNotMatch(cookie, /Secure/i);
+});
+
+test('victim code has no attacker-origin dependency', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'victim', 'server.js'), 'utf8');
+  assert.doesNotMatch(source, /attacker\.test/);
 });
 
 test('admin and user login responses differ only by Location', () => {

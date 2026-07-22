@@ -50,5 +50,8 @@ test('victim and attacker invariants are explicit', () => {
   assert.equal(lab.contracts.victim.cookie.httpOnly, true);
   assert.equal(lab.contracts.victim.cookie.sameSite, 'Lax');
   assert.equal(lab.contracts.attacker.sourceFaithfulUpstreamContract.socketLimit, 255);
+  assert.equal(lab.contracts.attacker.sourceFaithfulUpstreamContract.holderHosts, 'sleep0.attacker.test through sleep254.attacker.test');
+  assert.equal(lab.contracts.attacker.sourceFaithfulUpstreamContract.clockHost, '00000000000000000000.attacker.test');
+  assert.equal(lab.contracts.attacker.sourceFaithfulUpstreamContract.clockPath, '/ssleep/500');
   assert.equal(lab.contracts.attacker.sourceFaithfulUpstreamContract.fixedThresholdExpression, 'result > 500');
 });

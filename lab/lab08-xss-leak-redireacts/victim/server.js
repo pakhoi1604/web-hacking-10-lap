@@ -6,7 +6,6 @@ const PORT = Number.parseInt(process.env.PORT || '80', 10);
 const AUTH_HOST = 'auth.victim.test';
 const ADMIN_HOST = 'admin.victim.test';
 const APP_HOST = 'app.victim.test';
-const ATTACKER_ORIGIN = 'http://attacker.test';
 const COOKIE_NAME = 'paper_role';
 const LAB_HTML = fs.readFileSync(path.join(__dirname, 'public', 'lab.html'));
 const ALLOWED_HOSTS = new Set([AUTH_HOST, ADMIN_HOST, APP_HOST]);
@@ -50,7 +49,7 @@ function setRole(res, role) {
   send(res, 303, {
     'Cache-Control': 'no-store',
     'Content-Type': 'text/plain; charset=utf-8',
-    'Location': `${ATTACKER_ORIGIN}/`,
+    'Location': '/lab',
     'Set-Cookie': cookie
   }, 'role seeded\n');
 }

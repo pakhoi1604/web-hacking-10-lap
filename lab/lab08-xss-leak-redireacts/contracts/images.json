@@ -3,25 +3,29 @@
   "recordedAt": "2026-07-21T22:00:00+07:00",
   "registryEvidence": {
     "method": "Read-only OCI/Docker registry manifest inspection",
-    "note": "LinuxServer child config metadata was rate-limited during phase 2, so the exact chromium --version string remains a Phase 7 runtime-smoke evidence item. The pinned image tag and multi-architecture manifest digest are recorded here."
+    "trackingIssue": "https://issues.chromium.org/issues/415691664",
+    "changeUrl": "https://chromium-review.googlesource.com/c/chromium/src/+/6647567",
+    "note": "The browser pin is verified against the OCI index and a primary amd64 runtime `chromium --version` check. Arm64 is manifest-available but unqualified for oracle behavior."
   },
   "images": {
     "browser": {
-      "repository": "lscr.io/linuxserver/chromium",
-      "tag": "version-11e602ae",
-      "digest": "sha256:9c02377ec07e76c02fe95cb3857981775a94428cfb79d110513815ca46ea0c79",
-      "reference": "lscr.io/linuxserver/chromium:version-11e602ae@sha256:9c02377ec07e76c02fe95cb3857981775a94428cfb79d110513815ca46ea0c79",
+      "repository": "linuxserver/chromium",
+      "tag": "version-cfb96b07",
+      "digest": "sha256:1de241edc4de970d4f0698e3407eedea65628d7222c291a098178f7185081207",
+      "reference": "linuxserver/chromium:version-cfb96b07@sha256:1de241edc4de970d4f0698e3407eedea65628d7222c291a098178f7185081207",
       "mediaType": "application/vnd.oci.image.index.v1+json",
       "expectedPlatforms": ["linux/amd64", "linux/arm64"],
       "childDigests": {
-        "linux/amd64": "sha256:6d35963fd7903bcfb944f3b70999a27ed44b729db94813da6be983a69a5bad06",
-        "linux/arm64": "sha256:c3252a43c773f91db35b8fb87d7f06d5da1d23f5b0d46c0c533cc00726ff5754"
+        "linux/amd64": "sha256:a783c12f991903d42f6953d6599315af74b214a279088616932d082154736ae8",
+        "linux/arm64": "sha256:ae7bbb7add74f3388a0d056e02cfc6e6f2bdf372e38303373eb92ad70d18a405"
       },
       "chromiumVersion": {
         "status": "verified",
-        "value": "Chromium 150.0.7871.124 built on Debian GNU/Linux 13 (trixie)",
-        "verifiedAt": "2026-07-22T00:00:00+07:00",
-        "command": "docker run --rm lscr.io/linuxserver/chromium:version-11e602ae@sha256:9c02377ec07e76c02fe95cb3857981775a94428cfb79d110513815ca46ea0c79 chromium --version"
+        "qualifiedPlatform": "linux/amd64",
+        "unqualifiedPlatforms": ["linux/arm64"],
+        "value": "Chromium 138.0.7204.168 built on Debian GNU/Linux 12 (bookworm)",
+        "verifiedAt": "2026-07-22T13:55:00+07:00",
+        "command": "docker run --rm --platform linux/amd64 linuxserver/chromium:version-cfb96b07@sha256:1de241edc4de970d4f0698e3407eedea65628d7222c291a098178f7185081207 chromium --version"
       }
     },
     "node": {
