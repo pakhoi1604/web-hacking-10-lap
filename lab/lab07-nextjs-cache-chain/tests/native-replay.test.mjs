@@ -1,0 +1,114 @@
+import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { mkdtemp, readFile } from 'node:fs/promises';
+import http from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { promisify } from 'node:util';
+import test from 'node:test';
+
+const execFileAsync = promisify(execFile);
+const runnerPath = new URL('./native-replay.mjs', import.meta.url).pathname;
+
+function html(renderId, marker, extra = '') {
+    return `<main><p id="render-id">${renderId}</p><p id="marker">${marker}</p>${extra}</main>`;
+}
+
+async function runScenario({ poison, victim }) {
+    const server = http.createServer((request, response) => {
+        const isPoison = request.url === '/poc?__nextDataReq=1';
+        const current = isPoison ? poison : request.url === '/poc' ? victim : null;
+        response.writeHead(current.status, current.headers);
+        response.end(current.body);
+    });
+
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const { port } = server.address();
+    const evidenceDirectory = await mkdtemp(join(tmpdir(), 'lab07-native-replay-'));
+
+    try {
+        const outcome = await execFileAsync(process.execPath, [runnerPath], {
+            env: {
+                ...process.env,
+                BASE_URL: `http://127.0.0.1:${port}`,
+                EVIDENCE_DIR: evidenceDirectory,
+                NEXT_VERSION: 'test'
+            }
+        }).then(
+            ({ stdout }) => ({ code: 0, stdout }),
+            (error) => ({ code: error.code, stdout: error.stdout })
+        );
+        const result = JSON.parse(await readFile(join(evidenceDirectory, 'digest-summary.json'), 'utf8'));
+        return { ...outcome, result };
+    } finally {
+        await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+    }
+}
+
+test('runner passes only when the clean response has the poison render ID and marker field', async () => {
+    const outcome = await runScenario({
+        poison: {
+            status: 200,
+            headers: { 'content-type': 'application/json', 'cache-control': 's-maxage=1' },
+            body: JSON.stringify({ pageProps: { renderId: 'poison-id', requestMarker: 'POISON-001' } })
+        },
+        victim: {
+            status: 200,
+            headers: { 'content-type': 'text/html' },
+            body: html('poison-id', 'POISON-001')
+        }
+    });
+
+    assert.equal(outcome.code, 0);
+    assert.equal(outcome.result.nativeReplay, true);
+});
+
+test('runner rejects an unrelated poison string when the clean marker field is not poisoned', async () => {
+    const outcome = await runScenario({
+        poison: {
+            status: 200,
+            headers: { 'content-type': 'application/json', 'cache-control': 's-maxage=1' },
+            body: JSON.stringify({ pageProps: { renderId: 'poison-id', requestMarker: 'POISON-001' } })
+        },
+        victim: {
+            status: 200,
+            headers: { 'content-type': 'text/html' },
+            body: html('poison-id', 'clean', '<p>POISON-001 appears here but is not the marker</p>')
+        }
+    });
+
+    assert.equal(outcome.code, 1);
+    assert.equal(outcome.result.nativeReplay, false);
+});
+
+test('runner rejects a malformed poison response', async () => {
+    const outcome = await runScenario({
+        poison: {
+            status: 500,
+            headers: { 'content-type': 'text/html' },
+            body: '<h1>error</h1>'
+        },
+        victim: {
+            status: 200,
+            headers: { 'content-type': 'text/html' },
+            body: html('fresh-id', 'clean')
+        }
+    });
+
+    assert.equal(outcome.code, 1);
+    assert.equal(outcome.result.nativeReplay, false);
+});
+
+test('compose exposes only the direct local victim on port 3007', async () => {
+    const compose = await readFile(new URL('../docker-compose.yml', import.meta.url), 'utf8');
+    assert.match(compose, /127\.0\.0\.1:3007:3000/);
+    assert.doesNotMatch(compose, /nginx|proxy_cache|redis|varnish/i);
+});
+
+test('victim pins the vulnerable and patched Next versions without ranges', async () => {
+    const vulnerable = await readFile(new URL('../victim/package.json', import.meta.url), 'utf8');
+    const patched = await readFile(new URL('../victim/package.patched.json', import.meta.url), 'utf8');
+    assert.match(vulnerable, /"next": "14\.2\.6"/);
+    assert.match(patched, /"next": "14\.2\.10"/);
+    assert.doesNotMatch(vulnerable, /\^14\.2\.6/);
+});

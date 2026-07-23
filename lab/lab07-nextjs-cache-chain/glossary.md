@@ -1,31 +1,22 @@
-# Lab07 Glossary
-
-## SSR
-
-Pages Router `getServerSideProps` renders at request time. Its normal policy is
-private/no-store rather than shared-cacheable.
-
-## SSG / ISR
-
-Static generation and incremental static regeneration may legitimately use
-shared-cache policy. `isr-control` is a contrast route, not an attack target.
+# Thuật ngữ Lab07
 
 ## Data request
 
-`__nextDataReq=1` asks Next.js for a JSON `pageProps` representation. This
-gadget is independent from CVE-2024-46982.
+`__nextDataReq=1` yêu cầu Pages Router trả JSON `pageProps`. Bản thân hành vi
+này chưa phải bằng chứng CVE hay DoS.
 
 ## Classification gap
 
-The poison-shaped response has `s-maxage=1, stale-while-revalidate` despite the
-route being SSR. It does not alone prove replay.
+`x-now-route-matches` có thể khiến SSR request bị phân loại cacheable và phát
+`Cache-Control: s-maxage=1, stale-while-revalidate`. Đây chỉ là Gate 2.
 
-## Replay
+## Native replay
 
-A normal victim request receives the poison representation: matching body
-digest and `renderId`, plus the harmless marker.
+Poison request ghi key `K`, sau đó normal request không có trigger đọc cùng
+`K` và nhận marker/render ID của poison. Đây là Gate 3 và là điều kiện duy nhất
+để kết luận DoS trong lab.
 
-## Ground truth
+## Evidence âm
 
-Gateway request logs and fixture boot/render events. They corroborate a run but
-never decide the classifier outcome.
+Nếu normal request tạo render ID mới hoặc cache lookup key là `null`, fixture
+không tái hiện replay. Không thêm proxy cache để thay đổi kết luận này.
