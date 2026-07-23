@@ -12,6 +12,7 @@ RUN if [ "$NEXT_VERSION" = "14.2.10" ]; then \
     && npm ci --ignore-scripts
 
 COPY pages ./pages
+COPY styles ./styles
 RUN npm run build
 
 EXPOSE 3000

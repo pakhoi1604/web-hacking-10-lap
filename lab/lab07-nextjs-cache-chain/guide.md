@@ -13,7 +13,7 @@ poison.
 cd lab/lab07-nextjs-cache-chain
 ./script.sh check
 ./script.sh up 14.2.6
-curl -i http://127.0.0.1:3007/poc
+curl -i http://127.0.0.1:3007/dos
 ```
 
 Chờ health check của container thành `healthy` trước khi chạy checkpoint.
@@ -42,7 +42,7 @@ không phải lý do để thêm cache ngoài.
 ./script.sh run
 ```
 
-Phiên bản 14.2.10 là control đã vá. Nó phải giữ normal `/poc` là HTML mới.
+Phiên bản 14.2.10 là control đã vá. Nó phải giữ normal `/dos` là HTML mới.
 
 ## An toàn
 

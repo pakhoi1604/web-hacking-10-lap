@@ -3,7 +3,7 @@
 Ngay sau CP2, gửi request không có query hoặc crafted header:
 
 ```bash
-curl -i -H 'User-Agent: CLEAN-VICTIM' http://127.0.0.1:3007/poc
+curl -i -H 'User-Agent: CLEAN-VICTIM' http://127.0.0.1:3007/dos
 ```
 
 Chỉ pass khi response chứa `render-id` và marker từ poison request. Nếu response

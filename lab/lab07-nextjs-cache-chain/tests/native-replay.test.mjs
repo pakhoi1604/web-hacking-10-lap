@@ -16,8 +16,8 @@ function html(renderId, marker, extra = '') {
 
 async function runScenario({ poison, victim }) {
     const server = http.createServer((request, response) => {
-        const isPoison = request.url === '/poc?__nextDataReq=1';
-        const current = isPoison ? poison : request.url === '/poc' ? victim : null;
+        const isPoison = request.url === '/dos?__nextDataReq=1';
+        const current = isPoison ? poison : request.url === '/dos' ? victim : null;
         response.writeHead(current.status, current.headers);
         response.end(current.body);
     });
