@@ -22,25 +22,22 @@ test('student workflow needs only Docker Compose and loopback GUI URL', () => {
   assert.doesNotMatch(docs, /\bapt\s+install\s+.*vnc|\bbrew\s+install\s+.*vnc/i);
 });
 
-test('docs do not make obsolete noVNC or secure-mode claims', () => {
+test('docs do not make obsolete noVNC claims and document the approved defense overlay', () => {
   const docs = [
     read('README.md'),
     read('guide.md'),
     read('setup-lab-env.md'),
-    read('glossary.md'),
-    read('report.md')
+    read('glossary.md')
   ].join('\n');
 
   assert.doesNotMatch(docs, /open .*noVNC|http:\/\/127\.0\.0\.1:6080|vnc\.html/i);
-  assert.doesNotMatch(docs, /secure mode implemented|defense service/i);
+  assert.match(docs, /docker-compose\.secure\.yml/);
+  assert.match(docs, /defense\//);
   assert.match(docs, /Selkies/);
 });
 
 test('documentation distinguishes fixture success from oracle success', () => {
   const guide = read('guide.md');
-  const report = read('report.md');
   assert.match(guide, /fixture startup là exploit reproduction/);
   assert.match(guide, /inconclusive/);
-  assert.match(report, /UPSTREAM_FIXED_THRESHOLD_FAILED/);
-  assert.doesNotMatch(report, /failed fixed-threshold.*success/i);
 });

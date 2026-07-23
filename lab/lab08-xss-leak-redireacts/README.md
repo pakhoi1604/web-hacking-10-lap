@@ -1,6 +1,7 @@
 # Lab08 — Cross-Platform Insecure Browser XS-Leak
 
-Lab08 is an insecure-only XS-Leak redirect-host fixture. It runs a complete
+Lab08 provides a vulnerable XS-Leak redirect-host fixture and an opt-in
+defense overlay. It runs a complete
 local lab in Docker: victim, attacker, authoritative DNS, and a pinned Chromium
 desktop container.
 
@@ -49,8 +50,21 @@ startup. Removing containers resets the session.
 - No host DNS setup.
 - No VNC client installation.
 - No manual architecture selection.
-- No secure/defense mode in this plan.
 - Only `127.0.0.1:3001` is published to the host.
+
+## Defense overlay (CP3)
+
+Keep the attacker choreography unchanged, then run the defense copy of the
+victim service:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.secure.yml up --build
+```
+
+The overlay builds `defense/` in place of the `victim` service. It does not
+modify `victim/`, add a service, or publish another port. Defense routes every
+valid role to the common `auth.victim.test/dashboard` destination and authorizes
+the role server-side from an opaque session.
 
 ## Test
 

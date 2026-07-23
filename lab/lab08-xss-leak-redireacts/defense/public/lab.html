@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Đăng nhập · Lab08</title>
+    <style>
+      :root {
+        --ink: #18323b;
+        --muted: #526a70;
+        --paper: #f7f5ef;
+        --surface: #fffef9;
+        --line: #c8d4cf;
+        --teal: #0e5f62;
+        --teal-dark: #074649;
+        --alert: #9b2c25;
+        --alert-bg: #fff1ef;
+        --focus: #c56b2d;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        min-height: 100dvh;
+        margin: 0;
+        color: var(--ink);
+        background:
+          linear-gradient(90deg, rgba(14, 95, 98, 0.06) 1px, transparent 1px),
+          linear-gradient(rgba(14, 95, 98, 0.06) 1px, transparent 1px),
+          var(--paper);
+        background-size: 32px 32px;
+        font-family: "Noto Sans", "Be Vietnam Pro", sans-serif;
+        font-size: 16px;
+        line-height: 1.55;
+      }
+
+      .shell {
+        width: min(100% - 32px, 1040px);
+        min-height: 100dvh;
+        margin: 0 auto;
+        padding: 28px 0 40px;
+        display: grid;
+        align-content: center;
+        gap: 24px;
+      }
+
+      .masthead {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 15px;
+      }
+
+      .lab-mark, .eyebrow {
+        margin: 0;
+        font-family: "Be Vietnam Pro", "Noto Sans", sans-serif;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .lab-mark { font-size: 0.88rem; }
+      .eyebrow { color: var(--teal); font-size: 0.75rem; }
+
+      .local-tag {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.86rem;
+      }
+
+      .content {
+        display: grid;
+        grid-template-columns: minmax(0, 0.85fr) minmax(300px, 0.7fr);
+        align-items: center;
+        gap: clamp(32px, 8vw, 104px);
+      }
+
+      .intro h1 {
+        max-width: 13ch;
+        margin: 8px 0 18px;
+        font-family: "Be Vietnam Pro", "Noto Sans", sans-serif;
+        font-size: clamp(2.15rem, 6vw, 4.3rem);
+        font-weight: 700;
+        line-height: 1.05;
+        letter-spacing: -0.045em;
+      }
+
+      .intro-copy {
+        max-width: 42ch;
+        margin: 0;
+        color: var(--muted);
+        font-size: 1.05rem;
+      }
+
+      .local-note {
+        max-width: 43ch;
+        margin: 28px 0 0;
+        padding-left: 16px;
+        border-left: 4px solid var(--teal);
+        color: var(--muted);
+        font-size: 0.94rem;
+      }
+
+      .login-panel {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: clamp(24px, 4vw, 40px);
+      }
+
+      .login-panel h2 {
+        margin: 7px 0 24px;
+        font-family: "Be Vietnam Pro", "Noto Sans", sans-serif;
+        font-size: 1.55rem;
+        line-height: 1.25;
+      }
+
+      .form-error {
+        margin: 0 0 20px;
+        padding: 12px 14px;
+        border-left: 4px solid var(--alert);
+        color: #741c18;
+        background: var(--alert-bg);
+        font-size: 0.94rem;
+      }
+
+      .field { margin: 0 0 19px; }
+
+      label {
+        display: block;
+        margin-bottom: 7px;
+        font-weight: 700;
+      }
+
+      input {
+        width: 100%;
+        min-height: 48px;
+        padding: 10px 12px;
+        border: 1px solid #8ea39f;
+        border-radius: 3px;
+        color: var(--ink);
+        background: #fff;
+        font: inherit;
+      }
+
+      input::placeholder { color: #708085; }
+      input:hover { border-color: var(--teal); }
+      input:focus-visible, button:focus-visible {
+        outline: 3px solid var(--focus);
+        outline-offset: 3px;
+      }
+
+      .credential-hint {
+        margin: -9px 0 22px;
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+
+      .credential-hint strong { color: var(--ink); }
+
+      button {
+        width: 100%;
+        min-height: 48px;
+        border: 1px solid var(--teal-dark);
+        border-radius: 3px;
+        color: #fff;
+        background: var(--teal);
+        cursor: pointer;
+        font: 700 1rem "Be Vietnam Pro", "Noto Sans", sans-serif;
+        transition: background-color 160ms ease, transform 160ms ease;
+      }
+
+      button:hover { background: var(--teal-dark); }
+      button:active { transform: translateY(1px); }
+
+      @media (max-width: 720px) {
+        .shell { padding-top: 20px; }
+        .masthead { align-items: flex-start; flex-direction: column; gap: 5px; }
+        .content { grid-template-columns: 1fr; gap: 32px; }
+        .intro h1 { max-width: 16ch; }
+        .local-note { margin-top: 22px; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { transition-duration: 0.01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="masthead">
+        <p class="lab-mark">Lab08 · Môi trường thực hành</p>
+        <p class="local-tag">Chỉ dùng trong mạng cục bộ</p>
+      </header>
+
+      <section class="content" aria-labelledby="page-title">
+        <div class="intro">
+          <p class="eyebrow">Phiên đăng nhập mô phỏng</p>
+          <h1 id="page-title">Bắt đầu với một tài khoản thử nghiệm.</h1>
+          <p class="intro-copy">
+            Đăng nhập để tạo phiên làm việc cho bài thực hành Lab08. Dữ liệu
+            này chỉ phục vụ việc học trong môi trường đã cô lập.
+          </p>
+          <p class="local-note">
+            Không sử dụng thông tin đăng nhập thật. Trang này chỉ dành cho
+            Docker nội bộ của bài lab.
+          </p>
+        </div>
+
+        <section class="login-panel" aria-labelledby="login-title">
+          <p class="eyebrow">Đăng nhập</p>
+          <h2 id="login-title">Tạo phiên thực hành</h2>
+          <form action="/session/login" method="post">
+            {{LOGIN_ERROR}}
+            <div class="field">
+              <label for="username">Tên đăng nhập</label>
+              <input id="username" name="username" type="text" autocomplete="username" required>
+            </div>
+            <div class="field">
+              <label for="password">Mật khẩu</label>
+              <input id="password" name="password" type="password" autocomplete="current-password" required>
+            </div>
+            <p class="credential-hint">
+              Tài khoản mẫu: <strong>admin / admin</strong> hoặc
+              <strong>user / user</strong>.
+            </p>
+            <button type="submit">Đăng nhập vào bài lab</button>
+          </form>
+        </section>
+      </section>
+    </main>
+  </body>
+</html>

@@ -8,10 +8,16 @@ sau một redirect destination chung.
 
 ## 2. Quy trình remediation
 
-1. Thêm secure variant cho victim flow: mọi role nhận cùng login redirect
-   destination, ví dụ một landing host chung.
-2. Chuyển role-specific authorization và content selection ra sau common
-   landing step.
+1. Chạy defense overlay, không sửa `victim/`:
+
+   ```bash
+   docker compose -f docker-compose.yml -f docker-compose.secure.yml up --build
+   ```
+
+   Overlay thay build context của service `victim` bằng `defense/`, không thêm
+   service, port hoặc DNS alias.
+2. Defense đưa mọi role tới `auth.victim.test/dashboard`, sau đó kiểm tra
+   opaque server-side session và chọn content theo role trong cùng destination.
 3. Giữ nguyên CP2 attacker choreography và comparison cố định 500 ms.
 4. Lặp lại CP1 redirect mapping và CP2 timing experiment với secure variant.
 5. Thêm regression test khẳng định mọi role hợp lệ nhận cùng `Location` từ
@@ -25,7 +31,8 @@ sau một redirect destination chung.
   attacker-side access control.
 - Giải thích vì sao CORS, SameSite, COOP và cache headers chỉ là hardening hỗ
   trợ, không thay thế topology collapse.
-- Có regression test fail ở insecure flow và pass ở secure flow.
+- Có regression test chứng minh vulnerable flow khác Location còn defense flow
+  có cùng Location.
 
 ## 4. Evidence cần nộp
 
@@ -36,5 +43,6 @@ sau một redirect destination chung.
 
 ## 5. Kiểm tra tự động
 
-CP3 đang chờ secure-mode implementation trong fixture Lab08 hiện tại. Không
-được claim CP3 hoàn thành cho đến khi secure variant và regression test tồn tại.
+Chạy `npm test` để kiểm tra vulnerable fixture, defense contract và Compose
+overlay. Chỉ claim evidence timing sau khi attacker choreography giữ nguyên và
+trial được phân loại trung thực; topology equality là điều kiện pass tự động.

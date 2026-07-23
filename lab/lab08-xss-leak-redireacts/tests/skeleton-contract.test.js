@@ -15,14 +15,9 @@ test('active lab source and learner documentation exist', () => {
   }
 });
 
-test('active tree excludes defense, secure overlay, and custom browser Dockerfile', () => {
-  const forbidden = [
-    'defense',
-    'docker-compose.secure.yml',
-    'infra/browser/Dockerfile'
-  ];
-
-  for (const entry of forbidden) {
-    assert.equal(fs.existsSync(path.join(root, entry)), false, entry);
+test('active tree includes the approved defense overlay but no custom browser Dockerfile', () => {
+  for (const entry of ['defense', 'docker-compose.secure.yml']) {
+    assert.equal(fs.existsSync(path.join(root, entry)), true, entry);
   }
+  assert.equal(fs.existsSync(path.join(root, 'infra/browser/Dockerfile')), false);
 });
