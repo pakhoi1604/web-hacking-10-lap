@@ -20,8 +20,11 @@ export default function Home() {
                     </div>
                 </section>
                 <section className="intro-panel">
-                    <p>Use the route view to inspect a fresh server render. The lab runner compares it with a crafted data response without exposing any external target.</p>
-                    <Link className="run-link" href="/dos">Open route /dos →</Link>
+                    <p>Choose the route for the exercise you are running. Both experiments stay local to the Next.js victim.</p>
+                    <div className="route-actions" aria-label="Open a lab route">
+                        <Link className="run-link run-link-secondary" href="/xss">Open route /xss →</Link>
+                        <Link className="run-link" href="/dos">Open route /dos →</Link>
+                    </div>
                 </section>
                 <section className="evidence-grid" aria-label="Experiment scope">
                     <article className="evidence-card"><span className="data-label">01 / route</span><strong>SSR only</strong><p>Uses getServerSideProps on a non-dynamic page.</p></article>

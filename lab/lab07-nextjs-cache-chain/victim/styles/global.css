@@ -103,7 +103,9 @@ h1 { max-width: 13ch; margin: 0; font-size: clamp(2.25rem, 5vw, 4.65rem); line-h
 .intro-panel { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding: 30px clamp(24px, 5vw, 64px); border-bottom: 1px solid var(--line); }
 .intro-panel p { max-width: 58ch; margin: 0; color: var(--ink-muted); line-height: 1.65; }
 
+.route-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
 .run-link { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 14px; border: 1px solid var(--ink); background: var(--signal); font-weight: 800; text-decoration: none; white-space: nowrap; transition: transform 180ms ease, box-shadow 180ms ease; }
+.run-link-secondary { background: var(--paper); }
 .run-link:hover { box-shadow: 4px 4px 0 var(--ink); transform: translate(-2px, -2px); }
 .run-link:focus-visible, a:focus-visible { outline: 3px solid var(--mint); outline-offset: 4px; }
 
@@ -127,6 +129,7 @@ h1 { max-width: 13ch; margin: 0; font-size: clamp(2.25rem, 5vw, 4.65rem); line-h
 .readout dt { color: var(--ink-muted); font-family: var(--mono); font-size: .72rem; letter-spacing: .07em; text-transform: uppercase; }
 .readout dd { margin: 8px 0 0; overflow-wrap: anywhere; color: var(--ink); font-family: var(--mono); font-size: .85rem; line-height: 1.5; }
 .state-good { color: #0c7559 !important; font-weight: 500; }
+.unsafe-announcement { min-height: 72px; margin: 18px 0 24px; padding: 14px; border: 1px dashed var(--signal); background: #fff4e9; color: var(--ink); overflow-wrap: anywhere; }
 .back-link { display: inline-block; margin-top: 28px; color: var(--ink-muted); font-size: .9rem; }
 
 @keyframes breathe { 50% { transform: scale(1.055); } }
@@ -136,6 +139,7 @@ h1 { max-width: 13ch; margin: 0; font-size: clamp(2.25rem, 5vw, 4.65rem); line-h
     .hero, .dos-layout { grid-template-columns: 1fr; }
     .cache-map { min-height: 180px; }
     .intro-panel { align-items: start; flex-direction: column; }
+    .route-actions { justify-content: flex-start; }
     .evidence-grid { grid-template-columns: 1fr; }
     .evidence-card { border-right: 0; border-bottom: 1px solid var(--line); }
     .evidence-card:last-child { border-bottom: 0; }

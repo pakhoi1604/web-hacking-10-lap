@@ -112,3 +112,16 @@ test('victim pins the vulnerable and patched Next versions without ranges', asyn
     assert.match(patched, /"next": "14\.2\.10"/);
     assert.doesNotMatch(vulnerable, /\^14\.2\.6/);
 });
+
+test('the XSS route is isolated and documents an explicit unsafe User-Agent sink', async () => {
+    const xssRoute = await readFile(new URL('../victim/pages/xss.js', import.meta.url), 'utf8');
+    const dosRoute = await readFile(new URL('../victim/pages/dos.js', import.meta.url), 'utf8');
+    assert.match(xssRoute, /req\.headers\['user-agent'\]/);
+    assert.match(xssRoute, /dangerouslySetInnerHTML/);
+    assert.doesNotMatch(dosRoute, /dangerouslySetInnerHTML/);
+});
+
+test('host reset command recreates the local Compose state', async () => {
+    const script = await readFile(new URL('../script.sh', import.meta.url), 'utf8');
+    assert.match(script, /reset\)\s+docker compose down -v && docker compose up -d/s);
+});
