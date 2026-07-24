@@ -20,6 +20,13 @@ modules with no network access in the build.
   - `golang.org/x/net v0.30.0`
   - `golang.org/x/text v0.19.0` (indirect)
 - Build is hermetic: `CGO_ENABLED=0 GOFLAGS=-mod=vendor go build -trimpath`.
+- Two binaries from one source, selected by build tag (`attacker/attack.go` is the
+  student skeleton `//go:build !solution`; `attacker/attack_solution.go` is the
+  reference `//go:build solution`):
+  - `client` — default build (`go build`); panics at any unfinished block.
+  - `client-solution` — `go build -tags solution`; the reference the grader runs.
+- `attack_solution.go` is the source of truth for the answers embedded in
+  `docs/CP*.md`; keep the two in sync if the attack logic ever changes.
 
 ## Attacker terminal tooling
 

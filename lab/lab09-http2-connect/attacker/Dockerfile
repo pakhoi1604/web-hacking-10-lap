@@ -5,7 +5,11 @@ WORKDIR /src
 COPY go.mod go.sum ./
 COPY vendor ./vendor
 COPY *.go ./
-RUN CGO_ENABLED=0 GOFLAGS=-mod=vendor go build -trimpath -o /out/client .
+# Two binaries from one source: `client` is the student build (attack.go, which
+# panics at any unfinished block); `client-solution` is the reference build
+# (attack_solution.go, `-tags solution`) used by the grader and for comparison.
+RUN CGO_ENABLED=0 GOFLAGS=-mod=vendor go build -trimpath -o /out/client . \
+ && CGO_ENABLED=0 GOFLAGS=-mod=vendor go build -tags solution -trimpath -o /out/client-solution .
 
 FROM alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
 WORKDIR /app
@@ -13,6 +17,7 @@ WORKDIR /app
 # capture.pcap in-terminal (replaces host GUI Wireshark for CP1).
 RUN apk add --no-cache curl ttyd tshark
 COPY --from=build /out/client /usr/local/bin/client
+COPY --from=build /out/client-solution /usr/local/bin/client-solution
 COPY targets.txt ./targets.txt
 # ttyd serves an interactive shell so students run client/curl/tshark from a
 # browser. It binds 0.0.0.0:7681 INSIDE the container; the host only sees it via

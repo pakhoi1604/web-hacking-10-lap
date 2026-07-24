@@ -63,6 +63,24 @@ Bản `capture/capture.pcap` cũng có trên host nếu muốn mở bằng Wires
 khi đó chuột phải một gói → **Decode As…** → cổng **10000** → **HTTP2** (h2c
 trên cổng phi chuẩn không tự nhận diện).
 
+## Hoàn thành exploit — `client` là skeleton
+
+Đây là bài **tự viết attacker**. `attacker/attack.go` để trống 6 block (mỗi block
+một `panic("TODO(cpN)…")` kèm gợi ý); plumbing H2/HPACK đã cho sẵn trong
+`h2conn.go`. Chạy `client` khi chưa điền → panic ngay ở block đầu. Quy trình:
+
+1. Đọc gợi ý trong `attack.go`, tự viết block (tham khảo `Throttle()` — để sẵn làm
+   ví dụ mẫu).
+2. Kẹt → mở "Đáp án" trong `docs/CP1.md` / `CP2.md` / `CP2b.md`, dán vào.
+3. `./script.sh up` (rebuild) rồi chạy lại checkpoint.
+
+Đối chiếu bản chạy sẵn bất cứ lúc nào: binary `client-solution` (ví dụ
+`LAB09_CLIENT=client-solution ./script.sh cp1`). Chấm hành vi:
+`./script.sh up && LAB09_RUNTIME=1 npm test`.
+
+Ánh xạ block → CP: `readServerSettings`,`allocID`,`writeConnect`,`Scan` → CP1;
+`Tunnel` → CP2; `classify` → CP2b.
+
 Xoá và khởi tạo lại:
 
 ```bash

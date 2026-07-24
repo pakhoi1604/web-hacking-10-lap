@@ -1,0 +1,4 @@
+# compiled Go binaries (built in-container or via local `go build`)
+/attacker
+/client
+/client-solution

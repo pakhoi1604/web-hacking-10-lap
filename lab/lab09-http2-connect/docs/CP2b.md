@@ -105,6 +105,32 @@ docker compose exec -e LAB09_DEBUG=1 attacker client -mode throttle -n 3
 Sẽ thấy client đọc `WINDOW_UPDATE`, `SETTINGS ACK` rồi `EOF` — **không** frame
 `RST_STREAM`/`GOAWAY` nào trước khi đóng.
 
+### Đáp án — block `classify` (CP2b)
+
+Nguồn đầy đủ: `attacker/attack_solution.go`. `classify` là "bộ não oracle": ánh xạ
+một frame response thành phán quyết cho stream đó; vòng đọc frame trong `h2conn.go`
+gọi nó. `ok=false` nghĩa là frame không kết luận stream nào (vòng đọc bỏ qua).
+Then chốt phân biệt: RST `REFUSED_STREAM`/`ENHANCE_YOUR_CALM` → **throttled** (lùi
+lại & thử lại), RST mã khác → **closed** (cổng bị từ chối).
+
+```go
+func classify(f http2.Frame) (streamID uint32, status, detail string, ok bool) {
+	switch fr := f.(type) {
+	case *http2.MetaHeadersFrame:
+		if fr.PseudoValue("status") == "200" {
+			return fr.StreamID, "open", "status 200", true
+		}
+		return fr.StreamID, "closed", "status " + fr.PseudoValue("status"), true
+	case *http2.RSTStreamFrame:
+		if fr.ErrCode == http2.ErrCodeRefusedStream || fr.ErrCode == http2.ErrCodeEnhanceYourCalm {
+			return fr.StreamID, "throttled", "RST_STREAM " + fr.ErrCode.String(), true
+		}
+		return fr.StreamID, "closed", "RST_STREAM " + fr.ErrCode.String(), true
+	}
+	return 0, "", "", false
+}
+```
+
 ---
 
 ## 3. Kết quả — ba nhánh phân biệt được và vì sao điều đó quan trọng

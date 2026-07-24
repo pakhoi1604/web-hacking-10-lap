@@ -26,6 +26,11 @@ Mở URL trên trình duyệt để có sẵn một shell trong container `attac
 `client`, `curl`, `tshark`. Cổng chỉ publish trên `127.0.0.1`. Cách cũ
 `docker compose exec attacker ...` vẫn dùng được như phương án thay thế.
 
+`client` là **skeleton** bạn phải hoàn thành (`attacker/attack.go`, 6 block TODO;
+đáp án trong `docs/CP*.md`). Bản chạy sẵn để đối chiếu: `client-solution`. Chi
+tiết quy trình: xem mục "Hoàn thành exploit" trong [guide.md](guide.md). Chấm:
+`LAB09_RUNTIME=1 npm test`.
+
 Analyse the capture:
 
 - Trong web terminal:
