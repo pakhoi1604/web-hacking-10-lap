@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
 const baseUrl = process.env.BASE_URL || 'http://127.0.0.1:3007';
-const evidenceDirectory = resolve(process.cwd(), process.env.EVIDENCE_DIR || 'evidence/latest');
+const evidenceDirectory = resolve(process.cwd(), process.env.EVIDENCE_DIR || 'evidence/dos-latest');
 
 async function request(path, headers = {}) {
     const response = await fetch(`${baseUrl}${path}`, { headers });

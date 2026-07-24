@@ -109,7 +109,7 @@ Câu 2 chỉ được xem là hoàn thành khi có đủ các bằng chứng sau
    - Sinh viên phải phân biệt rõ lỗi output encoding với lỗi cache poisoning.
 
 3. **Poison response được lưu**
-   - Crafted request chứa payload HTML cố định và marker riêng.
+   - Crafted HTML request chứa payload HTML cố định và marker riêng.
    - Poison response đi qua cache path và tạo cache entry mới.
    - Evidence ghi lại marker, `renderId`, `Content-Type` và trạng thái cache.
 
@@ -130,7 +130,7 @@ Câu 2 chỉ được xem là hoàn thành khi có đủ các bằng chứng sau
 - Evidence browser-local chứng minh payload đã thực thi, ví dụ:
 
 ```text
-document.body.dataset.labXss === "executed"
+document.documentElement.dataset.lab07Xss === "executed"
 ```
 
 - Giải thích ngắn hai thành phần độc lập của chuỗi:
@@ -163,3 +163,24 @@ Mỗi câu chỉ đạt phần kiểm chứng phòng thủ khi:
 - Không dùng ảnh chụp giao diện thay cho raw HTTP evidence.
 - Nếu request sạch tạo HTML mới với marker sạch và `renderId` mới, phải ghi kết quả âm: **không có native replay trong lần đo đó**.
 - Mọi dữ liệu, payload và tác động phải nằm trong môi trường lab cục bộ.
+
+# Runner tự động cho Câu 2
+
+Sau khi victim `14.2.6` healthy, có thể chạy proof browser bằng Playwright
+Docker pin:
+
+```bash
+./script.sh reset
+./script.sh run-xss-browser
+```
+
+Runner poison route `/xss` bằng HTML representation, mở browser tới URL sạch
+`/xss`, rồi assert:
+
+```js
+document.documentElement.dataset.lab07Xss === "executed"
+```
+
+Evidence được ghi vào `evidence/xss-browser/`, gồm `summary.json` và screenshot
+attempt. Nếu runner không thấy DOM flag, kết quả phải được xem là negative
+result cho phần browser execution, không được suy luận XSS chỉ từ HTTP replay.

@@ -117,7 +117,7 @@ Sau một lần reset riêng, runner thực hiện chuỗi `baseline → poison 
 ./script.sh run
 ```
 
-Runner ghi raw response và summary tại `evidence/14.2.6/`. Exit `0` chỉ có
+Runner ghi raw response và summary tại `evidence/dos-14.2.6/`. Exit `0` chỉ có
 nghĩa là marker và `renderId` poison được phát lại; vẫn nộp evidence HTTP của
 phép đo của bạn.
 

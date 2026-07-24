@@ -105,6 +105,15 @@ test('compose exposes only the direct local victim on port 3007', async () => {
     assert.doesNotMatch(compose, /nginx|proxy_cache|redis|varnish/i);
 });
 
+test('compose wires the browser proof runner behind an explicit profile', async () => {
+    const compose = await readFile(new URL('../docker-compose.yml', import.meta.url), 'utf8');
+    assert.match(compose, /browser-runner:/);
+    assert.match(compose, /profiles:\s+- browser/s);
+    assert.match(compose, /BASE_URL: http:\/\/victim:3000/);
+    assert.match(compose, /EVIDENCE_DIR: \/evidence\/xss-browser/);
+    assert.match(compose, /\.\/evidence:\/evidence/);
+});
+
 test('victim pins the vulnerable and patched Next versions without ranges', async () => {
     const vulnerable = await readFile(new URL('../victim/package.json', import.meta.url), 'utf8');
     const patched = await readFile(new URL('../victim/package.patched.json', import.meta.url), 'utf8');
@@ -147,4 +156,32 @@ test('host script exposes secure Compose build commands for the defense service'
     assert.match(script, /down-secure\)\s+docker compose -f docker-compose\.secure\.yml down/s);
     assert.match(script, /reset-secure\)\s+docker compose -f docker-compose\.secure\.yml down -v && docker compose -f docker-compose\.secure\.yml up -d --build defense/s);
     assert.match(script, /logs-secure\)\s+docker compose -f docker-compose\.secure\.yml logs -f defense/s);
+});
+
+test('host script exposes the browser XSS proof command', async () => {
+    const script = await readFile(new URL('../script.sh', import.meta.url), 'utf8');
+    assert.match(script, /wait_for_victim\(\)/);
+    assert.match(script, /run-xss-browser\)\s+docker compose up -d victim\s+wait_for_victim\s+next_version="\$\(docker compose exec -T victim node -p 'require\("next\/package\.json"\)\.version'\)"/s);
+    assert.match(script, /HOST_UID="\$\(id -u\)" HOST_GID="\$\(id -g\)" NEXT_VERSION="\$next_version"[\s\\]+docker compose --profile browser run --build --rm browser-runner/s);
+});
+
+test('compose scopes browser evidence per Next version and runs as the host user', async () => {
+    const compose = await readFile(new URL('../docker-compose.yml', import.meta.url), 'utf8');
+    assert.match(compose, /EVIDENCE_DIR: \/evidence\/xss-browser-\$\{NEXT_VERSION/);
+    assert.match(compose, /user: "\$\{HOST_UID:-1000\}:\$\{HOST_GID:-1000\}"/);
+});
+
+test('host script exposes the one-command M3 regression gate', async () => {
+    const script = await readFile(new URL('../script.sh', import.meta.url), 'utf8');
+    assert.match(script, /regress\)\s+node tests\/regression\.mjs/s);
+});
+
+test('browser runner pins matching Playwright package and Docker image versions', async () => {
+    const manifest = await readFile(new URL('./browser-runner/package.json', import.meta.url), 'utf8');
+    const lockfile = await readFile(new URL('./browser-runner/package-lock.json', import.meta.url), 'utf8');
+    const dockerfile = await readFile(new URL('./browser-runner/Dockerfile', import.meta.url), 'utf8');
+    assert.match(manifest, /"@playwright\/test": "1\.61\.1"/);
+    assert.match(lockfile, /"@playwright\/test": "1\.61\.1"/);
+    assert.match(dockerfile, /mcr\.microsoft\.com\/playwright:v1\.61\.1-noble/);
+    assert.match(dockerfile, /npm ci --omit=dev/);
 });

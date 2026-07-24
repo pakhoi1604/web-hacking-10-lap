@@ -11,3 +11,24 @@ services:
       interval: 2s
       timeout: 2s
       retries: 30
+  browser-runner:
+    profiles:
+      - browser
+    build:
+      context: ./tests/browser-runner
+    # Run as the host user (Playwright image's pwuser is uid 1000) so evidence
+    # files are host-owned and readable by the host-side regression gate.
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    depends_on:
+      victim:
+        condition: service_healthy
+    environment:
+      BASE_URL: http://victim:3000
+      # Per-version evidence dir so 14.2.6 and 14.2.10 runs never clobber each other.
+      EVIDENCE_DIR: /evidence/xss-browser-${NEXT_VERSION:-14.2.6}
+      NEXT_VERSION: ${NEXT_VERSION:-14.2.6}
+      # Writable HOME for Chromium regardless of the mapped uid.
+      HOME: /tmp
+    volumes:
+      - ./evidence:/evidence
+    restart: "no"

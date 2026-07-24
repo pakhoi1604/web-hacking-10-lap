@@ -1,0 +1,11 @@
+{
+  "name": "lab07-xss-browser-runner",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node browser-replay.mjs"
+  },
+  "dependencies": {
+    "@playwright/test": "1.61.1"
+  }
+}
