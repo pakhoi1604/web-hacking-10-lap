@@ -110,13 +110,13 @@ Kết quả cần có:
 ```json
 {
   "nativeReplay": true,
-  "storedXss": true
+  "replayServedAsHtml": true
 }
 ```
 
-`storedXss: true` xác nhận clean response replay payload với `Content-Type`
-HTML. Nó không thay thế evidence DevTools rằng DOM flag trong browser thực sự
-là `executed`.
+`replayServedAsHtml: true` xác nhận clean response replay payload với
+`Content-Type` HTML ở tầng HTTP. Nó không thay thế evidence DevTools rằng DOM
+flag trong browser thực sự là `executed`.
 
 ## Bài nộp và kết luận
 

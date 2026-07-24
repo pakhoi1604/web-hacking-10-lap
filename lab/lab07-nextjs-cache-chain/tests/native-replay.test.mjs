@@ -11,7 +11,7 @@ const execFileAsync = promisify(execFile);
 const runnerPath = new URL('./native-replay.mjs', import.meta.url).pathname;
 
 function html(renderId, marker, extra = '') {
-    return `<main><p id="render-id">${renderId}</p><p id="marker">${marker}</p>${extra}</main>`;
+    return `<main><dd id="render-id">${renderId}</dd><dd id="marker">${marker}</dd>${extra}</main>`;
 }
 
 async function runScenario({ poison, victim }) {
@@ -139,4 +139,12 @@ test('the defense victim pins the patched runtime and renders the XSS input as t
 test('host reset command recreates the local Compose state', async () => {
     const script = await readFile(new URL('../script.sh', import.meta.url), 'utf8');
     assert.match(script, /reset\)\s+docker compose down -v && docker compose up -d/s);
+});
+
+test('host script exposes secure Compose build commands for the defense service', async () => {
+    const script = await readFile(new URL('../script.sh', import.meta.url), 'utf8');
+    assert.match(script, /up-secure\)\s+docker compose -f docker-compose\.secure\.yml up -d --build defense/s);
+    assert.match(script, /down-secure\)\s+docker compose -f docker-compose\.secure\.yml down/s);
+    assert.match(script, /reset-secure\)\s+docker compose -f docker-compose\.secure\.yml down -v && docker compose -f docker-compose\.secure\.yml up -d --build defense/s);
+    assert.match(script, /logs-secure\)\s+docker compose -f docker-compose\.secure\.yml logs -f defense/s);
 });

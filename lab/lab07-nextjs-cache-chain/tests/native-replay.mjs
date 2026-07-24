@@ -19,7 +19,7 @@ async function request(path, headers = {}) {
 }
 
 function extractRenderId(body) {
-    const htmlMatch = body.match(/<p id="render-id">([^<]+)<\/p>/);
+    const htmlMatch = body.match(/<dd id="render-id">([^<]+)<\/dd>/);
     if (htmlMatch) return htmlMatch[1];
 
     try {
@@ -30,7 +30,7 @@ function extractRenderId(body) {
 }
 
 function extractMarker(body) {
-    const htmlMatch = body.match(/<p id="marker">([^<]*)<\/p>/);
+    const htmlMatch = body.match(/<dd id="marker">([^<]*)<\/dd>/);
     if (htmlMatch) return htmlMatch[1];
 
     try {
@@ -77,8 +77,8 @@ await Promise.all([
 console.log(JSON.stringify(result, null, 2));
 
 if (!result.nativeReplay) {
-    console.error('CP3 FAIL: clean request did not replay poison response');
+    console.error('native-replay FAIL: clean request did not replay poison response');
     process.exit(1);
 }
 
-console.log('CP3 PASS: poison response replayed to clean request');
+console.log('native-replay PASS: poison response replayed to clean request');

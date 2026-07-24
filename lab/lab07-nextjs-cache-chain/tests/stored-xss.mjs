@@ -47,7 +47,7 @@ const result = {
     poison: { ...poison, body: undefined },
     victim: { ...victim, body: undefined },
     nativeReplay: replayedPayload,
-    storedXss: replayedPayload && Boolean(victim.contentType?.includes('text/html'))
+    replayServedAsHtml: replayedPayload && Boolean(victim.contentType?.includes('text/html'))
 };
 
 await mkdir(evidenceDirectory, { recursive: true });
@@ -60,9 +60,9 @@ await Promise.all([
 
 console.log(JSON.stringify(result, null, 2));
 
-if (!result.storedXss) {
-    console.error('CP4 FAIL: replay is absent or the normal response is not executable HTML.');
+if (!result.replayServedAsHtml) {
+    console.error('xss-replay FAIL: replay is absent or the normal response is not served as HTML.');
     process.exit(1);
 }
 
-console.log('CP4 PASS: the replayed local-only payload is served as HTML.');
+console.log('xss-replay PASS: the replayed local-only payload is served as HTML; browser execution is verified separately.');

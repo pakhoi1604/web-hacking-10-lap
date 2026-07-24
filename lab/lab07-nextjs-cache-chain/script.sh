@@ -23,6 +23,18 @@ case "$command" in
   logs)
     docker compose logs -f victim
     ;;
+  up-secure)
+    docker compose -f docker-compose.secure.yml up -d --build defense
+    ;;
+  down-secure)
+    docker compose -f docker-compose.secure.yml down
+    ;;
+  reset-secure)
+    docker compose -f docker-compose.secure.yml down -v && docker compose -f docker-compose.secure.yml up -d --build defense
+    ;;
+  logs-secure)
+    docker compose -f docker-compose.secure.yml logs -f defense
+    ;;
   run)
     next_version="$(docker compose exec -T victim node -p 'require("next/package.json").version')"
     runtime_node_version="$(docker compose exec -T victim node -p 'process.version')"
@@ -44,7 +56,7 @@ case "$command" in
     node --test tests/*.test.mjs
     ;;
   *)
-    echo "Usage: $0 {up [14.2.6|14.2.10]|down|reset|logs|run|run-xss|check}" >&2
+    echo "Usage: $0 {up [14.2.6|14.2.10]|down|reset|logs|up-secure|down-secure|reset-secure|logs-secure|run|run-xss|check}" >&2
     exit 64
     ;;
 esac
