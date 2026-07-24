@@ -1,0 +1,59 @@
+# Reproducibility — Lab 01 Successful Errors
+
+Môi trường pin, một lệnh dựng lại toàn bộ bằng chứng M3.
+
+## Yêu cầu
+- Docker + Docker Compose v2
+- Node.js ≥ 18 (dùng cho exploit runner + regression gate; không cần `npm install`)
+
+## Pinned environment
+- App: `python:3.11-slim`, `flask==3.1.0`, `jinja2==3.1.6` (xem `victim/requirements.txt`).
+- Proxy: `nginx:1.27-alpine`.
+- Bind chỉ `127.0.0.1` (victim :5000, defense :5001) — không phơi ra ngoài.
+
+## Chạy nhanh
+```bash
+# Insecure victim
+./script.sh up            # dựng victim (127.0.0.1:5000)
+./script.sh run           # chạy exploit → evidence/insecure/summary.json (errorLeaked=true)
+./script.sh down
+
+# Secure defense
+./script.sh up-secure     # dựng defense (127.0.0.1:5001)
+./script.sh run-secure    # chạy exploit → evidence/secure/summary.json (errorLeaked=false)
+./script.sh down-secure
+```
+
+## Cổng M3 (một lệnh, differential)
+```bash
+./script.sh regress
+```
+Tự dựng victim → chạy exploit → assert **rò rỉ**; dựng defense → assert **không rò rỉ**; ghi `evidence/regression/summary.json`; exit≠0 nếu sai kỳ vọng.
+
+## Kiểm tra tĩnh + unit (không cần dựng lâu)
+```bash
+./script.sh check         # docker compose config + node --test tests/*.test.mjs
+```
+
+## Kết quả kỳ vọng
+
+| Target | Endpoint | errorLeaked | Ý nghĩa |
+|--------|----------|-------------|---------|
+| insecure victim | `:5000` | `true`  | `str(e)` rò rỉ flag/tên engine qua lỗi 500 |
+| secure defense  | `:5001` | `false` | `render_template` + generic 500, không rò rỉ |
+
+`evidence/regression/summary.json` phải có `"pass": true`.
+
+## Verdict schema
+`evidence/<target>/summary.json`:
+```json
+{ "target": "...", "timestamp": "<ISO>",
+  "verdicts": { "engineLeaked": bool, "sstiLeak": bool, "rceLeak": bool, "bypassLeak": bool },
+  "errorLeaked": bool, "expectedLeak": bool, "match": bool }
+```
+Gate đọc verdict từ summary (không tin exit code) và **từ chối summary cũ** (timestamp < lúc bắt đầu run) để chống false-pass.
+
+## Troubleshooting
+- **Port 5000/5001 bận**: dừng tiến trình chiếm cổng hoặc đổi mapping trong compose.
+- **nginx không ghi log ra file**: log nằm trên tmpfs; xem bằng `./script.sh logs` / `docker compose logs infra`.
+- **Gate treo ở "did not become healthy"**: kiểm tra `docker compose logs victim` — thường do build lỗi requirements.

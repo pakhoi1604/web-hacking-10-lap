@@ -76,7 +76,7 @@ def index():
                 <li><strong>Task 1 — Fingerprinting (15đ):</strong> Sử dụng kỹ thuật "Successful Errors" để xác định chính xác Template Engine thông qua Error Messages.</li>
                 <li><strong>Task 2 — Data Exfiltration & RCE (60đ):</strong>
                     <br>- Khai thác SSTI để trích xuất <code>/app/secret/flag_task2.txt</code>.
-                    <br>- Leo thang lên RCE để đọc <code>/tmp/flag_rce.txt</code>.
+                    <br>- Leo thang lên RCE để đọc <code>/flag_rce.txt</code>.
                 </li>
             </ul>
         </div>

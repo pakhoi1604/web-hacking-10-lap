@@ -1,0 +1,34 @@
+{
+  "timestamp": "2026-07-24T13:27:18.346Z",
+  "matrix": [
+    {
+      "target": "insecure",
+      "expect": true,
+      "observed": {
+        "errorLeaked": true,
+        "verdicts": {
+          "engineLeaked": true,
+          "sstiLeak": true,
+          "rceLeak": true,
+          "bypassLeak": true
+        }
+      },
+      "pass": true
+    },
+    {
+      "target": "secure",
+      "expect": false,
+      "observed": {
+        "errorLeaked": false,
+        "verdicts": {
+          "engineLeaked": false,
+          "sstiLeak": false,
+          "rceLeak": false,
+          "bypassLeak": false
+        }
+      },
+      "pass": true
+    }
+  ],
+  "pass": true
+}

@@ -6,6 +6,12 @@ services:
       - "5001"
     networks:
       - internal_net
+    # Healthcheck bằng python (image slim không có curl/wget)
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5001/')"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
     read_only: true
     tmpfs:
       - /tmp
@@ -16,18 +22,21 @@ services:
     restart: unless-stopped
 
   infra:
-    image: nginx:alpine
+    image: nginx:1.27-alpine
     container_name: lab01_defense_infra
     volumes:
       - ./infra/nginx.secure.conf:/etc/nginx/nginx.conf:ro
-      - ./infra/logs:/var/log/nginx
     ports:
       - "127.0.0.1:5001:81"
     networks:
       - public_net
       - internal_net
     tmpfs:
-      - /var/cache/nginx          
+      # Logs on tmpfs so nginx can always write regardless of host uid mapping
+      # (a host bind-mount root-squashes on ACL/NFS mounts). Inspect via
+      # `docker compose logs infra` for the detect/log exercise.
+      - /var/log/nginx
+      - /var/cache/nginx
       - /run
       - /tmp
     cap_drop:
@@ -39,15 +48,6 @@ services:
     security_opt:
       - no-new-privileges:true
     restart: unless-stopped
-
-  tester:
-    build: ./tests
-    container_name: lab01_tester
-    networks:
-      - public_net
-    profiles: ["test"]
-    depends_on:
-      - infra
 
 networks:
   public_net:
