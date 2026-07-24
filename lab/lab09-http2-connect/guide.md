@@ -48,10 +48,20 @@ docker compose ps
 Chờ service `proxy` chuyển sang `healthy` (admin `/ready` = LIVE — đây cũng là
 smoke-check rằng Envoy đã nạp config thành công).
 
-Phân tích gói tin: mở `capture/capture.pcap` bằng Wireshark. h2c chạy trên cổng
-phi chuẩn 10000 nên Wireshark không tự nhận diện — phải:
+Tương tác qua web terminal (khuyến nghị, không cần cài gì trên host):
 
-> chuột phải một gói → **Decode As…** → cổng **10000** → **HTTP2**.
+```text
+http://127.0.0.1:7681
+```
+
+Mở URL trên trình duyệt → có ngay một shell trong container `attacker` với
+`client`, `curl`, `tshark`. Chạy toàn bộ checkpoint trong đó. Cổng chỉ publish
+trên `127.0.0.1`; `docker compose exec attacker ...` vẫn là phương án thay thế.
+
+Phân tích gói tin: dùng `tshark` ngay trong web terminal (xem `docs/CP1.md`).
+Bản `capture/capture.pcap` cũng có trên host nếu muốn mở bằng Wireshark GUI —
+khi đó chuột phải một gói → **Decode As…** → cổng **10000** → **HTTP2** (h2c
+trên cổng phi chuẩn không tự nhận diện).
 
 Xoá và khởi tạo lại:
 
@@ -194,6 +204,43 @@ này. Khi có, phép đối chứng sẽ yêu cầu, trên cùng một lần ch�
 - Nếu một nhánh oracle không kích được, ghi kết quả âm cho nhánh đó thay vì suy
   luận; không nới `MAX_CONCURRENT_STREAMS` để né việc trình diễn nhánh nghẽn.
 - Mọi dữ liệu, payload và tác động phải nằm trong môi trường lab cục bộ.
+
+# Câu hỏi ôn tập
+
+Tự trả lời **trước** khi mở lời giải. Nếu bí, mỗi câu neo vào đúng một mục trong
+`docs/CP*.md`.
+
+**CP1 — multiplexing**
+
+1. Vì sao HTTP/2 chạy được nhiều tunnel `CONNECT` trên một kết nối TCP, còn HTTP/1
+   thì mỗi tunnel một TCP? (Gợi ý: `CONNECT` sống ở đâu trong mỗi giao thức?)
+2. Ba điều kiện cấu hình nào phải đồng thời đúng thì multiplexing tunnel mới xảy
+   ra, và mỗi điều kiện neo vào knob nào trong `envoy.insecure.yaml`?
+3. Nhìn vào đâu trong pcap để biết đây là multiplexing chứ không phải nhiều kết
+   nối rời rạc? Vì sao chỉ thấy `:status 200` là chưa đủ?
+
+**CP2 — SSRF qua tunnel**
+
+4. Vì sao gói tin của attacker tới được `internal-a` trong khi `curl` trực tiếp
+   thì không? Ai đang "mượn vị trí mạng" của ai?
+5. Payload gồm hai lớp lồng nhau — lớp nào *mở* đường, lớp nào *dùng* đường? Sau
+   khi CONNECT trả `200` thì proxy còn diễn giải nội dung stream nữa không?
+6. Vì sao phải đặt phép thử "đi qua proxy" cạnh phép thử "đi thẳng"? Thiếu phép
+   thử đi thẳng thì kết luận SSRF hở chỗ nào?
+
+**CP2b — oracle mở/đóng/nghẽn**
+
+7. Cổng nội bộ "đóng" phát tín hiệu gì, cổng "nghẽn" phát tín hiệu gì — hai cái đó
+   khác nhau ở đâu, và vì sao ghi nhầm chúng làm sai kết quả dò?
+8. Vì sao `MAX_CONCURRENT_STREAMS` bị pin xuống 2? Nếu để mặc định ~100 thì claim
+   "phân biệt được nghẽn với đóng" hỏng ra sao?
+9. Một stream half-closed vẫn tính vào cap (RFC 7540 §5.1.2). Điều đó buộc client
+   `scan` phải làm gì sau mỗi lần phân loại để đợt sau không vô tình vượt cap?
+
+**Tổng hợp**
+
+10. Nếu bạn là người vá proxy này, ba thay đổi cấu hình nào **cắt đứt** chuỗi tấn
+    công CP1 → CP2 → CP2b, và mỗi thay đổi vô hiệu hoá điều kiện nào ở trên?
 
 # Hướng dẫn giải tham khảo
 

@@ -26,3 +26,45 @@
   address space a forward proxy should normally refuse to tunnel to.
 - **Oracle** — an observable signal (here per-stream `:status` / reset behaviour)
   that reveals hidden state, e.g. whether an internal port is open.
+- **SSRF (Server-Side Request Forgery)** — making a server issue requests on the
+  attacker's behalf to reach places the attacker cannot. Here the forward proxy
+  is the confused deputy: it sits on both `edge` and `internal`, so a CONNECT
+  through it reaches the isolated internal network (CP2).
+- **Pseudo-header** — HTTP/2 request/response metadata carried as `:`-prefixed
+  fields inside a `HEADERS` frame: `:method`, `:authority`, `:status`. A CONNECT
+  tunnel is opened by `:method = CONNECT` + `:authority = host:port`.
+- **`:authority`** — the pseudo-header naming the CONNECT destination
+  (`host:port`). With a dynamic forward proxy and no allowlist, whatever the
+  client puts here is what the proxy resolves and dials — the core of CP2.
+- **HTTP/2 preface / prior-knowledge** — the fixed byte string a client sends to
+  start an HTTP/2 connection directly, without an HTTP/1 `Upgrade` handshake.
+  This lab's client speaks h2c with prior knowledge (see **h2c**).
+- **SETTINGS** — the first frame each side sends to advertise connection
+  parameters (e.g. `MAX_CONCURRENT_STREAMS`). A correct scanner reads the
+  server's SETTINGS before deciding how many streams to open.
+- **HEADERS frame** — carries a stream's (pseudo-)headers; a `CONNECT` HEADERS
+  opens the tunnel.
+- **DATA frame** — carries stream payload bytes. After a CONNECT `:status 200`
+  the stream is a transparent byte pipe, so the tunnelled HTTP/1.1 request is
+  sent as DATA on that same stream (CP2).
+- **Extended CONNECT (`allow_connect`)** — the Envoy switch that lets the HTTP/2
+  codec accept `CONNECT`. Off by default; turning it on is vulnerability
+  condition #2.
+- **`connect_matcher`** — the Envoy route match that catches *any* CONNECT for
+  *any* `:authority` (condition #3); with no allowlist it routes every tunnel to
+  the dynamic forward proxy.
+- **GOAWAY** — a connection-level frame telling the peer to stop opening new
+  streams (graceful shutdown). Its **absence** in CP2b is the tell: Envoy tears
+  the whole connection down instead of signalling per-stream.
+- **ENHANCE_YOUR_CALM** — an HTTP/2 error code meaning "you are being too
+  aggressive, back off" — a throttle signal, not "closed". The client maps it
+  (and `REFUSED_STREAM`) to *throttled*.
+- **Circuit breaker** — Envoy's upstream-limit path; it returns `:status 503`,
+  the same shape as a refused (closed) port. That overlap is why the CP2b
+  throttle branch is identified by **connection teardown**, not by `503`.
+- **Half-closed stream** — a stream that has sent its end but still counts
+  against `MAX_CONCURRENT_STREAMS` (RFC 7540 §5.1.2). The client therefore
+  `RST_STREAM(CANCEL)`s each classified stream to free the slot deterministically.
+- **Controlled capability** — a deliberate scope limit on the lab tool: it only
+  accepts destinations listed in `targets.txt`, with no CIDR/range expansion, so
+  it never becomes a general-purpose scanner.

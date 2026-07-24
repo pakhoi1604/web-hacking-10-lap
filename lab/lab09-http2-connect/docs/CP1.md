@@ -1,27 +1,74 @@
 # CP1 — Một kết nối, nhiều stream (multiplexing)
 
-## Mục tiêu
+## Sinh viên học được gì
 
-Chứng minh client mở **một** kết nối h2c tới proxy và phát nhiều tunnel `CONNECT`
-song song trên đó, rồi đọc packet capture để thấy các stream `CONNECT` cùng nằm
-trong một luồng TCP. Đặt cạnh đối chứng HTTP/1.
+- Vì sao HTTP/2 CONNECT gộp được **nhiều tunnel trên một kết nối TCP**, trong khi
+  HTTP/1 thì không.
+- Điều đó bắt nguồn từ **tính chất giao thức** (multiplexing) chứ không phải một
+  "bug" đơn lẻ — và vì sao tính chất đó khiến việc giám sát theo từng tunnel khó
+  hơn.
+- Cách đọc một pcap h2c để **tự chứng minh** điều mình vừa nói, không tin miệng.
 
-CP1 chỉ dùng chế độ `scan`; không gửi DATA, không cần lấy flag (đó là CP2).
+Kết thúc CP1 bạn phải trả lời được: *"nhìn vào đâu trong capture để biết đây là
+multiplexing chứ không phải nhiều kết nối rời rạc?"*
 
-## Chuẩn bị
+---
+
+## 1. Xác nhận lỗ hổng — điều kiện nào khiến multiplexing xảy ra
+
+Thứ cần xác nhận ở CP1 không phải "proxy bị hack", mà là **proxy chấp nhận nói
+HTTP/2 CONNECT và cho ghép tunnel**. Đây là bậc thang đầu tiên của chuỗi tấn công.
+
+Ba tính chất phải đồng thời đúng thì mới có multiplexing tunnel, và mỗi tính chất
+neo vào một chỗ cụ thể (xem `victim/envoy.insecure.yaml`):
+
+| Điều kiện | Ở đâu | Vì sao cần |
+| --- | --- | --- |
+| Listener nói HTTP/2 | `codec_type: HTTP2` | HTTP/1 không có khái niệm stream → không multiplex được |
+| Chấp nhận extended CONNECT | `allow_connect: true` | mặc định Envoy từ chối CONNECT trên h2; bật cờ này mới cho tunnel |
+| Route khớp mọi CONNECT | `connect_matcher: {}` | không cờ này thì CONNECT không có cluster để đi tiếp |
+
+Điểm mấu chốt để hiểu **vì sao**: trong HTTP/1, `CONNECT` chiếm trọn cả kết nối
+TCP — một tunnel là một socket. Trong HTTP/2, `CONNECT` sống **bên trong một
+stream**, mà stream chỉ là một luồng logic độc lập nằm chung một kết nối. Nên khi
+codec là HTTP/2 và `allow_connect` bật, không có gì ngăn client mở stream 1, 3,
+5, 7… mỗi stream một tunnel, tất cả trên **một** TCP.
+
+Chuẩn bị để quan sát:
 
 ```bash
 cd lab/lab09-http2-connect
 ./script.sh up
-docker compose ps            # chờ proxy = healthy
+docker compose ps                 # chờ proxy = healthy (admin /ready = LIVE)
 docker compose restart observer   # reset capture.pcap cho riêng CP1
 ```
 
-## Bước 1 — Phát nhiều CONNECT trên một kết nối
+---
+
+## 2. Payload — client dựng gì và vì sao nó chui qua được
 
 ```bash
 docker compose exec attacker client -mode scan
 ```
+
+Payload không phải một chuỗi ma thuật; nó là **một chuỗi frame HTTP/2 dựng đúng
+thứ tự**. `attacker/h2client.go` làm đúng những gì một client h2c prior-knowledge
+phải làm, và mỗi bước có lý do:
+
+1. `Dial` **một lần** (`net.DialTimeout`) → mọi tunnel sau đó buộc phải dùng chung
+   socket này; đây chính là thứ tạo ra bằng chứng multiplexing ở bước 3.
+2. Gửi HTTP/2 preface + `SETTINGS` → khai báo "tôi nói h2c thẳng, không cần
+   Upgrade".
+3. Đọc `SETTINGS` của proxy để lấy `MAX_CONCURRENT_STREAMS` → biết trần stream mà
+   tôn trọng (quan trọng ở CP2b).
+4. Phát các `HEADERS` với `:method = CONNECT`, `:authority = internal-a:port`
+   trên **stream-id lẻ tăng dần** (1, 3, 5, 7) → mỗi HEADERS mở một tunnel mới
+   trên cùng kết nối.
+
+Vì sao nó có tác dụng: proxy đã bật `allow_connect` nên nó **không** coi CONNECT
+trên h2 là lỗi; `connect_matcher: {}` khớp mọi `:authority` nên proxy nhận và định
+tuyến từng stream. Client không khai thác lỗi bộ nhớ hay chuỗi lạ — nó chỉ **dùng
+đúng giao thức mà proxy đã tình nguyện mở**.
 
 Output mong đợi (đích lấy từ `attacker/targets.txt`):
 
@@ -33,67 +80,61 @@ internal-a:81          closed     status 503
 internal-a:82          closed     status 503
 ```
 
-Client `Dial` **một lần** duy nhất (`net.DialTimeout` trong `attacker/h2client.go`),
-gửi HTTP/2 preface + `SETTINGS`, đọc `SETTINGS` của proxy để lấy
-`MAX_CONCURRENT_STREAMS`, rồi phát các `CONNECT` trên stream-id lẻ tăng dần.
+CP1 chỉ dùng `scan`: mở CONNECT rồi phân loại, **không** gửi DATA và **không** lấy
+flag — đó là việc của CP2.
 
-## Bước 2 — Đọc capture bằng Wireshark
+---
 
-Dừng observer để flush pcap rồi mở file:
+## 3. Kết quả — nhìn vào pcap và nó chứng minh điều gì
 
-```bash
-docker compose stop observer
-```
-
-Mở `capture/capture.pcap` bằng Wireshark → chuột phải một gói → **Decode As…** →
-cổng **10000** → **HTTP2**. Không có bước này, pcap chỉ hiện TCP thô và CP1 trông
-như rỗng dù dữ liệu đúng.
-
-Kết quả cần thấy: **một** `tcp.stream` chứa nhiều `HEADERS` với
-`:method = CONNECT` trên các stream-id 1, 3, 5, 7.
-
-Nếu có `tshark`, xác minh nhanh không cần GUI:
+Đọc capture ngay trong web terminal (không cần GUI). Mở `http://127.0.0.1:7681`,
+capture đã mount read-only tại `/out/capture.pcap`:
 
 ```bash
-tshark -r capture/capture.pcap -d 'tcp.port==10000,http2' \
+tshark -r /out/capture.pcap -d 'tcp.port==10000,http2' \
   -Y 'http2.headers.method=="CONNECT"' \
   -T fields -e tcp.stream -e http2.streamid -e http2.headers.authority
 ```
 
-Mong đợi: cùng một giá trị `tcp.stream` cho tất cả, các `http2.streamid` = 1,3,5,7.
+Mong đợi: **cùng một** giá trị `tcp.stream` cho tất cả dòng, các `http2.streamid`
+= 1, 3, 5, 7. Đó chính là hình ảnh của multiplexing: nhiều CONNECT nằm trong một
+luồng TCP.
 
-| Kiểm tra | PASS cần thấy |
-| --- | --- |
-| Số luồng TCP mang CONNECT | đúng **1** |
-| Số CONNECT stream trong luồng đó | ≥ 2 (ở đây 4: id 1,3,5,7) |
-| Stream-id | lẻ, tăng dần |
+Tuỳ chọn (Wireshark GUI trên host): mở `capture/capture.pcap` → chuột phải một gói
+→ **Decode As…** → cổng **10000** → **HTTP2**. Không có bước Decode As, pcap chỉ
+hiện TCP thô và CP1 trông như rỗng dù dữ liệu đúng — h2c chạy trên cổng phi chuẩn
+10000 nên Wireshark không tự nhận diện.
 
-## Bước 3 — Đối chứng HTTP/1
+| Kiểm tra | PASS cần thấy | Chứng minh điều gì |
+| --- | --- | --- |
+| Số luồng TCP mang CONNECT | đúng **1** | nhiều tunnel dùng chung một kết nối |
+| Số CONNECT stream trong luồng đó | ≥ 2 (ở đây 4: id 1,3,5,7) | thật sự multiplex, không phải trùng hợp |
+| Stream-id | lẻ, tăng dần | đúng quy ước stream do client khởi tạo (RFC 7540) |
 
-Neo novelty bằng contrast: một forward proxy HTTP/1 cần **một TCP cho mỗi
-tunnel**. Hai tunnel HTTP/1 = 2 luồng TCP; hai tunnel HTTP/2 = 1 luồng TCP với 2
-stream. HTTP/2 gộp N tunnel lên một kết nối → khó giám sát theo từng tunnel hơn.
-
-Minh hoạ khái niệm với một proxy HTTP/1 kinh điển (chạy hai lần → hai luồng TCP):
+**Đối chứng HTTP/1 để thấy điểm khác biệt.** Một forward proxy HTTP/1 cần **một
+TCP cho mỗi tunnel**: hai tunnel = hai luồng TCP. Minh hoạ khái niệm (chạy hai lần
+→ hai luồng):
 
 ```bash
 curl -p -x http://PROXY:PORT https://TARGET
 ```
 
-Trong lab này chỉ cần nêu contrast; proxy lab là h2c thuần nên phần H1 là đối
-chứng khái niệm, không bắt buộc dựng thêm dịch vụ.
+Proxy trong lab là h2c thuần nên phần H1 chỉ là đối chứng khái niệm — không cần
+dựng thêm dịch vụ. Ý nghĩa an ninh: HTTP/2 gộp N tunnel lên một kết nối, nên bộ
+giám sát đếm-kết-nối hoặc chặn-theo-socket **mất khả năng thấy từng tunnel**.
 
-## Kiểm tra frame (tuỳ chọn)
-
-Xem mọi HTTP/2 frame client đọc được:
+Kiểm tra frame (tuỳ chọn) — xem mọi frame client đọc được:
 
 ```bash
 docker compose exec -e LAB09_DEBUG=1 attacker client -mode scan
 ```
 
+---
+
 ## Bài nộp và kết luận
 
-Nộp `capture.pcap` (hoặc ảnh Wireshark sau Decode As → HTTP2), danh sách
-stream-id CONNECT trong cùng một `tcp.stream`, và một câu kết luận: nhiều tunnel
-`CONNECT` được multiplex trên **một** kết nối TCP — đây là điểm khác biệt của
-HTTP/2 so với HTTP/1, không phải nhiều kết nối riêng lẻ.
+Nộp `capture.pcap` (hoặc ảnh Wireshark sau Decode As → HTTP2), danh sách stream-id
+CONNECT trong cùng một `tcp.stream`, kèm một câu kết luận **giải thích tại sao**:
+nhiều tunnel `CONNECT` được multiplex trên **một** kết nối TCP là do HTTP/2 chạy
+CONNECT bên trong stream (khác HTTP/1 chiếm trọn socket), và proxy đã bật
+`allow_connect` + khớp mọi CONNECT — chứ không phải nhiều kết nối riêng lẻ tình cờ.

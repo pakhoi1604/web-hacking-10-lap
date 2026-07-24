@@ -32,6 +32,10 @@ case "${1:-help}" in
     echo "# throttle (exceeds the cap -> connection torn down):"
     docker compose exec attacker client -mode throttle
     ;;
+  term)
+    # Print the loopback-only web terminal URL for students.
+    echo "open the web terminal in your browser: http://127.0.0.1:7681"
+    ;;
   smoke)
     docker compose config >/dev/null
     npm test
@@ -47,6 +51,7 @@ Usage:
   ./script.sh cp1     CP1 — multiplexing evidence (scan + pcap)
   ./script.sh cp2     CP2 — tunnel to internal-a and read the flag
   ./script.sh cp2b    CP2b — open/closed/throttled oracle
+  ./script.sh term    Print the web terminal URL (http://127.0.0.1:7681)
   ./script.sh smoke   Static checks + compose status
 USAGE
     ;;

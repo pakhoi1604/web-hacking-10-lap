@@ -32,6 +32,18 @@ test('attacker lives only on the edge network (no direct internal route)', () =>
   assert.doesNotMatch(block, /172\.28\.244\./);
 });
 
+test('attacker web terminal (ttyd) is published loopback-only', () => {
+  const block = serviceBlock('attacker');
+  // A web terminal is a remote shell: it must bind 127.0.0.1 and nothing wider.
+  assert.match(block, /ports:\n\s*-\s*"127\.0\.0\.1:7681:7681"/);
+  assert.doesNotMatch(block, /0\.0\.0\.0:7681/);
+  assert.doesNotMatch(block, /-\s*"7681:7681"/); // no host-wide publish
+});
+
+test('attacker mounts the capture read-only for in-terminal tshark', () => {
+  assert.match(serviceBlock('attacker'), /\.\/capture:\/out:ro/);
+});
+
 test('observer shares the proxy net namespace (not a peer that sees nothing)', () => {
   const block = serviceBlock('observer');
   assert.match(block, /network_mode:\s*"service:proxy"/);
@@ -96,6 +108,14 @@ test('runtime: attacker cannot reach internal-a directly (only via proxy)', { sk
 test('runtime: proxy loaded its config (admin /ready = LIVE)', { skip: !runtime }, () => {
   const out = dc(['exec', '-T', 'proxy', 'curl', '-s', 'http://127.0.0.1:9901/ready']);
   assert.match(out, /LIVE/);
+});
+
+test('runtime: attacker terminal has client + tshark + ttyd', { skip: !runtime }, () => {
+  const out = dc(['exec', '-T', 'attacker', 'sh', '-c',
+    'command -v client && command -v tshark && command -v ttyd']);
+  assert.match(out, /client/);
+  assert.match(out, /tshark/);
+  assert.match(out, /ttyd/);
 });
 
 function serviceBlock(name) {

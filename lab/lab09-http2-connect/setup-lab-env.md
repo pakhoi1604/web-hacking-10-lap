@@ -16,11 +16,23 @@ cd lab/lab09-http2-connect
 Wait for `lab09-proxy` to report healthy (admin `/ready` = LIVE). Then follow
 the checkpoints in [guide.md](guide.md).
 
+Web terminal (không cần cài gì trên host):
+
+```text
+http://127.0.0.1:7681
+```
+
+Mở URL trên trình duyệt để có sẵn một shell trong container `attacker` với
+`client`, `curl`, `tshark`. Cổng chỉ publish trên `127.0.0.1`. Cách cũ
+`docker compose exec attacker ...` vẫn dùng được như phương án thay thế.
+
 Analyse the capture:
 
-- Open `capture/capture.pcap` in Wireshark.
-- Right-click a packet → **Decode As…** → port **10000** → **HTTP2** (h2c on a
-  non-standard port is not auto-detected).
+- Trong web terminal:
+  `tshark -r /out/capture.pcap -d 'tcp.port==10000,http2' -Y 'http2.headers.method=="CONNECT"' -T fields -e tcp.stream -e http2.streamid`
+- Hoặc (tuỳ chọn) mở `capture/capture.pcap` trong Wireshark trên host →
+  **Decode As…** → port **10000** → **HTTP2** (h2c trên cổng phi chuẩn không tự
+  nhận diện).
 
 Stop and reset:
 

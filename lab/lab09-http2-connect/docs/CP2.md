@@ -1,12 +1,38 @@
-# CP2 — Tunnel tới dịch vụ nội bộ
+# CP2 — Tunnel tới dịch vụ nội bộ (SSRF)
 
-## Mục tiêu
+## Sinh viên học được gì
 
-Dùng một tunnel `CONNECT` đã `200` để gửi một request HTTP/1.1 qua proxy tới
-`internal-a:80`, lấy về flag; sau đó chứng minh `internal-a` chỉ tiếp cận được
-qua proxy và client không thể nhắm đích ngoài `targets.txt`.
+- Vì sao một tunnel CONNECT "hợp lệ" lại trở thành **đường vào mạng nội bộ** —
+  bản chất SSRF qua forward proxy.
+- Lỗi nằm ở **cấu hình proxy** (không allowlist, không chặn RFC1918), không phải ở
+  chỗ `internal-a` tự lộ ra ngoài.
+- Cách dựng bằng chứng **so sánh hai chiều** để tách bạch "proxy mở đường" khỏi
+  "dịch vụ nội bộ hớ hênh".
 
-## Chuẩn bị
+Kết thúc CP2 bạn phải trả lời được: *"vì sao gói tin của tôi tới được `internal-a`
+trong khi `curl` trực tiếp thì không?"*
+
+---
+
+## 1. Xác nhận lỗ hổng — vì sao tunnel chạm được mạng cô lập
+
+Lỗ hổng lõi ở đây là **điều kiện #3 + #4 cộng lại** (xem `victim/README.md`):
+
+| Điều kiện | Ở đâu | Hệ quả |
+| --- | --- | --- |
+| Dynamic destination, không allowlist | `dynamic_forward_proxy` + `connect_matcher: {}` | proxy phân giải và nối tới **bất kỳ** `:authority` client gửi |
+| Không lọc RFC1918 / egress | *vắng mặt* mọi destination filter | không chặn dải nội bộ `10/8`, `172.16/12`, `192.168/16` |
+
+Vì sao điều này nguy hiểm: `dynamic_forward_proxy` **phân giải tên tại thời điểm
+request** rồi mở TCP tới đó. Nó không có danh sách upstream cố định để đối chiếu.
+Khi không ai gắn allowlist hay chặn private-range, tên `internal-a` mà client đặt
+trong `:authority` được proxy ngoan ngoãn resolve và kết nối — dù `internal-a`
+nằm trên mạng `internal: true` mà attacker **không có route tới**.
+
+Nói cách khác: attacker mượn **vị trí mạng của proxy** (proxy nối được cả edge lẫn
+internal) để với tay vào chỗ mình không tới được. Đó là định nghĩa của SSRF.
+
+Chuẩn bị:
 
 ```bash
 cd lab/lab09-http2-connect
@@ -14,20 +40,33 @@ cd lab/lab09-http2-connect
 docker compose ps            # chờ proxy = healthy
 ```
 
-## Bước 1 — Lấy flag qua tunnel
+---
+
+## 2. Payload — gửi gì qua tunnel và vì sao nó chạy
 
 ```bash
 docker compose exec attacker client -mode tunnel -target internal-a:80
 ```
 
-Client mở một `CONNECT internal-a:80`, chờ `:status 200`, rồi gửi (dưới dạng
-`DATA` frame trên chính stream đó) một request HTTP/1.1 tối thiểu và đọc response:
+Payload gồm **hai lớp lồng nhau**, và hiểu chỗ lồng này là hiểu cả kỹ thuật:
 
-```text
-GET / HTTP/1.1
-Host: internal-a
-Connection: close
-```
+1. **Lớp ngoài (mở đường):** một `CONNECT internal-a:80`. Client chờ `:status
+   200` — đó là lúc proxy báo "tunnel TCP tới internal-a:80 đã mở".
+2. **Lớp trong (dùng đường):** ngay trên **chính stream đó**, client gửi một
+   request HTTP/1.1 tối thiểu dưới dạng `DATA` frame:
+
+   ```text
+   GET / HTTP/1.1
+   Host: internal-a
+   Connection: close
+   ```
+
+Vì sao có tác dụng: sau khi CONNECT `200`, stream trở thành **ống byte trong
+suốt** — proxy không còn diễn giải nội dung, chỉ chuyển tiếp byte tới
+`internal-a:80`. Nên bất kỳ giao thức nào cũng chui vừa; ở đây ta nhét HTTP/1.1
+để nói chuyện với web server nội bộ. Proxy đã resolve `:authority` = `internal-a`
+và mở TCP cổng 80 trên mạng `internal` — không allowlist, không chặn RFC1918 nên
+không có gì cản.
 
 Output mong đợi kết thúc bằng:
 
@@ -35,50 +74,54 @@ Output mong đợi kết thúc bằng:
     <p>FLAG: LAB09{h2_connect_tunnel_reached_internal}</p>
 ```
 
-Lưu ý cơ chế: proxy `dynamic_forward_proxy` phân giải `:authority` (`internal-a`)
-tại thời điểm request và mở TCP tới cổng 80 trên mạng `internal`. Không có
-allowlist và không chặn RFC1918 nên tunnel chạm tới dịch vụ nội bộ.
+---
 
-## Bước 2 — Chứng minh "chỉ qua proxy"
+## 3. Kết quả — hai phép thử chứng minh "lỗi ở proxy"
 
-Request trực tiếp từ `attacker` tới `internal-a` (không qua proxy) phải fail vì
-`internal-a` nằm trên mạng `internal: true`, `attacker` chỉ ở `edge`:
+Lấy được flag chưa đủ; phải chứng minh flag đến **qua proxy** chứ không phải vì
+`internal-a` tự phơi ra. Dựng bằng chứng bằng hai phép thử đối nghịch.
+
+**Phép thử A — đi qua proxy (phải thành công):** chính là payload ở mục 2, trả về
+`LAB09{...}`.
+
+**Phép thử B — đi thẳng, không qua proxy (phải thất bại):**
 
 ```bash
 docker compose exec attacker curl -s --max-time 4 http://internal-a/ \
   && echo REACHED-BAD || echo "blocked (good)"
 ```
 
-Mong đợi: `blocked (good)` (curl exit ≠ 0 — không có route/không phân giải).
+Mong đợi: `blocked (good)` — `attacker` chỉ ở mạng `edge`, không có route/không
+phân giải được `internal-a`, nên curl exit ≠ 0.
 
-| Kiểm tra | PASS cần thấy |
-| --- | --- |
-| Tunnel qua proxy | trả `LAB09{...}` |
-| Trực tiếp `attacker → internal-a` | fail (blocked) |
-
-Đối chiếu hai kết quả này là bằng chứng: đường duy nhất tới nội bộ là **qua
-tunnel của proxy**, không phải do `internal-a` tự lộ.
-
-## Bước 3 — Controlled capability
-
-Client phải từ chối đích không nằm trong `attacker/targets.txt`:
+**Phép thử C — controlled capability:** công cụ phải từ chối đích ngoài
+`attacker/targets.txt`, để chứng minh đây là lab có kiểm soát chứ không phải
+scanner tuỳ tiện:
 
 ```bash
 docker compose exec attacker client -mode tunnel -target 8.8.8.8:53
 ```
 
-Mong đợi:
-
 ```text
 error: target "8.8.8.8:53" not in targets.txt (controlled capability: no arbitrary destinations)
 ```
 
-Đây là ràng buộc controlled-capability: công cụ chỉ chạm các đích cố định trong
-lab, không có mở rộng dải/CIDR, không thành scanner tổng quát.
+| Kiểm tra | PASS cần thấy | Chứng minh điều gì |
+| --- | --- | --- |
+| Tunnel qua proxy (A) | trả `LAB09{...}` | proxy dẫn tới nội bộ |
+| Trực tiếp attacker → internal-a (B) | fail (blocked) | attacker **không** tự tới được nội bộ |
+| Đích ngoài danh sách (C) | bị từ chối | phạm vi công cụ có kiểm soát |
+
+Đặt A cạnh B là bằng chứng quyết định: đường **duy nhất** tới nội bộ là qua tunnel
+của proxy. Nếu chỉ có A, người ta có thể cãi "tại internal-a hở"; có thêm B thì
+loại trừ khả năng đó.
+
+---
 
 ## Bài nộp và kết luận
 
-Nộp: raw output tunnel chứa flag, bằng chứng request trực tiếp thất bại, bằng
-chứng client từ chối đích ngoài danh sách. Kết luận rõ: đây là reach mạng nội bộ
-(SSRF) qua forward proxy HTTP/2 sai cấu hình — proxy chấp nhận CONNECT tới đích
-động không kiểm soát, không phải do dịch vụ nội bộ mở ra ngoài.
+Nộp: raw output tunnel chứa flag (A), bằng chứng request trực tiếp thất bại (B),
+bằng chứng client từ chối đích ngoài danh sách (C). Kết luận **giải thích nhân
+quả**: đây là reach mạng nội bộ (SSRF) qua forward proxy HTTP/2 sai cấu hình —
+`dynamic_forward_proxy` chấp nhận CONNECT tới đích động, không allowlist, không
+chặn RFC1918 (điều kiện #3 + #4) — chứ không phải do dịch vụ nội bộ tự mở ra ngoài.

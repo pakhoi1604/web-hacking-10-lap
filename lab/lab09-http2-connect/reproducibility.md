@@ -21,6 +21,14 @@ modules with no network access in the build.
   - `golang.org/x/text v0.19.0` (indirect)
 - Build is hermetic: `CGO_ENABLED=0 GOFLAGS=-mod=vendor go build -trimpath`.
 
+## Attacker terminal tooling
+
+Installed into the `attacker` image from the pinned `alpine:3.20` community repo:
+
+- `ttyd 1.7.7-r0` — browser web terminal, published loopback-only on
+  `127.0.0.1:7681`.
+- `tshark 4.2.5-r0` — read `capture.pcap` in-terminal (CP1) without host GUI.
+
 ## Determinism knobs
 
 - `max_concurrent_streams: 2` in `victim/envoy.insecure.yaml` fixes the stream
