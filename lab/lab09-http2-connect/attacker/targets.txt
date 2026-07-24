@@ -1,0 +1,6 @@
+# Fixed target list — controlled capability. NO CIDR/range expansion.
+# internal-a:80 is the open service; the rest have no listener (fast refused).
+internal-a:80
+internal-a:9999
+internal-a:81
+internal-a:82

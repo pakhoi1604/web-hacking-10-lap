@@ -24,8 +24,10 @@ services:
         condition: service_healthy
     environment:
       BASE_URL: http://victim:3000
-      # Per-version evidence dir so 14.2.6 and 14.2.10 runs never clobber each other.
-      EVIDENCE_DIR: /evidence/xss-browser-${NEXT_VERSION:-14.2.6}
+      # Evidence root; the runner writes <scenario>-browser-<version>/ underneath,
+      # so 14.2.6 vs 14.2.10 and xss vs dos runs never clobber each other.
+      EVIDENCE_ROOT: /evidence
+      SCENARIO: ${SCENARIO:-xss}
       NEXT_VERSION: ${NEXT_VERSION:-14.2.6}
       # Writable HOME for Chromium regardless of the mapped uid.
       HOME: /tmp

@@ -34,6 +34,26 @@ async function composeDown() {
     await run('docker', ['compose', 'down', '-v', '--remove-orphans']);
 }
 
+// Bring the victim up with an empty cache. `--force-recreate` replaces the
+// container so a prior /dos poison does not contaminate the next capture's
+// baseline. Pass build=true for the first bring-up after `down`.
+async function freshVictim(version, build) {
+    const flags = build ? ['--build', '--force-recreate'] : ['--force-recreate'];
+    await run('docker', ['compose', 'up', '-d', ...flags, 'victim'], { NEXT_VERSION: version });
+    await waitForVictim();
+}
+
+// Run one browser scenario in the pinned Playwright container. Pass the real host
+// uid/gid so container-written evidence is host-owned (works where uid != 1000).
+async function runBrowserScenario(scenarioKey, version) {
+    await run('docker', ['compose', '--profile', 'browser', 'run', '--build', '--rm', 'browser-runner'], {
+        SCENARIO: scenarioKey,
+        NEXT_VERSION: version,
+        HOST_UID: String(process.getuid?.() ?? 1000),
+        HOST_GID: String(process.getgid?.() ?? 1000)
+    });
+}
+
 async function waitForVictim(retries = 40) {
     for (let attempt = 0; attempt < retries; attempt += 1) {
         try {
@@ -63,10 +83,9 @@ async function readFreshSummary(relativePath, notBefore) {
 async function runVersion({ version, label, expect }) {
     const runStart = Date.now();
     await composeDown();
-    await run('docker', ['compose', 'up', '-d', '--build', 'victim'], { NEXT_VERSION: version });
-    await waitForVictim();
+    await freshVictim(version, true);
 
-    // DoS track runs on the host against the published victim.
+    // DoS verdict (gate source of truth) on a fresh /dos cache.
     await run(process.execPath, ['tests/native-replay.mjs'], {
         BASE_URL: baseUrl,
         EVIDENCE_DIR: `evidence/dos-${version}`,
@@ -74,20 +93,23 @@ async function runVersion({ version, label, expect }) {
     });
     const dos = await readFreshSummary(`evidence/dos-${version}/digest-summary.json`, runStart);
 
-    // XSS track runs the pinned Playwright container; it writes a per-version dir.
-    // Pass the real host uid/gid so container-written evidence is host-owned and
-    // the assertions below (and cleanup) work on hosts where uid != 1000.
-    await run('docker', ['compose', '--profile', 'browser', 'run', '--build', '--rm', 'browser-runner'], {
-        NEXT_VERSION: version,
-        HOST_UID: String(process.getuid?.() ?? 1000),
-        HOST_GID: String(process.getgid?.() ?? 1000)
-    });
+    // Recreate the victim so /dos is un-poisoned again, then capture the DoS
+    // browser triptych (baseline must be a clean HTML page). Thesis screenshots;
+    // the gate's DoS verdict stays the deterministic host digest above.
+    await freshVictim(version, false);
+    await runBrowserScenario('dos', version);
+    const dosBrowser = await readFreshSummary(`evidence/dos-browser-${version}/summary.json`, runStart);
+
+    // XSS execution proof (gate source of truth). /xss was untouched by the DoS
+    // steps, so its baseline is clean on the current victim.
+    await runBrowserScenario('xss', version);
     const xss = await readFreshSummary(`evidence/xss-browser-${version}/summary.json`, runStart);
 
     const observed = {
         nativeReplay: dos.nativeReplay,
         browserExecuted: xss.browserExecuted,
-        branch: xss.branch
+        branch: xss.branch,
+        dosReplayVisible: dosBrowser.dosReplayVisible
     };
     const pass = dos.nativeReplay === expect.dos && xss.browserExecuted === expect.xss;
     return { version, label, expect, observed, pass };

@@ -110,7 +110,7 @@ test('compose wires the browser proof runner behind an explicit profile', async 
     assert.match(compose, /browser-runner:/);
     assert.match(compose, /profiles:\s+- browser/s);
     assert.match(compose, /BASE_URL: http:\/\/victim:3000/);
-    assert.match(compose, /EVIDENCE_DIR: \/evidence\/xss-browser/);
+    assert.match(compose, /EVIDENCE_ROOT: \/evidence/);
     assert.match(compose, /\.\/evidence:\/evidence/);
 });
 
@@ -161,14 +161,33 @@ test('host script exposes secure Compose build commands for the defense service'
 test('host script exposes the browser XSS proof command', async () => {
     const script = await readFile(new URL('../script.sh', import.meta.url), 'utf8');
     assert.match(script, /wait_for_victim\(\)/);
-    assert.match(script, /run-xss-browser\)\s+docker compose up -d victim\s+wait_for_victim\s+next_version="\$\(docker compose exec -T victim node -p 'require\("next\/package\.json"\)\.version'\)"/s);
+    assert.match(script, /run-xss-browser\)\s+docker compose up -d --force-recreate victim\s+wait_for_victim\s+next_version="\$\(docker compose exec -T victim node -p 'require\("next\/package\.json"\)\.version'\)"/s);
     assert.match(script, /HOST_UID="\$\(id -u\)" HOST_GID="\$\(id -g\)" NEXT_VERSION="\$next_version"[\s\\]+docker compose --profile browser run --build --rm browser-runner/s);
 });
 
-test('compose scopes browser evidence per Next version and runs as the host user', async () => {
+test('compose parameterizes the browser runner by scenario and runs as the host user', async () => {
     const compose = await readFile(new URL('../docker-compose.yml', import.meta.url), 'utf8');
-    assert.match(compose, /EVIDENCE_DIR: \/evidence\/xss-browser-\$\{NEXT_VERSION/);
+    assert.match(compose, /EVIDENCE_ROOT: \/evidence/);
+    assert.match(compose, /SCENARIO: \$\{SCENARIO:-xss\}/);
     assert.match(compose, /user: "\$\{HOST_UID:-1000\}:\$\{HOST_GID:-1000\}"/);
+});
+
+test('browser runner captures a three-moment story for both scenarios', async () => {
+    const runner = await readFile(new URL('./browser-runner/browser-replay.mjs', import.meta.url), 'utf8');
+    assert.match(runner, /process\.env\.SCENARIO/);
+    assert.match(runner, /xss:\s*\{/s);
+    assert.match(runner, /dos:\s*\{/s);
+    assert.match(runner, /'baseline\.png'/);
+    assert.match(runner, /'poison\.png'/);
+    assert.match(runner, /'victim\.png'/);
+});
+
+test('host script exposes both browser scenario commands', async () => {
+    const script = await readFile(new URL('../script.sh', import.meta.url), 'utf8');
+    assert.match(script, /run-xss-browser\)/);
+    assert.match(script, /SCENARIO=xss HOST_UID=/);
+    assert.match(script, /run-dos-browser\)/);
+    assert.match(script, /SCENARIO=dos HOST_UID=/);
 });
 
 test('host script exposes the one-command M3 regression gate', async () => {

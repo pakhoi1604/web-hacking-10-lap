@@ -1,6 +1,201 @@
-## Ethical Use (Read First)
+# Lab 09 — Playing with HTTP/2 CONNECT
 
-- Run this lab only on localhost or in a private Docker network.
-- Do not expose any service from this lab to the public Internet.
-- Do not test these techniques on external systems without explicit written authorization.
-- Treat all flags/secrets as training data and focus on remediation after reproduction.
+## Sử dụng có trách nhiệm
+
+- Chỉ thực hành trên fixture cục bộ được cung cấp trong lab (mạng Docker riêng,
+  không publish cổng nào ra host trừ file `capture/capture.pcap`).
+- Không dùng client trong lab để CONNECT tới host bên ngoài hay hệ thống không
+  có uỷ quyền. `targets.txt` cố định, không có mở rộng dải/CIDR.
+- Mọi flag và payload chỉ phục vụ đào tạo; không thu thập hay gửi dữ liệu ra
+  ngoài môi trường lab.
+
+## Bối cảnh
+
+Victim là một forward proxy **Envoy** cấu hình cố ý sai, chấp nhận HTTP/2 dạng
+cleartext (h2c) và phương thức `CONNECT` tới **bất kỳ** đích nào, không allowlist
+`:authority`, không chặn dải nội bộ (RFC1918). Bài tái hiện kỹ thuật của flomb,
+*"Playing with HTTP/2 CONNECT"* (PortSwigger Top-10 Web Hacking Techniques of
+2025, #9).
+
+Điểm cốt lõi cần thấy: **multiplexing** của HTTP/2 cho phép một kết nối TCP duy
+nhất chứa nhiều tunnel `CONNECT` song song, khác với HTTP/1 (mỗi tunnel một TCP).
+Một proxy sai cấu hình biến khả năng này thành công cụ tiếp cận mạng nội bộ và dò
+cổng khó giám sát hơn.
+
+Topology: `attacker` (mạng `edge`) → `proxy` (Envoy, `edge`+`internal`) →
+`internal-a` (nginx, chỉ ở `internal`). Mạng `internal` khai báo `internal: true`
+— không có đường ra Internet/host. `internal-a` chỉ tiếp cận được **qua tunnel
+của proxy**.
+
+Chỉ được kết luận khai thác thành công khi có bằng chứng từ chính luồng traffic /
+response trong lab. Việc thấy `:status 200` ở một request đơn lẻ chưa đủ để chứng
+minh multiplexing hay reach nội bộ.
+
+Nguồn tham khảo:
+
+- <https://blog.flomb.net/posts/http2connect/>
+- <https://portswigger.net/research/top-10-web-hacking-techniques-of-2025>
+- <https://portswigger.net/research/http2>
+
+## Khởi động lab
+
+```bash
+cd lab/lab09-http2-connect
+./script.sh up
+docker compose ps
+```
+
+Chờ service `proxy` chuyển sang `healthy` (admin `/ready` = LIVE — đây cũng là
+smoke-check rằng Envoy đã nạp config thành công).
+
+Phân tích gói tin: mở `capture/capture.pcap` bằng Wireshark. h2c chạy trên cổng
+phi chuẩn 10000 nên Wireshark không tự nhận diện — phải:
+
+> chuột phải một gói → **Decode As…** → cổng **10000** → **HTTP2**.
+
+Xoá và khởi tạo lại:
+
+```bash
+./script.sh down
+rm -f capture/capture.pcap
+./script.sh up
+```
+
+Mỗi checkpoint nên chạy sau khi capture được reset độc lập để bằng chứng pcap
+sạch, trừ khi tài liệu checkpoint quy định khác.
+
+---
+
+# CP1 — Một kết nối, nhiều stream (multiplexing)
+
+## Yêu cầu
+
+Dùng client mở **đúng một** kết nối h2c tới proxy và phát nhiều tunnel `CONNECT`
+song song trên đó. Chứng minh bằng packet capture rằng nhiều stream `CONNECT`
+cùng nằm trong **một** luồng TCP, không phải nhiều kết nối TCP riêng.
+
+Đặt cạnh một đối chứng khái niệm HTTP/1 để trả lời câu hỏi hội đồng chắc chắn
+hỏi: "open proxy HTTP/1 cũng tunnel được, HTTP/2 khác gì?".
+
+## Điều kiện hoàn thành
+
+1. **Một luồng TCP duy nhất**
+   - Capture cho thấy chỉ một kết nối TCP tới `proxy:10000` mang traffic h2c.
+2. **Nhiều CONNECT stream song song**
+   - Trong luồng đó có ≥2 `HEADERS` `CONNECT` trên các stream-id lẻ tăng dần
+     (1, 3, 5, …), phát trước khi có response đóng chúng.
+3. **Đối chứng HTTP/1**
+   - Nêu rõ: 2 tunnel HTTP/1 = 2 luồng TCP; 2 tunnel HTTP/2 = 1 luồng TCP với
+     2 stream. Novelty được neo bằng contrast, không phải khẳng định suông.
+
+## Evidence phải nộp
+
+- `capture.pcap` (hoặc ảnh Wireshark sau khi Decode As → HTTP2) chỉ rõ một
+  `tcp.stream` chứa nhiều `http2.headers.method == "CONNECT"`.
+- Danh sách stream-id của các CONNECT trong luồng đó.
+- Một câu giải thích tại sao đây là multiplexing chứ không phải nhiều TCP.
+
+---
+
+# CP2 — Tunnel tới dịch vụ nội bộ
+
+## Yêu cầu
+
+Dùng một tunnel `CONNECT` đã `200` để gửi một request HTTP/1.1 tối thiểu qua
+proxy tới `internal-a:80`, lấy về flag của dịch vụ nội bộ. Sau đó chứng minh
+`internal-a` **chỉ** tiếp cận được qua proxy.
+
+Client chỉ được nhận đích nằm trong `targets.txt`; đích ngoài danh sách phải bị
+từ chối (controlled capability).
+
+## Điều kiện hoàn thành
+
+1. **Lấy được flag nội bộ**
+   - Response qua tunnel chứa `LAB09{...}` của `internal-a`.
+2. **Chứng minh "chỉ qua proxy"**
+   - Request trực tiếp từ `attacker` tới `internal-a` (không qua proxy) **fail**
+     (không có route — mạng `internal` cô lập).
+3. **Controlled capability**
+   - Client từ chối một `-target` không có trong `targets.txt`; không có logic
+     mở rộng dải/CIDR.
+
+## Evidence phải nộp
+
+- Raw response tunnel chứa flag (kèm dòng lệnh client đã dùng).
+- Bằng chứng request trực tiếp tới `internal-a` thất bại.
+- Bằng chứng client từ chối một đích ngoài `targets.txt`.
+- Một câu giải thích: đây là SSRF/reach nội bộ qua forward proxy sai cấu hình,
+  không phải do `internal-a` mở ra ngoài.
+
+---
+
+# CP2b — Oracle mở / đóng / nghẽn
+
+## Yêu cầu
+
+Xây một oracle phân loại kết quả dò cổng qua tunnel thành **ba nhánh phân biệt
+được**, sao cho một cổng bị **nghẽn** không bị ghi nhầm thành **đóng**:
+
+- **mở** — CONNECT thành công;
+- **đóng** — cổng bị từ chối (refuse tức thì);
+- **nghẽn / giới hạn** — tín hiệu back-pressure phải retry, **không** phải đóng.
+
+## Điều kiện hoàn thành
+
+1. **Nhánh mở/đóng rõ ràng**
+   - Cổng có listener → mở; cổng không listener → đóng, bằng tín hiệu **refuse
+     tức thì** (không phải timeout). Không đưa cổng bị firewall-DROP vào lab: một
+     drop sẽ timeout và trông giống nghẽn.
+2. **Nhánh nghẽn thực sự xảy ra (không vacuous)**
+   - Phải kích được tín hiệu giới hạn của proxy (liên quan
+     `MAX_CONCURRENT_STREAMS`) và phân loại nó là *nghẽn*, khác với *đóng*.
+   - Sinh viên phải quan sát và mô tả đúng dạng tín hiệu mà proxy thực tế phát
+     ra (xem lưu ý dưới) — không giả định trước là `REFUSED_STREAM`.
+3. **Client tôn trọng cap khi scan bình thường**
+   - Chế độ scan giữ số stream đồng thời ≤ `MAX_CONCURRENT_STREAMS`; chỉ chủ ý
+     vượt cap trong phần trình diễn nhánh nghẽn.
+
+## Evidence phải nộp
+
+- Bảng phân loại cho từng đích: `open` / `closed` / `throttled` kèm tín hiệu quan
+  sát (`:status`, `RST_STREAM`, hay teardown kết nối).
+- Mô tả chính xác cách proxy phản ứng khi vượt `MAX_CONCURRENT_STREAMS`.
+- Một câu giải thích vì sao ghi nhầm *nghẽn* thành *đóng* sẽ làm sai kết quả dò.
+
+> Lưu ý tái hiện: trên Envoy v1.34 (bản pin trong lab), vượt
+> `MAX_CONCURRENT_STREAMS` bị coi là vi phạm protocol phía downstream — Envoy
+> **đóng toàn bộ kết nối** (không `REFUSED_STREAM` per-stream, không GOAWAY
+> frame). Đường circuit-breaker thì trả `503` (trùng dạng với cổng đóng). Bài
+> học giống hệt tín hiệu throttle kinh điển: đọc cap từ `SETTINGS`, pipeline
+> trong cap, reconnect/retry — tuyệt đối không ghi các stream mất là "đóng".
+
+---
+
+# Kiểm tra đối chứng trên bản đã vá (pha phòng thủ — sau)
+
+Pha phòng thủ (CP3) nằm ở một plan riêng và **cố ý chưa có** trong bản victim
+này. Khi có, phép đối chứng sẽ yêu cầu, trên cùng một lần chạy:
+
+- proxy áp allowlist `:authority` và/hoặc chặn dải RFC1918 → tunnel tới
+  `internal-a` bị từ chối;
+- có logging theo từng stream;
+- H2 CONNECT bị tắt nếu không cần;
+- kết luận dựa trên clean run của cùng phiên bản, không suy luận chỉ vì "đã đổi
+  cấu hình".
+
+# Ràng buộc đánh giá
+
+- Không sửa `internal-a` để nó tự lộ ra ngoài; reach nội bộ phải đến **qua
+  proxy**.
+- Không thêm khả năng mở rộng đích ngoài `targets.txt` cho client.
+- Không coi `:status 200` đơn lẻ là bằng chứng multiplexing; CP1 cần packet
+  capture.
+- Không dùng cổng firewall-DROP làm "đóng"; phải là refuse tức thì.
+- Nếu một nhánh oracle không kích được, ghi kết quả âm cho nhánh đó thay vì suy
+  luận; không nới `MAX_CONCURRENT_STREAMS` để né việc trình diễn nhánh nghẽn.
+- Mọi dữ liệu, payload và tác động phải nằm trong môi trường lab cục bộ.
+
+# Hướng dẫn giải tham khảo
+
+Chi tiết từng bước (dòng lệnh, output mong đợi, cách đọc pcap) nằm trong
+`docs/CP1.md`, `docs/CP2.md`, `docs/CP2b.md`. Tự thử trước khi mở lời giải.

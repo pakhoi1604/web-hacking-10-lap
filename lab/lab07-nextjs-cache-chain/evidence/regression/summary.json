@@ -1,6 +1,6 @@
 {
   "baseUrl": "http://127.0.0.1:3007",
-  "timestamp": "2026-07-24T06:45:38.447Z",
+  "timestamp": "2026-07-24T08:47:03.055Z",
   "matrix": [
     {
       "version": "14.2.6",
@@ -12,7 +12,8 @@
       "observed": {
         "nativeReplay": true,
         "browserExecuted": true,
-        "branch": "A"
+        "branch": "A",
+        "dosReplayVisible": true
       },
       "pass": true
     },
@@ -26,7 +27,8 @@
       "observed": {
         "nativeReplay": false,
         "browserExecuted": false,
-        "branch": "B"
+        "branch": "B",
+        "dosReplayVisible": false
       },
       "pass": true
     }

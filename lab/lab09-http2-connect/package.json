@@ -1,0 +1,9 @@
+{
+  "name": "lab09-http2-connect-reference",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}

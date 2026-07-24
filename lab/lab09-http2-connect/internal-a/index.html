@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>internal-a</title>
+  </head>
+  <body>
+    <h1>internal-a (internal-only service)</h1>
+    <p>
+      This service listens on port 80 inside the isolated <code>internal</code>
+      Docker network. It is unreachable from the attacker except through a
+      misconfigured HTTP/2 CONNECT tunnel on the proxy.
+    </p>
+    <!-- Toy training flag. Retrieving this proves the tunnel reached an
+         internal-only service (CP2). -->
+    <p>FLAG: LAB09{h2_connect_tunnel_reached_internal}</p>
+  </body>
+</html>

@@ -1,0 +1,76 @@
+# ============================================================================
+# lab09 VICTIM — intentionally INSECURE Envoy forward proxy.
+# Reproduces flomb "Playing with HTTP/2 CONNECT" (2025 Top-10 #9).
+#
+# Five vulnerability conditions -> config knobs (see victim/README.md):
+#   #1 HTTP/2 codec on the listener .......... codec_type: HTTP2
+#   #2 extended CONNECT accepted .............. http2_protocol_options.allow_connect: true
+#   #3 dynamic destination, no allowlist ...... dynamic_forward_proxy + connect_matcher: {}
+#   #4 no RFC1918 / egress filter ............. (absence of any destination filter)
+#   #5 listener reachable by the attacker ..... bound on the edge network, port 10000
+#
+# DEVIATIONS from the blog (documented so they are intentional/auditable):
+#   * http_filters is a SINGLE list (dfp before router). The blog YAML declares
+#     http_filters twice -> YAML duplicate-key -> the dfp filter is dropped ->
+#     dynamic :authority never resolves -> CONNECT fails. Do not copy that bug.
+#   * max_concurrent_streams pinned to 2 so the REFUSED_STREAM (throttle) branch
+#     of the CP2b oracle is actually reachable and deterministic.
+# ============================================================================
+
+admin:
+  address:
+    socket_address: { address: 127.0.0.1, port_value: 9901 }
+
+static_resources:
+  listeners:
+  - name: h2c_connect
+    # cond #5: bound on the edge network so the attacker can reach it.
+    address:
+      socket_address: { address: 0.0.0.0, port_value: 10000 }
+    filter_chains:
+    - filters:
+      - name: envoy.filters.network.http_connection_manager
+        typed_config:
+          "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+          stat_prefix: h2c_connect
+          codec_type: HTTP2                       # cond #1
+          http2_protocol_options:
+            allow_connect: true                   # cond #2
+            max_concurrent_streams: 2             # deviation: reachable throttle branch
+          route_config:
+            name: connect_routes
+            virtual_hosts:
+            - name: connect
+              domains: ["*"]
+              routes:
+              # cond #3: matches ANY CONNECT, ANY :authority. No allowlist.
+              - match: { connect_matcher: {} }
+                route:
+                  cluster: dynamic_forward_proxy
+                  upgrade_configs:
+                  - upgrade_type: CONNECT
+                    connect_config: {}
+          # SINGLE http_filters list (deviation): dfp BEFORE router.
+          http_filters:
+          - name: envoy.filters.http.dynamic_forward_proxy
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.filters.http.dynamic_forward_proxy.v3.FilterConfig
+              dns_cache_config:
+                name: dfp_cache
+                dns_lookup_family: V4_ONLY
+          - name: envoy.filters.http.router
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+
+  clusters:
+  - name: dynamic_forward_proxy
+    # cond #4: no RFC1918 / CIDR filter anywhere -> the tunnel can reach the
+    # isolated internal network. This is the core misconfiguration.
+    lb_policy: CLUSTER_PROVIDED
+    cluster_type:
+      name: envoy.clusters.dynamic_forward_proxy
+      typed_config:
+        "@type": type.googleapis.com/envoy.extensions.clusters.dynamic_forward_proxy.v3.ClusterConfig
+        dns_cache_config:
+          name: dfp_cache
+          dns_lookup_family: V4_ONLY

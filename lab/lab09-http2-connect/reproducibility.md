@@ -1,0 +1,45 @@
+# Reproducibility
+
+Pinned inputs so the lab reproduces identically. All container images are pinned
+by immutable `@sha256` digest; the Go client is built from vendored, checksummed
+modules with no network access in the build.
+
+## Container images
+
+| Image | Tag | Digest |
+|-------|-----|--------|
+| envoyproxy/envoy | v1.34.1 | `sha256:007da57c2c328a90bd4e6d99b70bd899132f1b4a9426ccafe25437cf84a60c14` |
+| nginx | 1.27-alpine | `sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10` |
+| alpine | 3.20 | `sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc` |
+| golang (builder) | 1.26-alpine | `sha256:0178a641fbb4858c5f1b48e34bdaabe0350a330a1b1149aabd498d0699ff5fb2` |
+
+## Attacker client (Go)
+
+- Go directive: `go 1.23` (built with the pinned `golang:1.26-alpine` builder).
+- Modules (see `attacker/go.mod` / `go.sum`, vendored under `attacker/vendor/`):
+  - `golang.org/x/net v0.30.0`
+  - `golang.org/x/text v0.19.0` (indirect)
+- Build is hermetic: `CGO_ENABLED=0 GOFLAGS=-mod=vendor go build -trimpath`.
+
+## Determinism knobs
+
+- `max_concurrent_streams: 2` in `victim/envoy.insecure.yaml` fixes the stream
+  ceiling (drives the CP2b throttle branch deterministically).
+- `attacker/targets.txt` is a fixed list; the client has no CIDR/range expansion.
+- Proxy edge interface pinned to `eth0` via network `priority`, so the observer's
+  `-i eth0` capture is stable.
+
+## Reset / rebuild
+
+```bash
+cd lab/lab09-http2-connect
+./script.sh down                 # stop + remove containers/networks
+rm -f capture/capture.pcap       # drop the previous capture
+./script.sh up                   # rebuild from pinned inputs
+```
+
+To re-vendor the Go client after a dependency change:
+
+```bash
+cd attacker && go mod tidy && go mod vendor
+```

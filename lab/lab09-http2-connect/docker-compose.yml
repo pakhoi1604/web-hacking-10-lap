@@ -1,0 +1,91 @@
+name: lab09-http2-connect
+
+# Two networks:
+#   edge     — attacker <-> proxy (the h2c CONNECT listener lives here)
+#   internal — proxy <-> internal-a, declared internal: true so it has NO route
+#              to the Internet or the host. internal-a is reachable ONLY through
+#              the misconfigured proxy tunnel (CP2 invariant).
+services:
+  internal-a:
+    build: ./internal-a
+    container_name: lab09-internal-a
+    networks:
+      internal:
+        ipv4_address: 172.28.244.20
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:80/"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  proxy:
+    build: ./victim
+    container_name: lab09-proxy
+    # Dual-homed: edge (attacker-facing) + internal (tunnel egress).
+    # priority pins edge as eth0 so the observer's `-i eth0` always sees the
+    # attacker<->proxy h2c flow regardless of Docker's attach ordering.
+    networks:
+      edge:
+        ipv4_address: 172.28.243.10
+        priority: 100
+      internal:
+        ipv4_address: 172.28.244.10
+        priority: 1
+    healthcheck:
+      # Smoke-assert the config actually loaded before anything trusts the proxy.
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:9901/ready | grep -q LIVE"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    depends_on:
+      internal-a:
+        condition: service_healthy
+
+  observer:
+    build: ./observer
+    container_name: lab09-observer
+    # Shares the proxy network namespace -> sees EVERY packet the proxy sees,
+    # including all multiplexed attacker CONNECT streams. A peer on `edge` would
+    # only see its own veth traffic (Docker bridge is not a hub) and CP1 would
+    # capture nothing. This is the root-cause fix, not an interface/filter tweak.
+    network_mode: "service:proxy"
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    volumes:
+      - ./capture:/out
+    depends_on:
+      proxy:
+        condition: service_healthy
+
+  attacker:
+    build: ./attacker
+    container_name: lab09-attacker
+    # Edge only: cannot reach internal-a directly — only via the proxy tunnel.
+    networks:
+      edge:
+        ipv4_address: 172.28.243.20
+    # ttyd web terminal — LOOPBACK ONLY. A web terminal is a remote shell, so it
+    # must never bind beyond 127.0.0.1. LAN/hosted access would need auth+TLS+
+    # per-student isolation (separate plan).
+    ports:
+      - "127.0.0.1:7681:7681"
+    # Read the observer's capture in-terminal via tshark; read-only so students
+    # cannot clobber the evidence file.
+    volumes:
+      - ./capture:/out:ro
+    depends_on:
+      proxy:
+        condition: service_healthy
+
+networks:
+  edge:
+    ipam:
+      config:
+        - subnet: 172.28.243.0/24
+  internal:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.28.244.0/24

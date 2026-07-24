@@ -64,10 +64,17 @@ case "$command" in
       node tests/stored-xss.mjs
     ;;
   run-xss-browser)
-    docker compose up -d victim
+    docker compose up -d --force-recreate victim
     wait_for_victim
     next_version="$(docker compose exec -T victim node -p 'require("next/package.json").version')"
-    HOST_UID="$(id -u)" HOST_GID="$(id -g)" NEXT_VERSION="$next_version" \
+    SCENARIO=xss HOST_UID="$(id -u)" HOST_GID="$(id -g)" NEXT_VERSION="$next_version" \
+      docker compose --profile browser run --build --rm browser-runner
+    ;;
+  run-dos-browser)
+    docker compose up -d --force-recreate victim
+    wait_for_victim
+    next_version="$(docker compose exec -T victim node -p 'require("next/package.json").version')"
+    SCENARIO=dos HOST_UID="$(id -u)" HOST_GID="$(id -g)" NEXT_VERSION="$next_version" \
       docker compose --profile browser run --build --rm browser-runner
     ;;
   regress)
@@ -78,7 +85,7 @@ case "$command" in
     node --test tests/*.test.mjs
     ;;
   *)
-    echo "Usage: $0 {up [14.2.6|14.2.10]|down|reset|logs|up-secure|down-secure|reset-secure|logs-secure|run|run-xss|run-xss-browser|regress|check}" >&2
+    echo "Usage: $0 {up [14.2.6|14.2.10]|down|reset|logs|up-secure|down-secure|reset-secure|logs-secure|run|run-xss|run-xss-browser|run-dos-browser|regress|check}" >&2
     exit 64
     ;;
 esac
