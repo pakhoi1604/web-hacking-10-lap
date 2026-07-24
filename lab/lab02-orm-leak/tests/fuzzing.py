@@ -50,4 +50,8 @@ def extract():
     for name, h in hashes.items():
         print(f"  {name}: {h}")
 
-extract()
+
+# Manual PoC only — guard so `pytest` collection / imports do not run the live
+# exploit (it would hang trying to reach a victim). Run with: python tests/fuzzing.py
+if __name__ == "__main__":
+    extract()

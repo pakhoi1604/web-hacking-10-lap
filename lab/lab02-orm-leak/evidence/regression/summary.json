@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-07-24T14:25:30.172853+00:00",
+  "matrix": [
+    {
+      "target": "insecure",
+      "expect": true,
+      "leaked": true,
+      "verdicts": {
+        "flag1Leaked": true,
+        "flag2Leaked": true,
+        "fieldBlocked": false,
+        "timingOracle": true
+      },
+      "pass": true
+    },
+    {
+      "target": "secure",
+      "expect": false,
+      "leaked": false,
+      "verdicts": {
+        "flag1Leaked": false,
+        "flag2Leaked": false,
+        "fieldBlocked": true,
+        "timingOracle": false
+      },
+      "pass": true
+    }
+  ],
+  "pass": true
+}

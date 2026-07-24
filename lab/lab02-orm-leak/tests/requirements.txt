@@ -1,0 +1,4 @@
+# Pinned test-layer deps for the lab02 M3 harness (host-side pytest + oracle).
+# Bootstrapped into tests/.venv by script.sh; keeps the gate environment reproducible.
+pytest==8.3.4
+httpx==0.28.1

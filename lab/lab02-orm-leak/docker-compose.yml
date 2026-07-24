@@ -26,7 +26,13 @@ services:
       DEBUG:        "True"
       ALLOWED_HOSTS: "*"
     ports:
-      - "5002:8000"
+      - "127.0.0.1:5002:8000"
+    healthcheck:
+      # runserver binds inside the container; app has no curl, so poll via python
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health/')"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
     command: >
       sh -c "python manage.py migrate &&
              python manage.py seed &&
