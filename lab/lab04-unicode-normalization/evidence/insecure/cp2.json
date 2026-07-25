@@ -1,0 +1,12 @@
+{
+  "timestamp": "2026-07-24T14:57:52.758Z",
+  "target": "insecure",
+  "mode": "insecure",
+  "expectLeak": true,
+  "name": "CP2 / U-SCENARIO-001",
+  "request": "GET /docs/%EF%BC%8Fadmin/scholarship-review",
+  "status": 200,
+  "routeError": null,
+  "flagPresent": true,
+  "observedLeak": true
+}

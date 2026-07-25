@@ -1,0 +1,12 @@
+{
+  "timestamp": "2026-07-24T14:58:04.987Z",
+  "target": "secure",
+  "mode": "secure",
+  "expectLeak": false,
+  "name": "CP2 / U-SCENARIO-001",
+  "request": "GET /docs/%EF%BC%8Fadmin/scholarship-review",
+  "status": 400,
+  "routeError": "canonical route escapes the docs slug boundary",
+  "flagPresent": false,
+  "observedLeak": false
+}

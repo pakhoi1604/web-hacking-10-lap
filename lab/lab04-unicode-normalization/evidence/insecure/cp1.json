@@ -1,0 +1,26 @@
+{
+  "timestamp": "2026-07-24T14:57:52.758Z",
+  "target": "insecure",
+  "mode": "insecure",
+  "expectLeak": true,
+  "name": "CP1 / U-ACL-001",
+  "request": "login=café then GET /api/profile/caf%C3%A9",
+  "acl": {
+    "checked": "raw username before canonical profile lookup",
+    "sessionUsername": "café",
+    "sessionCanonicalUsername": "café",
+    "requestedUsername": "café",
+    "requestedCanonicalUsername": "café",
+    "returnedUsername": "café",
+    "returnedCanonicalUsername": "café",
+    "bypassedCanonicalProfile": true
+  },
+  "account": {
+    "username": "café",
+    "canonicalUsername": "café",
+    "displayName": "CP1 Second",
+    "role": "student",
+    "createdInMode": "insecure"
+  },
+  "observedLeak": true
+}
