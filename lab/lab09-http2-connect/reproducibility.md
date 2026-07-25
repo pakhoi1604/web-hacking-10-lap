@@ -51,6 +51,19 @@ Installed into the `attacker` image from the pinned `alpine:3.20` community repo
 - Proxy edge interface pinned to `eth0` via network `priority`, so the observer's
   `-i eth0` capture is stable.
 
+## M3 regression (automated before/after)
+
+```bash
+./script.sh regression           # = npm run regression = node tests/regression.mjs
+```
+
+One command drives the SAME `client-solution` across the insecure and both patched
+stacks, reads verdicts from output/log signals (not exit codes), and writes
+`evidence/regression/summary.json` — the committed proof that the vulnerable stack
+reproduces the SSRF and the patched stacks refuse it, tied to the pinned Envoy
+digests recorded in that file. `npm test` statically guards the artifact
+(`pass: true`). Regenerate it with the command above; never hand-edit the JSON.
+
 ## Reset / rebuild
 
 ```bash

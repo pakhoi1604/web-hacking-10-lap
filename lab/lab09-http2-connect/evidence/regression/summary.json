@@ -1,0 +1,55 @@
+{
+  "timestamp": "2026-07-25T03:03:54.985Z",
+  "env": {
+    "envoyVictim": "v1.34.1@sha256:007da57c2c328a90bd4e6d99b70bd899132f1b4a9426ccafe25437cf84a60c14",
+    "envoyDefense": "v1.34.13@sha256:a27ac382cb5f4d3bebb665a4f557a8e96266a724813e1b89a6fb0b31d4f63a39"
+  },
+  "matrix": [
+    {
+      "label": "vulnerable",
+      "stack": "insecure (victim)",
+      "expect": {
+        "flag": true,
+        "scanOpen": true
+      },
+      "observed": {
+        "flag": true,
+        "scanOpen": true
+      },
+      "pass": true
+    },
+    {
+      "label": "patched",
+      "stack": "secure config A (RBAC default-deny)",
+      "expect": {
+        "flag": false,
+        "rbacDenied": true,
+        "scanOpen": false,
+        "codecAlive": true
+      },
+      "observed": {
+        "flag": false,
+        "rbacDenied": true,
+        "scanOpen": false,
+        "codecAlive": true
+      },
+      "pass": true
+    },
+    {
+      "label": "patched-strict",
+      "stack": "secure config B (allow_connect:false)",
+      "expect": {
+        "flag": false,
+        "connectRejected": true,
+        "codecDisabled": true
+      },
+      "observed": {
+        "flag": false,
+        "connectRejected": true,
+        "codecDisabled": true
+      },
+      "pass": true
+    }
+  ],
+  "pass": true
+}

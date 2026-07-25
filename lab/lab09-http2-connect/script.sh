@@ -78,6 +78,12 @@ case "${1:-help}" in
     docker compose "${STRICT[@]}" exec -T attacker client-solution -mode tunnel -target internal-a:80 || true
     echo "# return to the insecure lab with: ./script.sh down && ./script.sh up"
     ;;
+  regression)
+    # M3 gate: one-command before/after differential. Brings each stack up fresh,
+    # drives client-solution, asserts vulnerable-reproduces / patched-refuses, and
+    # writes evidence/regression/summary.json. Exits non-zero if any row fails.
+    npm run regression
+    ;;
   term)
     # Print the loopback-only web terminal URL for students.
     echo "open the web terminal in your browser: http://127.0.0.1:7681"
@@ -100,6 +106,7 @@ Usage:
   ./script.sh cp3     CP3 — defense (RBAC default-deny); same attack now refused
   ./script.sh secure          alias of cp3
   ./script.sh secure-strict   CP3 root-cause posture (allow_connect:false)
+  ./script.sh regression  M3 gate: automated before/after + evidence/regression/summary.json
   ./script.sh term    Print the web terminal URL (http://127.0.0.1:7681)
   ./script.sh smoke   Static checks + compose status
 

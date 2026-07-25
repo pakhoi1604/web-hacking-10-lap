@@ -114,6 +114,7 @@ Chạy contract tự động:
 ```bash
 ./script.sh cp3                                   # xem differential trực tiếp
 LAB09_STACK=secure LAB09_RUNTIME=1 npm test       # defense-contract (secure up)
+./script.sh regression                            # M3: cả ma trận + evidence, một lệnh
 ```
 
 `LAB09_STACK` bảo đảm bộ test grader (đòi có flag) và defense (đòi không flag)

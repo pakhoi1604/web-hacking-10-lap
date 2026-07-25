@@ -222,6 +222,28 @@ bằng IP literal; Envoy khớp CONNECT target host:port, không phải header).
 RFC1918 thật sự là egress policy mạng, **ngoài** phạm vi proxy — không claim RBAC
 làm việc đó.
 
+# Hồi quy tự động (M3)
+
+Bằng chứng "trước-lỗi → sau-hết-lỗi" chạy **một lệnh**:
+
+```bash
+./script.sh regression        # = npm run regression = node tests/regression.mjs
+```
+
+Nó dựng lại từng stack (build pin), chạy **cùng** `client-solution` theo ma trận và
+assert verdict từ **tín hiệu** (không tin exit code — CONNECT bị chặn exit≠0 theo
+thiết kế):
+
+| Row | Stack | Kỳ vọng |
+| --- | --- | --- |
+| vulnerable | insecure | flag `LAB09{...}` + scan `open` |
+| patched | secure A (RBAC) | không flag + log `rbac_access_denied` + scan không `open` + `cap=2` (codec còn sống) |
+| patched-strict | secure B (`allow_connect:false`) | CONNECT bị `403`, không flag |
+
+Kết quả ghi vào `evidence/regression/summary.json` (kèm digest ảnh Envoy đã pin).
+`npm test` có test **static** canh file này (`pass: true`) để bằng chứng không mục
+âm thầm. **Không** sửa tay `summary.json` — luôn tái tạo bằng `./script.sh regression`.
+
 # Ràng buộc đánh giá
 
 - Không sửa `internal-a` để nó tự lộ ra ngoài; reach nội bộ phải đến **qua
