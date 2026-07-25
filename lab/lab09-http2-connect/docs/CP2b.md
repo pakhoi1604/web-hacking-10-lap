@@ -51,6 +51,10 @@ cd lab/lab09-http2-connect
 docker compose ps            # chờ proxy = healthy
 ```
 
+> **Chạy các lệnh tấn công trong web terminal.** Mở `http://127.0.0.1:7681` → shell
+> **bên trong container `attacker`** (`/app`). Gõ thẳng `client` bên dưới, không cần
+> `docker compose exec`. (`./script.sh up` phía trên là lệnh **host**.)
+
 ---
 
 ## 2. Payload — hai chế độ, mỗi chế độ kích một nhánh có chủ đích
@@ -58,7 +62,7 @@ docker compose ps            # chờ proxy = healthy
 **Nhánh mở/đóng — `scan` (tôn trọng cap):**
 
 ```bash
-docker compose exec attacker client -mode scan
+client -mode scan
 ```
 
 ```text
@@ -82,7 +86,7 @@ Cố ý **không** dùng cổng firewall-DROP, vì DROP sẽ timeout và trông 
 **Nhánh nghẽn — `throttle` (chủ ý vượt cap):**
 
 ```bash
-docker compose exec attacker client -mode throttle
+client -mode throttle
 ```
 
 ```text
@@ -99,7 +103,7 @@ không `RST_STREAM REFUSED_STREAM` per-stream, không GOAWAY; ngay cả stream t
 cap cũng mất. Kiểm chứng bằng frame trace:
 
 ```bash
-docker compose exec -e LAB09_DEBUG=1 attacker client -mode throttle -n 3
+LAB09_DEBUG=1 client -mode throttle -n 3
 ```
 
 Sẽ thấy client đọc `WINDOW_UPDATE`, `SETTINGS ACK` rồi `EOF` — **không** frame

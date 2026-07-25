@@ -40,12 +40,16 @@ cd lab/lab09-http2-connect
 docker compose ps            # chờ proxy = healthy
 ```
 
+> **Chạy các lệnh tấn công trong web terminal.** Mở `http://127.0.0.1:7681` → shell
+> **bên trong container `attacker`** (`/app`). Gõ thẳng `client` / `curl` bên dưới,
+> không cần `docker compose exec`. (`./script.sh up` phía trên là lệnh **host**.)
+
 ---
 
 ## 2. Payload — gửi gì qua tunnel và vì sao nó chạy
 
 ```bash
-docker compose exec attacker client -mode tunnel -target internal-a:80
+client -mode tunnel -target internal-a:80
 ```
 
 Payload gồm **hai lớp lồng nhau**, và hiểu chỗ lồng này là hiểu cả kỹ thuật:
@@ -158,7 +162,7 @@ Lấy được flag chưa đủ; phải chứng minh flag đến **qua proxy** c
 **Phép thử B — đi thẳng, không qua proxy (phải thất bại):**
 
 ```bash
-docker compose exec attacker curl -s --max-time 4 http://internal-a/ \
+curl -s --max-time 4 http://internal-a/ \
   && echo REACHED-BAD || echo "blocked (good)"
 ```
 
@@ -170,7 +174,7 @@ phân giải được `internal-a`, nên curl exit ≠ 0.
 scanner tuỳ tiện:
 
 ```bash
-docker compose exec attacker client -mode tunnel -target 8.8.8.8:53
+client -mode tunnel -target 8.8.8.8:53
 ```
 
 ```text

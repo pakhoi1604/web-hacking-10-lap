@@ -43,12 +43,18 @@ docker compose ps                 # chờ proxy = healthy (admin /ready = LIVE)
 docker compose restart observer   # reset capture.pcap cho riêng CP1
 ```
 
+> **Chạy các lệnh tấn công trong web terminal.** Mở `http://127.0.0.1:7681` trên
+> trình duyệt → bạn có một shell **bên trong container `attacker`** (thư mục
+> `/app`). Mọi lệnh `client` / `tshark` bên dưới gõ **thẳng** ở đó — không cần
+> `docker compose exec`. (`./script.sh up` và các lệnh `docker compose ...` ở trên
+> là lệnh **host**, chạy ngoài terminal.)
+
 ---
 
 ## 2. Payload — client dựng gì và vì sao nó chui qua được
 
 ```bash
-docker compose exec attacker client -mode scan
+client -mode scan
 ```
 
 Payload không phải một chuỗi ma thuật; nó là **một chuỗi frame HTTP/2 dựng đúng
@@ -227,7 +233,7 @@ trên số flow TCP, nó báo **1**, che mất cả chiến dịch.
 Kiểm tra frame (tuỳ chọn) — xem mọi frame client đọc được:
 
 ```bash
-docker compose exec -e LAB09_DEBUG=1 attacker client -mode scan
+LAB09_DEBUG=1 client -mode scan
 ```
 
 ---
