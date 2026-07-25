@@ -86,6 +86,16 @@ Bảng kiểm PASS:
 
 Nộp: header bản vá (`no-store`, không ETag, cookie Strict); log attacker khi chạy CP2 solution vào bản vá cho thấy **0 beacon `/leak`** và `/flag` = `FLAG{}`; kèm một câu kết **giải thích tại sao**: bỏ ETag + `no-store` xoá chênh-lệch-1-byte của `If-None-Match` (mắt xích tạo 431) ngay tại nguồn, còn `SameSite=Strict` cắt cookie ở điều hướng cross-site như một lớp phòng thủ phụ thuộc topology — nên attacker chạy đủ oracle nhưng đo được số 0.
 
+## Hồi quy tự động (M3)
+
+Toàn bộ đối chứng insecure/secure ở trên được đóng gói thành **một lệnh** với môi trường pin:
+
+```bash
+./script.sh regression        # = npm run regression
+```
+
+Nó chạy exploit CP2 (`/solution`, `FLAG=FLAG{a}`) lên bản lỗ hổng rồi bản vá, ghi `evidence/regression/summary.json` (`vulnerable: leaked=true`, `patched: leaked=false`, kèm digest node + version puppeteer). `npm test` guard artifact này (`tests/evidence-contract.test.js`). Xem `reproducibility.md`.
+
 ## Khôi phục bản lỗ hổng (để tiếp tục học)
 
 ```bash

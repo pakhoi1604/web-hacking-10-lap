@@ -43,6 +43,8 @@ Chuỗi tấn công (chạy trong browser bot khi bot ghé `attacker.test`):
 - **CP2 — leak end-to-end:** nộp URL attacker cho bot; oracle cross-site rò từng ký tự flag. Xem `docs/CP2.md`.
 - **CP3 — bản vá:** `defense/` (tắt ETag + `no-store` + `SameSite=Strict`); chạy lại CP2 vào bản vá → rò 0 ký tự. Xem `docs/CP3.md`.
 
+Độ chín bằng chứng: lab đạt **M3** (hồi quy tự động + môi trường pin). Một lệnh đối chứng insecure/secure: `./script.sh regression` → `evidence/regression/summary.json`. Xem `reproducibility.md` và mục "Evidence maturity (M0–M3)" trong `glossary.md`.
+
 ## Cách chạy nhanh
 
 ```bash

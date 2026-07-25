@@ -44,3 +44,12 @@ Kênh chỉ trả tín hiệu hạn chế (431 hay không), không trả body/he
 
 ## Admin bot
 Puppeteer giữ flag trong `browserContext` cô lập, ghé URL do người dùng nộp, rate-limit 3/phút. Bí mật chỉ tồn tại trong session bot.
+
+## Evidence maturity (M0–M3)
+Bốn mức "độ chín của bằng chứng" cho một lab:
+- **M0 — thiết kế:** mô tả cơ chế + topology trên giấy (plan, `docs/upstream-diff.md`).
+- **M1 — quan sát cơ chế:** tự tay thấy primitive chạy (CP1: ETag/`If-None-Match` trong DevTools).
+- **M2 — đối chứng insecure/secure:** chạy cùng exploit lên bản lỗ hổng và bản vá, thấy khác nhau (CP2 rò flag ↔ CP3 rò 0).
+- **M3 — hồi quy tự động + môi trường pin:** một lệnh chạy lại M2 tự động, ghi bằng chứng committed, gắn với input đã pin (`@sha256`, lockfile).
+
+lab06 đạt **M3**: `./script.sh regression` → `evidence/regression/summary.json` (guard bởi `tests/evidence-contract.test.js`); môi trường pin trong `reproducibility.md`.
