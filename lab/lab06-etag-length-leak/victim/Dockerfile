@@ -1,9 +1,9 @@
-FROM node:20-alpine
+FROM node:22-slim
 
 WORKDIR /app
-COPY package.json .
-RUN npm install --build-from-source
-COPY server.js .
-COPY src/ ./src/
-COPY public/ ./public/
-CMD ["node", "server.js"]
+COPY package.json ./
+RUN npm install --omit=dev
+COPY . .
+
+EXPOSE 3000
+CMD ["node", "index.js"]

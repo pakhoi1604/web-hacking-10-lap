@@ -1,0 +1,38 @@
+# Đối chiếu với repo gốc (impossible-leak)
+
+Nguồn: `github.com/arkark/my-ctf-challenges` → `challenges/202512_SECCON_CTF_14_Quals/web/impossible-leak`.
+
+## Giữ verbatim (cơ chế lõi không đổi)
+
+| Thành phần | Ghi chú |
+|---|---|
+| `victim/index.js` | Port từ `challenge/web/index.js`: Express + express-session, filter `note.includes(query)`, `POST /new`, **ETag mặc định**, không Cache-Control, cookie không set sameSite. |
+| `victim/views/index.ejs` | Verbatim `challenge/web/views/index.ejs` (giữ đúng indentation `<li>` mà exploit dựa vào). |
+| `attacker/bot/index.js`, `attacker/bot/conf.js` | Port từ `challenge/bot`: `browserContext` cô lập, tạo flag note, `sleep(60s)`, rate-limit 3/phút, args Chromium (`--jitless`, `--no-sandbox`…). Đặt trong `attacker/bot/` để giữ skeleton chung (top-level chỉ victim/attacker/infra/tests/docs). |
+| `attacker/index.js` | Port từ `solution/index.js` (fastify): `/`, `/debug`, `/leak`, `/flag`. |
+| `attacker/public/index.solution.html` | Port verbatim từ `solution/index.html`: `prepare`/`got431`/`getThreshold`, oracle `history.length`, hằng `initialLen=443`. |
+
+## Đã đổi (có chủ đích)
+
+| Điểm | Gốc | Lab | Lý do |
+|---|---|---|---|
+| Topology | attacker external (`attacker.example.com`) | `attacker.test` vs `web.victim.test` qua CoreDNS, network `internal: true` | Self-contained cross-site, không cần Internet. |
+| Điều khiển browser | không có GUI | thêm Chromium GUI (Selkies) `127.0.0.1:3001` | Học viên trinh sát/quan sát trực tiếp trong container. |
+| Flag | `SECCON{lumiose_city}`, regex `^SECCON\{[a-z_]+\}$` | `FLAG{lumiose_city}`, regex `^FLAG\{[a-z_]+\}$` | Theo yêu cầu lab. |
+| `appUrl` bot | `http://web:3000` | `http://web.victim.test:3000` | Trỏ domain cross-site nội bộ. |
+| `BASE_URL` exploit | `http://web:3000` | `http://web.victim.test:3000` | Như trên. |
+| Cổng attacker | 8080 (solver) | 80 (vhost `attacker.test`) | Đồng bộ với DNS/topology. |
+| Auto-report | luôn chạy khi start | gated bởi env `AUTO_REPORT` (mặc định off) | Tránh spam bot khi boot; học viên chủ động lái. |
+| bot view CSS | CDN pico | bỏ CDN | Network internal chặn Internet. |
+| `/healthz` | không có | thêm ở victim/attacker/bot | Cho compose healthcheck. |
+| Exploit skeleton | chỉ có solver hoàn chỉnh | thêm `attacker/public/index.html` (skeleton 4 TODO block) phục vụ tại `/`; solution tại `/solution` | Pattern dạy học kiểu lab09: sinh viên tự điền, đối chiếu bản chạy sẵn. |
+
+## Không có (tách sang plan khác)
+
+- **Secure mode / bản vá / CP3 / regression fix.** Lab này chỉ dựng victim environment lộ lọt; remediation nằm ở plan riêng.
+
+## Bằng chứng chạy thật
+
+- 431 boundary (HTTP): pad ~16380 byte → 431 (giới hạn header Node ~16 KiB).
+- Empty page = 443 byte = `0x1bb` (khớp `initialLen=443` của exploit).
+- End-to-end: bot rò `FLAG{lumiose_city}` cross-site từ `attacker.test`, attacker log `{ flag: 'FLAG{lumiose_city}' }`.

@@ -1,45 +1,136 @@
+name: lab06-etag-length-leak
+
+# Cross-site XS-Leak lab (SECCON CTF 14 "impossible-leak" port).
+# Sites are genuinely cross-site via CoreDNS:
+#   attacker.test        -> attacker (172.29.240.10)
+#   web.victim.test      -> victim   (172.29.240.20)
+#   bot.test             -> admin bot console (172.29.240.21)
+# The internal network has no Internet; the only host-exposed surface is the
+# Selkies Chromium GUI on 127.0.0.1:3001.
+
+x-browser-cli: &browser-cli
+  CHROME_CLI: >-
+    --user-data-dir=/tmp/lab06-chromium-profile
+    --no-first-run
+    --no-default-browser-check
+    --disable-session-crashed-bubble
+    --disable-quic
+    --disable-background-networking
+    --disable-component-update
+    --new-window
+    http://bot.test:1337/
+
 services:
-  victim:
+  dns:
+    build: ./infra/dns
+    container_name: lab06-dns
+    command: ["-conf", "/etc/coredns/Corefile"]
+    healthcheck:
+      test: ["CMD", "/coredns", "-plugins"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    networks:
+      lab06-internal:
+        ipv4_address: 172.29.240.53
+
+  web:
     build: ./victim
     container_name: lab06-victim
-    environment:
-      - PORT=3000
-      - LAB_MODE=${LAB_MODE:-insecure}
+    init: true
+    expose:
+      - "3000"
     networks:
-      - lab06_net
+      lab06-internal:
+        ipv4_address: 172.29.240.20
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:3000/healthz',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
 
   attacker:
     build: ./attacker
     container_name: lab06-attacker
+    init: true
     environment:
-      - PORT=3001
+      - BOT_BASE_URL=http://bot.test:1337
+      - CONNECTBACK_URL=http://attacker.test
+      - AUTO_REPORT=${AUTO_REPORT:-0}
+      - REPORT_COUNT=${REPORT_COUNT:-5}
+      - EXPLOIT_PATH=${EXPLOIT_PATH:-/}
+    dns:
+      - 172.29.240.53
+    expose:
+      - "80"
     networks:
-      - lab06_net
+      lab06-internal:
+        ipv4_address: 172.29.240.10
+    depends_on:
+      dns:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:80/healthz',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
 
-  proxy:
-    build: ./infra
-    container_name: lab06-proxy
+  bot:
+    build: ./attacker/bot
+    container_name: lab06-bot
+    init: true
+    environment:
+      - FLAG=${FLAG:-FLAG{lumiose_city}}
+    dns:
+      - 172.29.240.53
+    expose:
+      - "1337"
+    networks:
+      lab06-internal:
+        ipv4_address: 172.29.240.21
+    depends_on:
+      dns:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:1337/healthz',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  browser:
+    image: linuxserver/chromium:version-cfb96b07@sha256:1de241edc4de970d4f0698e3407eedea65628d7222c291a098178f7185081207
+    container_name: lab06-browser
+    shm_size: 2gb
+    environment:
+      <<: *browser-cli
     ports:
-      - "127.0.0.1:5006:8080"
-      - "127.0.0.1:5106:8081"
-    depends_on:
-      - victim
-      - attacker
+      - target: 3001
+        published: "3001"
+        host_ip: 127.0.0.1
+        protocol: tcp
+        mode: host
+    dns:
+      - 172.29.240.53
     networks:
-      - lab06_net
-
-  browser-runner:
-    build: ./infra/browser-runner
-    container_name: lab06-browser-runner
-    environment:
-      - ATTACKER_ORIGIN=http://proxy:8081
+      lab06-internal:
+        ipv4_address: 172.29.240.30
+      lab06-gui: {}
     depends_on:
-      - proxy
-    networks:
-      - lab06_net
-    profiles:
-      - test
+      dns:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+      attacker:
+        condition: service_healthy
+      bot:
+        condition: service_healthy
 
 networks:
-  lab06_net:
-    driver: bridge
+  lab06-internal:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.29.240.0/24
+  lab06-gui: {}

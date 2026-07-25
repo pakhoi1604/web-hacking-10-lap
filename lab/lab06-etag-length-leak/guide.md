@@ -1,96 +1,62 @@
-## Ethical Use
+# Lab06 — Cross-Site ETag Length Leak (impossible-leak)
 
-- Run this lab only on localhost or in a private Docker network.
-- Do not expose any service from this lab to the public Internet.
-- Do not test these techniques on external systems without explicit written authorization.
-- Treat all training data as local class material and focus on understanding and remediation.
+## Sử dụng có đạo đức
 
-# Lab06 - Cross-Site ETag Length Leak
+- Chỉ chạy lab trên máy cục bộ hoặc trong mạng Docker riêng.
+- Không expose bất kỳ service nào ra Internet.
+- Không áp dụng kỹ thuật này lên hệ thống bên ngoài khi chưa có cho phép bằng văn bản.
+- Toàn bộ dữ liệu là tài liệu học tập cục bộ; mục tiêu là hiểu cơ chế và cách phòng thủ.
 
-## Scenario
+## Bối cảnh
 
-MangaVault is a private reading workspace. A signed-in training user can search saved private notes and switch the search view between Compact and Detailed.
+Đây là bản port gần verbatim của thử thách **SECCON CTF 14 Quals — web/impossible-leak** (arkark), dựng thành lab **cross-site thật** trong Docker.
 
-Services:
+"Notes" là một web app riêng tư: mỗi session có danh sách note riêng, tìm kiếm theo chuỗi con. Admin bot giữ **flag trong session cô lập của chính nó**. Kẻ tấn công ở **site khác** (`attacker.test`) phải rò rỉ flag đó mà **không đọc được** response của victim.
 
-- Victim app: `http://localhost:5006`
-- Attacker harness: `http://localhost:5106`
+## Topology (cross-site thật qua CoreDNS)
 
-The victim app is intentionally presented as a normal private web application. It does not display cache headers, challenge labels, answer mappings, or lab mode in the UI.
+| Vai trò | Domain | IP nội bộ | Cổng |
+|---|---|---|---|
+| victim (web app) | `web.victim.test` | 172.29.240.20 | 3000 |
+| attacker (exploit host) | `attacker.test` | 172.29.240.10 | 80 |
+| admin bot (giữ flag) | `bot.test` | 172.29.240.21 | 1337 |
+| CoreDNS | — | 172.29.240.53 | 53 |
+| GUI Chromium (Selkies) | — | 172.29.240.30 | 3001 (expose 127.0.0.1) |
+
+`attacker.test` và `victim.test` là **hai registrable domain khác nhau** → cross-site thật → SameSite cookie có hiệu lực. Network `internal: true` — không có Internet. Cửa duy nhất ra host là GUI browser tại `https://127.0.0.1:3001`.
+
+## Cơ chế lộ lọt
+
+Express bật **weak ETag mặc định** `W/"<size_hex>-<hash>"`. Độ dài ETag đổi **1 byte** khi kích thước body vượt ranh giới hex (`0xfff → 0x1000`). Vì không set `Cache-Control`, browser heuristic-cache + revalidate → lần điều hướng thứ 2 gửi lại `If-None-Match` (chính là ETag).
+
+Chuỗi tấn công (chạy trong browser bot khi bot ghé `attacker.test`):
+
+1. **CSRF `POST /new`** (cross-site, dùng ngoại lệ SameSite=Lax cho POST trong 2 phút) → tạo note đệm, nhồi **response** của search tới sát `0x1000`.
+2. **`pad` query** phình **request** tới sát giới hạn header của Node (~16 KiB).
+3. Điều hướng cùng URL **2 lần**: lần 2 gửi `If-None-Match`. Nếu ký tự đoán đúng → note flag khớp → body vượt `0x1000` → ETag (và `If-None-Match`) dài thêm 1 byte → request vượt giới hạn → **431**.
+4. Đọc `window.history.length` (đọc được cross-origin): `diff===2` ⇒ 431 (trúng), `diff===3` ⇒ 200 (trượt).
+5. Binary search ngưỡng `pad` + baseline `known+"X"`; lặp từng ký tự để rò `FLAG{...}`.
 
 ## Mission
 
-Show the lifecycle of a cross-site ETag length leak:
+- **CP1 — trinh sát:** dùng GUI Chromium + DevTools quan sát `ETag` weak size-hex và `If-None-Match` trên `web.victim.test`. Xem `docs/CP1.md`.
+- **CP2 — leak end-to-end:** nộp URL attacker cho bot; oracle cross-site rò từng ký tự flag. Xem `docs/CP2.md`.
 
-- CP1: use DevTools or Burp to calibrate private search metadata on known values.
-- CP2: use attacker-origin browser measurements to infer one bounded next-character property after `FLAG{`.
-- CP3: enable secure mode and prove that private validators are removed while public asset caching still works.
+> Lab này **chỉ dựng victim environment lộ lọt**. Phần bản vá (remediation) nằm ở plan/lab riêng.
 
-CP1 metadata is reconnaissance evidence, not final exploit proof. CP2 final proof must come from repeated attacker-origin browser measurements. CP3 proves the same private routes no longer expose private-state-dependent validators.
+## Cách chạy nhanh
 
-## MangaVault Walkthrough
+```bash
+cd lab/lab06-etag-length-leak
+docker compose up --build            # dựng toàn stack
+# mở GUI: https://127.0.0.1:3001  (chấp nhận cert), điều hướng tới bot.test:1337
+```
 
-Use the victim app like a normal product:
+Xem `setup-lab-env.md` để biết yêu cầu tài nguyên và cách dừng.
 
-1. Open `http://localhost:5006`.
-2. Open Private Notes and Settings.
-3. Search private notes with Compact and Detailed view modes.
-4. Use DevTools or Burp for CP1 metadata observation.
-5. Use the attacker harness only for CP2 browser-observable evidence.
+## Tham chiếu
 
-## Allowed Tools
-
-- Browser DevTools Network tab.
-- Burp Suite or OWASP ZAP as a local proxy.
-- The attacker harness at `http://localhost:5106`.
-- Local checkpoint scripts after you complete a run.
-
-Do not use direct victim response body/header reads as final CP2 proof.
-
-## Hints
-
-- CP1: compare `/me/notes/search?q=release&view=detailed` with `/me/notes/search?q=no-such-volume&view=detailed`.
-- CP1: watch response size, ETag bucket, `If-None-Match`, `Cache-Control`, and status code in DevTools or Burp.
-- CP2: start from the public training prefix `FLAG{`.
-- CP2: test only the small candidate set provided by the checkpoint.
-- CP2: record raw browser history rows for each candidate route; the boundary comes from request size plus the one-byte validator difference.
-- CP2: infer one next-character property from repeated raw rows; do not submit a full value.
-- CP3: run secure mode and confirm private pages use `Cache-Control: no-store` with no private ETags.
-
-## Evidence
-
-Collect:
-
-- CP1 metadata notes for the known detailed search hit and miss.
-- CP2 raw attacker-origin history rows for the bounded candidate set.
-- One bounded inference about the next character after `FLAG{`.
-- CP3 secure-mode evidence that private metadata no longer leaks and public asset caching still works.
-
-## Submission
-
-Submit:
-
-- CP1 reconnaissance notes from DevTools or Burp.
-- CP2 raw browser measurement rows for the candidate routes.
-- A bounded inference such as: `the hidden private note appears to have next character <candidate> after FLAG{`.
-- A short statement that the attacker page did not read the victim response body, headers, status, ETag, or Content-Length.
-- CP3 remediation evidence from secure mode and regression tests.
-- A short discussion of why `no-store` and removing private validators break the comparison.
-
-## Troubleshooting
-
-- If the victim page does not load, confirm Docker is running and the proxy exposes `localhost:5006`.
-- If the attacker page does not load, confirm the proxy exposes `localhost:5106`.
-- If browser measurement values are noisy, rerun the observation and explain the raw rows you used.
-- If secure mode still emits private ETags, rebuild with the secure compose overlay and rerun the regression tests.
-
-## References
-
-- RFC 9110 HTTP Semantics: `https://www.rfc-editor.org/rfc/rfc9110`
-- RFC 9111 HTTP Caching: `https://www.rfc-editor.org/rfc/rfc9111.html`
-- Cross-Site ETag Length Leak: `https://blog.arkark.dev/2025/12/26/etag-length-leak`
-- COSI Attacks, NDSS 2020: `https://publications.cispa.saarland/3329/`
-- The Leaky Web, IEEE S&P 2023: `https://publications.cispa.saarland/3892/`
+- Repo gốc: `https://github.com/arkark/my-ctf-challenges` → `challenges/202512_SECCON_CTF_14_Quals/web/impossible-leak`
+- Blog: `https://blog.arkark.dev/2025/12/26/etag-length-leak`
 - OWASP XS-Leaks Cheat Sheet: `https://cheatsheetseries.owasp.org/cheatsheets/XS_Leaks_Cheat_Sheet.html`
-- OWASP WSTG Browser Cache Weaknesses: `https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/04-Authentication_Testing/06-Testing_for_Browser_Cache_Weaknesses`
 - MDN XS-Leaks: `https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/XS-Leaks`

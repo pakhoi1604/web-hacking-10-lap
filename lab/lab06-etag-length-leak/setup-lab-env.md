@@ -1,66 +1,63 @@
 # Lab06 Setup
 
-## Requirements
+## Yêu cầu
 
-- Docker with Docker Compose.
-- Chromium or Chrome for the browser harness.
-- Optional: Burp Suite Community, browser DevTools, or OWASP ZAP for HTTP evidence.
+- Docker Engine hoặc Docker Desktop kèm Compose v2.
+- Đủ RAM cho image Chromium desktop (`shm_size: 2gb`) + 1 bot Chromium (Puppeteer).
+- Không cần chỉnh DNS host, không cần sửa file hosts, không cần VNC client.
 
-No cloud service or external target is required.
-
-## Local URLs
-
-The lab uses localhost-only ports and does not require host-file changes:
-
-- victim: `http://localhost:5006`
-- attacker harness: `http://localhost:5106`
-
-## Insecure Mode
+## Khởi động
 
 ```bash
 cd lab/lab06-etag-length-leak
 docker compose up --build
 ```
 
-Then open:
+Lần đầu sẽ build: victim (Node), attacker (Node), bot (Node + Chromium qua apt), CoreDNS, và pull image Chromium GUI.
 
-- victim: `http://localhost:5006`
-- attacker harness: `http://localhost:5106`
+## Mở GUI
 
-Checkpoint helper:
-
-```bash
-./tests/test_checkpoints.sh
+```text
+https://127.0.0.1:3001/
 ```
 
-## Browser Runner
+Chấp nhận cảnh báo cert cục bộ. GUI là Chromium chạy trong container (LinuxServer/Selkies). Trong GUI, điều hướng tới:
+
+- `http://bot.test:1337/` — bảng Admin Bot để nộp URL.
+- `http://web.victim.test:3000/` — victim app (trinh sát CP1).
+- `http://attacker.test/` — trang exploit.
+
+Chromium trong container phân giải `.test` qua CoreDNS; các tên khác bị REFUSED (không có Internet).
+
+## Chạy tự động (tùy chọn)
+
+Attacker có thể tự lái bot để rò hết flag:
 
 ```bash
-cd lab/lab06-etag-length-leak
-docker compose --profile test run --rm browser-runner
+AUTO_REPORT=1 REPORT_COUNT=8 docker compose up -d --force-recreate attacker
+docker compose logs -f attacker   # theo dõi known/{flag}
 ```
 
-## Secure Mode
+Mỗi lần bot ghé kéo dài ~60s (rate-limit 3 request/phút). `known` tích lũy phía attacker qua beacon `/leak`.
 
-Secure mode is CP3 remediation and regression.
-
-```bash
-cd lab/lab06-etag-length-leak
-docker compose -f docker-compose.yml -f docker-compose.secure.yml up --build
-```
-
-Then run:
-
-```bash
-./tests/test_secure.sh
-```
-
-## Reset
-
-Stop containers with `Ctrl+C`, then run:
+## Dừng và reset
 
 ```bash
 docker compose down
 ```
 
-The app stores only in-memory toy notes, so restarting resets the lab state.
+Notes lưu in-memory nên restart là reset trạng thái lab.
+
+## Xử lý sự cố
+
+- Cổng `3001` bận: dừng tiến trình khác hoặc đổi cổng host.
+- GUI mở nhưng Chromium trắng tab: restart container `browser`.
+- Tên `.test` không phân giải trong browser: `docker compose ps`, xác nhận `lab06-dns` healthy.
+- Bot exit ngay: kiểm `FLAG` env đúng dạng `^FLAG\{[a-z_]+\}$` (mặc định `FLAG{lumiose_city}`).
+
+## Kiểm tra tĩnh
+
+```bash
+npm test
+docker compose config
+```
