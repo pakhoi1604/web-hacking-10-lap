@@ -389,8 +389,18 @@ test('U-CP-004 checkpoint script accepts generic canonical-collision evidence', 
 });
 
 test('U-DOC-001 glossary explains raw and canonical username examples', () => {
-  const glossary = fs.readFileSync(path.join(__dirname, '..', 'glossary.md'), 'utf8');
-  const sections = glossary.split(/\n## /).slice(1);
+  // Glossary is consolidated in repo /docs; Lab 04 terms live under the
+  // "## Lab 04 — Unicode Normalization" section as ### sub-headings.
+  const repoGlossary = fs.readFileSync(
+    path.join(__dirname, '..', '..', '..', 'docs', 'glossary.md'),
+    'utf8'
+  );
+  const lab04Section = repoGlossary
+    .split(/\n## /)
+    .find((s) => s.startsWith('Lab 04 — Unicode Normalization'));
+  assert.ok(lab04Section, 'Lab 04 glossary section exists in docs/glossary.md');
+  const glossary = lab04Section;
+  const sections = glossary.split(/\n### /).slice(1);
 
   assert.match(glossary, /raw decomposed `café` \(`U\+0063 U\+0061 U\+0066 U\+0065 U\+0301`\)/);
   assert.match(glossary, /canonical composed `café` \(`U\+0063 U\+0061 U\+0066 U\+00E9`\)/);
