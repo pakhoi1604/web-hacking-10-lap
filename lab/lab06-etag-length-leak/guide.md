@@ -41,8 +41,7 @@ Chuỗi tấn công (chạy trong browser bot khi bot ghé `attacker.test`):
 
 - **CP1 — trinh sát:** dùng GUI Chromium + DevTools quan sát `ETag` weak size-hex và `If-None-Match` trên `web.victim.test`. Xem `docs/CP1.md`.
 - **CP2 — leak end-to-end:** nộp URL attacker cho bot; oracle cross-site rò từng ký tự flag. Xem `docs/CP2.md`.
-
-> Lab này **chỉ dựng victim environment lộ lọt**. Phần bản vá (remediation) nằm ở plan/lab riêng.
+- **CP3 — bản vá:** `defense/` (tắt ETag + `no-store` + `SameSite=Strict`); chạy lại CP2 vào bản vá → rò 0 ký tự. Xem `docs/CP3.md`.
 
 ## Cách chạy nhanh
 

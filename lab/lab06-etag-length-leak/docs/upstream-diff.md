@@ -7,10 +7,10 @@ Nguồn: `github.com/arkark/my-ctf-challenges` → `challenges/202512_SECCON_CTF
 | Thành phần | Ghi chú |
 |---|---|
 | `victim/index.js` | Port từ `challenge/web/index.js`: Express + express-session, filter `note.includes(query)`, `POST /new`, **ETag mặc định**, không Cache-Control, cookie không set sameSite. |
-| `victim/views/index.ejs` | Verbatim `challenge/web/views/index.ejs` (giữ đúng indentation `<li>` mà exploit dựa vào). |
+| `victim/views/index.ejs` | Đã **style lại** (inline CSS, header/card) cho UI đẹp hơn; **giữ nguyên byte-for-byte khối `<ul><li>`** (indentation mà `part` của exploit dựa vào). Body rỗng tăng 443 → 2496 (vẫn < 0x1000). |
 | `attacker/bot/index.js`, `attacker/bot/conf.js` | Port từ `challenge/bot`: `browserContext` cô lập, tạo flag note, `sleep(60s)`, rate-limit 3/phút, args Chromium (`--jitless`, `--no-sandbox`…). Đặt trong `attacker/bot/` để giữ skeleton chung (top-level chỉ victim/attacker/infra/tests/docs). |
 | `attacker/index.js` | Port từ `solution/index.js` (fastify): `/`, `/debug`, `/leak`, `/flag`. |
-| `attacker/public/index.solution.html` | Port verbatim từ `solution/index.html`: `prepare`/`got431`/`getThreshold`, oracle `history.length`, hằng `initialLen=443`. |
+| `attacker/public/index.solution.html` | Port verbatim từ `solution/index.html`: `prepare`/`got431`/`getThreshold`, oracle `history.length`. Chỉ chỉnh `initialLen` (443 → 2496) cho khớp trang victim đã style. |
 
 ## Đã đổi (có chủ đích)
 
@@ -27,12 +27,13 @@ Nguồn: `github.com/arkark/my-ctf-challenges` → `challenges/202512_SECCON_CTF
 | `/healthz` | không có | thêm ở victim/attacker/bot | Cho compose healthcheck. |
 | Exploit skeleton | chỉ có solver hoàn chỉnh | thêm `attacker/public/index.html` (skeleton 4 TODO block) phục vụ tại `/`; solution tại `/solution` | Pattern dạy học kiểu lab09: sinh viên tự điền, đối chiếu bản chạy sẵn. |
 
-## Không có (tách sang plan khác)
+## Bản vá (thêm ở lab, không có trong repo gốc CTF)
 
-- **Secure mode / bản vá / CP3 / regression fix.** Lab này chỉ dựng victim environment lộ lọt; remediation nằm ở plan riêng.
+- `defense/` = copy của `victim/` (giữ UI + hành vi) vá 3 lớp: L1 tắt ETag, L2 `Cache-Control: no-store`, L3 cookie `SameSite=Strict`. Xem `docs/CP3.md`.
+- `docker-compose.secure.yml` swap `web` → build `./defense`. Chạy lại CP2 solution vào bản vá → rò **0** ký tự (`/flag` = `FLAG{}`).
 
 ## Bằng chứng chạy thật
 
 - 431 boundary (HTTP): pad ~16380 byte → 431 (giới hạn header Node ~16 KiB).
-- Empty page = 443 byte = `0x1bb` (khớp `initialLen=443` của exploit).
+- Empty page (styled) = 2496 byte = `0x9c0` (< 0x1000; `initialLen=2496` trong exploit). *Trang victim đã style lại (inline CSS) trong ngân sách byte; khối `<ul><li>` giữ nguyên nên `part` không đổi.*
 - End-to-end: bot rò `FLAG{lumiose_city}` cross-site từ `attacker.test`, attacker log `{ flag: 'FLAG{lumiose_city}' }`.

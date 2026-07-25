@@ -1,0 +1,8 @@
+# Secure-mode overlay: swap the victim `web` service for the patched defense/
+# build. Everything else (attacker, bot, dns, browser) is unchanged, so the same
+# CP2 exploit can be re-run and shown to FAIL.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.secure.yml up --build
+services:
+  web:
+    build: ./defense
