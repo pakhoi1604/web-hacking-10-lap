@@ -1,0 +1,6 @@
+# Generated exploit evidence — keep only the committed M3 gate verdict.
+evidence/*
+!evidence/regression/
+evidence/regression/*
+!evidence/regression/summary.json
+node_modules/

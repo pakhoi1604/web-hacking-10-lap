@@ -1,0 +1,28 @@
+{
+  "timestamp": "2026-07-24T14:42:11.472Z",
+  "matrix": [
+    {
+      "target": "insecure",
+      "expectLeak": true,
+      "observedLeak": true,
+      "evidence": "FLAG{imds_secret_access_key_leaked}",
+      "status": 502,
+      "expectBlocked": false,
+      "observedBlocked": null,
+      "blockStatus": null,
+      "pass": true
+    },
+    {
+      "target": "secure",
+      "expectLeak": false,
+      "observedLeak": false,
+      "evidence": "none",
+      "status": 502,
+      "expectBlocked": true,
+      "observedBlocked": true,
+      "blockStatus": 403,
+      "pass": true
+    }
+  ],
+  "pass": true
+}
