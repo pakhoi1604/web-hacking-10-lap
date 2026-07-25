@@ -79,7 +79,7 @@ Nguồn đầy đủ: `attacker/public/index.solution.html`.
 **B1 — `prepare` (nhồi response tới sát `0x1000`):**
 
 ```js
-const initialLen = 443;                                  // body rỗng ~443 byte
+const initialLen = 2496;                                 // body rỗng (đo /?query=<no-match>)
 const part = "\n        <li>" + "</li>\n      ";          // wrapper mỗi note
 const prepared = new Set();
 const prepare = async (prefix) => {

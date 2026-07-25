@@ -41,7 +41,7 @@
     // ---- TODO(cp2) B1 — prepare: nhồi RESPONSE tới sát ranh giới 0x1000 ----
     // Tạo các note đệm (dùng createNote) sao cho response search khớp `prefix`
     // gần chạm 4096 byte. Mỗi note match `prefix` sẽ thêm 1 <li> vào body.
-    // Gợi ý: base rỗng ~443 byte; mỗi <li> wrapper = "\n        <li>"+"</li>\n      ".
+    // Gợi ý: base rỗng ~2496 byte; mỗi <li> wrapper = "\n        <li>"+"</li>\n      ".
     // Nhồi cho tới khi (16**3 - len - part.length - 1) <= 0. Chỉ prepare 1 lần/prefix.
     const prepared = new Set();
     const prepare = async (prefix) => {
