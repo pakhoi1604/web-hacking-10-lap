@@ -1,0 +1,4 @@
+# explicit: a literal string `parent` key. Both parsers see it.
+# Expected: A (Go) sees `parent` -> POLICY_DENIED (403). Never reaches B.
+parent: import-demo
+name: ws-demo

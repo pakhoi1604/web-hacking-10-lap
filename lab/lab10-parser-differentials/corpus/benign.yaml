@@ -1,0 +1,6 @@
+# benign: a normal workspace document, no `parent` key.
+# Expected: A (Go) allows -> B (Ruby) finds no parent -> DEFAULT_APPLIED.
+name: ws-demo
+settings:
+  theme: dark
+  autosave: true

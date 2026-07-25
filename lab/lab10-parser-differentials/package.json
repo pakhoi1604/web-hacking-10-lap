@@ -1,0 +1,11 @@
+{
+  "name": "lab10-parser-differentials",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "YAML parser-differential lab: Go yaml.v3 validator (blind) + Ruby Psych executor (decodes !binary).",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "regression": "node tests/regression.mjs"
+  }
+}

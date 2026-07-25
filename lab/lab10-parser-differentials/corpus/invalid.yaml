@@ -1,0 +1,4 @@
+# invalid: malformed YAML to exercise the error branch.
+# Expected: A (Go) fails to parse -> 400 INVALID_DOCUMENT. Never reaches B.
+name: "unterminated string
+settings: [ unclosed
