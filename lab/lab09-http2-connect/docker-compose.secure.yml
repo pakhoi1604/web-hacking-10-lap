@@ -1,0 +1,8 @@
+# lab09 DEFENSE override (config A: RBAC default-deny).
+# Use:  docker compose -f docker-compose.yml -f docker-compose.secure.yml up -d --build
+# Repoints the proxy at the patched defense image; topology is otherwise identical
+# so the SAME attacker (client-solution) drives the differential.
+services:
+  proxy:
+    build: ./defense
+    command: ["envoy", "-c", "/etc/envoy/envoy.secure.yaml"]

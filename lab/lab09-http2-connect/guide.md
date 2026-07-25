@@ -199,17 +199,28 @@ Xây một oracle phân loại kết quả dò cổng qua tunnel thành **ba nh�
 
 ---
 
-# Kiểm tra đối chứng trên bản đã vá (pha phòng thủ — sau)
+# CP3 — Bản vá (phòng thủ)
 
-Pha phòng thủ (CP3) nằm ở một plan riêng và **cố ý chưa có** trong bản victim
-này. Khi có, phép đối chứng sẽ yêu cầu, trên cùng một lần chạy:
+Bản vá đã có: `defense/` + `docker-compose.secure.yml`. Chi tiết + đáp án trong
+[docs/CP3.md](docs/CP3.md). Phép đối chứng, cùng `client-solution`:
 
-- proxy áp allowlist `:authority` và/hoặc chặn dải RFC1918 → tunnel tới
-  `internal-a` bị từ chối;
-- có logging theo từng stream;
-- H2 CONNECT bị tắt nếu không cần;
-- kết luận dựa trên clean run của cùng phiên bản, không suy luận chỉ vì "đã đổi
-  cấu hình".
+- **config A** (`envoy.secure.yaml`) — **RBAC default-deny** trên Envoy đã vá
+  (`>= 1.34.13`, CVE-2026-26308): mọi CONNECT bị từ chối `:status 403` trước khi
+  DFP resolve; `access_log` ghi `rbac_access_denied_matched_policy[none]` làm bằng
+  chứng dương (không phải "no flag" suông); proxy vẫn nói h2c (`cap=2` còn đọc
+  được) nên deny là quyết định **đích**.
+- **config B** (`envoy.secure-strict.yaml`) — `allow_connect: false`: gốc rễ,
+  CONNECT không được nâng thành tunnel. Khuyến nghị khi không cần CONNECT.
+
+```bash
+./script.sh cp3                                # differential trực tiếp
+LAB09_STACK=secure LAB09_RUNTIME=1 npm test    # defense-contract (secure up)
+```
+
+Lưu ý: dùng **default-deny allow-list**, không phải denylist `:authority` (bị bypass
+bằng IP literal; Envoy khớp CONNECT target host:port, không phải header). Chặn
+RFC1918 thật sự là egress policy mạng, **ngoài** phạm vi proxy — không claim RBAC
+làm việc đó.
 
 # Ràng buộc đánh giá
 
@@ -255,12 +266,23 @@ Tự trả lời **trước** khi mở lời giải. Nếu bí, mỗi câu neo v
 9. Một stream half-closed vẫn tính vào cap (RFC 7540 §5.1.2). Điều đó buộc client
    `scan` phải làm gì sau mỗi lần phân loại để đợt sau không vô tình vượt cap?
 
+**CP3 — bản vá**
+
+10. Vì sao **default-deny allow-list** đúng còn **denylist `:authority`** là bịp?
+    (Gợi ý: Envoy khớp gì cho CONNECT, và IP literal thì sao?)
+11. "No flag" trên stack secure chưa đủ để nói đã vá — bằng chứng nào mới chứng
+    minh chính **RBAC** từ chối, chứ không phải proxy hỏng?
+12. Vì sao ảnh defense phải là Envoy **đã vá** (`>= 1.34.13`) chứ không chỉ đổi
+    cấu hình? Vá cấu hình mà quên vá binary thì hở chỗ nào?
+
 **Tổng hợp**
 
-10. Nếu bạn là người vá proxy này, ba thay đổi cấu hình nào **cắt đứt** chuỗi tấn
-    công CP1 → CP2 → CP2b, và mỗi thay đổi vô hiệu hoá điều kiện nào ở trên?
+13. Nếu bạn là người vá proxy này, thay đổi cấu hình nào **cắt đứt** chuỗi tấn công
+    CP1 → CP2 → CP2b, mỗi thay đổi vô hiệu hoá điều kiện nào — và khi nào nên chọn
+    `allow_connect:false` thay vì RBAC?
 
 # Hướng dẫn giải tham khảo
 
 Chi tiết từng bước (dòng lệnh, output mong đợi, cách đọc pcap) nằm trong
-`docs/CP1.md`, `docs/CP2.md`, `docs/CP2b.md`. Tự thử trước khi mở lời giải.
+`docs/CP1.md`, `docs/CP2.md`, `docs/CP2b.md`, `docs/CP3.md`. Tự thử trước khi mở
+lời giải.

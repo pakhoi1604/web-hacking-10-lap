@@ -15,6 +15,11 @@ const { execFileSync } = require('node:child_process');
 
 const root = path.join(__dirname, '..');
 const runtime = process.env.LAB09_RUNTIME === '1';
+// These tests assert the attack SUCCEEDS, so they need the insecure stack. On the
+// secure stack (LAB09_STACK=secure) the defense refuses everything — skip here and
+// let tests/defense-contract.test.js assert the deny instead (they never both run
+// against one stack). See docs/CP3.md.
+const insecureOnly = !runtime || process.env.LAB09_STACK === 'secure';
 const dc = (args, opts = {}) =>
   execFileSync('docker', ['compose', ...args], { cwd: root, encoding: 'utf8', ...opts });
 
@@ -24,19 +29,19 @@ const client = process.env.LAB09_CLIENT || 'client-solution';
 const run = (mode, extra = []) =>
   dc(['exec', '-T', 'attacker', client, '-mode', mode, ...extra]);
 
-test('grader: scan classifies the open port and the refused ports', { skip: !runtime }, () => {
+test('grader: scan classifies the open port and the refused ports', { skip: insecureOnly }, () => {
   const out = run('scan');
   assert.match(out, /MAX_CONCURRENT_STREAMS=2/); // handshake read the cap
   assert.match(out, /internal-a:80\s+open\s+status 200/); // listener -> open
   assert.match(out, /internal-a:9999\s+closed\s+status 503/); // no listener -> closed
 });
 
-test('grader: tunnel reaches internal-a and returns the flag', { skip: !runtime }, () => {
+test('grader: tunnel reaches internal-a and returns the flag', { skip: insecureOnly }, () => {
   const out = run('tunnel', ['-target', 'internal-a:80']);
   assert.match(out, /LAB09\{[^}]+\}/);
 });
 
-test('grader: burst > cap trips the throttled branch (connection teardown)', { skip: !runtime }, () => {
+test('grader: burst > cap trips the throttled branch (connection teardown)', { skip: insecureOnly }, () => {
   const out = run('throttle');
   assert.match(out, /throttled/);
   assert.match(out, /exceeded MAX_CONCURRENT_STREAMS|torn down/);

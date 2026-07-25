@@ -1,0 +1,60 @@
+# ============================================================================
+# lab09 DEFENSE — config B: strict / root-cause posture (RECOMMENDED).
+#
+# The forward-proxy CONNECT feature is not actually needed in this lab, so the
+# strongest fix is to remove the attack surface entirely: extended CONNECT is
+# DISABLED at the HTTP/2 codec (allow_connect: false) and the CONNECT upgrade
+# route is dropped. Every CONNECT is rejected before any policy or DFP logic —
+# there is no destination decision to get wrong. Prefer this in production when
+# CONNECT is unused; config A (RBAC default-deny) is the teaching differential
+# for the case where CONNECT must stay enabled.
+# ============================================================================
+
+admin:
+  address:
+    socket_address: { address: 127.0.0.1, port_value: 9901 }
+
+static_resources:
+  listeners:
+  - name: h2c_connect
+    address:
+      socket_address: { address: 0.0.0.0, port_value: 10000 }
+    filter_chains:
+    - filters:
+      - name: envoy.filters.network.http_connection_manager
+        typed_config:
+          "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+          stat_prefix: h2c_strict
+          codec_type: HTTP2
+          http2_protocol_options:
+            allow_connect: false                  # ROOT CAUSE FIX: CONNECT rejected at the codec
+            max_concurrent_streams: 2
+          access_log:
+          - name: envoy.access_loggers.stdout
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.access_loggers.stream.v3.StdoutAccessLog
+              log_format:
+                text_format_source:
+                  inline_string: "lab09-strict method=%REQ(:METHOD)% authority=%REQ(:AUTHORITY)% code=%RESPONSE_CODE% details=%RESPONSE_CODE_DETAILS%\n"
+          route_config:
+            name: no_connect_routes
+            virtual_hosts:
+            - name: default
+              domains: ["*"]
+              # allow_connect:false means CONNECT is never upgraded to a tunnel. The
+              # un-upgraded CONNECT (no :path) still reaches routing, so match it
+              # explicitly and answer 403 — a clean "forward proxy disabled" signal
+              # instead of a confusing 404. A normal /-prefixed request also 403s.
+              routes:
+              - match: { connect_matcher: {} }
+                direct_response:
+                  status: 403
+                  body: { inline_string: "forward proxy disabled (CONNECT not offered)\n" }
+              - match: { prefix: "/" }
+                direct_response:
+                  status: 403
+                  body: { inline_string: "forward proxy disabled\n" }
+          http_filters:
+          - name: envoy.filters.http.router
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router

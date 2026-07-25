@@ -50,8 +50,20 @@ Tests:
 
 ```bash
 npm test                       # static contract checks (no Docker needed)
-LAB09_RUNTIME=1 npm test       # + runtime isolation checks (stack must be up)
+LAB09_RUNTIME=1 npm test       # + runtime isolation + grader (insecure stack up)
+LAB09_STACK=secure LAB09_RUNTIME=1 npm test   # + defense contract (secure stack up)
 ```
+
+Defense (CP3):
+
+```bash
+./script.sh cp3            # RBAC default-deny (config A); same attack now 403
+./script.sh secure-strict  # allow_connect:false (config B, root-cause)
+```
+
+`cp3`/`secure-strict` switch to the `defense/` proxy (patched Envoy v1.34.13) and
+`down` first; `./script.sh down && ./script.sh up` returns to the insecure lab. See
+[docs/CP3.md](docs/CP3.md).
 
 Troubleshooting:
 

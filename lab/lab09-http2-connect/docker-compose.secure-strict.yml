@@ -1,0 +1,8 @@
+# lab09 DEFENSE override (config B: allow_connect:false, root-cause).
+# Layer AFTER the secure override:
+#   docker compose -f docker-compose.yml -f docker-compose.secure.yml \
+#     -f docker-compose.secure-strict.yml up -d --build
+# Same defense image, just runs the strict config so CONNECT is rejected at the codec.
+services:
+  proxy:
+    command: ["envoy", "-c", "/etc/envoy/envoy.secure-strict.yaml"]

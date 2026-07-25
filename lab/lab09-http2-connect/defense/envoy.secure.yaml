@@ -1,0 +1,93 @@
+# ============================================================================
+# lab09 DEFENSE — config A: hardened Envoy forward proxy (rich differential).
+#
+# Same technique surface as the victim (HTTP/2 + CONNECT still parse), but a
+# default-deny RBAC filter refuses every CONNECT destination BEFORE the dynamic
+# forward proxy resolves/dials. The tunnel to internal-a is refused by POLICY,
+# and the access log proves RBAC is the reason (RESPONSE_CODE_DETAILS).
+#
+# Why default-deny (ALLOW action + empty policy) and not a :authority denylist:
+#   * Envoy matches the CONNECT TARGET (host:port), not the :authority header, so
+#     a hostname-only matcher fails OPEN.
+#   * A denylist is bypassable by IP literal (172.28.244.20:80) — string/regex
+#     header matchers are not CIDR, and RBAC CIDR applies to L3 source/dest_ip
+#     (the downstream address here, not the tunnel target).
+#   * An empty ALLOW set denies every destination regardless of host/IP/port.
+# This lab has no legitimate CONNECT target, so the allow set is empty.
+#
+# NOTE: robust resolution-time RFC1918 blocking is NOT expressible here (no
+# "refuse private DNS answers" knob); default-deny covers it by not allow-listing
+# the target. Real-world private-range control is a network egress policy — see
+# defense/README.md. The strongest fix (drop CONNECT entirely) is config B,
+# envoy.secure-strict.yaml.
+# ============================================================================
+
+admin:
+  address:
+    socket_address: { address: 127.0.0.1, port_value: 9901 }
+
+static_resources:
+  listeners:
+  - name: h2c_connect
+    address:
+      socket_address: { address: 0.0.0.0, port_value: 10000 }
+    filter_chains:
+    - filters:
+      - name: envoy.filters.network.http_connection_manager
+        typed_config:
+          "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+          stat_prefix: h2c_connect
+          codec_type: HTTP2                       # technique still parses (differential is the DENY)
+          http2_protocol_options:
+            allow_connect: true                   # CONNECT accepted syntactically; RBAC decides the destination
+            max_concurrent_streams: 2             # unchanged, so the codec-alive control still shows cap=2
+          # Per-request evidence. RESPONSE_CODE_DETAILS carries rbac_access_denied...
+          # on a policy denial — the positive proof the differential asserts on.
+          access_log:
+          - name: envoy.access_loggers.stdout
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.access_loggers.stream.v3.StdoutAccessLog
+              log_format:
+                text_format_source:
+                  inline_string: "lab09-access method=%REQ(:METHOD)% authority=%REQ(:AUTHORITY)% code=%RESPONSE_CODE% details=%RESPONSE_CODE_DETAILS% flags=%RESPONSE_FLAGS%\n"
+          route_config:
+            name: connect_routes
+            virtual_hosts:
+            - name: connect
+              domains: ["*"]
+              routes:
+              - match: { connect_matcher: {} }
+                route:
+                  cluster: dynamic_forward_proxy
+                  upgrade_configs:
+                  - upgrade_type: CONNECT
+                    connect_config: {}
+          # DEFENSE: rbac runs FIRST, before dynamic_forward_proxy resolves/dials.
+          http_filters:
+          - name: envoy.filters.http.rbac
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBAC
+              rules:
+                # action ALLOW + no policies => nothing is permitted => default-deny.
+                action: ALLOW
+                policies: {}
+          - name: envoy.filters.http.dynamic_forward_proxy
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.filters.http.dynamic_forward_proxy.v3.FilterConfig
+              dns_cache_config:
+                name: dfp_cache
+                dns_lookup_family: V4_ONLY
+          - name: envoy.filters.http.router
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+
+  clusters:
+  - name: dynamic_forward_proxy
+    lb_policy: CLUSTER_PROVIDED
+    cluster_type:
+      name: envoy.clusters.dynamic_forward_proxy
+      typed_config:
+        "@type": type.googleapis.com/envoy.extensions.clusters.dynamic_forward_proxy.v3.ClusterConfig
+        dns_cache_config:
+          name: dfp_cache
+          dns_lookup_family: V4_ONLY

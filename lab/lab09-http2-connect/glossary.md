@@ -68,3 +68,22 @@
 - **Controlled capability** — a deliberate scope limit on the lab tool: it only
   accepts destinations listed in `targets.txt`, with no CIDR/range expansion, so
   it never becomes a general-purpose scanner.
+- **RBAC (Role-Based Access Control filter)** — the Envoy HTTP filter used in the
+  CP3 defense. With `action: ALLOW` and empty `policies`, nothing is permitted →
+  every CONNECT is denied (default-deny). It runs before the dynamic forward proxy
+  so the deny happens before any resolve/dial.
+- **Default-deny / allow-list** — deny everything unless explicitly allowed. Chosen
+  over a denylist because an empty allow set refuses every destination regardless
+  of hostname-vs-IP or port, so it cannot be bypassed by an IP literal.
+- **Denylist bypass (`:authority`)** — a denylist that blocks `internal-a` is
+  evaded by sending the IP literal `172.28.244.20:80`; RBAC header matchers are
+  string/regex (not CIDR), and Envoy matches the CONNECT **target host:port**, not
+  the `:authority` header — a hostname-only matcher fails open. Hence default-deny.
+- **access_log / RESPONSE_CODE_DETAILS** — Envoy per-request log. The
+  `%RESPONSE_CODE_DETAILS%` field carries `rbac_access_denied_matched_policy[none]`
+  on a policy denial — the *positive proof* the CP3 differential asserts on (vs the
+  weak "no flag appeared").
+- **Egress policy (RFC1918 control)** — the real-world way to block a proxy from
+  reaching private ranges: a network firewall / Kubernetes NetworkPolicy or a
+  resolver that refuses private answers. Envoy's DFP CONNECT path cannot enforce it
+  at resolution time, so it is **out-of-band** — not something RBAC provides.

@@ -8,10 +8,17 @@ modules with no network access in the build.
 
 | Image | Tag | Digest |
 |-------|-----|--------|
-| envoyproxy/envoy | v1.34.1 | `sha256:007da57c2c328a90bd4e6d99b70bd899132f1b4a9426ccafe25437cf84a60c14` |
+| envoyproxy/envoy (victim, insecure) | v1.34.1 | `sha256:007da57c2c328a90bd4e6d99b70bd899132f1b4a9426ccafe25437cf84a60c14` |
+| envoyproxy/envoy (defense, CP3) | v1.34.13 | `sha256:a27ac382cb5f4d3bebb665a4f557a8e96266a724813e1b89a6fb0b31d4f63a39` |
 | nginx | 1.27-alpine | `sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10` |
 | alpine | 3.20 | `sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc` |
 | golang (builder) | 1.26-alpine | `sha256:0178a641fbb4858c5f1b48e34bdaabe0350a330a1b1149aabd498d0699ff5fb2` |
+
+The defense proxy (`defense/`) pins Envoy **v1.34.13** — the CVE-2026-26308 fix
+(RBAC duplicate-header bypass in `< 1.34.13`). It ships two configs selected by
+compose: `envoy.secure.yaml` (config A, RBAC default-deny) and
+`envoy.secure-strict.yaml` (config B, `allow_connect:false`). Runtime stack is
+selected by `LAB09_STACK=insecure|secure`.
 
 ## Attacker client (Go)
 
