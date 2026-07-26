@@ -2,7 +2,7 @@
 \chapter{PHỤ LỤC TÁI LẬP}
 \label{app:reproducibility}
 
-Phụ lục này là bản kê khai ở mức kho mã tại thời điểm chốt bản thảo. Mỗi dòng chỉ dẫn tới tệp cấu hình và lệnh có trong hiện vật thực nghiệm. Trường ``cần ghi trong evidence run'' là điều kiện còn thiếu: lab tương ứng không được nâng lên M3 và không được xem là đã có hồi quy tự động hoàn chỉnh cho đến khi manifest, giá trị băm và kết quả chạy được lưu cùng evidence.
+Phụ lục này là bản kê khai ở mức kho mã. Mỗi dòng dẫn tới tệp cấu hình, lệnh và evidence có trong hiện vật thực nghiệm. Tám lab (L1--L4, L6, L7, L9, L10) đã có hồi quy tự động insecure/secure, môi trường pin và bản kê khai tái lập (\texttt{reproducibility.md}), tương ứng mức M3. L8 dừng ở M2: có chế độ đối chứng insecure/secure và contract test cho oracle lẫn phòng thủ, nhưng chưa có hồi quy timing tự động và phân phối được công bố. L5 (SOAPwn) còn ở M0 do phụ thuộc Windows/.NET ngoài phạm vi đợt này; với L5 phụ lục chỉ ghi contract thiết kế, không suy diễn đã có evidence run.
 
 \clearpage
 \begin{landscape}
@@ -21,11 +21,11 @@ Phụ lục này là bản kê khai ở mức kho mã tại thời điểm chố
 \textbf{Lab} & \textbf{Image/runtime} & \textbf{Phụ thuộc đã công bố} & \textbf{Dựng/reset} \\
 \hline
 \endhead
-\textbf{L1 Successful Errors} & Docker Compose; victim/defense Dockerfile & Python requirements cho victim và defense; digest chưa công bố & \texttt{docker compose up --build}; secure overlay trong \texttt{docker-compose.secure.yml} \\
+\textbf{L1 Successful Errors} & Docker Compose; victim/defense Dockerfile & Python requirements cho victim và defense; phiên bản pin trong \texttt{reproducibility.md} & \texttt{docker compose up --build}; secure overlay \texttt{docker-compose.secure.yml}; hồi quy \texttt{node tests/regression.mjs} \\
 \hline
 \textbf{L2 ORM leak} & Docker Compose; victim/defense Dockerfile & \texttt{requirements.txt}; phiên bản ORM theo lock/dependency artifact & \texttt{./script.sh reset}; \texttt{./script.sh test} \\
 \hline
-\textbf{L3 SSRF redirect loop} & Docker Compose; Node victim/defense & \texttt{package.json}; image digest chưa công bố & Compose thường hoặc secure overlay \\
+\textbf{L3 SSRF redirect loop} & Docker Compose; Node victim/defense & \texttt{package.json}; image digest đã pin (xem \texttt{reproducibility.md}) & Compose thường hoặc secure overlay; hồi quy \texttt{tests/regression.mjs} \\
 \hline
 \textbf{L4 Unicode} & Docker Compose; Node victim/defense & \texttt{package.json}; Dockerfile cho proxy/victim/defense & \texttt{docker compose up --build}; secure overlay; \texttt{./tests/test\_secure.sh} \\
 \hline
@@ -33,13 +33,13 @@ Phụ lục này là bản kê khai ở mức kho mã tại thời điểm chố
 \hline
 \textbf{L6 ETag} & Docker Compose; Node và browser runner & \texttt{package.json}; browser image/profile theo artifact & \texttt{./script.sh}; browser-runner profile test; secure overlay \\
 \hline
-\textbf{L7 Next.js} & Docker Compose; Next.js application & \texttt{package.json}; version pair phải được đọc từ lockfile/build manifest & \texttt{setup-lab-env.md} và Compose \\
+\textbf{L7 Next.js} & Docker Compose; Next.js application & \texttt{package.json}; version pair 14.2.6/14.2.10 theo lockfile (xem \texttt{reproducibility.md}) & \texttt{reproducibility.md} và Compose \\
 \hline
 \textbf{L8 XS-Leak redirect} & Docker Compose; Chromium/Playwright runner & Browser-runner \texttt{package.json}; image digest cần ghi cùng result & \texttt{./script.sh}; Compose thường hoặc secure overlay \\
 \hline
-\textbf{L9 HTTP/2 CONNECT} & Docker Compose; proxy và H2 client & Proxy/client version theo Compose hoặc build artifact & \texttt{setup-lab-env.md}; Compose \\
+\textbf{L9 HTTP/2 CONNECT} & Docker Compose; Envoy proxy và H2 client & Envoy image digest đã pin; Go client theo \texttt{go.sum} (xem \texttt{reproducibility.md}) & Compose + secure/secure-strict overlay; hồi quy \texttt{tests/regression.mjs} \\
 \hline
-\textbf{L10 Parser differentials} & Docker Compose; Ruby/Go parser services & Toolchain/dependency theo Dockerfile, \texttt{go.sum} hoặc bundle artifact nếu có & \texttt{setup-lab-env.md}; Compose \\
+\textbf{L10 Parser differentials} & Docker Compose; Go \texttt{yaml.v3} và Ruby Psych services & \texttt{go.sum} + \texttt{Gemfile.lock} đã pin (xem \texttt{reproducibility.md}) & Compose + secure overlay; hồi quy \texttt{tests/regression.mjs} \\
 \hline
 \end{longtable}
 \end{landscape}
@@ -64,7 +64,7 @@ Phụ lục này là bản kê khai ở mức kho mã tại thời điểm chố
 \hline
 \textbf{L2 ORM leak} & Result oracle và parser gap & Allowlist field--operator từ chối lookup ngoài contract & \texttt{script.sh}, Compose, pytest và request/response fixture \\
 \hline
-\textbf{L3 SSRF redirect loop} & Redirect chain tạo response oracle & Per-hop destination policy chặn redirect nội bộ & \texttt{setup-lab-env.md}, Compose và checkpoint test \\
+\textbf{L3 SSRF redirect loop} & Redirect chain tạo response oracle & Per-hop destination policy chặn redirect nội bộ & \texttt{reproducibility.md}, Compose và checkpoint test \\
 \hline
 \textbf{L4 Unicode} & Principal/route differential xuất hiện & Canonical-first policy giữ Unicode positive control & \texttt{script.sh}, Compose, Node test và secure test \\
 \hline
@@ -74,14 +74,14 @@ Phụ lục này là bản kê khai ở mức kho mã tại thời điểm chố
 \hline
 \textbf{L7 Next.js} & Cache classification/replay ở profile dễ tổn thương & Version đã vá không replay representation poison & \texttt{guide.md}, \texttt{script.sh}, build manifest và raw response \\
 \hline
-\textbf{L8 XS-Leak redirect} & Redirect topology tạo browser-observable signal & Common redirect host làm classifier về baseline & \texttt{guide.md}, \texttt{setup-lab-env.md}, raw timing và browser metadata \\
+\textbf{L8 XS-Leak redirect} & Redirect topology tạo tín hiệu timing quan sát được ở trình duyệt (\texttt{result>500}) & Common redirect host làm classifier về baseline & Contract test attacker/defense trong \texttt{tests/}, Compose + secure overlay; hồi quy timing tự động và phân phối là hướng phát triển \\
 \hline
-\textbf{L9 HTTP/2 CONNECT} & Mục tiêu: stream-level 2xx/error oracle và tunnel marker & Mục tiêu: destination ngoài allowlist bị chặn trước upstream connect & Contract trong \texttt{guide.md} và \texttt{script.sh}; chưa có transcript hoặc proxy log công bố \\
+\textbf{L9 HTTP/2 CONNECT} & Stream-level 2xx/error oracle và tunnel marker & Destination ngoài allowlist bị chặn trước upstream connect (RBAC) & \texttt{tests/regression.mjs}, Compose, \texttt{evidence/regression/summary.json} và \texttt{reproducibility.md} \\
 \hline
-\textbf{L10 Parser differentials} & Mục tiêu: cùng raw YAML tạo policy bypass và profile import & Mục tiêu: DTO parse-once loại raw re-parse và marker & Contract trong \texttt{guide.md} và \texttt{script.sh}; chưa có snapshot A/B hoặc regression corpus công bố \\
+\textbf{L10 Parser differentials} & Cùng raw YAML tạo policy bypass và profile import (Go \texttt{yaml.v3} mù / Ruby Psych decode \texttt{!binary}) & DTO parse-once loại raw re-parse và marker & \texttt{tests/regression.mjs}, corpus witness, \texttt{evidence/regression/summary.json} và \texttt{reproducibility.md} \\
 \hline
 \end{longtable}
 \end{landscape}
 \pagestyle{fancy}
 
-Lệnh reset có tính phá hủy volume chỉ được dùng trong network cục bộ của từng lab và phải được thực hiện từ đúng thư mục lab. Một lần tái lập hợp lệ lưu manifest môi trường, raw attacker-visible evidence và ground truth tách riêng. Với lab M0, phụ lục chỉ ghi contract thiết kế và đường dựng dự kiến; không suy diễn rằng đã có evidence run hoặc secure regression.
+Lệnh reset có tính phá hủy volume chỉ được dùng trong network cục bộ của từng lab và phải được thực hiện từ đúng thư mục lab. Một lần tái lập hợp lệ lưu manifest môi trường, raw attacker-visible evidence và ground truth tách riêng. Với L5 (M0), phụ lục chỉ ghi contract thiết kế và đường dựng dự kiến; không suy diễn rằng đã có evidence run hoặc secure regression. Với L8 (M2), phụ lục ghi contract test và chế độ đối chứng; hồi quy timing tự động là hướng phát triển.

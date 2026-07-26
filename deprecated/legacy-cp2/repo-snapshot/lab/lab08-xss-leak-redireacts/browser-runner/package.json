@@ -1,9 +1,0 @@
-{
-  "name": "lab08-browser-runner",
-  "version": "0.1.0",
-  "private": true,
-  "type": "commonjs",
-  "dependencies": {
-    "playwright": "1.52.0"
-  }
-}

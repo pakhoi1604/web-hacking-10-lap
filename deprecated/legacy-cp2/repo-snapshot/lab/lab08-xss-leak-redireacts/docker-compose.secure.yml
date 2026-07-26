@@ -1,4 +1,0 @@
-services:
-  victim:
-    environment:
-      - LAB_MODE=secure

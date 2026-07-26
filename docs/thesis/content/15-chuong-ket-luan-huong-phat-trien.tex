@@ -2,14 +2,14 @@
 
 \section{Kết quả đạt được và đóng góp}
 
-Khóa luận đã phân tích và thiết kế mười micro-lab theo một contract chung: mô tả vấn đề và mô hình đe dọa; cơ chế oracle, kênh kề hoặc khoảng hở logic; thiết kế kiến trúc, dữ liệu và điều kiện; phòng thủ; và bài học thực tế. Mức triển khai thực tế trải từ M0 đến M2 và được công bố tại Bảng~\ref{tab:lab-maturity}. Các lab sử dụng dữ liệu giả lập, phạm vi cục bộ và cơ chế giới hạn năng lực để giữ mục tiêu giáo dục. Mỗi chương phân biệt tín hiệu quan sát được từ phía đối thủ với bằng chứng đối chiếu nội bộ dành cho bộ quan sát, qua đó tránh dùng nhật ký nội bộ để chứng minh một oracle mà đối thủ không thể quan sát.
+Khóa luận đã phân tích và thiết kế mười micro-lab theo một contract chung: mô tả vấn đề và mô hình đe dọa; cơ chế oracle, kênh kề hoặc khoảng hở logic; thiết kế kiến trúc, dữ liệu và điều kiện; phòng thủ; và bài học thực tế. Mức triển khai thực tế trải từ M0 đến M3 và được công bố tại Bảng~\ref{tab:lab-maturity}: tám lab đạt M3, một lab (XS-Leak redirect) ở M2 và một lab (SOAPwn) ở M0. Các lab sử dụng dữ liệu giả lập, phạm vi cục bộ và cơ chế giới hạn năng lực để giữ mục tiêu giáo dục. Mỗi chương phân biệt tín hiệu quan sát được từ phía đối thủ với bằng chứng đối chiếu nội bộ dành cho bộ quan sát, qua đó tránh dùng nhật ký nội bộ để chứng minh một oracle mà đối thủ không thể quan sát.
 
 Ba đóng góp chính có thể được xác định như sau:
 
 \begin{enumerate}
     \item \textbf{Bộ sản phẩm thực nghiệm cho các kỹ thuật mới và liên tầng.} Khóa luận cung cấp thiết kế thống nhất cho mười micro-lab, gồm ứng dụng đích hoặc dịch vụ hỗ trợ, dữ liệu mẫu, điểm kiểm tra, chế độ an toàn và tiêu chí hồi quy. Các lab cốt lõi hướng tới khả năng chạy cục bộ bằng Docker; các lab phụ thuộc trình duyệt, Windows hoặc proxy được công bố riêng dưới dạng mở rộng.
     \item \textbf{Mô hình bằng chứng thống nhất.} Mỗi cơ chế được mô tả bằng điều kiện tiền đề, invariant bị phá vỡ, oracle từ vị trí đối thủ và bằng chứng đối chiếu nội bộ xác nhận hiệu ứng phụ. Mô hình này cho phép phân biệt quan sát bề mặt với quan hệ nhân quả.
-    \item \textbf{Phương pháp kiểm chứng bản vá.} Với các lab đạt M2, cặp chế độ không an toàn/an toàn được kết hợp với đối chứng dương, đối chứng âm và dữ liệu mẫu hồi quy để phân biệt biện pháp khôi phục invariant với biện pháp chỉ che lỗi, giảm quyền hoặc làm oracle khó quan sát hơn. Với các lab M0, cấu trúc này là contract thiết kế cần tiếp tục kiểm chứng.
+    \item \textbf{Phương pháp kiểm chứng bản vá.} Với các lab đạt M2--M3, cặp chế độ không an toàn/an toàn được kết hợp với đối chứng dương, đối chứng âm và dữ liệu mẫu hồi quy để phân biệt biện pháp khôi phục invariant với biện pháp chỉ che lỗi, giảm quyền hoặc làm oracle khó quan sát hơn; ở mức M3 các đối chứng này được tự động hóa và pin môi trường. Với L5 (M0), cấu trúc này là contract thiết kế cần tiếp tục kiểm chứng.
 \end{enumerate}
 
 Các đóng góp trên được phát biểu ở mức sản phẩm thực nghiệm và lập luận thiết kế. Khóa luận không tuyên bố đã tái tạo toàn bộ chuỗi khai thác của từng sản phẩm thực tế, cũng không suy rộng kết quả lab thành đánh giá an toàn cho hệ thống vận hành.
@@ -22,7 +22,7 @@ Các lab tái dựng primitive cốt lõi trong môi trường giáo dục, khô
 
 \subsection{Độ hoàn thiện không đồng đều}
 
-Mức độ hoàn thiện của mười lab không đồng nhất. Tại thời điểm chốt bản thảo, các claim có bằng chứng đến M2; SOAPwn, HTTP/2 CONNECT và Parser Differentials dừng ở M0. Việc công bố loại cốt lõi/mở rộng và mức M0--M3 giúp giới hạn tuyên bố; chỉ khi manifest, digest và test output được lưu cùng evidence mới có cơ sở nâng một lab lên M3.
+Mức độ hoàn thiện của mười lab không đồng nhất. Tại thời điểm chốt bản thảo, tám lab (L1--L4, L6, L7, L9, L10) đạt M3 với hồi quy tự động insecure/secure, môi trường pin và bản kê khai tái lập; XS-Leak redirect (L8) dừng ở M2 vì oracle timing 255-socket được thiết kế cho thao tác trình duyệt thủ công và chưa được hồi quy tự động; SOAPwn (L5) dừng ở M0 do phụ thuộc Windows/.NET ngoài phạm vi đợt này. Việc công bố loại cốt lõi/mở rộng và mức M0--M3 giúp giới hạn tuyên bố theo đúng bằng chứng đã lưu.
 
 \subsection{Phụ thuộc phiên bản}
 
@@ -36,7 +36,7 @@ Cơ chế lập lịch của browser, cache/history, cách framework phân loạ
 
 \subsection{Ưu tiên 1: Hoàn thiện sản phẩm thực nghiệm và phụ lục tái lập}
 
-Ưu tiên đầu tiên là đưa các lab M0--M2 lên mức có đối chứng và hồi quy. Mỗi lab cần một bản kê khai gồm giá trị băm image, phiên bản môi trường chạy/trình duyệt/proxy, mã kiểm tra dữ liệu, lệnh đặt lại, điểm kiểm tra và bằng chứng kỳ vọng. SOAPwn cần duy trì vết thực thi ghi sẵn cho tuyến phân tích và hồ sơ chạy trực tiếp trên Windows; các lab trình duyệt cần hợp đồng khởi động để phát hiện oracle đã thay đổi.
+Ưu tiên đầu tiên là đưa hai lab còn lại lên mức có hồi quy tự động đầy đủ. SOAPwn (L5) cần duy trì vết thực thi ghi sẵn cho tuyến phân tích và hồ sơ chạy trực tiếp trên Windows để đạt tối thiểu M2. XS-Leak redirect (L8) cần một trình chạy trình duyệt tự động thu phân phối timing lặp lại và ma trận nhầm lẫn của bộ phân loại \texttt{result>500}, kèm hợp đồng khởi động để phát hiện khi oracle đổi theo phiên bản Chromium; đây là điều kiện để nâng L8 từ M2 lên M3. Mỗi lab cần một bản kê khai gồm giá trị băm image, phiên bản môi trường chạy/trình duyệt/proxy, mã kiểm tra dữ liệu, lệnh đặt lại, điểm kiểm tra và bằng chứng kỳ vọng.
 
 \subsection{Ưu tiên 2: Trình chạy chung và CI}
 

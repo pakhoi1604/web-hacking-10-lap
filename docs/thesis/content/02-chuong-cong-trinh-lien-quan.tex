@@ -22,6 +22,12 @@ Các đối tượng khảo sát được chia thành hai nhóm: ứng dụng c�
 
 \textbf{Hack The Box Academy} tổ chức nội dung theo module và learning path, có target tương tác, Pwnbox và kết nối VPN từ máy riêng; target nằm trong các subnet cô lập do nền tảng vận hành~\cite{htb-academy-intro,htb-academy-vpn}. \textbf{TryHackMe} tổ chức nội dung theo room, module và learning path; người học có thể dùng AttackBox trên cloud hoặc máy riêng qua VPN, còn tổ chức có thể tạo và gán nội dung qua Content Studio~\cite{tryhackme-attackbox,tryhackme-content-studio}. Hai nền tảng giải quyết tốt việc cấp phát môi trường và theo dõi tiến độ. Tuy nhiên, quyền truy cập mã nguồn ứng dụng đích, bản dựng an toàn và regression test phụ thuộc từng module hoặc room, thay vì là một contract thống nhất mà người học sở hữu trong repository.
 
+\section{Bộ lab học thuật và nền tảng nghiên cứu giáo dục an toàn}
+
+Bên cạnh các sản phẩm thương mại và mã nguồn mở phổ thông, giới học thuật đã phát triển nhiều testbed và framework sinh môi trường dễ tổn thương phục vụ giảng dạy và thi đấu. \textbf{SecGen} (Security Scenario Generator) sinh ngẫu nhiên các máy ảo dễ tổn thương giàu ngữ cảnh bằng cách lồng ghép các module, kèm hệ thống gợi ý làm giàn giáo cho người học nhập môn; công cụ đã được dùng để giảng dạy và tổ chức CTF quy mô quốc gia~\cite{secgen-ase-2017}. \textbf{ISEAGE} (Internet-Scale Event and Attack Generation Environment) của Iowa State là một ``Internet mô phỏng'' có kiểm soát, làm nền tảng cho các kỳ Cyber Defense Competition và cho những mở rộng cyber-physical phục vụ huấn luyện an toàn~\cite{iseage-cset-2019}. Các công trình về giáo dục lập trình an toàn và thiết kế bài thực hành cũng xuất hiện thường xuyên tại các hội nghị và workshop về giáo dục điện toán và thực nghiệm an toàn.
+
+So với các nền tảng này, đóng góp của khóa luận không nằm ở kỹ thuật sinh môi trường hay quy mô thi đấu. SecGen mạnh ở tính ngẫu nhiên hóa và khả năng nhân bản kịch bản; ISEAGE mạnh ở mô phỏng mạng quy mô lớn và tình huống phòng thủ. Tuy nhiên, cả hai không đặt trọng tâm vào việc tái dựng \emph{mười kỹ thuật nghiên cứu mới của năm 2025} dưới một mô hình bằng chứng thống nhất --- tách attacker-visible oracle khỏi observer ground truth --- kèm paired insecure/secure regression trên cùng điều kiện thực nghiệm. Đề tài vì vậy bổ sung một lát cắt khác: không sinh môi trường ngẫu nhiên, mà cố định một tập primitive liên tầng có kiểm chứng phòng thủ và công bố mức độ hoàn thiện bằng chứng cho từng lab.
+
 \section{Ma trận đối chiếu}
 
 Bảng~\ref{tab:related-work-comparison} tóm tắt các đặc tính được công bố công khai. Các giá trị ``một phần'', ``tùy bài'' và ``không tường minh'' được dùng để tránh suy diễn từ một số bài riêng lẻ sang toàn bộ nền tảng.
@@ -49,6 +55,7 @@ PortSwigger Academy & Hosted; source lab không công khai & Nội dung giải t
 PentesterLab & Hosted; một số ISO/source & Code review, secure fix & Không tường minh & Không tường minh & Một phần \\
 HTB Academy & Hosted; VPN hoặc Pwnbox; tùy module & Tùy module & Không tường minh & Tùy module & Catalogue rộng \\
 TryHackMe & Hosted; VPN hoặc AttackBox; tùy room & Tùy room & Không tường minh & Tùy room & Catalogue rộng \\
+SecGen và ISEAGE & Local/testbed; có source & Tùy kịch bản & Không tường minh & Không tường minh & Không phải trọng tâm \\
 Đề tài này & Local; có victim, infra và tests & Sửa root cause, phòng thủ nhiều lớp & Tường minh theo thiết kế & Tách attacker và observer & Tập nghiên cứu 2025 \\
 \bottomrule
 \end{tabularx}
@@ -58,7 +65,7 @@ Hàng cuối mô tả \textit{mục tiêu thiết kế} của đề tài, không
 
 \section{Khoảng trống nghiên cứu và vị trí của đề tài}
 
-Khảo sát cho thấy các nền tảng hiện có đã giải quyết tốt nhiều nhu cầu: ứng dụng local cố ý dễ tổn thương, bài học có hướng dẫn, môi trường hosted cô lập, source-code review, hoạt động sửa lỗi và theo dõi tiến độ. Một số dự án còn có secure/insecure mode hoặc tách riêng thành phần attacker. Vì vậy, khóa luận không xem bất kỳ đặc tính đơn lẻ nào trong số đó là mới.
+Khảo sát cho thấy các nền tảng hiện có đã giải quyết tốt nhiều nhu cầu: ứng dụng local cố ý dễ tổn thương, bài học có hướng dẫn, môi trường hosted cô lập, testbed học thuật và framework sinh môi trường (SecGen, ISEAGE), source-code review, hoạt động sửa lỗi và theo dõi tiến độ. Một số dự án còn có secure/insecure mode hoặc tách riêng thành phần attacker. Vì vậy, khóa luận không xem bất kỳ đặc tính đơn lẻ nào trong số đó là mới.
 
 Trong phạm vi tài liệu công khai của các nền tảng được khảo sát, chưa tìm thấy một artifact kết hợp đồng thời bốn thuộc tính: (1) tập trung vào mười nghiên cứu web hacking được lựa chọn trong năm 2025~\cite{portswigger-top10-2025}; (2) triển khai local-only với victim, helper, defense và tests do người học kiểm soát; (3) phân tách attacker-visible evidence với observer ground truth; và (4) paired insecure/secure regression được áp dụng nhất quán trên cùng điều kiện thực nghiệm. Đề tài được định vị tại giao điểm của bốn thuộc tính này, thay vì cạnh tranh về số lượng bài tập hoặc độ phủ lỗ hổng phổ thông.
 

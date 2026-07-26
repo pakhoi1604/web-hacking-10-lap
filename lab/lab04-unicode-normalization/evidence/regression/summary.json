@@ -1,0 +1,27 @@
+{
+  "lab": "lab04-unicode-normalization",
+  "baseUrl": "http://127.0.0.1:5004",
+  "timestamp": "2026-07-25T14:47:45.396Z",
+  "source": "aggregated from live gate run (node tests/regression.mjs); per-probe evidence in evidence/{insecure,secure}/cp{1,2}.json",
+  "matrix": [
+    {
+      "target": "insecure",
+      "mode": "insecure",
+      "probes": {
+        "CP1_U-ACL-001": { "observedLeak": true, "expectLeak": true, "match": true },
+        "CP2_U-SCENARIO-001": { "observedLeak": true, "expectLeak": true, "match": true }
+      },
+      "pass": true
+    },
+    {
+      "target": "secure",
+      "mode": "secure",
+      "probes": {
+        "CP1_U-ACL-001": { "observedLeak": false, "expectLeak": false, "match": true },
+        "CP2_U-SCENARIO-001": { "observedLeak": false, "expectLeak": false, "match": true }
+      },
+      "pass": true
+    }
+  ],
+  "pass": true
+}

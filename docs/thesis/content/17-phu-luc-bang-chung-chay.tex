@@ -1,0 +1,59 @@
+\chapter{PHỤ LỤC BẰNG CHỨNG CHẠY TỐI THIỂU}
+\label{app:evidence}
+
+Phụ lục này trình bày bằng chứng chạy đại diện cho ba lab minh họa ba loại bằng chứng khác nhau --- transcript HTTP, ảnh chụp trình duyệt và oracle timing --- nhằm trả lời trực tiếp câu hỏi ``sản phẩm thực nghiệm được đo bằng gì''. Mỗi mục chỉ trích phần cốt lõi; toàn bộ evidence thô (transcript đầy đủ, ảnh chụp, manifest băm) được lưu cùng mã nguồn tại thư mục \texttt{lab/<tên-lab>/evidence/} và trên đĩa CD kèm theo.
+
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,frame=single,columns=fullflexible,keepspaces=true,showstringspaces=false}
+
+\section{L1 Successful Errors --- oracle lỗi (Core)}
+
+Lab~01 là bài Blind SSTI: máy chủ không trả kết quả render, buộc attacker dùng \emph{thông báo lỗi} làm kênh trích xuất. Ở chế độ không an toàn, một payload ép \texttt{ValueError} sẽ nhét nội dung flag vào thông báo lỗi HTTP~500. Bằng chứng attacker-visible là chính response, không phải log nội bộ.
+
+\begin{lstlisting}[caption={L1 --- chế độ không an toàn (\texttt{:5000}): flag rò rỉ qua HTTP 500},captionpos=b]
+# sstiLeak - HTTP 500 - leaked=true
+GET /render?content={{ [].index(config.__class__.__init__
+  .__globals__['os'].popen("cat /app/secret/flag_task2.txt").read()) }}
+
+<pre>Error: 'FLAG{SSTI_BASIC_Jinja2_T3mplat3_1nj3ct10n}\n' is not in list</pre>
+\end{lstlisting}
+
+\begin{lstlisting}[caption={L1 --- chế độ an toàn (\texttt{:5001}): cùng payload, HTTP 200, không rò rỉ},captionpos=b]
+# sstiLeak - HTTP 200 - leaked=false
+GET /render?content={{ ...cat /app/secret/flag_task2.txt... }}
+
+<pre>[thong bao chung chung; payload duoc render nhu van ban tho, khong thuc thi]</pre>
+\end{lstlisting}
+
+Ở chế độ an toàn, bản vá dùng \texttt{render\_template} với dữ liệu tĩnh và thông báo lỗi chung, nên payload chỉ hiển thị dưới dạng văn bản thô và không có flag trong response. Cổng hồi quy (\texttt{tests/regression.mjs}) khẳng định \texttt{errorLeaked=true} ở victim và \texttt{errorLeaked=false} ở defense; verdict và giá trị băm được ghi trong \texttt{evidence/regression/summary.json}.
+
+\section{L7 Next.js cache poisoning --- phát lại trên trình duyệt (Core)}
+
+Lab~07 tái dựng native replay của cache Next.js trên cặp phiên bản \texttt{14.2.6} (dễ tổn thương) và \texttt{14.2.10} (đã vá). Hình~\ref{fig:l7-browser-evidence} là ảnh chụp trình duyệt tại bước \emph{poison}: ở phiên bản dễ tổn thương, representation bị đầu độc được phát lại cho nạn nhân; ở phiên bản đã vá, cùng chuỗi thao tác không còn phát lại.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{images/l7-poison-vulnerable-14-2-6.png}
+\caption{Dễ tổn thương (14.2.6): replay hiển thị}
+\end{subfigure}\hfill
+\begin{subfigure}{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{images/l7-poison-patched-14-2-10.png}
+\caption{Đã vá (14.2.10): không replay}
+\end{subfigure}
+\caption{L7 --- ảnh chụp trình duyệt bước poison trên hai phiên bản. Evidence đầy đủ (kèm \texttt{digest-summary.json}) tại \texttt{lab/lab07-nextjs-cache-chain/evidence/}.}
+\label{fig:l7-browser-evidence}
+\end{figure}
+
+\section{L8 XS-Leak redirect --- oracle timing (Extension, M2)}
+
+Lab~08 quan sát bí mật khác nguồn qua \emph{thời gian} thay vì đọc trực tiếp. PoC làm cạn nhóm socket của trình duyệt rồi so sánh độ trễ của một tuyến chuyển hướng cố định; quyết định rò rỉ là một phân loại nhị phân \texttt{result>500\,ms}.
+
+\begin{lstlisting}[caption={L8 --- lõi quyết định của oracle trong \texttt{attacker/public/poc.html}},captionpos=b]
+const result = await testRedirectHost();   // do do tre tuyen redirect
+log(`result=${result.toFixed(2)}ms`);
+log(`result > 500 => ${result > 500}`);     // true => ro ri bi mat khac nguon
+\end{lstlisting}
+
+Lab~08 hiện ở mức M2: có chế độ không an toàn/an toàn, contract test cho oracle (\texttt{attacker/server.js}) và cho phòng thủ (common redirect host), cùng tách biệt bằng chứng. Do oracle 255-socket được thiết kế cho thao tác trình duyệt thủ công và nhạy với phiên bản Chromium, việc hồi quy timing tự động và dựng \emph{ma trận nhầm lẫn} định lượng cho bộ phân loại \texttt{result>500} được xếp vào hướng phát triển (Mục~\ref{sec:validity}), không tuyên bố là bằng chứng đã hoàn tất trong đợt này.
