@@ -1,0 +1,12 @@
+# tagged: the parser-differential WITNESS.
+# The key is a single-bang `!binary` local tag whose base64 decodes to `parent`.
+#   base64("parent") = cGFyZW50
+# Go yaml.v3 leaves the local `!binary` tag UNDECODED -> key stays "cGFyZW50"
+#   -> Validator A (Go) sees NO `parent` key -> policy ALLOWS.
+# Ruby Psych DECODES `!binary` -> key becomes "parent"
+#   -> Executor B (Ruby) takes the parent-import branch -> PARENT_APPLIED.
+# The witness proves the invariant  parent ∉ keys(P_A) ∧ parent ∈ keys(P_B),
+# NOT a reusable exploit. Blocking just this tag does not prove A≡B.
+? !binary "cGFyZW50"
+: import-demo
+name: ws-demo

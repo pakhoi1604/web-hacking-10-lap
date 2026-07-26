@@ -4,16 +4,22 @@ const path = require('node:path');
 const test = require('node:test');
 
 const root = path.resolve(__dirname, '..');
+// Repo /docs holds the consolidated glossary + environment setup shared by all labs.
+const repoDocs = path.resolve(root, '..', '..', 'docs');
 
 function read(relativePath) {
   return fs.readFileSync(path.join(root, relativePath), 'utf8');
+}
+
+function readDoc(fileName) {
+  return fs.readFileSync(path.join(repoDocs, fileName), 'utf8');
 }
 
 test('student workflow needs only Docker Compose and loopback GUI URL', () => {
   const docs = [
     read('README.md'),
     read('guide.md'),
-    read('setup-lab-env.md')
+    readDoc('setup-lab-env.md')
   ].join('\n');
 
   assert.match(docs, /docker compose up --build/);
@@ -26,8 +32,8 @@ test('docs do not make obsolete noVNC claims and document the approved defense o
   const docs = [
     read('README.md'),
     read('guide.md'),
-    read('setup-lab-env.md'),
-    read('glossary.md')
+    readDoc('setup-lab-env.md'),
+    readDoc('glossary.md')
   ].join('\n');
 
   assert.doesNotMatch(docs, /open .*noVNC|http:\/\/127\.0\.0\.1:6080|vnc\.html/i);

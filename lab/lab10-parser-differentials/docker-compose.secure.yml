@@ -1,0 +1,11 @@
+# SECURE overlay: `docker compose -f docker-compose.yml -f docker-compose.secure.yml up`
+# Swaps both services to the patched defense/ builds (parse-once -> JSON DTO,
+# no YAML reparse in the executor). Networks, ports, volumes inherited from base.
+services:
+  validator-a:
+    build: ./defense/validator-a
+    container_name: lab10-validator-a
+
+  executor-b:
+    build: ./defense/executor-b
+    container_name: lab10-executor-b

@@ -1,0 +1,59 @@
+name: lab10-parser-differentials
+
+# Parser-differential lab (INSECURE stack).
+#   validator-a  Go yaml.v3  — policy gateway, blind to single-bang !binary
+#   executor-b   Ruby Psych  — reparses raw body, decodes !binary -> `parent`
+#
+# Isolation model (mirrors lab03): the executor + mock registry live only on the
+# `lab10_internal` network (internal: true, no Internet). The validator bridges
+# that isolated side to the host harness via a 127.0.0.1-only published port.
+
+services:
+  validator-a:
+    build: ./victim/validator-a
+    container_name: lab10-validator-a
+    environment:
+      - EXECUTOR_URL=http://executor-b:9090
+      - GROUND_TRUTH=${GROUND_TRUTH:-0}
+    ports:
+      - "127.0.0.1:5010:8080"   # host harness / student curl entrypoint
+    depends_on:
+      executor-b:
+        condition: service_healthy
+    networks:
+      lab10_public:
+      lab10_internal:
+
+  executor-b:
+    build: ./victim/executor-b
+    container_name: lab10-executor-b
+    environment:
+      - REGISTRY_DIR=/registry
+      - MARKER_DIR=/lab-data
+      - GROUND_TRUTH=${GROUND_TRUTH:-0}
+    volumes:
+      - ./infra/registry:/registry:ro   # mock internal parent-config registry
+      - lab10-marker:/lab-data          # safe sink for import markers
+    healthcheck:
+      test: ["CMD", "ruby", "-e", "require 'net/http'; exit(Net::HTTP.get_response(URI('http://127.0.0.1:9090/healthz')).code=='200' ? 0 : 1)"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      lab10_internal:
+
+volumes:
+  lab10-marker:
+
+networks:
+  lab10_public:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.11.0/24
+  lab10_internal:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.30.10.0/24

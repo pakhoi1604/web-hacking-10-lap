@@ -25,7 +25,7 @@ export const visit = async (url) => {
 
   const browser = await puppeteer.launch({
     headless: true,
-    executablePath: "/usr/bin/chromium",
+    // Use the Chromium revision bundled with the pinned puppeteer version.
     args: [
       "--no-sandbox",
       "--disable-dev-shm-usage",

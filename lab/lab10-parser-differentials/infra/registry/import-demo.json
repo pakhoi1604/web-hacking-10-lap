@@ -1,0 +1,7 @@
+{
+  "profile": "import-demo",
+  "settings": {
+    "source": "internal-registry",
+    "note": "Safe lab fixture. Applying this profile is the benign sink that proves the parser differential bypassed policy A — no file write, no host access."
+  }
+}

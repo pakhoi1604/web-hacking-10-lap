@@ -1,0 +1,69 @@
+{
+  "lab": "lab10-parser-differentials",
+  "witness": "corpus/tagged.yaml",
+  "checks": [
+    {
+      "name": "insecure tagged -> PARENT_APPLIED",
+      "pass": true
+    },
+    {
+      "name": "insecure benign -> DEFAULT_APPLIED",
+      "pass": true
+    },
+    {
+      "name": "insecure explicit -> POLICY_DENIED (403)",
+      "pass": true
+    },
+    {
+      "name": "validator A blind to parent for witness",
+      "pass": true
+    },
+    {
+      "name": "secure tagged -> DEFAULT_APPLIED (differential closed)",
+      "pass": true
+    },
+    {
+      "name": "secure benign -> DEFAULT_APPLIED (baseline preserved)",
+      "pass": true
+    }
+  ],
+  "insecure": {
+    "tagged": {
+      "status": 202,
+      "result": "PARENT_APPLIED",
+      "profile": "import-demo"
+    },
+    "benign": {
+      "status": 202,
+      "result": "DEFAULT_APPLIED",
+      "profile": "default"
+    },
+    "explicit": {
+      "status": 403,
+      "result": "POLICY_DENIED"
+    },
+    "validatorParse": {
+      "hasParent": false,
+      "keys": [
+        "cGFyZW50",
+        "name"
+      ],
+      "parser": "go-yaml.v3"
+    }
+  },
+  "secure": {
+    "tagged": {
+      "status": 202,
+      "result": "DEFAULT_APPLIED",
+      "profile": "default"
+    },
+    "benign": {
+      "status": 202,
+      "result": "DEFAULT_APPLIED",
+      "profile": "default"
+    }
+  },
+  "differentialConfirmed": true,
+  "allPassed": true,
+  "timestamp": "2026-07-25"
+}

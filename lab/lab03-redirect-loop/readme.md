@@ -76,14 +76,13 @@ Sau khi hoàn thành Lab03, sinh viên cần đạt được:
 .
 ├── defense/                  # Gợi ý về cấu hình an toàn và các bản vá mẫu
 ├── docker-compose.yml         # Môi trường thực thi Lab
-├── docs/                      # Tài liệu bổ trợ và sơ đồ luồng dữ liệu
-├── glossary.md                # Thuật ngữ chuyên ngành (SSRF, IMDS, SigV4...)
+├── docs/                      # Tài liệu bổ trợ và sơ đồ luồng dữ liệu (CP1-5, defense, plus)
+├── guide.md                   # Lab Guide (walkthrough theo checkpoint)
 ├── infra/
 │   ├── imds-mock/             # Dịch vụ tài nguyên nội bộ
 │   ├── minio-init/            # Khởi tạo dữ liệu mẫu cho kho lưu trữ
 │   └── redirect-server/       # Mô hình hành vi điều hướng
 ├── readme.md                  # Tổng quan và chính sách an toàn
-├── setup-lab-env.md           # Hướng dẫn thiết lập môi trường
 ├── tests/                     # Các kịch bản kiểm thử (Checkpoint & Regression)
 └── victim/                    # Mã nguồn ứng dụng MangaSync
     ├── public/                # Giao diện người dùng

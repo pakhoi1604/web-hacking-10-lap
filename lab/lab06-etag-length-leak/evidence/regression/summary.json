@@ -1,0 +1,36 @@
+{
+  "timestamp": "2026-07-25T09:19:05.689Z",
+  "env": {
+    "nodeVictim": "node:22-slim@sha256:6c74791e557ce11fc957704f6d4fe134a7bc8d6f5ca4403205b2966bd488f6b3",
+    "nodeDefense": "node:22-slim@sha256:6c74791e557ce11fc957704f6d4fe134a7bc8d6f5ca4403205b2966bd488f6b3",
+    "puppeteer": "24.43.1"
+  },
+  "matrix": [
+    {
+      "label": "vulnerable",
+      "stack": "insecure (victim)",
+      "expect": {
+        "leaked": true
+      },
+      "observed": {
+        "leaked": true,
+        "chars": 1
+      },
+      "pass": true
+    },
+    {
+      "label": "patched",
+      "stack": "secure (defense: no-etag + no-store + samesite-strict)",
+      "expect": {
+        "leaked": false
+      },
+      "observed": {
+        "leaked": false,
+        "emptyFlag": true,
+        "chars": 0
+      },
+      "pass": true
+    }
+  ],
+  "pass": true
+}
