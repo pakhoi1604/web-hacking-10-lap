@@ -1,61 +1,61 @@
-# Lab Environment Setup — Web Hacking Lab Suite
+# Dựng môi trường lab — Web Hacking Lab Suite
 
-Consolidated setup guide for all labs. Common prerequisites first, then one
-section per lab. All commands assume you start from the repo root and `cd` into
-the lab directory shown in each section.
+Hướng dẫn dựng môi trường hợp nhất cho toàn bộ các lab. Phần yêu cầu chung đứng
+trước, sau đó mỗi lab một mục riêng. Mọi lệnh đều giả định bạn bắt đầu từ thư mục
+gốc của repo và `cd` vào thư mục lab được nêu trong từng mục.
 
-> Scope note: lab05 and lab10 are maintained separately and not covered here.
+> Ghi chú phạm vi: lab05 và lab10 được bảo trì riêng và không nằm trong tài liệu này.
 
 ---
 
-## Common prerequisites
+## Yêu cầu chung
 
-- **Docker Engine + Docker Compose v2** — verify with `docker compose version`.
-- **Node.js ≥ 18** (20+ recommended) for exploit runners / regression gates.
-- **Python 3** (with `venv`) for labs whose gates run host-side pytest.
-- **curl**, **bash** for checkpoint scripts.
-- **(Optional) OWASP ZAP** for manual intercept/replay. ZAP is not required by any
-  lab, but if you use its Docker image follow the official guide:
+- **Docker Engine + Docker Compose v2** — kiểm tra bằng `docker compose version`.
+- **Node.js ≥ 18** (khuyến nghị 20+) cho các exploit runner / regression gate.
+- **Python 3** (kèm `venv`) cho các lab có gate chạy pytest host-side.
+- **curl**, **bash** cho các script checkpoint.
+- **(Tùy chọn) OWASP ZAP** để intercept/replay thủ công. Không lab nào bắt buộc dùng
+  ZAP, nhưng nếu bạn dùng Docker image của nó thì làm theo hướng dẫn chính thức:
   <https://www.zaproxy.org/docs/docker/about/>.
 
-### Isolation & ethics (applies to every lab)
+### Cô lập & đạo đức (áp dụng cho mọi lab)
 
-Run only on localhost / a private Docker network. Do not expose any lab service
-to the Internet, and do not apply lab techniques to external systems without
-written authorization. See the "Ethical Use" section at the top of each lab's
-`guide.md`.
+Chỉ chạy trên localhost / một Docker network riêng tư. Không expose bất kỳ dịch vụ
+lab nào ra Internet, và không áp dụng các kỹ thuật của lab lên hệ thống bên ngoài
+khi chưa có authorization bằng văn bản. Xem mục "Ethical Use" ở đầu file `guide.md`
+của mỗi lab.
 
 ### Hostnames
 
-Labs that use `.test` hostnames resolve them **inside** their own Docker network
-via a bundled CoreDNS/authoritative DNS service — no host `/etc/hosts` edits and
-no host DNS changes are required. Where a lab publishes ports, they bind
-`127.0.0.1` only.
+Các lab dùng hostname `.test` sẽ phân giải chúng **bên trong** Docker network của
+chính chúng thông qua một dịch vụ CoreDNS/authoritative DNS đi kèm — không cần chỉnh
+`/etc/hosts` trên host và không cần thay đổi DNS của host. Ở những lab có publish
+port, chúng chỉ bind vào `127.0.0.1`.
 
 ---
 
 ## Lab 01 — Successful Errors
 
-Directory: `lab/lab01-successful-errors`
+Thư mục: `lab/lab01-successful-errors`
 
-### Prerequisites
+### Yêu cầu
 - Docker + Compose v2.
-- Node.js ≥ 18 for the exploit runner + regression gate.
-- (Optional) OWASP ZAP for manual intercept/replay — not required.
+- Node.js ≥ 18 cho exploit runner + regression gate.
+- (Tùy chọn) OWASP ZAP để intercept/replay thủ công — không bắt buộc.
 
 ### Hostnames / ports
 - Insecure victim: `http://127.0.0.1:5000` (nginx → Flask victim:5000).
 - Secure defense:  `http://127.0.0.1:5001` (nginx → Flask defense:5001).
-- Both bind `127.0.0.1` only.
+- Cả hai chỉ bind `127.0.0.1`.
 
-### Bring-up
+### Khởi động
 ```bash
 ./script.sh up          # victim
 ./script.sh up-secure   # defense
 ```
-Compose healthcheck waits for Flask 200 before healthy; the exploit runner also polls.
+Compose healthcheck đợi Flask trả 200 trước khi báo healthy; exploit runner cũng poll thêm.
 
-### Teardown / reset
+### Dừng và reset
 ```bash
 ./script.sh down            # stop victim
 ./script.sh down-secure     # stop defense
@@ -63,8 +63,8 @@ Compose healthcheck waits for Flask 200 before healthy; the exploit runner also 
 ./script.sh reset-secure    # down -v + rebuild defense
 ```
 
-### Logs
-nginx logs live on a container tmpfs (avoids host write-permission issues):
+### Nhật ký
+Log của nginx nằm trên tmpfs của container (tránh vấn đề quyền ghi trên host):
 ```bash
 ./script.sh logs           # victim stack
 ./script.sh logs-secure    # defense stack
@@ -74,26 +74,26 @@ nginx logs live on a container tmpfs (avoids host write-permission issues):
 
 ## Lab 02 — ORM Leak
 
-Directory: `lab/lab02-orm-leak`
+Thư mục: `lab/lab02-orm-leak`
 
-### Prerequisites
+### Yêu cầu
 - Docker + Compose v2.
-- Python 3 with `venv` — host-side pytest + oracle. `script.sh` auto-creates
-  `tests/.venv` from pinned `tests/requirements.txt` on first run.
+- Python 3 kèm `venv` — pytest + oracle chạy host-side. `script.sh` tự tạo
+  `tests/.venv` từ `tests/requirements.txt` đã pin trong lần chạy đầu tiên.
 
-### Hostnames / ports (localhost only)
+### Hostnames / ports (chỉ localhost)
 - Insecure victim: `http://127.0.0.1:5002` (Django REST, `docker-compose.yml`).
 - Secure defense:  `http://127.0.0.1:5003` (Django REST, `docker-compose.secure.yml`).
 - Health: `/api/health/`. Search: `/api/stories/search/`, timing: `/api/stories/search/timing/`.
 
-### Bring-up
+### Khởi động
 ```bash
 ./script.sh up          # victim (5002)
 ./script.sh up-secure   # defense (5003)
 ```
-Compose healthcheck polls `/api/health/` (waits for migrate + seed).
+Compose healthcheck poll `/api/health/` (đợi migrate + seed).
 
-### Teardown / reset
+### Dừng và reset
 ```bash
 ./script.sh down            # stop victim
 ./script.sh down-secure     # stop defense
@@ -113,12 +113,12 @@ Compose healthcheck polls `/api/health/` (waits for migrate + seed).
 
 ## Lab 03 — Redirect Loop (MangaSync Navigation & State Pipeline)
 
-Directory: `lab/lab03-redirect-loop`
+Thư mục: `lab/lab03-redirect-loop`
 
-This lab boots the **MangaSync Navigation & State Pipeline** locally via Docker
-Compose. Run in a controlled environment only.
+Lab này boot **MangaSync Navigation & State Pipeline** cục bộ qua Docker Compose.
+Chỉ chạy trong môi trường được kiểm soát.
 
-### 1. Requirements
+### 1. Yêu cầu
 
 ```text
 Docker
@@ -128,7 +128,7 @@ bash
 Python 3
 ```
 
-Quick check:
+Kiểm tra nhanh:
 
 ```bash
 docker --version
@@ -137,20 +137,20 @@ curl --version
 python --version
 ```
 
-If your machine uses `python3` instead of `python`, create an alias or adjust the
-`b64url` helper in the test scripts before running.
+Nếu máy bạn dùng `python3` thay vì `python`, hãy tạo alias hoặc điều chỉnh helper
+`b64url` trong các test script trước khi chạy.
 
 ### 2. Services
 
-| Service | Role | Access from host |
+| Service | Vai trò | Truy cập từ host |
 |---|---|---|
-| `victim` | MangaSync app + `/auth/callback` | `http://127.0.0.1:5003` |
-| `redirect-server` | Builds the redirect chain inside the Docker network | Internal hostname `http://redirect-server:5000` |
-| `imds-mock` | Fake Instance Metadata Service | Internal only at `169.254.169.254` |
-| `minio` | Fake object storage / S3 | Console at `http://127.0.0.1:9001` |
-| `minio-init` | Seeds MinIO bucket + sample data | Not directly accessible |
+| `victim` | Ứng dụng MangaSync + `/auth/callback` | `http://127.0.0.1:5003` |
+| `redirect-server` | Dựng redirect chain bên trong Docker network | Hostname nội bộ `http://redirect-server:5000` |
+| `imds-mock` | Instance Metadata Service giả | Chỉ nội bộ tại `169.254.169.254` |
+| `minio` | Object storage / S3 giả | Console tại `http://127.0.0.1:9001` |
+| `minio-init` | Seed bucket MinIO + dữ liệu mẫu | Không truy cập trực tiếp được |
 
-Key networks:
+Các network chính:
 
 ```text
 lab_public      172.30.0.0/24
@@ -158,31 +158,31 @@ cloud_internal  169.254.169.0/24
 minio_console   network for the MinIO Console
 ```
 
-Note: when building payloads / testing redirects from `victim`, use the internal
-hostname `redirect-server`, not `localhost` (inside the `victim` container,
-`localhost` is that container).
+Lưu ý: khi dựng payload / test redirect từ `victim`, hãy dùng hostname nội bộ
+`redirect-server`, không phải `localhost` (bên trong container `victim`, `localhost`
+chính là container đó).
 
-### 3. Start (Insecure Mode — default)
+### 3. Khởi động (Insecure Mode — mặc định)
 
-Foreground (see logs):
+Chạy foreground (xem log):
 
 ```bash
 docker compose up --build
 ```
 
-Background:
+Chạy nền:
 
 ```bash
 docker compose up --build -d
 ```
 
-Check the app:
+Kiểm tra app:
 
 ```bash
 curl http://127.0.0.1:5003/health
 ```
 
-Expected fields:
+Các trường mong đợi:
 
 ```json
 {
@@ -192,7 +192,7 @@ Expected fields:
 }
 ```
 
-Web UI: `http://127.0.0.1:5003`  —  demo account `user` / `manga2024`.
+Web UI: `http://127.0.0.1:5003`  —  tài khoản demo `user` / `manga2024`.
 
 ### 4. Checkpoint tests (Insecure Mode)
 
@@ -200,7 +200,7 @@ Web UI: `http://127.0.0.1:5003`  —  demo account `user` / `manga2024`.
 ./tests/test_checkpoints.sh
 ```
 
-Covers:
+Bao gồm:
 
 ```text
 CP1: Login flow goes through /auth/callback + return_url.
@@ -211,20 +211,20 @@ CP5: Diagnostic chain leaks role in security-credentials/.
 CP6: Diagnostic chain leaks the simulated credential.
 ```
 
-Expected: `[PASS] CP1..CP6`. (The README describes the mission at CP1–CP5 + bonus;
-the checkpoint script splits the credential leak into CP6 for finer testing.)
+Mong đợi: `[PASS] CP1..CP6`. (README mô tả nhiệm vụ ở CP1–CP5 + phần bonus; script
+checkpoint tách phần credential leak thành CP6 để test mịn hơn.)
 
 ### 5. MinIO Console (bonus)
 
 ```text
 http://127.0.0.1:9001
 ```
-In the main learning flow this credential should be harvested from CP4/CP6 first,
-then used to log into MinIO to assess impact of leaked internal credentials.
+Trong luồng học chính, credential này nên được thu thập từ CP4/CP6 trước, rồi dùng
+để đăng nhập MinIO nhằm đánh giá tác động của việc rò rỉ credential nội bộ.
 
 ### 6. Secure Mode
 
-Secure Mode uses `docker-compose.secure`, building from `defense/` instead of `victim/`.
+Secure Mode dùng `docker-compose.secure`, build từ `defense/` thay vì `victim/`.
 
 ```bash
 docker compose -f docker-compose.secure up --build -d
@@ -232,7 +232,7 @@ curl http://127.0.0.1:5003/health          # expect "mode": "secure"
 ./tests/test_secure.sh
 ```
 
-`test_secure.sh` confirms secure responses no longer leak:
+`test_secure.sh` xác nhận các response ở secure mode không còn rò rỉ:
 
 ```text
 FLAG{
@@ -242,7 +242,7 @@ FakeSessionToken
 169.254.169.254
 ```
 
-### 7. Back to Insecure Mode
+### 7. Quay lại Insecure Mode
 
 ```bash
 docker compose -f docker-compose.secure down
@@ -250,7 +250,7 @@ docker compose up --build -d
 curl http://127.0.0.1:5003/health          # mode back to "insecure"
 ```
 
-### 8. Stop and reset
+### 8. Dừng và reset
 
 ```bash
 docker compose down       # keep volumes
@@ -263,34 +263,34 @@ docker compose logs -f minio
 
 ### 9. Troubleshooting
 
-- **Port 5003/9001 busy** — `docker compose ps`, then `docker compose down`; if
-  still held by another process, stop that process with your OS tools first.
+- **Port 5003/9001 bận** — `docker compose ps`, rồi `docker compose down`; nếu vẫn bị
+  giữ bởi tiến trình khác, dừng tiến trình đó bằng công cụ của hệ điều hành trước.
 - **Docker subnet overlap** (`172.30.0.0/24`, `169.254.169.0/24`) —
-  `docker network ls` / `inspect`; remove a stale lab-owned network with
-  `docker network rm <name>` when no container uses it.
-- **Health check not `ok: true`** — `docker compose logs victim`, then rebuild
+  `docker network ls` / `inspect`; gỡ một network cũ thuộc lab bằng
+  `docker network rm <name>` khi không container nào còn dùng nó.
+- **Health check không `ok: true`** — `docker compose logs victim`, rồi rebuild
   (`docker compose down && docker compose up --build -d`).
-- **`python: command not found`** — machine only has `python3`; `alias python=python3`
-  in the current shell, then re-run the test script in the same terminal.
+- **`python: command not found`** — máy chỉ có `python3`; `alias python=python3`
+  trong shell hiện tại, rồi chạy lại test script trong cùng terminal đó.
 
 ---
 
 ## Lab 04 — Unicode Normalization
 
-Directory: `lab/lab04-unicode-normalization`
+Thư mục: `lab/lab04-unicode-normalization`
 
-### Requirements
+### Yêu cầu
 - Docker + Docker Compose.
-- `curl` for checkpoint scripts.
-- Node.js 20+ for local unit tests.
+- `curl` cho các script checkpoint.
+- Node.js 20+ cho unit test cục bộ.
 
 ### Insecure mode
 ```bash
 cd lab/lab04-unicode-normalization
 docker compose up --build
 ```
-Open:
-- App through proxy: `http://127.0.0.1:5004/`
+Mở:
+- App qua proxy: `http://127.0.0.1:5004/`
 - Health: `http://127.0.0.1:5004/health`
 - Inspection: `http://127.0.0.1:5004/api/inspect?value=cafe%CC%81`
 
@@ -306,13 +306,13 @@ docker compose -f docker-compose.yml -f docker-compose.secure.yml up --build
 ./tests/test_secure.sh
 ```
 
-### Local unit tests (no Docker)
+### Unit test cục bộ (không cần Docker)
 ```bash
 cd lab/lab04-unicode-normalization
 node --test tests/*.test.js
 ```
 
-### Stop
+### Dừng
 ```bash
 docker compose down
 # secure cleanup:
@@ -323,52 +323,52 @@ docker compose -f docker-compose.yml -f docker-compose.secure.yml down
 
 ## Lab 06 — ETag Length Leak
 
-Directory: `lab/lab06-etag-length-leak`
+Thư mục: `lab/lab06-etag-length-leak`
 
-### Requirements
-- Docker Engine / Docker Desktop with Compose v2.
-- Enough RAM for the Chromium desktop image (`shm_size: 2gb`) + one Chromium bot (Puppeteer).
-- No host DNS change, no `/etc/hosts` edit, no VNC client.
+### Yêu cầu
+- Docker Engine / Docker Desktop kèm Compose v2.
+- Đủ RAM cho Chromium desktop image (`shm_size: 2gb`) + một Chromium bot (Puppeteer).
+- Không thay đổi DNS host, không chỉnh `/etc/hosts`, không cần VNC client.
 
-### Start
+### Khởi động
 ```bash
 cd lab/lab06-etag-length-leak
 docker compose up --build
 ```
-First run builds: victim (Node), attacker (Node), bot (Node + Chromium via apt),
-CoreDNS, and pulls the Chromium GUI image.
+Lần chạy đầu sẽ build: victim (Node), attacker (Node), bot (Node + Chromium qua apt),
+CoreDNS, và pull Chromium GUI image.
 
-### Open the GUI
+### Mở GUI
 ```text
 https://127.0.0.1:3001/
 ```
-Accept the local cert warning. The GUI is Chromium inside a container
-(LinuxServer/Selkies). Navigate to:
-- `http://bot.test:1337/` — Admin Bot panel to submit URLs.
+Chấp nhận cảnh báo cert cục bộ. GUI là Chromium chạy bên trong một container
+(LinuxServer/Selkies). Điều hướng tới:
+- `http://bot.test:1337/` — panel Admin Bot để submit URL.
 - `http://web.victim.test:3000/` — victim app (CP1 recon).
-- `http://attacker.test/` — exploit page.
+- `http://attacker.test/` — trang exploit.
 
-Chromium resolves `.test` via CoreDNS; other names are REFUSED (no Internet).
+Chromium phân giải `.test` qua CoreDNS; các tên khác bị REFUSED (không có Internet).
 
-### Automated run (optional)
+### Chạy tự động (tùy chọn)
 ```bash
 AUTO_REPORT=1 REPORT_COUNT=8 docker compose up -d --force-recreate attacker
 docker compose logs -f attacker   # watch known/{flag}
 ```
-Each bot visit takes ~60s (rate-limit 3 req/min). `known` accumulates on the
-attacker side via the `/leak` beacon.
+Mỗi lượt bot ghé thăm mất ~60s (rate-limit 3 req/min). `known` tích lũy dần ở phía
+attacker thông qua beacon `/leak`.
 
-### Stop and reset
+### Dừng và reset
 ```bash
 docker compose down
 ```
-Notes are in-memory, so a restart resets lab state.
+Notes ở dạng in-memory, nên restart sẽ reset trạng thái lab.
 
-### Troubleshooting
-- Port `3001` busy: stop the other process or change the host port.
-- GUI opens but Chromium tab is blank: restart the `browser` container.
-- `.test` names don't resolve in-browser: `docker compose ps`, confirm `lab06-dns` healthy.
-- Bot exits immediately: check `FLAG` env matches `^FLAG\{[a-z_]+\}$` (default `FLAG{lumiose_city}`).
+### Xử lý sự cố
+- Port `3001` bận: dừng tiến trình kia hoặc đổi host port.
+- GUI mở nhưng tab Chromium trắng: restart container `browser`.
+- Tên `.test` không phân giải trong browser: `docker compose ps`, xác nhận `lab06-dns` healthy.
+- Bot thoát ngay lập tức: kiểm tra env `FLAG` khớp `^FLAG\{[a-z_]+\}$` (mặc định `FLAG{lumiose_city}`).
 
 ### Static checks
 ```bash
@@ -380,30 +380,30 @@ docker compose config
 
 ## Lab 07 — Next.js Cache Chain
 
-Directory: `lab/lab07-nextjs-cache-chain`
+Thư mục: `lab/lab07-nextjs-cache-chain`
 
-### Requirements
-- Docker Engine / Docker Desktop with Compose v2.
-- Node.js ≥ 18 for the native-replay tests.
+### Yêu cầu
+- Docker Engine / Docker Desktop kèm Compose v2.
+- Node.js ≥ 18 cho các test native-replay.
 
-### Start (victim)
+### Khởi động (victim)
 ```bash
 cd lab/lab07-nextjs-cache-chain
 docker compose up --build victim
 ```
-The `victim` Next.js app is the target; the cache surface is internal to the app
-(see `lab/lab07-nextjs-cache-chain/infra/README.md` — there is no separate proxy
-container). Follow the checkpoints in `guide.md`.
+App Next.js `victim` là mục tiêu; cache surface nằm nội bộ trong app (xem
+`lab/lab07-nextjs-cache-chain/infra/README.md` — không có container proxy riêng).
+Làm theo các checkpoint trong `guide.md`.
 
 ### Tests / replay
 ```bash
 cd lab/lab07-nextjs-cache-chain
 npm test                       # native replay + regression (Gate 3)
 ```
-`browser-runner` is an optional compose profile used by the test harness; it is
-not required for the native replay.
+`browser-runner` là một compose profile tùy chọn dùng bởi test harness; nó không
+bắt buộc cho native replay.
 
-### Stop
+### Dừng
 ```bash
 docker compose down
 ```
@@ -412,36 +412,36 @@ docker compose down
 
 ## Lab 08 — XS-Leak via Redirect Host
 
-Directory: `lab/lab08-xss-leak-redireacts`
+Thư mục: `lab/lab08-xss-leak-redireacts`
 
-### Requirements
-- Docker Engine / Docker Desktop with Compose v2.
-- Enough memory for the pinned Chromium desktop image.
-- No host DNS, `/etc/hosts` edits, VNC client, or host browser extension setup.
+### Yêu cầu
+- Docker Engine / Docker Desktop kèm Compose v2.
+- Đủ bộ nhớ cho Chromium desktop image đã pin.
+- Không cần thay đổi DNS host, chỉnh `/etc/hosts`, VNC client, hay cài extension browser trên host.
 
-### Start
+### Khởi động
 ```bash
 cd lab/lab08-xss-leak-redireacts
 docker compose up --build
 ```
 
-### Open the GUI
+### Mở GUI
 ```text
 https://127.0.0.1:3001/
 ```
-Accept the local cert warning. The GUI is the pinned LinuxServer Chromium image
-via Selkies/nginx; lab traffic originates from Chromium inside Docker.
+Chấp nhận cảnh báo cert cục bộ. GUI là Chromium image LinuxServer đã pin qua
+Selkies/nginx; traffic của lab bắt nguồn từ Chromium bên trong Docker.
 
-### Stop and reset
+### Dừng và reset
 ```bash
 docker compose down
 ```
 
-### Troubleshooting
-- Port `3001` busy: stop the other process or change only the published host port.
-- GUI opens but Chromium shows a stale blank tab: restart the browser container
-  (compose starts Chromium with `/tmp/lab08-chromium-profile` to avoid session restore).
-- DNS names don't resolve in-browser: `docker compose ps`, confirm `lab08-dns` healthy.
+### Xử lý sự cố
+- Port `3001` bận: dừng tiến trình kia hoặc chỉ đổi host port được publish.
+- GUI mở nhưng Chromium hiện tab trắng cũ: restart container browser
+  (compose khởi động Chromium với `/tmp/lab08-chromium-profile` để tránh restore session).
+- Các tên DNS không phân giải trong browser: `docker compose ps`, xác nhận `lab08-dns` healthy.
 
 ### Static checks
 ```bash
@@ -453,41 +453,41 @@ docker compose config
 
 ## Lab 09 — HTTP/2 CONNECT
 
-Directory: `lab/lab09-http2-connect`
+Thư mục: `lab/lab09-http2-connect`
 
-### Requirements
-- Docker Engine with Compose v2.
-- No host DNS, `/etc/hosts` edits, or host-published ports (fully internal; only
-  the observer writes `capture/capture.pcap` to disk).
+### Yêu cầu
+- Docker Engine kèm Compose v2.
+- Không thay đổi DNS host, chỉnh `/etc/hosts`, hay publish port ra host (hoàn toàn
+  nội bộ; chỉ observer ghi `capture/capture.pcap` xuống ổ đĩa).
 
-### Start
+### Khởi động
 ```bash
 cd lab/lab09-http2-connect
 ./script.sh up          # docker compose up -d --build
 ```
-Wait for `lab09-proxy` healthy (admin `/ready` = LIVE), then follow the
-checkpoints in [guide.md](../lab/lab09-http2-connect/guide.md).
+Đợi `lab09-proxy` healthy (admin `/ready` = LIVE), rồi làm theo các checkpoint trong
+[guide.md](../lab/lab09-http2-connect/guide.md).
 
-Web terminal (nothing to install on host):
+Web terminal (không cần cài gì trên host):
 ```text
 http://127.0.0.1:7681
 ```
-Opens a shell inside the `attacker` container with `client`, `curl`, `tshark`.
-Port publishes on `127.0.0.1` only. The older `docker compose exec attacker ...`
-still works as an alternative.
+Mở một shell bên trong container `attacker` với `client`, `curl`, `tshark`. Port chỉ
+publish trên `127.0.0.1`. Cách cũ `docker compose exec attacker ...` vẫn dùng được
+như một lựa chọn thay thế.
 
-`client` is a **skeleton** you complete (`attacker/attack.go`, 6 TODO blocks;
-answers in `docs/CP*.md`). Prebuilt reference: `client-solution`. See "Hoàn thành
-exploit" in [guide.md](../lab/lab09-http2-connect/guide.md). Grade with
-`LAB09_RUNTIME=1 npm test`.
+`client` là một **skeleton** (khung sườn) bạn phải hoàn thiện (`attacker/attack.go`,
+6 khối TODO; đáp án trong `docs/CP*.md`). Bản tham chiếu dựng sẵn: `client-solution`.
+Xem "Hoàn thành exploit" trong [guide.md](../lab/lab09-http2-connect/guide.md). Chấm
+điểm bằng `LAB09_RUNTIME=1 npm test`.
 
-### Analyse the capture
-- In the web terminal:
+### Phân tích capture
+- Trong web terminal:
   `tshark -r /out/capture.pcap -d 'tcp.port==10000,http2' -Y 'http2.headers.method=="CONNECT"' -T fields -e tcp.stream -e http2.streamid`
-- Or open `capture/capture.pcap` in Wireshark on the host → **Decode As…** → port
-  **10000** → **HTTP2** (h2c on a non-standard port isn't auto-detected).
+- Hoặc mở `capture/capture.pcap` bằng Wireshark trên host → **Decode As…** → port
+  **10000** → **HTTP2** (h2c trên port phi chuẩn không được tự nhận diện).
 
-### Stop and reset
+### Dừng và reset
 ```bash
 ./script.sh down
 rm -f capture/capture.pcap
@@ -505,14 +505,14 @@ LAB09_STACK=secure LAB09_RUNTIME=1 npm test   # + defense contract (secure stack
 ./script.sh cp3            # RBAC default-deny (config A); same attack now 403
 ./script.sh secure-strict  # allow_connect:false (config B, root-cause)
 ```
-`cp3`/`secure-strict` switch to the `defense/` proxy (patched Envoy v1.34.13) and
-`down` first; `./script.sh down && ./script.sh up` returns to the insecure lab. See
+`cp3`/`secure-strict` chuyển sang proxy `defense/` (Envoy v1.34.13 đã vá) và `down`
+trước; `./script.sh down && ./script.sh up` đưa về lại lab insecure. Xem
 [docs/CP3.md](../lab/lab09-http2-connect/docs/CP3.md).
 
-### Troubleshooting
-- `proxy` never healthy: config failed to load — `docker compose logs proxy` for a
-  schema/`@type` error.
-- `capture.pcap` empty: confirm `lab09-observer` is running (shares the proxy
-  network namespace, captures on `eth0`).
-- Reproducibility (pinned digests, module versions, reset): see
+### Xử lý sự cố
+- `proxy` không bao giờ healthy: config nạp thất bại — `docker compose logs proxy` để
+  xem lỗi schema/`@type`.
+- `capture.pcap` rỗng: xác nhận `lab09-observer` đang chạy (chia sẻ network namespace
+  của proxy, capture trên `eth0`).
+- Reproducibility (pinned digest, phiên bản module, reset): xem
   [reproducibility.md](../lab/lab09-http2-connect/reproducibility.md).

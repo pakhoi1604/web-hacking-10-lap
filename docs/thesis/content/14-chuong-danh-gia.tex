@@ -21,7 +21,6 @@ Các điểm trong Bảng~\ref{tab:technique-comparison} chỉ so sánh primitiv
 
 Mức độ hoàn thiện biểu diễn độ mạnh của bằng chứng, không biểu diễn mức độ nguy hiểm hoặc giá trị học thuật. Một bài thực hành mở rộng ở M2 vẫn có thể minh họa đúng cơ chế; ngược lại, M3 không chứng minh hệ thống vận hành bên ngoài lab an toàn.
 
-% Cần đồng bộ các mức dưới đây với bản kê khai hiện vật và kết quả CI cuối cùng trước khi nộp.
 \clearpage
 \begin{landscape}
 \pagestyle{plain}
@@ -34,25 +33,25 @@ Mức độ hoàn thiện biểu diễn độ mạnh của bằng chứng, khôn
 \hline
 \textbf{Lab} & \textbf{Loại triển khai} & \textbf{Mức} & \textbf{Bằng chứng hiện có} & \textbf{Phụ thuộc chính} \\
 \hline
-Successful Errors / SSTI & Cốt lõi & M2 & Oracle lỗi, chế độ an toàn và hồi quy cho ranh giới mẫu. & Bộ máy mẫu và môi trường chạy. \\
+Successful Errors / SSTI & Cốt lõi & M3 & Oracle lỗi; hồi quy tự động insecure/secure (\texttt{tests/regression.mjs}), evidence tách biệt và bản kê khai tái lập (\texttt{reproducibility.md}). & Bộ máy mẫu và môi trường chạy. \\
 \hline
-ORM leak & Cốt lõi & M2 & Oracle kết quả, bằng chứng đối chiếu nội bộ của bộ phân tích cú pháp, danh sách cho phép và hồi quy trường--toán tử. & Bộ phân tích ORM/bộ lọc và dữ liệu mẫu. \\
+ORM leak & Cốt lõi & M3 & Oracle kết quả và danh sách cho phép; hồi quy pytest insecure/secure, evidence trường--toán tử và bản kê khai tái lập. & Bộ phân tích ORM/bộ lọc và dữ liệu mẫu. \\
 \hline
-SSRF redirect loop & Cốt lõi & M2 & Đối chứng chuyển hướng, oracle phản hồi, phòng thủ tại từng bước và hồi quy. & HTTP client và hành vi chuyển hướng. \\
+SSRF redirect loop & Cốt lõi & M3 & Đối chứng chuyển hướng và oracle phản hồi; hồi quy tự động, image digest đã pin và bản kê khai tái lập. & HTTP client và hành vi chuyển hướng. \\
 \hline
-Unicode normalization & Cốt lõi & M2 & Tập dữ liệu sai khác, chế độ chuẩn hóa trước và đối chứng âm. & Thư viện Unicode và dạng chuẩn hóa. \\
+Unicode normalization & Cốt lõi & M3 & CP1/CP2 insecure/secure trên cùng cổng; hồi quy tự động (\texttt{evidence/regression/summary.json}), đối chứng âm và bản kê khai tái lập. & Thư viện Unicode và dạng chuẩn hóa. \\
 \hline
 SOAPwn & Mở rộng & M0 & Thiết kế fixture, Windows profile, oracle và endpoint policy; chưa có evidence run được công bố. & .NET Framework, Windows và lớp proxy SOAP sinh từ WSDL. \\
 \hline
-Cross-Site ETag Length Leak & Mở rộng & M2 & Oracle trình duyệt, đường cơ sở và so sánh chế độ an toàn trong hồ sơ đã pin. & Cách cài đặt trình duyệt/lịch sử/bộ nhớ đệm. \\
+Cross-Site ETag Length Leak & Mở rộng & M3 & Oracle log-tín-hiệu (khôi phục flag khác nguồn) qua bot trình duyệt; hồi quy tự động insecure/secure, node digest đã pin và bản kê khai tái lập. & Cách cài đặt trình duyệt/lịch sử/bộ nhớ đệm. \\
 \hline
-Next.js cache poisoning & Cốt lõi & M2 & Cặp phiên bản, đối chứng phát lại bộ nhớ đệm và hồi quy trước--sau. & Phiên bản Next.js và phân loại tuyến. \\
+Next.js cache poisoning & Cốt lõi & M3 & Cặp phiên bản 14.2.6/14.2.10; hồi quy phát lại native và trình duyệt (kèm ảnh chụp), digest manifest và bản kê khai tái lập. & Phiên bản Next.js và phân loại tuyến. \\
 \hline
-XS-Leak redirect & Mở rộng & M2 & Oracle timing ở insecure mode, common redirect host ở secure mode, baseline/negative control và so sánh phân phối trước--sau trong profile Chromium đã pin. & Nhóm kết nối Chromium và nhiễu trình duyệt. \\
+XS-Leak redirect & Mở rộng & M2 & Oracle timing-route (SOCKETLIMIT, \texttt{result>500}); chế độ insecure/secure, contract test cho oracle và phòng thủ, tách biệt bằng chứng. Chưa có hồi quy tự động và phân phối timing được công bố. & Nhóm kết nối Chromium và nhiễu trình duyệt. \\
 \hline
-HTTP/2 CONNECT & Mở rộng & M0 & Thiết kế oracle cấp stream, tunnel marker và destination policy; chưa có evidence run hoặc paired regression được công bố. & Proxy, cách cài đặt HTTP/2 và topology mạng. \\
+HTTP/2 CONNECT & Mở rộng & M3 & Oracle cấp stream và tunnel marker; hồi quy tự động RBAC insecure/secure, Envoy image digest đã pin và bản kê khai tái lập. & Proxy, cách cài đặt HTTP/2 và topology mạng. \\
 \hline
-Parser differentials & Cốt lõi & M0 & Thiết kế corpus hai parser, oracle bypass và DTO parse-once; chưa có evidence run được công bố. & Hai bộ phân tích cú pháp và khóa phụ thuộc. \\
+Parser differentials & Cốt lõi & M3 & Differential hai parser (Go \texttt{yaml.v3} / Ruby Psych) với corpus witness; hồi quy tự động, \texttt{go.sum}+\texttt{Gemfile.lock} đã pin và bản kê khai tái lập. & Hai bộ phân tích cú pháp và khóa phụ thuộc. \\
 \hline
 \end{tabularx}
 \end{table}
@@ -169,6 +168,23 @@ Core và extension & Tuân thủ local-only, dữ liệu giả lập, giới h�
 \end{table}
 
 Ánh xạ này chứng minh \emph{độ bao phủ thiết kế} của checkpoint, không chứng minh hiệu quả học tập thực tế. Việc đánh giá mức tiến bộ của sinh viên cần pilot, rubric chuyên gia hoặc pre-test/post-test và được xem là hướng phát triển.
+
+\section{Đánh giá độ giá trị}
+\label{sec:validity}
+
+Vì đề tài mang tính thực nghiệm và phương pháp, phần này thảo luận độ giá trị của kết luận theo ba trục quen thuộc: nội tại, ngoại tại và cấu trúc khái niệm.
+
+\subsection{Độ giá trị nội tại}
+
+Nguy cơ chính với độ giá trị nội tại nằm ở các lab dùng oracle timing (ORM leak L2 và XS-Leak redirect L8). Một phép đo thời gian đơn lẻ không đủ kết luận vì chịu nhiễu từ mất gói, DNS, thu gom rác và lập lịch kết nối của trình duyệt. Thiết kế vì vậy yêu cầu ba điều kiện: một \emph{baseline} không mang bí mật, \emph{nhiều mẫu lặp} và một \emph{đối chứng âm} (secure mode hoặc common redirect host) để tách phân phối trước--sau. Bộ phân loại của các lab timing là một quyết định nhị phân (ví dụ \texttt{result>500} ở L8), nên có thể phạm sai lầm loại~I (báo rò rỉ khi không có) hoặc loại~II (bỏ sót rò rỉ). Ở mức M3, tỉ lệ này được ước lượng từ ma trận nhầm lẫn trên các mẫu lặp; ở mức M2 (L8 hiện tại), quan hệ nhân quả được xác nhận bằng contract test và đối chứng chế độ, còn ước lượng phân phối định lượng là hướng phát triển. Với các lab không dựa timing, đối chứng dương (positive control) loại trừ khả năng một bản vá ``đạt'' chỉ vì đã vô hiệu hóa toàn bộ chức năng.
+
+\subsection{Độ giá trị ngoại tại}
+
+Kết quả chỉ có giá trị trong profile đã pin. Oracle của nhóm E2--E3 phụ thuộc phiên bản parser, thư viện Unicode, HTTP client, framework cache, hoặc nhóm kết nối và cache/history của một phiên bản Chromium cụ thể. Trường hợp parser differential (L10) minh họa rõ nhất: hướng gán engine phải đảo so với sự cố GitLab gốc vì chỉ cặp phiên bản \texttt{yaml.v3}/Psych hiện tại mới tạo ra sai khác trên tag \texttt{!binary} một-bang (Mục~\ref{sec:lab-parser-differentials}). Do đó không thể tổng quát một kết quả âm ở một phiên bản Chromium hay một cặp thư viện thành ``lỗ hổng đã biến mất''; mỗi lần nâng cấp dependency phải chạy lại spike, baseline và hồi quy, và ghi nhận ``profile không còn thỏa điều kiện'' thay vì sửa phép đo để ép oracle xuất hiện. Khóa luận chưa đánh giá độ bền của oracle trên nhiều hệ điều hành, kiến trúc CPU hoặc phiên bản browser/framework.
+
+\subsection{Độ giá trị cấu trúc khái niệm}
+
+Đại lượng ``oracle phân biệt được'' đo \emph{độ bao phủ thiết kế} của chuỗi checkpoint, không đo trực tiếp năng lực học tập của người học. Ánh xạ Bloom/CLO/PLO ở trên là một construct thiết kế: nó chứng minh nhiệm vụ có bao phủ các mức nhận thức dự kiến, nhưng một sinh viên hoàn thành checkpoint chưa đồng nghĩa đã đạt learning outcome tương ứng. Việc thu hẹp khoảng cách giữa hai construct này cần một nghiên cứu sư phạm với pilot, rubric chuyên gia và pre-test/post-test; đây là giới hạn cấu trúc khái niệm được nêu rõ và đưa vào hướng phát triển, không phải một tuyên bố đã kiểm chứng.
 
 \section{Giới hạn của đánh giá}
 

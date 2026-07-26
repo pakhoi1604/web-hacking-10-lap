@@ -1,28 +1,28 @@
-# Glossary — Web Hacking Lab Suite
+# Bảng thuật ngữ — Web Hacking Lab Suite
 
-Consolidated glossary for all labs. Terms are grouped per lab; a few concepts
-(evidence maturity M0–M3, regression gate, oracle, XS-Leak) recur across labs and
-carry their fullest definition inside the lab that introduces them.
+Bảng thuật ngữ hợp nhất cho toàn bộ các lab. Thuật ngữ được nhóm theo từng lab;
+một số khái niệm (evidence maturity M0–M3, regression gate, oracle, XS-Leak) xuất
+hiện lặp lại ở nhiều lab và được định nghĩa đầy đủ nhất bên trong lab giới thiệu chúng.
 
-> Scope note: lab05 and lab10 are maintained separately and not covered here.
+> Ghi chú phạm vi: lab05 và lab10 được duy trì riêng và không được đề cập ở đây.
 
 ---
 
-## Common concepts (recur across labs)
+## Khái niệm dùng chung (xuất hiện ở nhiều lab)
 
-- **Evidence maturity (M0–M3)** — four "evidence maturity" levels for a lab:
-  - **M0 — design:** mechanism + topology described on paper (plan, upstream-diff docs).
-  - **M1 — mechanism observed:** the primitive is seen running by hand (e.g. CP1).
-  - **M2 — insecure/secure differential:** the same exploit is run against the
-    vulnerable and the patched build and behaves differently.
-  - **M3 — automated regression + pinned environment:** one command re-runs M2
-    automatically, records committed evidence, tied to pinned inputs
+- **Evidence maturity (M0–M3)** — bốn mức "evidence maturity" của một lab:
+  - **M0 — design:** cơ chế + topology được mô tả trên giấy (plan, tài liệu upstream-diff).
+  - **M1 — mechanism observed:** primitive được quan sát chạy bằng tay (ví dụ CP1).
+  - **M2 — insecure/secure differential:** cùng một exploit được chạy trên bản
+    vulnerable và bản đã vá, và hành xử khác nhau.
+  - **M3 — automated regression + pinned environment:** một lệnh chạy lại M2
+    tự động, ghi lại evidence đã committed, gắn với input đã pin
     (`@sha256`, lockfiles).
-- **Regression gate** — one-command re-run of the M2 differential that writes
-  `evidence/regression/summary.json` (e.g. `./script.sh regress|regression`).
-- **Oracle** — an observable signal that reveals hidden state.
-- **Blind oracle** — a channel that returns only a limited signal (a boolean,
-  a status code), never the protected body/header.
+- **Regression gate** — chạy lại differential M2 bằng một lệnh, ghi ra
+  `evidence/regression/summary.json` (ví dụ `./script.sh regress|regression`).
+- **Oracle** — một tín hiệu quan sát được, làm lộ trạng thái ẩn.
+- **Blind oracle** — một kênh chỉ trả về tín hiệu hạn chế (một boolean,
+  một status code), không bao giờ trả về body/header được bảo vệ.
 
 ---
 
@@ -56,7 +56,7 @@ carry their fullest definition inside the lab that introduces them.
 
 ## Lab 03 — Redirect Loop
 
-_(No dedicated glossary terms yet; see `lab/lab03-redirect-loop/guide.md` and `docs/`.)_
+_(Chưa có thuật ngữ riêng; xem `lab/lab03-redirect-loop/guide.md` và `docs/`.)_
 
 ---
 
@@ -64,81 +64,81 @@ _(No dedicated glossary terms yet; see `lab/lab03-redirect-loop/guide.md` and `d
 
 ### Unicode code point
 
-A numeric value assigned to a Unicode character, commonly written as `U+XXXX`. For example, `U+0041` is Latin capital letter `A`.
+Một giá trị số gán cho một ký tự Unicode, thường viết dưới dạng `U+XXXX`. Ví dụ, `U+0041` là chữ Latin hoa `A`.
 
-Lab example: in `café`, the final composed character is code point `U+00E9`; in `café`, the accent is a separate code point `U+0301`.
+Lab example: trong `café`, ký tự composed cuối cùng là code point `U+00E9`; trong `café`, dấu accent là một code point riêng `U+0301`.
 
 ### Grapheme
 
-A user-perceived character. One grapheme can contain multiple code points, such as `e` plus a combining acute accent.
+Một ký tự theo cảm nhận của người dùng. Một grapheme có thể chứa nhiều code point, chẳng hạn `e` cộng với một combining acute accent.
 
-Lab example: the final visible character in both `café` and `café` looks like one grapheme, even though the second form uses `e` (`U+0065`) plus combining acute accent (`U+0301`).
+Lab example: ký tự nhìn thấy cuối cùng trong cả `café` và `café` trông như một grapheme, dù dạng thứ hai dùng `e` (`U+0065`) cộng với combining acute accent (`U+0301`).
 
 ### UTF-8
 
-A byte encoding for Unicode. ASCII characters use one byte, while many other characters use multiple bytes.
+Một cách mã hóa byte cho Unicode. Ký tự ASCII dùng một byte, trong khi nhiều ký tự khác dùng nhiều byte.
 
-Lab example: composed `é` uses UTF-8 bytes `0xC3 0xA9`, while the combining acute accent in `café` uses bytes `0xCC 0x81`.
+Lab example: composed `é` dùng các byte UTF-8 `0xC3 0xA9`, trong khi combining acute accent trong `café` dùng các byte `0xCC 0x81`.
 
 ### NFC
 
-Normalization Form Canonical Composition. NFC composes canonical equivalents where possible, such as `e` plus a combining acute accent becoming `é`.
+Normalization Form Canonical Composition. NFC compose các canonical equivalent khi có thể, chẳng hạn `e` cộng combining acute accent thành `é`.
 
-Lab example: raw decomposed `café` (`U+0063 U+0061 U+0066 U+0065 U+0301`) becomes canonical composed `café` (`U+0063 U+0061 U+0066 U+00E9`).
+Lab example: dạng decomposed thô `café` (`U+0063 U+0061 U+0066 U+0065 U+0301`) trở thành dạng composed canonical `café` (`U+0063 U+0061 U+0066 U+00E9`).
 
 ### NFD
 
-Normalization Form Canonical Decomposition. NFD decomposes canonical equivalents, such as `é` becoming `e` plus a combining acute accent.
+Normalization Form Canonical Decomposition. NFD decompose các canonical equivalent, chẳng hạn `é` thành `e` cộng một combining acute accent.
 
-Lab example: raw composed `café` (`U+0063 U+0061 U+0066 U+00E9`) becomes decomposed `café` (`U+0063 U+0061 U+0066 U+0065 U+0301`).
+Lab example: dạng composed thô `café` (`U+0063 U+0061 U+0066 U+00E9`) trở thành decomposed `café` (`U+0063 U+0061 U+0066 U+0065 U+0301`).
 
 ### NFKC
 
-Normalization Form Compatibility Composition. NFKC can fold compatibility characters into more ordinary forms, such as fullwidth Latin letters becoming ASCII-like letters.
+Normalization Form Compatibility Composition. NFKC có thể fold các ký tự compatibility về dạng thông thường hơn, chẳng hạn chữ Latin fullwidth thành các chữ giống ASCII.
 
-Lab example: raw fullwidth `ａｄｍｉｎ` can become canonical `admin`, and raw Kelvin sign `K` can become canonical `K`.
+Lab example: dạng fullwidth thô `ａｄｍｉｎ` có thể trở thành dạng canonical `admin`, và ký hiệu Kelvin `K` có thể trở thành dạng canonical `K`.
 
 ### NFKD
 
-Normalization Form Compatibility Decomposition. NFKD performs compatibility decomposition and leaves decomposed sequences.
+Normalization Form Compatibility Decomposition. NFKD thực hiện compatibility decomposition và để lại các chuỗi đã decomposed.
 
-Lab example: raw Kelvin sign `K` has compatibility meaning as `K`, so NFKD exposes the ordinary `K` representation before any later composition step.
+Lab example: ký hiệu Kelvin `K` thô có nghĩa compatibility là `K`, nên NFKD phơi bày dạng `K` thông thường trước bất kỳ bước composition sau đó.
 
 ### Canonicalization
 
-The process of converting input into one selected representation before comparison, lookup, authorization, or storage.
+Quá trình chuyển input về một biểu diễn được chọn duy nhất trước khi so sánh, tra cứu, phân quyền, hoặc lưu trữ.
 
-Lab example: in CP1, the raw usernames `café` and `café` are different raw strings, but after normalization they can share the same canonical account key.
+Lab example: trong CP1, các username thô `café` và `café` là những chuỗi thô khác nhau, nhưng sau normalization chúng có thể chia sẻ cùng một canonical account key.
 
 ### Homoglyph
 
-A character that visually resembles another character. Homoglyphs can mislead humans even when software sees different code points.
+Một ký tự trông giống về mặt thị giác với một ký tự khác. Homoglyph có thể đánh lừa con người ngay cả khi phần mềm thấy các code point khác nhau.
 
-Lab example: Latin `a` (`U+0061`) and Cyrillic `а` (`U+0430`) can look similar in a username even though they are different code points.
+Lab example: Latin `a` (`U+0061`) và Cyrillic `а` (`U+0430`) có thể trông giống nhau trong một username dù chúng là các code point khác nhau.
 
 ### Confusable
 
-A Unicode security term for characters or strings that can be mistaken for each other. Confusables are related to visual spoofing and are not fully solved by normalization.
+Một thuật ngữ bảo mật của Unicode chỉ những ký tự hoặc chuỗi có thể bị nhầm lẫn với nhau. Confusable liên quan đến visual spoofing và không được giải quyết hoàn toàn bằng normalization.
 
-Lab example: `pаypal` with Cyrillic `а` can be confused with `paypal`, so secure mode treats this as sensitive account-ID input.
+Lab example: `pаypal` với Cyrillic `а` có thể bị nhầm với `paypal`, nên secure mode coi đây là input account-ID nhạy cảm.
 
 ### URL decoding
 
-The process of converting percent-encoded URL bytes, such as `%2F`, into characters. Security-sensitive URL decoding should be explicit, performed once, and validated before routing or authorization.
+Quá trình chuyển các byte URL percent-encoded, chẳng hạn `%2F`, thành ký tự. URL decoding nhạy cảm về bảo mật nên được thực hiện tường minh, đúng một lần, và được validate trước khi routing hoặc phân quyền.
 
-Lab example: CP2 uses `%EF%BC%8F`, which URL-decodes to the fullwidth slash `／`; later compatibility normalization can change routing meaning if policy checked only the raw path.
+Lab example: CP2 dùng `%EF%BC%8F`, URL-decode ra fullwidth slash `／`; compatibility normalization sau đó có thể thay đổi ý nghĩa routing nếu policy chỉ kiểm tra path thô.
 
 ### Mixed script
 
-A string that combines scripts such as Latin, Greek, and Cyrillic. Mixed scripts can be legitimate in display text, but sensitive account IDs often need tighter policy.
+Một chuỗi kết hợp nhiều script như Latin, Greek, và Cyrillic. Mixed script có thể hợp lệ trong text hiển thị, nhưng các account ID nhạy cảm thường cần policy chặt chẽ hơn.
 
-Lab example: `pаypal` mixes Latin letters with Cyrillic `а`, so it is more sensitive than a single-script learner name.
+Lab example: `pаypal` trộn chữ Latin với Cyrillic `а`, nên nó nhạy cảm hơn một tên learner đơn-script.
 
 ### Canonical key
 
-The normalized value used for identity lookup or uniqueness checks. In this lab, secure mode stores account identities by a canonical key instead of a raw username.
+Giá trị đã normalize dùng cho việc tra cứu định danh hoặc kiểm tra tính duy nhất. Trong lab này, secure mode lưu account identity theo một canonical key thay vì username thô.
 
-Lab example: both raw forms `café` (`U+0063 U+0061 U+0066 U+00E9`) and `café` (`U+0063 U+0061 U+0066 U+0065 U+0301`) can map to the canonical key `café`.
+Lab example: cả hai dạng thô `café` (`U+0063 U+0061 U+0066 U+00E9`) và `café` (`U+0063 U+0061 U+0066 U+0065 U+0301`) có thể ánh xạ tới canonical key `café`.
 
 ---
 
@@ -227,121 +227,121 @@ không tái hiện replay. Không thêm proxy cache để thay đổi kết lu�
 
 ## Lab 08 — XS-Leak via Redirect Host
 
-- **XS-Leak**: A cross-site information leak. The attacker cannot directly read
-  a cross-origin response but tries to infer state through browser side effects.
-- **Redirect topology**: The redirect destination graph. In this lab,
-  `auth.victim.test/login` redirects to different hostnames for fake roles.
-- **Control plane**: The training UI at `auth.victim.test/lab` where a toy
-  account login creates the `paper_role` cookie.
-- **Data plane**: The attacker-origin PoC at `attacker.test`, which must not
-  read victim data directly.
-- **Holder connection**: A long-running request to `sleepN.attacker.test/360`
-  used to occupy browser connection capacity.
-- **Blocker**: The fixed `sleep1234.attacker.test/360` route used in the
-  upstream-style choreography.
-- **Comparator**: The immediate `ajjjjjjj.attacker.test/ajjjjjjj` route timed by
-  the PoC.
-- **Clock host**: `00000000000000000000.attacker.test/ssleep/500`, which waits 500 ms before
-  responding. It is part of the frozen upstream-style choreography, not a tuned
-  mitigation bypass.
-- **Fixed threshold**: The preserved `result > 500` classifier.
-- **Fixture success**: Docker services start, DNS works, and the GUI is
-  reachable.
-- **Oracle success**: The fixed PoC reproduces the predeclared browser behavior.
-  Fixture success does not imply oracle success.
-- **Forbidden signal**: Any body, header, cookie, DOM, server log, DNS log,
-  debug endpoint, role input, or tuned threshold used as an attacker oracle.
-- **Selkies**: The web GUI mechanism bundled in the pinned LinuxServer Chromium
-  image. This lab does not use a custom noVNC/VNC browser stack.
+- **XS-Leak**: Một cross-site information leak. Attacker không đọc trực tiếp được
+  cross-origin response nhưng cố suy ra trạng thái qua side effect của browser.
+- **Redirect topology**: Đồ thị các đích redirect. Trong lab này,
+  `auth.victim.test/login` redirect tới các hostname khác nhau cho các role giả.
+- **Control plane**: Giao diện huấn luyện tại `auth.victim.test/lab`, nơi việc
+  login một tài khoản đồ chơi tạo ra cookie `paper_role`.
+- **Data plane**: PoC ở phía attacker-origin tại `attacker.test`, không được
+  đọc dữ liệu victim trực tiếp.
+- **Holder connection**: Một request chạy dài tới `sleepN.attacker.test/360`
+  dùng để chiếm giữ dung lượng connection của browser.
+- **Blocker**: Route cố định `sleep1234.attacker.test/360` dùng trong
+  choreography kiểu upstream.
+- **Comparator**: Route tức thời `ajjjjjjj.attacker.test/ajjjjjjj` được PoC
+  đo thời gian.
+- **Clock host**: `00000000000000000000.attacker.test/ssleep/500`, chờ 500 ms trước khi
+  phản hồi. Nó là một phần của choreography kiểu upstream đã đóng băng, không phải
+  một tinh chỉnh để bypass mitigation.
+- **Fixed threshold**: Bộ phân loại `result > 500` được giữ nguyên.
+- **Fixture success**: Các dịch vụ Docker khởi động, DNS hoạt động, và GUI
+  truy cập được.
+- **Oracle success**: PoC cố định tái hiện đúng hành vi browser đã khai báo trước.
+  Fixture success không hàm ý oracle success.
+- **Forbidden signal**: Bất kỳ body, header, cookie, DOM, server log, DNS log,
+  debug endpoint, role input, hay threshold tinh chỉnh nào bị dùng làm oracle của attacker.
+- **Selkies**: Cơ chế web GUI đóng gói kèm trong image LinuxServer Chromium đã pin.
+  Lab này không dùng một stack browser noVNC/VNC tùy chỉnh.
 
 ---
 
 ## Lab 09 — HTTP/2 CONNECT
 
-- **CONNECT** — an HTTP method asking a proxy to open a raw TCP tunnel to a
-  destination host:port. In HTTP/1 it monopolises the whole connection; in
-  HTTP/2 it runs inside a single stream, so one connection carries many tunnels.
-- **h2c** — HTTP/2 over cleartext (no TLS). This lab speaks h2c with
-  prior-knowledge (the client sends the HTTP/2 preface directly).
-- **Stream / stream id** — an independent request/response inside one HTTP/2
-  connection. Client-initiated streams use odd, increasing ids (1, 3, 5, …).
-- **Multiplexing** — many concurrent streams over one TCP connection. It is what
-  lets one CONNECT connection host many simultaneous tunnels (CP1).
-- **MAX_CONCURRENT_STREAMS** — a `SETTINGS` value advertising how many streams
-  may be open at once. Exceeding it is a protocol violation (here Envoy tears the
-  connection down).
-- **RST_STREAM** — a frame that abruptly ends a single stream with an error code
-  (e.g. `REFUSED_STREAM`, `CONNECT_ERROR`, `NO_ERROR`).
-- **REFUSED_STREAM** — an error code meaning the server refused the stream before
-  processing — a "back off and retry" signal, not "closed".
-- **Dynamic forward proxy** — an Envoy feature that resolves and connects to a
-  destination taken from the request at runtime, instead of a preconfigured
-  upstream. Without an allowlist this is what makes arbitrary CONNECT targets
-  reachable.
-- **Forward proxy vs reverse proxy** — a forward proxy makes outbound requests on
-  a client's behalf (the risk here); a reverse proxy fronts known backends.
-- **RFC1918 / private ranges** — `10/8`, `172.16/12`, `192.168/16`: internal
-  address space a forward proxy should normally refuse to tunnel to.
-- **Oracle** — an observable signal (here per-stream `:status` / reset behaviour)
-  that reveals hidden state, e.g. whether an internal port is open.
-- **SSRF (Server-Side Request Forgery)** — making a server issue requests on the
-  attacker's behalf to reach places the attacker cannot. Here the forward proxy
-  is the confused deputy: it sits on both `edge` and `internal`, so a CONNECT
-  through it reaches the isolated internal network (CP2).
-- **Pseudo-header** — HTTP/2 request/response metadata carried as `:`-prefixed
-  fields inside a `HEADERS` frame: `:method`, `:authority`, `:status`. A CONNECT
-  tunnel is opened by `:method = CONNECT` + `:authority = host:port`.
-- **`:authority`** — the pseudo-header naming the CONNECT destination
-  (`host:port`). With a dynamic forward proxy and no allowlist, whatever the
-  client puts here is what the proxy resolves and dials — the core of CP2.
-- **HTTP/2 preface / prior-knowledge** — the fixed byte string a client sends to
-  start an HTTP/2 connection directly, without an HTTP/1 `Upgrade` handshake.
-  This lab's client speaks h2c with prior knowledge (see **h2c**).
-- **SETTINGS** — the first frame each side sends to advertise connection
-  parameters (e.g. `MAX_CONCURRENT_STREAMS`). A correct scanner reads the
-  server's SETTINGS before deciding how many streams to open.
-- **HEADERS frame** — carries a stream's (pseudo-)headers; a `CONNECT` HEADERS
-  opens the tunnel.
-- **DATA frame** — carries stream payload bytes. After a CONNECT `:status 200`
-  the stream is a transparent byte pipe, so the tunnelled HTTP/1.1 request is
-  sent as DATA on that same stream (CP2).
-- **Extended CONNECT (`allow_connect`)** — the Envoy switch that lets the HTTP/2
-  codec accept `CONNECT`. Off by default; turning it on is vulnerability
+- **CONNECT** — một HTTP method yêu cầu proxy mở một raw TCP tunnel tới một
+  destination host:port. Trong HTTP/1 nó độc chiếm toàn bộ connection; trong
+  HTTP/2 nó chạy bên trong một stream duy nhất, nên một connection mang nhiều tunnel.
+- **h2c** — HTTP/2 over cleartext (không TLS). Lab này nói h2c theo kiểu
+  prior-knowledge (client gửi HTTP/2 preface trực tiếp).
+- **Stream / stream id** — một cặp request/response độc lập bên trong một HTTP/2
+  connection. Các stream do client khởi tạo dùng id lẻ, tăng dần (1, 3, 5, …).
+- **Multiplexing** — nhiều stream đồng thời trên một TCP connection. Đây là thứ
+  cho phép một CONNECT connection chứa nhiều tunnel đồng thời (CP1).
+- **MAX_CONCURRENT_STREAMS** — một giá trị `SETTINGS` quảng bá số stream tối đa
+  có thể mở cùng lúc. Vượt quá là vi phạm protocol (ở đây Envoy phá bỏ
+  connection).
+- **RST_STREAM** — một frame kết thúc đột ngột một stream đơn lẻ với một error code
+  (ví dụ `REFUSED_STREAM`, `CONNECT_ERROR`, `NO_ERROR`).
+- **REFUSED_STREAM** — một error code nghĩa là server từ chối stream trước khi
+  xử lý — tín hiệu "lùi lại và thử lại", không phải "đã đóng".
+- **Dynamic forward proxy** — một tính năng Envoy resolve và kết nối tới một
+  destination lấy từ request tại runtime, thay vì một upstream cấu hình sẵn.
+  Khi không có allowlist, đây là thứ khiến các CONNECT target tùy ý trở nên
+  truy cập được.
+- **Forward proxy vs reverse proxy** — một forward proxy thực hiện các request đi ra
+  thay mặt cho client (rủi ro ở đây); một reverse proxy đứng trước các backend đã biết.
+- **RFC1918 / private ranges** — `10/8`, `172.16/12`, `192.168/16`: không gian
+  địa chỉ nội bộ mà một forward proxy thường nên từ chối tunnel tới.
+- **Oracle** — một tín hiệu quan sát được (ở đây là hành vi `:status` / reset theo
+  từng stream) làm lộ trạng thái ẩn, ví dụ một cổng nội bộ có mở hay không.
+- **SSRF (Server-Side Request Forgery)** — khiến một server phát các request thay mặt
+  cho attacker để đến những nơi attacker không thể. Ở đây forward proxy
+  là confused deputy: nó nằm trên cả `edge` và `internal`, nên một CONNECT
+  qua nó đến được mạng internal cô lập (CP2).
+- **Pseudo-header** — metadata request/response HTTP/2 mang dưới dạng các trường
+  có tiền tố `:` bên trong một `HEADERS` frame: `:method`, `:authority`, `:status`.
+  Một CONNECT tunnel được mở bằng `:method = CONNECT` + `:authority = host:port`.
+- **`:authority`** — pseudo-header đặt tên destination của CONNECT
+  (`host:port`). Với một dynamic forward proxy và không có allowlist, bất cứ thứ gì
+  client đặt vào đây là thứ proxy resolve và dial — cốt lõi của CP2.
+- **HTTP/2 preface / prior-knowledge** — chuỗi byte cố định mà client gửi để
+  bắt đầu một HTTP/2 connection trực tiếp, không cần handshake `Upgrade` của HTTP/1.
+  Client của lab này nói h2c theo prior knowledge (xem **h2c**).
+- **SETTINGS** — frame đầu tiên mỗi bên gửi để quảng bá các tham số connection
+  (ví dụ `MAX_CONCURRENT_STREAMS`). Một scanner đúng đắn đọc SETTINGS của
+  server trước khi quyết định mở bao nhiêu stream.
+- **HEADERS frame** — mang các (pseudo-)header của một stream; một `CONNECT` HEADERS
+  mở tunnel.
+- **DATA frame** — mang các byte payload của stream. Sau một CONNECT `:status 200`
+  stream là một byte pipe trong suốt, nên request HTTP/1.1 được tunnel
+  được gửi dưới dạng DATA trên chính stream đó (CP2).
+- **Extended CONNECT (`allow_connect`)** — công tắc Envoy cho phép codec HTTP/2
+  chấp nhận `CONNECT`. Mặc định tắt; bật nó lên là vulnerability
   condition #2.
-- **`connect_matcher`** — the Envoy route match that catches *any* CONNECT for
-  *any* `:authority` (condition #3); with no allowlist it routes every tunnel to
-  the dynamic forward proxy.
-- **GOAWAY** — a connection-level frame telling the peer to stop opening new
-  streams (graceful shutdown). Its **absence** in CP2b is the tell: Envoy tears
-  the whole connection down instead of signalling per-stream.
-- **ENHANCE_YOUR_CALM** — an HTTP/2 error code meaning "you are being too
-  aggressive, back off" — a throttle signal, not "closed". The client maps it
-  (and `REFUSED_STREAM`) to *throttled*.
-- **Circuit breaker** — Envoy's upstream-limit path; it returns `:status 503`,
-  the same shape as a refused (closed) port. That overlap is why the CP2b
-  throttle branch is identified by **connection teardown**, not by `503`.
-- **Half-closed stream** — a stream that has sent its end but still counts
-  against `MAX_CONCURRENT_STREAMS` (RFC 7540 §5.1.2). The client therefore
-  `RST_STREAM(CANCEL)`s each classified stream to free the slot deterministically.
-- **Controlled capability** — a deliberate scope limit on the lab tool: it only
-  accepts destinations listed in `targets.txt`, with no CIDR/range expansion, so
-  it never becomes a general-purpose scanner.
-- **RBAC (Role-Based Access Control filter)** — the Envoy HTTP filter used in the
-  CP3 defense. With `action: ALLOW` and empty `policies`, nothing is permitted →
-  every CONNECT is denied (default-deny). It runs before the dynamic forward proxy
-  so the deny happens before any resolve/dial.
-- **Default-deny / allow-list** — deny everything unless explicitly allowed. Chosen
-  over a denylist because an empty allow set refuses every destination regardless
-  of hostname-vs-IP or port, so it cannot be bypassed by an IP literal.
-- **Denylist bypass (`:authority`)** — a denylist that blocks `internal-a` is
-  evaded by sending the IP literal `172.28.244.20:80`; RBAC header matchers are
-  string/regex (not CIDR), and Envoy matches the CONNECT **target host:port**, not
-  the `:authority` header — a hostname-only matcher fails open. Hence default-deny.
-- **access_log / RESPONSE_CODE_DETAILS** — Envoy per-request log. The
-  `%RESPONSE_CODE_DETAILS%` field carries `rbac_access_denied_matched_policy[none]`
-  on a policy denial — the *positive proof* the CP3 differential asserts on (vs the
-  weak "no flag appeared").
-- **Egress policy (RFC1918 control)** — the real-world way to block a proxy from
-  reaching private ranges: a network firewall / Kubernetes NetworkPolicy or a
-  resolver that refuses private answers. Envoy's DFP CONNECT path cannot enforce it
-  at resolution time, so it is **out-of-band** — not something RBAC provides.
+- **`connect_matcher`** — route match của Envoy bắt *bất kỳ* CONNECT nào cho
+  *bất kỳ* `:authority` nào (condition #3); khi không có allowlist nó route mọi tunnel tới
+  dynamic forward proxy.
+- **GOAWAY** — một frame ở cấp connection báo peer ngừng mở
+  stream mới (graceful shutdown). Sự **vắng mặt** của nó trong CP2b là dấu hiệu: Envoy phá bỏ
+  toàn bộ connection thay vì báo hiệu theo từng stream.
+- **ENHANCE_YOUR_CALM** — một HTTP/2 error code nghĩa là "bạn đang quá
+  hung hăng, lùi lại" — một tín hiệu throttle, không phải "đã đóng". Client ánh xạ nó
+  (và `REFUSED_STREAM`) thành *throttled*.
+- **Circuit breaker** — đường giới hạn upstream của Envoy; nó trả về `:status 503`,
+  cùng dạng với một cổng bị từ chối (đã đóng). Sự trùng lặp đó là lý do nhánh
+  throttle CP2b được nhận diện bằng **connection teardown**, không phải bằng `503`.
+- **Half-closed stream** — một stream đã gửi phần kết thúc của nó nhưng vẫn tính
+  vào `MAX_CONCURRENT_STREAMS` (RFC 7540 §5.1.2). Do đó client
+  `RST_STREAM(CANCEL)` mỗi stream đã phân loại để giải phóng slot một cách xác định.
+- **Controlled capability** — một giới hạn phạm vi có chủ đích trên công cụ của lab: nó chỉ
+  chấp nhận các destination liệt kê trong `targets.txt`, không mở rộng CIDR/range, nên
+  nó không bao giờ trở thành một scanner đa dụng.
+- **RBAC (Role-Based Access Control filter)** — HTTP filter của Envoy dùng trong
+  defense CP3. Với `action: ALLOW` và `policies` rỗng, không gì được phép →
+  mọi CONNECT bị từ chối (default-deny). Nó chạy trước dynamic forward proxy
+  nên việc deny xảy ra trước bất kỳ resolve/dial nào.
+- **Default-deny / allow-list** — từ chối mọi thứ trừ khi được cho phép tường minh. Được chọn
+  thay vì denylist vì một tập allow rỗng từ chối mọi destination bất kể
+  hostname-hay-IP hay port, nên nó không thể bị bypass bằng một IP literal.
+- **Denylist bypass (`:authority`)** — một denylist chặn `internal-a` bị
+  né bằng cách gửi IP literal `172.28.244.20:80`; các header matcher của RBAC là
+  string/regex (không phải CIDR), và Envoy khớp trên **target host:port** của CONNECT, không phải
+  header `:authority` — một matcher chỉ dựa trên hostname fail open. Do đó default-deny.
+- **access_log / RESPONSE_CODE_DETAILS** — log theo từng request của Envoy. Trường
+  `%RESPONSE_CODE_DETAILS%` mang `rbac_access_denied_matched_policy[none]`
+  khi có một policy denial — *bằng chứng khẳng định* mà differential CP3 assert lên (thay vì
+  cái yếu "không có flag nào xuất hiện").
+- **Egress policy (RFC1918 control)** — cách trong thực tế để chặn một proxy
+  đến các private range: một network firewall / Kubernetes NetworkPolicy hoặc một
+  resolver từ chối các câu trả lời private. Đường CONNECT DFP của Envoy không thể thực thi nó
+  tại thời điểm resolution, nên nó là **out-of-band** — không phải thứ RBAC cung cấp.

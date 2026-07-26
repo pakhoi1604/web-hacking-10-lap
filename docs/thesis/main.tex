@@ -92,6 +92,9 @@
 
 \input{title.tex}
 
+% title.tex kết thúc bằng \pagenumbering{gobble} cho trang bìa; bật lại số trang cho phần còn lại.
+\pagenumbering{arabic}
+
 \pagestyle{fancy}
 \fancyhf{}
 \cfoot{\thepage}
@@ -114,6 +117,10 @@
 
 \newpage
 
+\input{content/danhmucthuatngu.tex}
+
+\newpage
+
 \input{content/01-chuong-mo-dau.tex}
 \input{content/02-chuong-cong-trinh-lien-quan.tex}
 \input{content/03-chuong-nen-tang-ky-thuat.tex}
@@ -131,6 +138,8 @@
 \input{content/14-chuong-danh-gia.tex}
 \input{content/15-chuong-ket-luan-huong-phat-trien.tex}
 \input{content/16-phu-luc-tai-lap.tex}
+\input{content/17-phu-luc-bang-chung-chay.tex}
+\input{content/18-phu-luc-lab-guide-mau.tex}
 
 \nocite{*}
 \printbibliography[heading=bibintoc, title = {Tài liệu tham khảo}]

@@ -1,0 +1,85 @@
+\chapter{PHỤ LỤC LAB GUIDE MẪU (LAB 01)}
+\label{app:lab-guide}
+
+Phụ lục này minh họa một Lab Guide đầy đủ cho \textbf{Lab~01 --- Successful Errors (Blind SSTI)}, dùng làm mẫu chuẩn cho chín lab còn lại. Cấu trúc đi từ mục tiêu học tập, điều kiện tiên quyết, các bước thao tác, câu hỏi thảo luận, bài tập mở rộng đến rubric chấm điểm. Bản guide thao tác đầy đủ nằm tại \texttt{lab/lab01-successful-errors/guide.md}.
+
+\section{Mục tiêu học tập theo thang Bloom}
+
+Sau khi hoàn thành lab, người học có khả năng:
+
+\begin{itemize}[leftmargin=2em]
+\item \textbf{CP1 --- Hiểu (Understand).} Trình bày mô hình đe dọa Blind SSTI: vì sao khi render trả về rỗng, thông báo lỗi trở thành kênh trích xuất, và vì sao \texttt{str(e)} trong response là khoảng hở logic.
+\item \textbf{CP2 --- Vận dụng (Apply).} Nhận diện template engine bằng error signature và polyglot, rồi tái hiện oracle lỗi để trích xuất một flag qua \texttt{ValueError}.
+\item \textbf{CP3 --- Phân tích (Analyze).} Đối chiếu tín hiệu attacker-visible (response HTTP) với ground truth (vị trí flag thực), và phân tích cách một bộ lọc chuỗi bị vượt qua bằng \texttt{lipsum}, mã hex và parameter pollution.
+\item \textbf{CP4 --- Đánh giá (Evaluate).} Áp dụng bản vá nguyên nhân gốc, rồi dùng cổng hồi quy để phân biệt bản vá khôi phục invariant với biện pháp chỉ che thông báo lỗi.
+\end{itemize}
+
+\section{Điều kiện tiên quyết}
+
+\begin{itemize}[leftmargin=2em]
+\item \textbf{Môi trường:} Docker và Docker Compose~v2; Node.js~$\geq$~18 cho exploit runner và cổng hồi quy; không cần \texttt{npm install} trên host.
+\item \textbf{Kiến thức:} khái niệm HTTP request/response và URL-encoding; cú pháp Jinja2 cơ bản; hiểu sơ lược Server-Side Template Injection và chuỗi truy cập \texttt{\_\_globals\_\_} trong Python.
+\item \textbf{Ranh giới:} chỉ chạy trên localhost hoặc mạng Docker riêng; mọi flag là dữ liệu huấn luyện.
+\end{itemize}
+
+\section{Các bước thao tác}
+
+\begin{enumerate}[leftmargin=2em]
+\item Dựng lab không an toàn: \texttt{./script.sh up} (victim tại \texttt{127.0.0.1:5000}).
+\item Fingerprint bằng error signature: gửi \texttt{/render?content=\{\{} và quan sát \texttt{TemplateSyntaxError} lộ tên engine trong HTTP~500.
+\item Phân loại backend bằng polyglot: \texttt{\{\{ 7*'7' \}\}} trả HTTP~200 (Python cho phép nhân chuỗi), còn \texttt{\{\{ 7/'0' \}\}} trả HTTP~500 (\texttt{TypeError}), xác nhận Jinja2/Python.
+\item Reconnaissance: dùng \texttt{[].index(...os.listdir('.'))} để ép \texttt{ValueError}, đọc danh sách file trong thông báo lỗi.
+\item Trích xuất flag: \texttt{[].index(...os.popen("cat /app/secret/flag\_task2.txt").read())}; flag xuất hiện trong chuỗi lỗi ``is not in list''.
+\item Ghi lại response làm bằng chứng attacker-visible (không dùng log server làm oracle).
+\item Chuyển sang endpoint có lọc \texttt{/safe-render}; xác nhận các từ khóa \texttt{\_}, \texttt{os}, \texttt{globals} bị chặn.
+\item Vượt lọc bằng \texttt{lipsum|attr(...)} và mã hex cho \texttt{\_\_globals\_\_}/\texttt{os}, kết hợp parameter pollution (\texttt{\&key=...}) để đưa từ khóa nhạy cảm ra ngoài tham số bị quét.
+\item (Tùy chọn) Thử biến thể latency-based: \texttt{\{\{ range(100000000)|list \}\}} và quan sát độ trễ như tín hiệu thực thi.
+\item Dựng chế độ an toàn: \texttt{./script.sh up-secure} (defense tại \texttt{127.0.0.1:5001}).
+\item Lặp lại các payload ở bước 5 và 8; xác nhận response chuyển sang HTTP~200 với thông báo chung, không còn flag.
+\item Chạy cổng hồi quy một lệnh: \texttt{node tests/regression.mjs}; đọc \texttt{evidence/regression/summary.json} và xác nhận \texttt{pass=true}.
+\item Dọn dẹp: \texttt{./script.sh down} và \texttt{down-secure}.
+\end{enumerate}
+
+\section{Câu hỏi thảo luận}
+
+\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=2.4em]
+\item Vì sao một hệ thống ``render rỗng, không echo'' vẫn có thể bị trích xuất dữ liệu? Kênh truyền tin thực sự nằm ở đâu?
+\item Phân biệt \emph{nguyên nhân gốc} và \emph{triệu chứng}: đổi \texttt{str(e)} thành thông báo lỗi rút gọn có phải là bản vá gốc không? Vì sao?
+\item Tại sao positive control (chức năng hợp lệ vẫn chạy ở secure mode) là điều kiện cần để coi bản vá là đạt?
+\item Kỹ thuật parameter pollution cho thấy giới hạn nào của phòng thủ dựa trên danh sách chặn chuỗi (denylist)?
+\item Trong mô hình bằng chứng của lab, vì sao log server không được dùng làm oracle của attacker?
+\end{enumerate}
+
+\section{Bài tập mở rộng}
+
+\begin{itemize}[leftmargin=2em]
+\item Viết một biến thể payload mới đọc biến môi trường \texttt{FLAG\_TASK4} mà không dùng ký tự \texttt{\_} tường minh.
+\item Soạn một quy tắc phát hiện (WAF/log) cho error-based SSTI và kiểm tra tỉ lệ báo nhầm trên lưu lượng lành tính.
+\item So sánh hành vi của cùng payload trên một engine khác (ví dụ Twig) và giải thích khác biệt.
+\item Thay bản vá ``generic error'' bằng \texttt{SandboxedEnvironment} và lập luận mức độ bền của từng lớp phòng thủ.
+\end{itemize}
+
+\section{Rubric chấm điểm mẫu}
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{|p{0.20\linewidth}|c|X|}
+\hline
+\textbf{Tiêu chí (checkpoint)} & \textbf{Điểm} & \textbf{Mức đạt} \\
+\hline
+CP1 --- Mô hình đe dọa & 2 & Giải thích đúng vì sao lỗi là kênh trích xuất và \texttt{str(e)} là khoảng hở. \\
+\hline
+CP2 --- Tái hiện oracle & 3 & Fingerprint đúng engine và trích xuất ít nhất một flag qua \texttt{ValueError}, kèm response làm bằng chứng. \\
+\hline
+CP3 --- Phân tích và bypass & 2 & Vượt lọc \texttt{/safe-render} và giải thích từng thành phần payload; tách attacker-visible khỏi ground truth. \\
+\hline
+CP4 --- Phòng thủ và hồi quy & 2 & Áp bản vá gốc, chạy cổng hồi quy \texttt{pass=true}, lập luận vá gốc vs che triệu chứng. \\
+\hline
+Đạo đức và tái lập & 1 & Chỉ chạy cục bộ, ghi lại môi trường và lệnh tái lập. \\
+\hline
+\textbf{Tổng} & \textbf{10} & \\
+\hline
+\end{tabularx}
+\end{table}
