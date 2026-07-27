@@ -20,7 +20,7 @@ Bản vá là bản copy của victim (`defense/`, **giữ nguyên UI + hành vi
 | **L2 — `no-store`** | middleware `res.setHeader("Cache-Control","no-store")` | Browser không lưu/không revalidate → **không bao giờ** gửi conditional request |
 | **L3 — `SameSite=Strict`** | `session({ cookie: { sameSite: "strict" } })` | Điều hướng oracle (GET top-level) và CSRF `POST /new` cross-site **không mang cookie bot** → attacker đo một session ẩn danh, không có flag note |
 
-Vì sao **fix nguồn (L1+L2) là chính**: nó xoá kênh phụ ngay cả khi attacker **cùng site**. `SameSite=Strict` (L3) chỉ hiệu quả vì `attacker.test` ≠ `web.victim.test` là **cross-site thật** — nếu cùng site, Strict vô dụng (đó đúng là lỗi của bản lab cũ). Ba lớp = phòng thủ theo tầng.
+Vì sao **fix nguồn (L1+L2) là chính**: nó xoá kênh phụ ngay cả khi attacker **cùng site**. `SameSite=Strict` (L3) chỉ hiệu quả vì `attacker.test` ≠ `victim.test` là **cross-site thật** — nếu cùng site, Strict vô dụng (đó đúng là lỗi của bản lab cũ). Ba lớp = phòng thủ theo tầng.
 
 Chuẩn bị:
 

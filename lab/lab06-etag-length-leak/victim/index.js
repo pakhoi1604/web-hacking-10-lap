@@ -43,6 +43,6 @@ app.post("/new", (req, res) => {
   res.redirect("/");
 });
 
-app.listen(3000, () => {
-  console.log("lab06 victim listening on :3000");
+app.listen(80, () => {
+  console.log("lab06 victim listening on :80");
 });

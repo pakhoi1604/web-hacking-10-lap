@@ -3,7 +3,7 @@ name: lab06-etag-length-leak
 # Cross-site XS-Leak lab (SECCON CTF 14 "impossible-leak" port).
 # Sites are genuinely cross-site via CoreDNS:
 #   attacker.test        -> attacker (172.29.240.10)
-#   web.victim.test      -> victim   (172.29.240.20)
+#   victim.test      -> victim   (172.29.240.20)
 #   bot.test             -> admin bot console (172.29.240.21)
 # The internal network has no Internet; the only host-exposed surface is the
 # Selkies Chromium GUI on 127.0.0.1:3001.
@@ -39,12 +39,12 @@ services:
     container_name: lab06-victim
     init: true
     expose:
-      - "3000"
+      - "80"
     networks:
       lab06-internal:
         ipv4_address: 172.29.240.20
     healthcheck:
-      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:3000/healthz',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:80/healthz',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
       interval: 10s
       timeout: 3s
       retries: 3
@@ -76,7 +76,7 @@ services:
       retries: 3
 
   bot:
-    build: ./attacker/bot
+    build: ./infra/bot
     container_name: lab06-bot
     init: true
     environment:
@@ -106,7 +106,7 @@ services:
     environment:
       <<: *browser-cli
     ports:
-      - target: 3001
+      - target: 3000
         published: "3001"
         host_ip: 127.0.0.1
         protocol: tcp

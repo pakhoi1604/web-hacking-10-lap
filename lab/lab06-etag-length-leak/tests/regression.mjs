@@ -70,7 +70,7 @@ async function nodePin(file) {
 }
 
 async function puppeteerPin() {
-  const lock = JSON.parse(await readFile(join(labRoot, 'attacker/bot/package-lock.json'), 'utf8'));
+  const lock = JSON.parse(await readFile(join(labRoot, 'infra/bot/package-lock.json'), 'utf8'));
   return lock.packages?.['node_' + 'modules/puppeteer']?.version ?? 'unknown';
 }
 

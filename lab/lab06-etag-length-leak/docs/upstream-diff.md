@@ -8,7 +8,7 @@ Nguồn: `github.com/arkark/my-ctf-challenges` → `challenges/202512_SECCON_CTF
 |---|---|
 | `victim/index.js` | Port từ `challenge/web/index.js`: Express + express-session, filter `note.includes(query)`, `POST /new`, **ETag mặc định**, không Cache-Control, cookie không set sameSite. |
 | `victim/views/index.ejs` | Đã **style lại** (inline CSS, header/card) cho UI đẹp hơn; **giữ nguyên byte-for-byte khối `<ul><li>`** (indentation mà `part` của exploit dựa vào). Body rỗng tăng 443 → 2496 (vẫn < 0x1000). |
-| `attacker/bot/index.js`, `attacker/bot/conf.js` | Port từ `challenge/bot`: `browserContext` cô lập, tạo flag note, `sleep(60s)`, rate-limit 3/phút, args Chromium (`--jitless`, `--no-sandbox`…). Đặt trong `attacker/bot/` để giữ skeleton chung (top-level chỉ victim/attacker/infra/tests/docs). |
+| `infra/bot/index.js`, `infra/bot/conf.js` | Port từ `challenge/bot`: `browserContext` cô lập, tạo flag note, `sleep(60s)`, rate-limit 3/phút, args Chromium (`--jitless`, `--no-sandbox`…). Đặt trong `infra/bot/` — bot là **admin nạn nhân** (hạ tầng cố định), không phải attacker; nằm cạnh `infra/dns/`, ngoài scope sinh viên (top-level: victim/attacker/infra/tests/docs). |
 | `attacker/index.js` | Port từ `solution/index.js` (fastify): `/`, `/debug`, `/leak`, `/flag`. |
 | `attacker/public/index.solution.html` | Port verbatim từ `solution/index.html`: `prepare`/`got431`/`getThreshold`, oracle `history.length`. Chỉ chỉnh `initialLen` (443 → 2496) cho khớp trang victim đã style. |
 
@@ -16,11 +16,11 @@ Nguồn: `github.com/arkark/my-ctf-challenges` → `challenges/202512_SECCON_CTF
 
 | Điểm | Gốc | Lab | Lý do |
 |---|---|---|---|
-| Topology | attacker external (`attacker.example.com`) | `attacker.test` vs `web.victim.test` qua CoreDNS, network `internal: true` | Self-contained cross-site, không cần Internet. |
+| Topology | attacker external (`attacker.example.com`) | `attacker.test` vs `victim.test` qua CoreDNS, network `internal: true` | Self-contained cross-site, không cần Internet. |
 | Điều khiển browser | không có GUI | thêm Chromium GUI (Selkies) `127.0.0.1:3001` | Học viên trinh sát/quan sát trực tiếp trong container. |
 | Flag | `SECCON{lumiose_city}`, regex `^SECCON\{[a-z_]+\}$` | `FLAG{lumiose_city}`, regex `^FLAG\{[a-z_]+\}$` | Theo yêu cầu lab. |
-| `appUrl` bot | `http://web:3000` | `http://web.victim.test:3000` | Trỏ domain cross-site nội bộ. |
-| `BASE_URL` exploit | `http://web:3000` | `http://web.victim.test:3000` | Như trên. |
+| `appUrl` bot | `http://web:3000` | `http://victim.test` | Trỏ domain cross-site nội bộ. |
+| `BASE_URL` exploit | `http://web:3000` | `http://victim.test` | Như trên. |
 | Cổng attacker | 8080 (solver) | 80 (vhost `attacker.test`) | Đồng bộ với DNS/topology. |
 | Auto-report | luôn chạy khi start | gated bởi env `AUTO_REPORT` (mặc định off) | Tránh spam bot khi boot; học viên chủ động lái. |
 | bot view CSS | CDN pico | bỏ CDN | Network internal chặn Internet. |

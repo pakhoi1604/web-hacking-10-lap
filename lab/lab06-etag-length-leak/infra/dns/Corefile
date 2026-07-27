@@ -17,7 +17,7 @@ victim.test:53 {
     errors
     log
     template IN A victim.test {
-        match ^(web|app)\.victim\.test\.$
+        match ^([A-Za-z0-9-]+\.)?victim\.test\.$
         answer "{{ .Name }} 60 IN A 172.29.240.20"
     }
     template IN AAAA victim.test {

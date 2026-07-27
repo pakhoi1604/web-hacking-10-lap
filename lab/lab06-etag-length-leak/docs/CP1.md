@@ -32,9 +32,9 @@ docker compose up -d dns web browser     # cần victim + GUI browser
 docker compose ps                          # chờ web = healthy
 ```
 
-> **Trinh sát trong GUI browser.** Mở `https://127.0.0.1:3001` (chấp nhận cert) → đây là
+> **Trinh sát trong GUI browser.** Mở `http://127.0.0.1:3001` → đây là
 > Chromium **thật chạy trong container**, phân giải `.test` qua CoreDNS. Trong đó mở
-> `http://web.victim.test:3000/` và bật **DevTools → Network**. Các lệnh `docker compose …`
+> `http://victim.test/` và bật **DevTools → Network**. Các lệnh `docker compose …`
 > ở trên là lệnh **host**, chạy ngoài GUI.
 
 ---
@@ -49,7 +49,7 @@ docker compose ps                          # chờ web = healthy
 
 ```http
 GET /?query=<gì đó> HTTP/1.1
-Host: web.victim.test:3000
+Host: victim.test
 ```
 
 ```http

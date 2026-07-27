@@ -12,9 +12,10 @@ test("attacker.test resolves to the attacker IP", () => {
   assert.ok(corefile.includes("172.29.240.10"));
 });
 
-test("web.victim.test resolves to the victim IP", () => {
+test("victim.test (bare + any subdomain) resolves to the victim IP", () => {
   assert.match(corefile, /victim\.test:53/);
-  assert.match(corefile, /\^\(web\|app\)\\\.victim\\\.test/);
+  // optional-subdomain match so bare victim.test AND web.victim.test both resolve
+  assert.match(corefile, /\)\?victim\\\.test/);
   assert.ok(corefile.includes("172.29.240.20"));
 });
 

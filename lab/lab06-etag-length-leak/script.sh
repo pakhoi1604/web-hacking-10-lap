@@ -9,10 +9,14 @@ SECURE=(-f docker-compose.yml -f docker-compose.secure.yml)
 case "${1:-help}" in
   up)
     docker compose up -d --build
-    echo "GUI browser: https://127.0.0.1:3001  (in it, open http://bot.test:1337/)"
+    echo "GUI browser: http://127.0.0.1:3001  (in it, open http://bot.test:1337/)"
     ;;
   down)
     docker compose down --remove-orphans
+    ;;
+  reset)
+    docker compose down -v --remove-orphans && docker compose up -d --build
+    echo "GUI browser: http://127.0.0.1:3001  (in it, open http://bot.test:1337/)"
     ;;
   config)
     docker compose config
@@ -23,13 +27,13 @@ case "${1:-help}" in
   cp1)
     # CP1 — recon: observe the size-dependent ETag / If-None-Match in DevTools.
     docker compose up -d --build dns web browser
-    echo "open https://127.0.0.1:3001 -> http://web.victim.test:3000/  (DevTools > Network)"
+    echo "open http://127.0.0.1:3001 -> http://victim.test:3000/  (DevTools > Network)"
     echo "see docs/CP1.md"
     ;;
   cp2)
     # CP2 — cross-site leak: submit the attacker URL to the bot.
     docker compose up -d --build
-    echo "open https://127.0.0.1:3001 -> http://bot.test:1337/  and report:"
+    echo "open http://127.0.0.1:3001 -> http://bot.test:1337/  and report:"
     echo "  http://attacker.test/?known=FLAG{     (skeleton — fill attacker/public/index.html)"
     echo "  http://attacker.test/solution?known=FLAG{   (reference)"
     echo "watch: docker compose logs -f attacker    (see docs/CP2.md)"
@@ -57,6 +61,7 @@ case "${1:-help}" in
 Usage:
   ./script.sh up          Build/start the full insecure stack (detached)
   ./script.sh down        Stop/reset the stack
+  ./script.sh reset       Full reset: down -v + rebuild + up (detached)
   ./script.sh config      Validate Compose syntax
   ./script.sh test        Run static contract tests + M3 evidence guard
   ./script.sh cp1         CP1 — recon: ETag/If-None-Match in DevTools (docs/CP1.md)

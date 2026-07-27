@@ -14,7 +14,7 @@ import crypto from "node:crypto";
 //   L3 (defense in depth) — SameSite=Strict cookie: a cross-site top-level
 //       navigation (the oracle) and the cross-site CSRF POST no longer carry the
 //       bot's session, so the attacker measures an anonymous session with no flag
-//       note. Only effective because attacker.test and web.victim.test are
+//       note. Only effective because attacker.test and victim.test are
 //       genuinely cross-site.
 const db = new Map();
 const getNotes = (id) => {
@@ -60,6 +60,6 @@ app.post("/new", (req, res) => {
   res.redirect("/");
 });
 
-app.listen(3000, () => {
-  console.log("lab06 defense (patched) listening on :3000");
+app.listen(80, () => {
+  console.log("lab06 defense (patched) listening on :80");
 });

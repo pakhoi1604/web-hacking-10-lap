@@ -2,11 +2,11 @@ import puppeteer from "puppeteer";
 
 // Ported from the SECCON CTF 14 "impossible-leak" admin bot.
 // Changes vs upstream:
-//   - appUrl points at the internal cross-site victim domain (web.victim.test).
+//   - appUrl points at the internal cross-site victim domain (victim.test).
 //   - flag format changed from SECCON{...} to FLAG{...} (content still [a-z_]).
 export const challenge = {
   name: "impossible-leak",
-  appUrl: new URL("http://web.victim.test:3000"),
+  appUrl: new URL("http://victim.test"),
   rateLimit: 3, // max requests per 1 minute
 };
 

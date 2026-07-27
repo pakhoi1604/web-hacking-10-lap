@@ -29,7 +29,7 @@ immutable `@sha256` digest; every Node service installs from a committed
 
 The bot browser is **not** `apt install chromium` (version drifts with the Debian
 mirror). It is the Chromium revision **bundled with `puppeteer@24.43.1`**, pinned
-by `attacker/bot/package-lock.json` and downloaded into
+by `infra/bot/package-lock.json` and downloaded into
 `/home/pptruser/.cache/puppeteer` during `npm ci`. This pins the behaviour the
 attack depends on: the SameSite **Lax-allowing-unsafe 2-minute** exception and
 `history.length` semantics.
@@ -45,7 +45,7 @@ snapshot. They do not affect the browser behaviour the lab measures.
 - **Rate limit:** bot allows 3 report requests / 60s; the regression paces itself
   by polling the attacker log (no hard sleeps).
 - **Cross-site names** are fixed by CoreDNS (`infra/dns/Corefile`):
-  `attacker.test`→.10, `web.victim.test`→.20, `bot.test`→.21.
+  `attacker.test`→.10, `victim.test`→.20, `bot.test`→.21.
 - The regression skips the `browser` (GUI) service — only `dns/web/attacker/bot`.
 
 ## M3 regression (automated before/after)

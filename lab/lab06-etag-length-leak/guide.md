@@ -17,13 +17,13 @@
 
 | Vai trò | Domain | IP nội bộ | Cổng |
 |---|---|---|---|
-| victim (web app) | `web.victim.test` | 172.29.240.20 | 3000 |
+| victim (web app) | `victim.test` | 172.29.240.20 | 3000 |
 | attacker (exploit host) | `attacker.test` | 172.29.240.10 | 80 |
 | admin bot (giữ flag) | `bot.test` | 172.29.240.21 | 1337 |
 | CoreDNS | — | 172.29.240.53 | 53 |
 | GUI Chromium (Selkies) | — | 172.29.240.30 | 3001 (expose 127.0.0.1) |
 
-`attacker.test` và `victim.test` là **hai registrable domain khác nhau** → cross-site thật → SameSite cookie có hiệu lực. Network `internal: true` — không có Internet. Cửa duy nhất ra host là GUI browser tại `https://127.0.0.1:3001`.
+`attacker.test` và `victim.test` là **hai registrable domain khác nhau** → cross-site thật → SameSite cookie có hiệu lực. Network `internal: true` — không có Internet. Cửa duy nhất ra host là GUI browser tại `http://127.0.0.1:3001`.
 
 ## Cơ chế lộ lọt
 
@@ -39,21 +39,23 @@ Chuỗi tấn công (chạy trong browser bot khi bot ghé `attacker.test`):
 
 ## Mission
 
-- **CP1 — trinh sát:** dùng GUI Chromium + DevTools quan sát `ETag` weak size-hex và `If-None-Match` trên `web.victim.test`. Xem `docs/CP1.md`.
-- **CP2 — leak end-to-end:** nộp URL attacker cho bot; oracle cross-site rò từng ký tự flag. Xem `docs/CP2.md`.
+- **CP1 — trinh sát:** dùng GUI Chromium + DevTools quan sát `ETag` weak size-hex và `If-None-Match` trên `victim.test`. Xem `docs/CP1.md`.
+- **CP2 — leak end-to-end:** nộp URL attacker cho bot; oracle cross-site rò từng ký tự flag. Xem `docs/CP2.md`. Trước khi nộp bot: **self-test cục bộ** (tạo note qua UI victim → mở attacker trong GUI → Start → panel rò đúng note).
 - **CP3 — bản vá:** `defense/` (tắt ETag + `no-store` + `SameSite=Strict`); chạy lại CP2 vào bản vá → rò 0 ký tự. Xem `docs/CP3.md`.
 
-Độ chín bằng chứng: lab đạt **M3** (hồi quy tự động + môi trường pin). Một lệnh đối chứng insecure/secure: `./script.sh regression` → `evidence/regression/summary.json`. Xem `reproducibility.md` và mục "Evidence maturity (M0–M3)" trong [docs/glossary.md](../../docs/glossary.md) (mục Lab 06).
+> **Scope:** thứ duy nhất sinh viên viết lại là exploit `attacker/public/index.html`. `infra/bot/` là **admin nạn nhân** (giữ flag, ghé link) — hạ tầng cố định như `infra/dns/`, **không** sửa; sửa nó là phá mô hình đe dọa.
+
+Độ chín bằng chứng: lab đạt **M3** (hồi quy tự động + môi trường pin). Một lệnh đối chứng insecure/secure: `./script.sh regression` → `evidence/regression/summary.json`. Xem `reproducibility.md` và mục "Evidence maturity (M0–M3)" trong `glossary.md`.
 
 ## Cách chạy nhanh
 
 ```bash
 cd lab/lab06-etag-length-leak
 docker compose up --build            # dựng toàn stack
-# mở GUI: https://127.0.0.1:3001  (chấp nhận cert), điều hướng tới bot.test:1337
+# mở GUI: http://127.0.0.1:3001, điều hướng tới bot.test:1337
 ```
 
-Xem [docs/setup-lab-env.md](../../docs/setup-lab-env.md) (mục Lab 06) để biết yêu cầu tài nguyên và cách dừng.
+Xem `setup-lab-env.md` để biết yêu cầu tài nguyên và cách dừng.
 
 ## Tham chiếu
 

@@ -8,15 +8,19 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const server = readFileSync(join(root, "attacker/index.js"), "utf8");
 const skeleton = readFileSync(join(root, "attacker/public/index.html"), "utf8");
 const exploit = readFileSync(join(root, "attacker/public/index.solution.html"), "utf8");
-const botConf = readFileSync(join(root, "attacker/bot/conf.js"), "utf8");
+const botConf = readFileSync(join(root, "infra/bot/conf.js"), "utf8");
 
 test("exploit targets the cross-site victim origin", () => {
-  assert.match(exploit, /const BASE_URL = "http:\/\/web\.victim\.test:3000"/);
+  assert.match(exploit, /const BASE_URL = "http:\/\/victim\.test"/);
 });
 
-test("exploit starts from the FLAG{ prefix and [a-z_] charset", () => {
-  assert.match(exploit, /\?\?\s*"FLAG\{"/);
-  assert.ok(exploit.includes('CHARS = [..."_abcdefghijklmnopqrstuvwxyz"]'));
+test("exploit reads the known prefix from the URL (no hardcoded flag prefix) and uses [a-z_] charset", () => {
+  assert.match(exploit, /get\("known"\)/);
+  // The flag prefix is a public input passed via ?known=..., never baked into code.
+  assert.ok(!exploit.includes('"FLAG{"'), "solution must not hardcode the FLAG{ prefix in code");
+  assert.ok(!skeleton.includes('"FLAG{"'), "skeleton must not hardcode the FLAG{ prefix in code");
+  // [a-z_] core comes first (matches the real FLAG{[a-z_]+} flag); extra chars may follow.
+  assert.ok(exploit.includes('CHARS = [..."_abcdefghijklmnopqrstuvwxyz'));
 });
 
 test("exploit uses the history.length oracle (diff 2 vs 3)", () => {
@@ -40,6 +44,17 @@ test("skeleton ships incomplete TODO blocks for the student", () => {
   assert.equal(new Set(todos).size, 4, "expected 4 distinct TODO(cp2) blocks B1-B4");
   assert.ok(skeleton.includes("index.solution.html") || skeleton.includes("/solution"),
     "skeleton should point students at the solution reference");
+});
+
+test("both exploit pages ship the self-test panel + Start scaffold", () => {
+  for (const [name, page] of [["skeleton", skeleton], ["solution", exploit]]) {
+    for (const id of ['id="panel"', 'id="start"', 'id="log"']) {
+      assert.ok(page.includes(id), `${name} missing ${id}`);
+    }
+    // debug() must be dual: beacon to /debug AND append to the panel
+    assert.ok(page.includes('sendBeacon("/debug"'), `${name} debug missing /debug beacon`);
+    assert.ok(page.includes("panelLog("), `${name} debug missing panelLog`);
+  }
 });
 
 test("bot flag format is FLAG{...}, not SECCON{...}", () => {

@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 // Ported from the SECCON CTF 14 "impossible-leak" author solver.
 // The attacker is a plain HTTP server: it hosts the exploit page and collects
 // connect-back beacons. The exploit JS runs inside the BOT's browser when the
-// bot visits this origin (cross-site: attacker.test -> web.victim.test).
+// bot visits this origin (cross-site: attacker.test -> victim.test).
 const BOT_BASE_URL = process.env.BOT_BASE_URL ?? "http://bot:1337";
 const CONNECTBACK_URL = process.env.CONNECTBACK_URL ?? "http://attacker.test";
 const AUTO_REPORT = process.env.AUTO_REPORT === "1";
@@ -29,12 +29,20 @@ const reportUrl = (url) =>
 
 app.get("/", async (req, reply) => {
   // Student skeleton (TODO blocks). Leaks nothing until completed.
-  reply.type("text/html; charset=utf-8").send(await fs.readFile("public/index.html"));
+  // no-store: the attacker page must never be heuristic-cached by the browser,
+  // else edits/rebuilds show a stale page. (Only the VICTIM caching is the lab.)
+  reply
+    .header("Cache-Control", "no-store")
+    .type("text/html; charset=utf-8")
+    .send(await fs.readFile("public/index.html"));
 });
 
 app.get("/solution", async (req, reply) => {
   // Reference exploit for comparison (like lab09's client-solution).
-  reply.type("text/html; charset=utf-8").send(await fs.readFile("public/index.solution.html"));
+  reply
+    .header("Cache-Control", "no-store")
+    .type("text/html; charset=utf-8")
+    .send(await fs.readFile("public/index.solution.html"));
 });
 
 app.get("/healthz", async (req, reply) => {
