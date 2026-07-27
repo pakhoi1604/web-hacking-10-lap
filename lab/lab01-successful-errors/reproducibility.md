@@ -7,8 +7,8 @@ Môi trường pin, một lệnh dựng lại toàn bộ bằng chứng M3.
 - Node.js ≥ 18 (dùng cho exploit runner + regression gate; không cần `npm install`)
 
 ## Pinned environment
-- App: `python:3.11-slim`, `flask==3.1.0`, `jinja2==3.1.6` (xem `victim/requirements.txt`).
-- Proxy: `nginx:1.27-alpine`.
+- App: `python:3.11-slim@sha256:db3ff2e1800a8581e2c48a27c3995339d47bdf046da21c7627accd3d51053a93`, `flask==3.1.0`, `jinja2==3.1.6` (xem `victim/requirements.txt`).
+- Proxy: `nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10`.
 - Bind chỉ `127.0.0.1` (victim :5000, defense :5001) — không phơi ra ngoài.
 
 ## Chạy nhanh

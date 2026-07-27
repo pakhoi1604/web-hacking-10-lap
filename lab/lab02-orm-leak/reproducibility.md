@@ -7,8 +7,8 @@ Môi trường pin, một lệnh dựng lại toàn bộ bằng chứng M3.
 - Python 3 + venv (host). `script.sh` tự bootstrap `tests/.venv` từ `tests/requirements.txt`.
 
 ## Pinned environment
-- App: `python:3.12-slim`, `Django==5.2`, `djangorestframework==3.16.0`, `psycopg2-binary==2.9.10`.
-- DB: `postgres:16-alpine` (có healthcheck).
+- App: `python:3.12-slim@sha256:57cd7c3a7a273101a6485ba99423ee568157882804b1124b4dd04266317710de`, `Django==5.2`, `djangorestframework==3.16.0`, `psycopg2-binary==2.9.10`.
+- DB: `postgres:16-alpine@sha256:57c72fd2a128e416c7fcc499958864df5301e940bca0a56f58fddf30ffc07777` (có healthcheck).
 - Test layer: `pytest==8.3.4`, `httpx==0.28.1` (xem `tests/requirements.txt`).
 - Bind chỉ `127.0.0.1` — victim :5002, defense :5003.
 

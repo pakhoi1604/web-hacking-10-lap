@@ -7,7 +7,8 @@ Môi trường pin, một lệnh dựng lại toàn bộ bằng chứng M3 cho c
 - Node.js ≥ 18 (chạy `tests/regression.mjs` + `tests/browser-runner/browser-replay.mjs`; không cần `npm install` ở host)
 
 ## Pinned environment
-- App image base: `node:20.18.1-bookworm-slim` (xem `victim/Dockerfile`, `defense/Dockerfile`).
+- App image base: `node:20.18.1-bookworm-slim@sha256:b2c8e0eb8a6aeeae33b2711f8f516003e27ee45804e270468d937b3214f2f0cc` (xem `victim/Dockerfile`, `defense/Dockerfile`).
+- Browser runner base: `mcr.microsoft.com/playwright:v1.61.1-noble@sha256:5b8f294aff9041b7191c34a4bab3ac270157a28774d4b0660e9743297b697e48` (xem `tests/browser-runner/Dockerfile`).
 - Cặp phiên bản Next.js đặt qua build arg `NEXT_VERSION`:
   - **14.2.6** — dễ tổn thương (native replay bật), bind `127.0.0.1:3007`.
   - **14.2.10** — đã vá, bind `127.0.0.1:3008` (secure overlay).
