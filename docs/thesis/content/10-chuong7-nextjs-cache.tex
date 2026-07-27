@@ -176,26 +176,7 @@ và không suy luận lỗi từ timing đơn lẻ.
 
 \subsubsection{Khoảng hở logic}
 
-\begin{table}[H]
-\centering
-\small
-\caption{Ba logic gap trong chuỗi}
-\label{tab:nextjs-logic-gaps}
-\begin{tabular}{|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}p{9.8cm}|}
-\hline
-\textbf{Logic gap} & \textbf{Mô tả} \\
-\hline
-Biên tin cậy & Header có ý nghĩa nội bộ vẫn được chấp nhận từ traffic công khai;
-tên header không tạo tính xác thực. \\
-\hline
-Phân loại & Route dùng \texttt{getServerSideProps} nhưng thuộc tính request có
-thể làm framework coi nó như SSG và cấp shared-cache policy. \\
-\hline
-Representation--cache key & Data response và page response khác nhau nhưng data
-representation có thể được lưu vào entry mà request HTML sử dụng. \\
-\hline
-\end{tabular}
-\end{table}
+Bảng~\ref{tab:nextjs-logic-gaps} (Phụ lục~\ref{app:detail-tables}) tóm tắt ba logic gap trong chuỗi.
 
 Stored XSS chỉ xuất hiện nếu chuỗi trên được nối thêm với reflection sink không
 an toàn và response được phục vụ dưới \texttt{text/html}. Lab cốt lõi dùng marker
@@ -207,15 +188,8 @@ Lab chạy cùng source trong hai victim tự host dùng \texttt{next@14.2.9} v�
 
 \subsection{Phòng thủ và giảm thiểu}
 
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[node distance=8mm and 10mm,box/.style={draw,rounded corners,align=center,text width=3.0cm,minimum height=9mm},arr/.style={-{Latex[length=1.8mm]},thick}]
-\node[box](a){Harness\\poison request};\node[box,right=of a](g){Gateway\\không cache};\node[box,right=of g](n){Next.js Pages Router\\cache nội bộ};\node[box,below=of n](v){Victim request\\replay check};
-\draw[arr](a)--(g);\draw[arr](g)--(n);\draw[arr](n)--(v);
-\end{tikzpicture}
-\caption{Đường kiểm chứng cache replay của Lab~07}
-\label{fig:nextjs-cache-lab}
-\end{figure}
+Đường kiểm chứng Lab~07 theo mẫu chung (Hình~
+ef{fig:generic-lab-topology}): harness gửi request đầu độc; gateway kết thúc TLS nhưng không cache; cache nội bộ của Next.js Pages Router lưu representation; request victim sau đó nhận bản phát lại.
 
 \subsubsection{Bản vá nguyên nhân gốc}
 
@@ -249,19 +223,13 @@ cache directive \cite{nextjs-self-hosting-pages}.
 
 \subsection{Bài học cho thực tế}
 
-\subsubsection{Bài học kỹ thuật}
-
-\begin{itemize}[leftmargin=1.5em]
-  \item \textbf{Control knob nội bộ vẫn là input không tin cậy.} Tiền tố header
-  không cung cấp xác thực; giá trị phải được sinh hoặc lọc tại biên tin cậy.
-  \item \textbf{Cache policy là thuộc tính an toàn.} Với response phụ thuộc
-  request, chuyển từ \texttt{no-store} sang \texttt{s-maxage} thay đổi ranh giới
-  chia sẻ giữa người dùng, không chỉ thay đổi hiệu năng.
-  \item \textbf{Representation và cache key phải được đánh giá cùng nhau.} HTML,
-  data JSON và biến thể theo header cần được phân biệt đúng trong cache.
-  \item \textbf{Tái lập phải cô lập từng tầng.} Chứng minh cache nội bộ trước khi
-  thêm CDN hoặc reverse proxy cache giúp giữ quan hệ nhân quả rõ ràng.
-  \item \textbf{Vá, hardening và giảm tác động là ba lớp khác nhau.} Nâng cấp sửa
-  logic framework; proxy filtering giảm khả năng tiếp cận; output encoding giảm
-  tác động XSS.
-\end{itemize}
+Control knob nội bộ vẫn là input không tin cậy: tiền tố header không cung cấp
+xác thực, nên giá trị phải được sinh hoặc lọc tại biên tin cậy. Cache policy là
+một thuộc tính an toàn---với response phụ thuộc request, chuyển từ
+\texttt{no-store} sang \texttt{s-maxage} thay đổi ranh giới chia sẻ giữa người
+dùng chứ không chỉ hiệu năng---và representation cùng cache key phải được đánh
+giá đồng thời để HTML, data JSON và biến thể theo header không lẫn vào một entry.
+Về phương pháp, tái lập phải cô lập từng tầng, chứng minh cache nội bộ trước khi
+thêm CDN hoặc reverse proxy để giữ quan hệ nhân quả rõ ràng; và cần phân biệt ba
+lớp biện pháp: nâng cấp sửa logic framework, proxy filtering giảm khả năng tiếp
+cận, còn output encoding giảm tác động XSS.

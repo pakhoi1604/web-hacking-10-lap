@@ -88,6 +88,25 @@ L8 XSS-Leak Redirect;
 L9 HTTP/2 CONNECT;
 L10 Parser Differentials.
 
+Các lab dùng chung một mẫu topology (Hình~\ref{fig:generic-lab-topology}): một tác nhân tấn công hoặc test-runner đo \emph{oracle} qua gateway tới victim và các dịch vụ helper, trong khi \emph{observer} (log, trace) chỉ là ground truth và nằm ngoài đường quan sát của attacker. Mỗi chương lab chỉ nêu phần khác biệt so với mẫu này thay vì vẽ lại toàn bộ.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=6mm and 13mm,
+  box/.style={draw, rounded corners, align=center, minimum height=8mm, text width=25mm, font=\small},
+  arr/.style={-{Latex[length=2mm]}, thick}, dline/.style={-{Latex[length=2mm]}, dashed}]
+  \node[box](att){Attacker /\\Test runner};
+  \node[box, right=of att](gw){Gateway};
+  \node[box, right=of gw](vic){Victim /\\Helper};
+  \node[box, below=of vic](obs){Observer\\(log, trace)};
+  \draw[arr](att)--(gw); \draw[arr](gw)--(vic);
+  \draw[arr](vic) to[bend right=28] node[below, font=\scriptsize]{oracle} (att);
+  \draw[dline](vic)--(obs);
+\end{tikzpicture}
+\caption{Mẫu topology micro-lab dùng chung. Observer là ground truth, tách khỏi đường quan sát của attacker.}
+\label{fig:generic-lab-topology}
+\end{figure}
+
 \begin{table}[htbp]
 \centering
 \small

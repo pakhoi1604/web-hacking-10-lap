@@ -110,36 +110,7 @@ Việc làm phản hồi đồng đều hơn có thể làm oracle khó đo như
 
 \subsubsection{Kiến trúc và ranh giới quan sát}
 
-\begin{figure}[htbp]
-    \centering
-    \begin{tikzpicture}[
-        node distance=12mm and 16mm,
-        box/.style={draw, rounded corners, align=center, minimum height=10mm, text width=31mm},
-        data/.style={draw, cylinder, shape border rotate=90, aspect=0.25, align=center, minimum height=13mm, text width=22mm},
-        arrow/.style={-{Latex[length=2mm]}, thick},
-        dashedarrow/.style={-{Latex[length=2mm]}, dashed}
-    ]
-        \node[box] (tester) {Máy kiểm thử\\chỉ quan sát HTTP};
-        \node[box, right=of tester] (api) {API công khai\\\texttt{/api/users}};
-        \node[box, right=of api] (parser) {Parser \texttt{q}\\và ánh xạ toán tử};
-        \node[box, below=of parser] (policy) {Chính sách lọc\\hai chế độ};
-        \node[box, left=of policy] (orm) {Beego ORM\\parser biểu thức};
-        \node[data, left=of orm] (db) {PostgreSQL};
-        \node[box, below=20mm of orm] (observer) {Log và SQL trace\\ground truth giảng viên};
-
-        \draw[arrow] (tester) -- node[above, font=\scriptsize]{request} (api);
-        \draw[arrow] (api) -- (parser);
-        \draw[arrow] (parser) -- (policy);
-        \draw[arrow] (policy) -- (orm);
-        \draw[arrow] (orm) -- (db);
-        \draw[arrow] (api) to[bend left=25] node[below, font=\scriptsize]{status, số bản ghi, số byte} (tester);
-        \draw[dashedarrow] (parser) -- (observer);
-        \draw[dashedarrow] (policy) -- (observer);
-        \draw[dashedarrow] (orm) -- (observer);
-    \end{tikzpicture}
-    \caption{Kiến trúc và ranh giới bằng chứng của Lab~02}
-    \label{fig:orm-lab-architecture}
-\end{figure}
+Kiến trúc Lab~02 theo mẫu micro-lab chung (Hình~ef{fig:generic-lab-topology}): máy kiểm thử chỉ quan sát HTTP; tham số 	exttt{q} đi qua parser và ánh xạ toán tử, lớp chính sách lọc rồi Beego ORM tới PostgreSQL; log và SQL trace là ground truth của giảng viên, tách khỏi đường quan sát.
 
 Lab dùng một API, một cơ sở dữ liệu và hai chính sách chạy trên cùng mã nguồn. Biến cấu hình chọn \texttt{FILTER\_POLICY=insecure} hoặc \texttt{FILTER\_POLICY=secure}; dữ liệu seed và hợp đồng phản hồi không thay đổi giữa hai chế độ. Cổng API chỉ bind vào \texttt{127.0.0.1:5002}; PostgreSQL không công khai cổng ra host. Log và SQL trace nằm trên mạng nội bộ, tách khỏi đường quan sát của máy kiểm thử.
 
@@ -172,21 +143,6 @@ OWASP API3:2023 xem quyền truy cập thuộc tính là một quyết định p
 
 \subsection{Bài học cho thực tế}
 
-\begin{enumerate}[label=\arabic*.]
-    \item \textbf{Khả năng lọc là một quyền đọc gián tiếp.} Thuộc tính không xuất hiện trong phản hồi vẫn có thể bị suy luận qua điều kiện đúng--sai.
-    \item \textbf{Tham số hóa không kiểm soát quyền dùng trường để lọc.} ORM có thể ngăn SQL injection nhưng vẫn thực thi một điều kiện mà client không được phép đặt.
-    \item \textbf{Chính sách phải áp dụng trên biểu diễn cuối cùng.} Mọi bước chuẩn hóa, ánh xạ toán tử và parsing phải hoàn tất trước khi quyết định cho phép.
-    \item \textbf{Denylist và kiểm tra từng phần không mô hình hóa ngôn ngữ truy vấn.} Một segment hợp lệ không bảo đảm toàn bộ biểu thức hợp lệ.
-    \item \textbf{Oracle phải được chứng minh từ vị trí đối thủ.} Log, SQL trace và dữ liệu seed chỉ là ground truth; không được dùng thay bằng chứng HTTP.
-    \item \textbf{Regression test phải bảo vệ cả thay đổi tương lai.} Trường hoặc quan hệ mới phải mặc định không thể lọc cho tới khi được thêm có chủ đích vào hợp đồng.
-\end{enumerate}
+Khả năng lọc là một quyền đọc gián tiếp: thuộc tính không xuất hiện trong phản hồi vẫn có thể bị suy luận qua điều kiện đúng--sai, và tham số hóa chỉ ngăn SQL injection chứ không kiểm soát quyền dùng trường để lọc. Vì vậy chính sách phải áp dụng trên biểu diễn cuối cùng, sau khi mọi bước chuẩn hóa, ánh xạ toán tử và parsing hoàn tất; kiểm tra từng segment không mô hình hóa được toàn bộ ngôn ngữ truy vấn. Oracle phải được chứng minh từ vị trí đối thủ---log, SQL trace và dữ liệu seed chỉ là ground truth---còn regression test phải mặc định khóa mọi trường hoặc quan hệ mới cho tới khi được thêm có chủ đích vào hợp đồng lọc.
 
-Các câu hỏi thảo luận cuối lab gồm:
-
-\begin{enumerate}[label=\textbf{Q\arabic*.}]
-    \item Vì sao chỉ giới hạn trường trong JSON response không ngăn được ORM leak?
-    \item Sự khác nhau giữa oracle, side-channel và logic gap trong Lab~02 là gì?
-    \item Tại sao kiểm tra segment đầu của biểu thức có thể cho kết quả khác với parser ORM?
-    \item Biện pháp nào xóa nguyên nhân gốc, và biện pháp nào chỉ làm suy luận tốn kém hơn?
-    \item Một trường mới được thêm vào model cần đi qua quy trình nào trước khi được phép dùng làm bộ lọc công khai?
-\end{enumerate}
+Các câu hỏi thảo luận cuối lab nằm trong \texttt{lab/lab02-orm-leak/guide.md}.

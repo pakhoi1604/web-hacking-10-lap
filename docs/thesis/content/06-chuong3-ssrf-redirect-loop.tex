@@ -186,11 +186,4 @@ Chỉ ẩn diagnostic body làm giảm khả năng quan sát nhưng vẫn để 
 
 \subsection{Bài học cho thực tế}
 
-\begin{enumerate}[label=\arabic*.]
-    \item Blind SSRF cần được đánh giá theo mức quan sát. Error class, status và cấu trúc response có thể tạo oracle trước khi body bị lộ trực tiếp
-    \item Mỗi header \texttt{Location} là một input mạng mới. Chính sách chỉ áp dụng cho URL đầu không bảo vệ webhook, URL preview, trình tải avatar hoặc PDF renderer khỏi redirect tới mạng nội bộ
-    \item Mã trạng thái bất thường là công cụ thăm dò state machine, không phải bằng chứng tự thân về root cause. Status và redirect depth phải được thay đổi độc lập
-    \item Lỗi có thể xuất hiện ở ranh giới giữa transport, parser và error formatter: một tầng đã đánh dấu thất bại nhưng tầng khác vẫn tiếp tục I/O và giữ dữ liệu nhạy cảm
-    \item Phòng thủ cần phân biệt hai mục tiêu: ngăn server phát request trái chính sách và ngăn dữ liệu upstream xuất hiện trong phản hồi. Regression phải chứng minh cả hai
-    \item Một lab tái lập cần ghi rõ phần nào đến từ bằng chứng công khai, phần nào là giả thuyết và phần nào là cơ chế được mô phỏng để tránh biến suy luận thành khẳng định
-\end{enumerate}
+Blind SSRF cần được đánh giá theo mức quan sát: error class, status và cấu trúc response có thể tạo oracle trước khi body bị lộ trực tiếp. Mỗi header \texttt{Location} là một input mạng mới, nên chính sách chỉ áp dụng cho URL đầu không bảo vệ webhook, URL preview, trình tải avatar hay PDF renderer khỏi redirect tới mạng nội bộ; muốn thăm dò state machine, status và redirect depth phải được thay đổi độc lập chứ bản thân một mã trạng thái bất thường chưa là bằng chứng root cause. Lỗi thường xuất hiện ở ranh giới giữa transport, parser và error formatter---một tầng đã đánh dấu thất bại nhưng tầng khác vẫn tiếp tục I/O và giữ dữ liệu nhạy cảm. Vì vậy phòng thủ phải phân biệt hai mục tiêu, ngăn server phát request trái chính sách và ngăn dữ liệu upstream xuất hiện trong phản hồi, và regression phải chứng minh cả hai; đồng thời một lab tái lập cần ghi rõ phần nào là bằng chứng công khai, phần nào là giả thuyết và phần nào là cơ chế mô phỏng để tránh biến suy luận thành khẳng định.

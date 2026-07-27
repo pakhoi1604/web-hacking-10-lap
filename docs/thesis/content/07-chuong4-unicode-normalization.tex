@@ -144,15 +144,7 @@ Lab giữ nguyên proxy, dữ liệu fixture và topology trong hai mode. CP1 d�
 
 \subsection{Phòng thủ và giảm thiểu}
 
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[node distance=7mm and 9mm,box/.style={draw,rounded corners,align=center,text width=2.9cm,minimum height=9mm},arr/.style={-{Latex[length=1.7mm]},thick}]
-\node[box](c){Browser/Burp\\raw input};\node[box,right=of c](p){Proxy\\raw-path policy};\node[box,right=of p](a){Ứng dụng\\decode, normalize};\node[box,below=of a](d){Identity/dispatcher\\canonical key};
-\draw[arr](c)--(p);\draw[arr](p)--(a);\draw[arr](a)--(d);
-\end{tikzpicture}
-\caption{Các representation boundary của Lab~04}
-\label{fig:unicode-architecture}
-\end{figure}
+Các ranh giới representation của Lab~04 theo mẫu chung (Hình~ef{fig:generic-lab-topology}): Browser/Burp gửi raw input; proxy áp policy trên raw-path; ứng dụng decode rồi normalize; identity/dispatcher dùng canonical key --- nơi biểu diễn đổi nghĩa nằm giữa proxy và điểm dispatch.
 
 \subsubsection{Hợp đồng chuẩn hóa chính tắc}
 
@@ -190,12 +182,6 @@ Normalization không giải quyết mọi chuỗi nhìn giống nhau. UTS~\#39 c
 
 \subsubsection{Bài học rút ra}
 
-\begin{enumerate}[label=\arabic*.]
-    \item Identity là quan hệ tương đương do hệ thống thiết kế; quan hệ đó phải nhất quán ở mọi endpoint.
-    \item Normalization là phép biến đổi ngữ nghĩa, có thể tạo delimiter hoặc thay đổi ranh giới cú pháp.
-    \item Proxy và backend cần một hợp đồng representation; raw URI policy không tự bảo vệ canonical path.
-    \item Response mismatch là attacker oracle; log nội bộ chỉ là ground truth.
-    \item Regression test phải bảo vệ invariant và có positive control, không chỉ chặn payload mẫu.
-\end{enumerate}
+Identity là quan hệ tương đương do hệ thống thiết kế, nên phải nhất quán ở mọi endpoint; trong khi đó normalization là phép biến đổi ngữ nghĩa, có thể tạo delimiter hoặc thay đổi ranh giới cú pháp. Do vậy proxy và backend cần chung một hợp đồng representation---raw URI policy không tự bảo vệ canonical path. Response mismatch mới là attacker oracle, còn log nội bộ chỉ là ground truth; và regression test phải bảo vệ invariant kèm positive control, không chỉ chặn payload mẫu.
 
 Nghiên cứu gốc còn minh họa việc nối input với markup rồi mới NFC-normalize; combining mark ở ranh giới ghép có thể làm thay đổi cú pháp. Lab không dùng nội dung này làm checkpoint XSS chính. Nguyên tắc giữ lại là canonicalize từng field trước validation và trước khi đưa vào sink; không normalize toàn bộ tài liệu đã ghép từ dữ liệu tin cậy với dữ liệu người dùng.

@@ -92,23 +92,7 @@ Sau chương này, sinh viên cần có thể:
 
 Lab gồm \texttt{gateway}, \texttt{victim}, \texttt{attacker}, \texttt{sleeper}, \texttt{observer}, \texttt{dnsmasq} và \texttt{browser-runner}. Browser chỉ truy cập gateway tại cổng \texttt{8080}; gateway route theo \texttt{Host} header. Các backend không publish trực tiếp, còn browser-runner sử dụng Chromium/Playwright đã khóa phiên bản.
 
-\begin{table}[H]
-\centering
-\caption{Hostname dùng trong phép đo}
-\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.3cm} X}
-\toprule
-\textbf{Hostname} & \textbf{Vai trò}\\
-\midrule
-\texttt{auth.victim.test} & Host xác thực; \texttt{/login} redirect theo role ở vulnerable mode.\\
-\texttt{admin.victim.test}, \texttt{app.victim.test} & Các đích redirect của admin và user.\\
-\texttt{portal.victim.test} & Đích redirect chung trong secure mode.\\
-\texttt{attacker.test} & Trang điều phối phép đo.\\
-\texttt{ajj.attacker.test} & Probe nằm giữa \texttt{admin} và \texttt{app}.\\
-\texttt{000.attacker.test} & Amplifier luôn đứng trước các hostname khác.\\
-\texttt{sleep000.attacker.test} \dots \texttt{sleep255.attacker.test} & Các origin bão hòa socket pool.\\
-\bottomrule
-\end{tabularx}
-\end{table}
+Bảng~\ref{tab:xsr-hostnames} (Phụ lục~\ref{app:detail-tables}) liệt kê các hostname dùng trong phép đo.
 
 Tất cả hostname trong phép so sánh phải dùng cùng scheme và port; nếu không, port hoặc scheme sẽ trở thành khóa phân biệt trước hostname \cite{abello-css-exfil,abello-xss-leak-redirects}.
 
@@ -119,36 +103,14 @@ Tất cả hostname trong phép so sánh phải dùng cùng scheme và port; n�
 
 \subsubsection{Điểm kiểm tra và hồi quy}
 
-\begin{table}[H]
-\centering
-\caption{Checkpoints cốt lõi}
-\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{1.4cm} X}
-\toprule
-\textbf{CP} & \textbf{Bằng chứng mong đợi}\\
-\midrule
-CP1 & \texttt{/login} redirect theo role ở vulnerable mode.\\
-CP2 & Attacker không đọc \texttt{Location} nhưng tạo được navigation cross-origin và timing iframe.\\
-CP3 & Socket pool bị bão hòa; request cuối bị stalled.\\
-CP4 & Oracle phân loại được admin/user qua nhiều lần chạy.\\
-CP5 & Báo cáo median, P95/P05, accuracy và confusion matrix.\\
-CP6 & Secure mode làm hai phân phối timing hội tụ về mức nền.\\
-\bottomrule
-\end{tabularx}
-\end{table}
+Bảng~\ref{tab:xsr-checkpoints} (Phụ lục~\ref{app:detail-tables}) mô tả các checkpoint cốt lõi và bằng chứng mong đợi.
 
 Regression vulnerable mode kiểm tra độ tách lớp; regression secure mode kiểm tra rằng \texttt{/login} luôn redirect về cùng host và classifier không còn ý nghĩa thống kê. Không được coi log server hoặc DevTools là bằng chứng thay thế cho oracle timing.
 
 \subsection{Phòng thủ và giảm thiểu}
 
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[node distance=8mm and 10mm,box/.style={draw,rounded corners,align=center,text width=3.0cm,minimum height=9mm},arr/.style={-{Latex[length=1.8mm]},thick}]
-\node[box](b){Chromium đã pin\\pool bão hòa};\node[box,below left=of b](v){Victim\\redirect theo role};\node[box,below right=of b](a){Attacker/probe\\đo timing};\node[box,below=of a](o){Observer\\redirect host};
-\draw[arr](b)--(v);\draw[arr](b)--(a);\draw[arr,dashed](v)--(o);
-\end{tikzpicture}
-\caption{Ranh giới quan sát của Lab~08}
-\label{fig:xsr-architecture}
-\end{figure}
+Ranh giới quan sát Lab~08 theo mẫu chung (Hình~
+ef{fig:generic-lab-topology}): Chromium đã pin làm bão hòa socket pool; victim redirect theo role; attacker/probe đo timing; observer chỉ ghi redirect host làm ground truth.
 
 Phòng thủ đúng trọng tâm là loại bỏ ánh xạ
 \[

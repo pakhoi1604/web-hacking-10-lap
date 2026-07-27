@@ -1,7 +1,7 @@
 \chapter{PHỤ LỤC BẰNG CHỨNG CHẠY TỐI THIỂU}
 \label{app:evidence}
 
-Phụ lục này trình bày bằng chứng chạy đại diện cho ba lab minh họa ba loại bằng chứng khác nhau --- transcript HTTP, ảnh chụp trình duyệt và oracle timing --- nhằm trả lời trực tiếp câu hỏi ``sản phẩm thực nghiệm được đo bằng gì''. Mỗi mục chỉ trích phần cốt lõi; toàn bộ evidence thô (transcript đầy đủ, ảnh chụp, manifest băm) được lưu cùng mã nguồn tại thư mục \texttt{lab/<tên-lab>/evidence/} và trên đĩa CD kèm theo.
+Phụ lục này trình bày bằng chứng chạy đại diện cho ba lab minh họa ba loại bằng chứng khác nhau --- transcript HTTP, tín hiệu quan sát trên trình duyệt và oracle timing --- nhằm trả lời trực tiếp câu hỏi ``sản phẩm thực nghiệm được đo bằng gì''. Ba lab được chọn phủ cả hai loại triển khai: L1 (Core), L6 (Extension --- trình duyệt) và L8 (Extension --- trình duyệt, timing). Mỗi mục chỉ trích phần cốt lõi; toàn bộ evidence thô (transcript đầy đủ, manifest băm) được lưu cùng mã nguồn tại thư mục \texttt{lab/<tên-lab>/evidence/} và trên đĩa CD kèm theo.
 
 \lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,frame=single,columns=fullflexible,keepspaces=true,showstringspaces=false}
 
@@ -26,25 +26,33 @@ GET /render?content={{ ...cat /app/secret/flag_task2.txt... }}
 
 Ở chế độ an toàn, bản vá dùng \texttt{render\_template} với dữ liệu tĩnh và thông báo lỗi chung, nên payload chỉ hiển thị dưới dạng văn bản thô và không có flag trong response. Cổng hồi quy (\texttt{tests/regression.mjs}) khẳng định \texttt{errorLeaked=true} ở victim và \texttt{errorLeaked=false} ở defense; verdict và giá trị băm được ghi trong \texttt{evidence/regression/summary.json}.
 
-\section{L7 Next.js cache poisoning --- phát lại trên trình duyệt (Core)}
+\section{L6 Cross-Site ETag Length Leak --- oracle trình duyệt (Extension)}
 
-Lab~07 tái dựng native replay của cache Next.js trên cặp phiên bản \texttt{14.2.6} (dễ tổn thương) và \texttt{14.2.10} (đã vá). Hình~\ref{fig:l7-browser-evidence} là ảnh chụp trình duyệt tại bước \emph{poison}: ở phiên bản dễ tổn thương, representation bị đầu độc được phát lại cho nạn nhân; ở phiên bản đã vá, cùng chuỗi thao tác không còn phát lại.
+Lab~06 là một XS-Leak: một bit bí mật (prefix của ghi chú riêng \texttt{LAB\{cab\}}) làm thay đổi kích thước biểu diễn; chênh lệch được mã hóa gián tiếp vào \emph{độ dài} \texttt{ETag}, phản chiếu lại qua \texttt{If-None-Match}, rồi khuếch đại thành hai trạng thái điều hướng tại giới hạn 431. Trang attacker không đọc phản hồi khác nguồn; nó chỉ suy ra một ký tự qua \emph{lịch sử điều hướng} của Chromium. Transcript dưới đây là chuỗi validator theo profile đã pin của Chương~\ref{sec:lab-etag-length-leak}.
 
-\begin{figure}[H]
-\centering
-\begin{subfigure}{0.48\textwidth}
-\centering
-\includegraphics[width=\linewidth]{images/l7-poison-vulnerable-14-2-6.png}
-\caption{Dễ tổn thương (14.2.6): replay hiển thị}
-\end{subfigure}\hfill
-\begin{subfigure}{0.48\textwidth}
-\centering
-\includegraphics[width=\linewidth]{images/l7-poison-patched-14-2-10.png}
-\caption{Đã vá (14.2.10): không replay}
-\end{subfigure}
-\caption{L7 --- ảnh chụp trình duyệt bước poison trên hai phiên bản. Evidence đầy đủ (kèm \texttt{digest-summary.json}) tại \texttt{lab/lab07-nextjs-cache-chain/evidence/}.}
-\label{fig:l7-browser-evidence}
-\end{figure}
+\begin{lstlisting}[caption={L6 --- chế độ không an toàn (\texttt{victim.test}): độ dài ETag chênh 1 byte và 431 tại nhánh hit},captionpos=b]
+# prefix sai (miss): body 4095 B = 0xfff
+GET /notes?q=LAB{ca&pad=... HTTP/1.1
+<- 200 OK   ETag: W/"fff-<digest>"        # phan do dai = 3 hex
+
+# prefix dung (hit): body 4136 B = 0x1028
+GET /notes?q=LAB{cab&pad=... HTTP/1.1
+<- 200 OK   ETag: W/"1028-<digest>"       # phan do dai = 4 hex -> ETag dai them 1 byte
+
+# revalidation: ETag hit lam request thu hai vuot gioi han header
+GET /notes?q=...&pad=... HTTP/1.1
+If-None-Match: W/"1028-<digest>"
+<- 431 Request Header Fields Too Large     # miss: 200/304 ; hit: 431 (history delta 2 vs 3)
+\end{lstlisting}
+
+\begin{lstlisting}[caption={L6 --- chế độ an toàn (\texttt{defense}): route riêng tư không phát validator, oracle mất phân lớp},captionpos=b]
+GET /notes?q=LAB{cab HTTP/1.1
+<- 200 OK   Cache-Control: private, no-store    # khong phat ETag
+# => khong co If-None-Match o request sau, khong co 431,
+#    lich su dieu huong khong con phan biet hit/miss
+\end{lstlisting}
+
+Cổng hồi quy chạy bằng Puppeteer \texttt{24.43.1} trên \texttt{node:22-slim} đã pin theo digest: ở victim, oracle lịch sử khôi phục đúng một ký tự (\texttt{leaked=true}, \texttt{chars=1}); ở defense (\texttt{no-etag + no-store + SameSite=Strict}), oracle mất tín hiệu (\texttt{leaked=false}, \texttt{chars=0}). Verdict và env băm được ghi trong \texttt{lab/lab06-etag-length-leak/evidence/regression/summary.json}.
 
 \section{L8 XS-Leak redirect --- oracle timing (Extension, M2)}
 

@@ -184,3 +184,13 @@ python3 tests/fuzzing.py
 Làm tương tự với bảng `stories` để tìm cột ẩn nào đó có chứa flag thứ hai. Sau đó dùng boolean oracle để extract giá trị.
 
 > **Flag 2 tìm thấy:** `FLAG{2nd_flag_orm_secret_leak}`
+
+---
+
+## Câu hỏi thảo luận
+
+1. Vì sao chỉ giới hạn trường trong JSON response không ngăn được ORM leak?
+2. Sự khác nhau giữa oracle, side-channel và logic gap trong Lab 02 là gì?
+3. Tại sao kiểm tra segment đầu của biểu thức có thể cho kết quả khác với parser ORM?
+4. Biện pháp nào xóa nguyên nhân gốc, và biện pháp nào chỉ làm suy luận tốn kém hơn?
+5. Một trường mới được thêm vào model cần đi qua quy trình nào trước khi được phép dùng làm bộ lọc công khai?

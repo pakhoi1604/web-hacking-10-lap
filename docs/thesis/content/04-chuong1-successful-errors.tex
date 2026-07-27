@@ -179,33 +179,7 @@ Client chỉ nhận schema lỗi chung; exception và stack trace được ghi n
 
 Khi nghiệp vụ bắt buộc hỗ trợ template tùy biến, cần dùng sandbox, context tối thiểu, allowlist AST, giới hạn tài nguyên, worker quyền thấp, filesystem chỉ đọc và không có network egress. Sandbox là lớp giảm thiểu, không phải bằng chứng rằng template động an toàn \cite{jinja-sandbox}.
 
-\begin{table}[htbp]
-    \centering
-    \caption{Ma trận kiểm soát của Lab~01}
-    \label{tab:se-mitigations}
-    \small
-    \begin{tabular}{|p{0.27\textwidth}|p{0.22\textwidth}|p{0.35\textwidth}|}
-        \hline
-        \textbf{Biện pháp} & \textbf{Vai trò} & \textbf{Rủi ro còn lại} \\
-        \hline
-        Template cố định, input là dữ liệu &
-        Xử lý nguyên nhân gốc &
-        Không xử lý các lỗi escape hoặc logic khác ngoài SSTI. \\
-        \hline
-        Lỗi chung, log nội bộ &
-        Giảm khả năng quan sát &
-        Oracle theo status, redirect hoặc timing có thể còn. \\
-        \hline
-        Sandbox và context tối thiểu &
-        Giảm primitive và tác động &
-        DoS, sai allowlist hoặc object nguy hiểm còn sót. \\
-        \hline
-        Quyền thấp, filesystem chỉ đọc, no-egress &
-        Giảm phạm vi ảnh hưởng &
-        Không loại bỏ source injection. \\
-        \hline
-    \end{tabular}
-\end{table}
+Bảng~\ref{tab:se-mitigations} (Phụ lục~\ref{app:detail-tables}) tổng hợp bốn lớp biện pháp, vai trò và rủi ro còn lại.
 
 \subsection{Bài học cho thực tế}
 

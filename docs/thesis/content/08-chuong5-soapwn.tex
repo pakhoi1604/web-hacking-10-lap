@@ -107,25 +107,7 @@ Gọi $R(w)$ là phản hồi của Victim khi nhập fixture WSDL $w$. Oracle c
 O(w) \in \{O_{http}, O_{file}, O_{reject}, O_{import}\}.
 \]
 
-\begin{table}[htbp]
-    \centering
-    \small
-    \caption{Các lớp oracle quan sát từ phía attacker}
-    \label{tab:soapwn-oracle}
-    \begin{tabularx}{\textwidth}{|p{0.17\textwidth}|p{0.28\textwidth}|X|}
-        \hline
-        \textbf{Lớp} & \textbf{Biểu hiện} & \textbf{Suy luận cho phép} \\
-        \hline
-        $O_{http}$ & HTTP~200, \texttt{INVOCATION\_OK} & Proxy dùng endpoint HTTP hợp lệ và nhận SOAP response \\
-        \hline
-        $O_{file}$ & HTTP~502, \texttt{SOAP\_RESPONSE\_INVALID} & Request phase đã chạy nhưng response không phải SOAP; đây là oracle ứng viên cho transport ngoài HTTP \\
-        \hline
-        $O_{reject}$ & HTTP~400, \texttt{ENDPOINT\_DENIED} & Secure policy chặn endpoint trước invocation \\
-        \hline
-        $O_{import}$ & HTTP~422, \texttt{WSDL\_INVALID} & WSDL không import hoặc generated proxy không compile \\
-        \hline
-    \end{tabularx}
-\end{table}
+Bảng~\ref{tab:soapwn-oracle} (Phụ lục~\ref{app:detail-tables}) liệt kê các lớp oracle quan sát được từ phía attacker và suy luận tương ứng.
 
 HTTP status, result code và lớp exception là \emph{side-channel} về state machine nội bộ. Tuy nhiên, $O_{file}$ chưa tự chứng minh file write. Marker file và concrete request type là ground truth để xác nhận quan hệ nhân quả, không phải bằng chứng attacker được phép dùng trong checkpoint khai thác.
 
@@ -146,15 +128,8 @@ Victim .NET Framework chỉ nhận tên fixture, không nhận URL hay method t�
 
 \subsection{Phòng thủ và giảm thiểu}
 
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[node distance=8mm and 10mm,box/.style={draw,rounded corners,align=center,text width=3.0cm,minimum height=9mm},arr/.style={-{Latex[length=1.8mm]},thick}]
-\node[box](a){Tác nhân\\WSDL fixture};\node[box,right=of a](v){Victim .NET\\generated proxy};\node[box,right=of v](s){SOAP stub};\node[box,below=of v](m){Marker directory\\ground truth};
-\draw[arr](a)--(v);\draw[arr](v)--(s);\draw[arr](v)--(m);
-\end{tikzpicture}
-\caption{Ranh giới WSDL, transport và marker của Lab~05}
-\label{fig:soapwn-architecture}
-\end{figure}
+Kiến trúc Lab~05 theo mẫu chung (Hình~
+ef{fig:generic-lab-topology}): tác nhân chọn WSDL fixture; victim .NET sinh proxy và gọi một operation cố định; endpoint có thể là SOAP stub qua HTTP hoặc 	exttt{file://}; marker directory là ground truth ngoài API attacker.
 
 Biện pháp ưu tiên là không import và compile proxy từ WSDL không tin cậy trong request path. Proxy nên được sinh ở build time từ service description đã review, quản lý phiên bản và kiểm tra integrity. Hướng này phù hợp với cảnh báo chính thức của \texttt{ServiceDescriptionImporter} \cite{microsoft-servicedescriptionimporter}.
 
@@ -167,14 +142,6 @@ Regression phải kiểm tra state, không chỉ response. Một test chỉ xác
 
 \subsection{Bài học cho thực tế}
 
-SOAPwn dẫn tới năm bài học chính:
-
-\begin{enumerate}[label=\textbf{L\arabic*.}]
-    \item Tên của abstraction không phải security invariant; cần theo data flow thực tế từ URI tới request factory \cite{watchtowr-whitepaper,microsoft-webrequest-create}
-    \item WSDL trong workflow sinh proxy động là đầu vào cho quá trình sinh mã, không phải metadata thụ động \cite{microsoft-servicedescriptionimporter}
-    \item Exception không hoàn tác side effect; test phải quan sát cả response và state transition
-    \item File write không tự động là RCE; impact cuối phụ thuộc quyền ghi, nội dung và executable sink
-    \item Với framework cũ, ứng dụng phải tự enforce final endpoint, least privilege và regression nếu chưa thể chuyển khỏi framework đó
-\end{enumerate}
+SOAPwn dẫn tới mấy bài học chính. Tên của một abstraction không phải security invariant; cần theo data flow thực tế từ URI tới request factory \cite{watchtowr-whitepaper,microsoft-webrequest-create}, và WSDL trong workflow sinh proxy động là đầu vào cho quá trình sinh mã chứ không phải metadata thụ động \cite{microsoft-servicedescriptionimporter}. Exception không hoàn tác side effect, nên test phải quan sát cả response lẫn state transition; file write cũng không tự động là RCE mà impact cuối phụ thuộc quyền ghi, nội dung và executable sink. Với framework cũ chưa thể thay thế, ứng dụng phải tự enforce final endpoint, áp least privilege và giữ regression.
 
 Sau lab, sinh viên cần có khả năng mô hình hóa chuỗi WSDL $\rightarrow$ generated proxy $\rightarrow$ request factory $\rightarrow$ side effect; phân biệt oracle attacker-visible với ground truth; giải thích thứ tự side effect và exception; và đánh giá một mitigation là che oracle, giảm tác động hay chặn nguyên nhân.

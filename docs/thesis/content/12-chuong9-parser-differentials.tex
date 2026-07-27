@@ -126,15 +126,8 @@ Gateway chuyển raw YAML cùng trace ID cho Validator~A; ở insecure mode, raw
 
 \subsection{Phòng thủ và giảm thiểu}
 
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[node distance=8mm and 10mm,box/.style={draw,rounded corners,align=center,text width=3.0cm,minimum height=9mm},arr/.style={-{Latex[length=1.8mm]},thick}]
-\node[box](c){Client\\raw YAML};\node[box,right=of c](a){Validator A\\Go yaml.v3};\node[box,right=of a](b){Executor B\\Ruby Psych};\node[box,below=of b](r){Mock registry\\marker};\node[box,below=of a](o){Observer\\snapshot A/B};
-\draw[arr](c)--(a);\draw[arr](a)--(b);\draw[arr](b)--(r);\draw[arr,dashed](a)--(o);\draw[arr,dashed](b)--(o);
-\end{tikzpicture}
-\caption{Validate--reparse--execute của Lab~10}
-\label{fig:parser-differential-architecture}
-\end{figure}
+Kiến trúc validate--reparse--execute của Lab~10 theo mẫu chung (Hình~
+ef{fig:generic-lab-topology}): client gửi raw YAML; Validator~A (Ruby Psych) kiểm tra; ở insecure mode raw bytes tiếp tục sang Executor~B (Go 	exttt{yaml.v3}); mock registry ghi marker; observer chụp snapshot A/B.
 
 \subsubsection{Phân tích cú pháp một lần và truyền biểu diễn đã kiểm tra}
 
@@ -144,26 +137,7 @@ Với kiến trúc bắt buộc dùng nhiều ngôn ngữ, DTO nên có schema n
 
 \subsubsection{Phân loại hiệu quả biện pháp}
 
-\begin{table}[H]
-\centering
-\small
-\renewcommand{\arraystretch}{1.05}
-\caption{Phân biệt vá nguyên nhân gốc và che triệu chứng}
-\label{tab:parser-differential-defense-classification}
-\begin{tabularx}{\linewidth}{X >{\raggedright\arraybackslash}p{4.0cm}}
-\toprule
-\textbf{Biện pháp} & \textbf{Đánh giá} \\
-\midrule
-Parse một lần, truyền DTO đã validate & Loại bỏ quan hệ validate-A/execute-B trên raw input \\
-Bỏ raw forwarding nhưng giữ chức năng baseline & Vá nguyên nhân gốc trong lab \\
-Cùng parser, cùng config, có contract test & Giảm mạnh rủi ro; vẫn cần regression khi nâng phiên bản \\
-Strict schema và reject ambiguous constructs & Giảm bề mặt tấn công \\
-Chặn riêng chuỗi \texttt{!binary} & Vá hẹp theo payload \\
-Ẩn log, đổi status hoặc làm response đồng nhất & Chỉ giảm khả năng quan sát oracle \\
-Chạy executor quyền thấp & Giảm tác động nếu bypass khác còn tồn tại \\
-\bottomrule
-\end{tabularx}
-\end{table}
+Bảng~\ref{tab:parser-differential-defense-classification} (Phụ lục~\ref{app:detail-tables}) phân biệt biện pháp vá nguyên nhân gốc với biện pháp chỉ che triệu chứng.
 
 \subsection{Bài học cho thực tế}
 
