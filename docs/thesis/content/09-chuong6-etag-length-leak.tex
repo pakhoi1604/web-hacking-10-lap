@@ -102,7 +102,7 @@ Request miss được xử lý bình thường; request hit vượt ngưỡng v�
 
 \subsubsection{Oracle từ lịch sử duyệt web}
 
-Trang attacker không đọc trực tiếp status của navigation cross-origin. PoC gốc khai thác hành vi Chromium: hai navigation bình thường tới cùng URL thêm hai history entry, còn navigation thứ hai thất bại có thể thay thế entry hiện tại. Sau khi popup quay về trang cùng origin, attacker đọc được:
+Trang attacker không đọc trực tiếp status của navigation cross-origin. PoC gốc khai thác hành vi Chromium trên \texttt{history.length}: runner đo trực tiếp \texttt{history.length} (kể cả entry nền \texttt{about:blank}) trước và sau chuỗi hai navigation tới cùng URL. Khi cả hai navigation thành công, \texttt{history.length} tăng thêm 3; khi navigation thứ hai thất bại (bị từ chối 431), Chromium thay thế entry hiện tại thay vì thêm mới nên chỉ tăng thêm 2. Chính chênh lệch tuyệt đối này (3 ở nhánh miss so với 2 ở nhánh hit) là tín hiệu: sau khi popup quay về trang cùng origin, attacker đọc được:
 \begin{equation}
 O(q)=
 \begin{cases}

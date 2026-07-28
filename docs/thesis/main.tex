@@ -41,6 +41,10 @@
 \usepackage{booktabs}
 \usepackage{listings}
 \usepackage[backend=biber,style=ieee,sorting=none]{biblatex}
+% Tài liệu dùng polyglossia tiếng Việt, nhưng biblatex không có gói chuỗi
+% (.lbx) cho tiếng Việt -> các chuỗi như "jourvol", "url", tên tháng bị bỏ dịch.
+% Ánh xạ ngữ cảnh vietnamese sang bộ chuỗi english để có "vol.", "no.", "URL"...
+\DeclareLanguageMapping{vietnamese}{english}
 \DefineBibliographyStrings{english}{%
   urlseen = {truy cập ngày},
   january = {tháng 1}, february = {tháng 2}, march = {tháng 3},

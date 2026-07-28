@@ -49,7 +49,7 @@ Lab sử dụng mô hình đe dọa tối giản sau:
     \item attacker là người dùng hợp lệ, có quyền gửi một tài liệu YAML tới endpoint tạo workspace mô phỏng
     \item \textbf{Validator A} kiểm tra chính sách ``không cho phép thuộc tính \texttt{parent}'' bằng Go \texttt{yaml.v3}, vốn không giải mã tag cục bộ \texttt{!binary} nên không dựng được key chuỗi \texttt{parent}
     \item nếu A không thấy trường bị cấm, A chuyển tiếp \emph{raw body} sang \textbf{Executor B}
-    \item B parse lại raw body bằng Ruby Psych, vốn giải mã \texttt{!binary}; nếu thấy \texttt{parent}, B nạp một cấu hình cha từ registry nội bộ
+    \item B parse lại raw body bằng Ruby Psych, vốn giải mã sẵn tag \texttt{!binary} một-bang (base64) mà không cần custom constructor; nếu thấy \texttt{parent}, B nạp một cấu hình cha từ registry nội bộ
     \item registry chỉ chứa fixture an toàn; hành vi nhạy cảm được thay bằng việc áp dụng profile \texttt{import-demo} và ghi marker trong volume của lab
 \end{itemize}
 
@@ -61,7 +61,7 @@ Trường hợp công khai của GitLab cho thấy một Devfile được parse 
 
 Chuỗi thực tế còn kết hợp thêm một lỗi path traversal trong xử lý archive để đạt arbitrary file write. Lab này dừng trước primitive đó. Việc nạp profile nội bộ và ghi marker chỉ đóng vai trò sink an toàn nhằm chứng minh parser differential đã vượt qua policy.
 
-Cần lưu ý một khác biệt về hướng gán engine. Trường hợp GitLab có Ruby kiểm tra mù còn Go thực thi thấy \texttt{parent}; hướng này không tái hiện được trên cặp phiên bản thư viện đã pin của lab, vì với tag cục bộ \texttt{!binary} một-bang thì chính Go \texttt{yaml.v3} mới là bên \emph{không} giải mã, còn Ruby Psych lại giải mã (spike thực nghiệm trên \texttt{go\-.sum}/\texttt{Gemfile.lock} đã chốt). Do đó lab hoán vai --- Validator A dùng Go, Executor B dùng Ruby --- để bảo toàn đúng \emph{cơ chế} ``validator mù, executor thấy \texttt{parent}'' trên môi trường tái lập được, thay vì sao chép nguyên gán engine của sự cố gốc. Chi tiết này đồng thời cho thấy parser differential phụ thuộc mạnh vào phiên bản implementation, một điểm được bàn thêm ở phần đánh giá độ giá trị.
+Cần lưu ý một khác biệt về hướng gán engine. Trường hợp GitLab có Ruby kiểm tra mù còn Go thực thi thấy \texttt{parent}; hướng này không tái hiện được trên cặp phiên bản thư viện đã pin của lab. Lý do nằm ở cách hai thư viện xử lý tag \texttt{!binary} một-bang: Ruby Psych xử lý sẵn cả \texttt{!binary} lẫn \texttt{!!binary} như kiểu binary và giải mã base64 mà không cần custom constructor, trong khi Go \texttt{yaml.v3} coi \texttt{!binary} là tag cục bộ không xác định nên để nguyên chuỗi \texttt{cGFyZW50}. Một spike sơ bộ trên cặp \texttt{go.sum}/\texttt{Gemfile.lock} đã pin cho thấy chiều gán engine này, nhưng đó mới là quan sát trên một profile và cần được tái lập độc lập (PoC kèm AST dump theo đúng phiên bản pin) trước khi khẳng định chắc chắn. Vì vậy lab tạm hoán vai --- Validator A dùng Go, Executor B dùng Ruby --- để bảo toàn đúng \emph{cơ chế} ``validator mù, executor thấy \texttt{parent}'' trên môi trường tái lập được, thay vì sao chép nguyên gán engine của sự cố gốc. Chi tiết này đồng thời cho thấy parser differential phụ thuộc mạnh vào phiên bản implementation, một điểm được bàn thêm ở phần đánh giá độ giá trị.
 
 \subsection{Cơ chế kỹ thuật: oracle, kênh kề và khoảng hở logic}
 
@@ -122,7 +122,7 @@ Sự khác biệt giữa \texttt{DEFAULT\_APPLIED} và \texttt{PARENT\_APPLIED} 
 
 \subsection{Thiết kế lab}
 
-Gateway chuyển raw YAML cùng trace ID cho Validator~A; ở insecure mode, raw bytes tiếp tục sang Executor~B. Corpus chỉ gồm \texttt{benign}, \texttt{explicit}, \texttt{tagged} và \texttt{invalid}; registry chỉ chấp nhận identifier giả lập. Secure mode tạo DTO schema cố định sau khi A validate, nên B không còn parser YAML trong request path. Job state/profile là oracle; digest và snapshot A/B là ground truth. Lab đạt M3: hồi quy tự động (\texttt{./script.sh regression}) dựng cả hai chế độ và ghi \texttt{evidence/regression/summary.json} với \texttt{insecure.tagged=PARENT\_APPLIED}, \texttt{secure.tagged=DEFAULT\_APPLIED}, \texttt{validatorParse.hasParent=false} và \texttt{differentialConfirmed=true}; môi trường pin bằng \texttt{go.sum} và \texttt{Gemfile.lock}.
+Gateway chuyển raw YAML cùng trace ID cho Validator~A; ở insecure mode, raw bytes tiếp tục sang Executor~B. Corpus chỉ gồm \texttt{benign}, \texttt{explicit}, \texttt{tagged} và \texttt{invalid}; registry chỉ chấp nhận identifier giả lập. Secure mode tạo DTO schema cố định sau khi A validate, nên B không còn parser YAML trong request path. Job state/profile là oracle; digest và snapshot A/B là ground truth. Lab hiện được xếp M2: có đối chứng insecure/secure, positive control và hồi quy tự động (\texttt{./script.sh regression}) dựng cả hai chế độ, ghi \texttt{evidence/regression/summary.json} với \texttt{insecure.tagged=PARENT\_APPLIED}, \texttt{secure.tagged=DEFAULT\_APPLIED} và \texttt{validatorParse.hasParent=false}; môi trường pin bằng \texttt{go.sum} và \texttt{Gemfile.lock}. Do parser differential phụ thuộc mạnh vào phiên bản implementation, việc nâng lên M3 được đặt sau khi có kiểm chứng tái lập độc lập cho quan hệ differential; đây là hướng phát triển.
 
 \subsection{Phòng thủ và giảm thiểu}
 

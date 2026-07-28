@@ -123,8 +123,10 @@ Ground truth & L1--L10 \\
 Positive control & L1--L10 \\
 Negative control & L1, L2, L3, L4, L6, L8, L9 \\
 Đối chứng insecure/secure được áp dụng & L1--L4, L6--L10 \\
-Paired regression tự động (M3) & L1--L4, L6, L7, L9, L10 \\
+Paired regression tự động (M3) & L1--L4, L6, L7, L9 \\
 Paired regression là mục tiêu thiết kế & L5 \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+Tiêu chí đánh dấu của hai hàng dễ gây nhầm cần được nêu rõ. Hàng \emph{Oracle} chỉ đánh dấu các lab mà cơ chế \emph{trung tâm} là suy luận qua oracle --- đối thủ học dần một trạng thái ẩn bằng một bộ phân loại nhị phân lặp nhiều lần (L1, L2, L3, L6, L8, L9). Ngược lại, L4, L5, L7 và L10 tuy đều có định nghĩa oracle riêng trong chương tương ứng để \emph{phát hiện} hiệu ứng, nhưng cơ chế trung tâm của chúng là một \emph{logic gap} tạo hiệu ứng trực tiếp (vượt phân quyền, lộ dữ liệu, side effect, hay phát lại cache) chứ không phải suy luận từng bit; vì vậy chúng nằm ở hàng \emph{Logic gap} chứ không ở hàng Oracle. Một lab có thể xuất hiện ở nhiều hàng khi sử dụng đồng thời nhiều khái niệm (ví dụ L2, L3, L9 vừa có oracle vừa có logic gap).

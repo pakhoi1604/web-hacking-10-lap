@@ -85,6 +85,8 @@ Với bí mật dài $L$ và bảng ký tự $\Sigma$, số yêu cầu kỳ vọ
 E[N] \approx L\frac{|\Sigma|+1}{2}.
 \]
 
+Con số tuyến tính này chỉ là cận trên. Vì chế độ không an toàn dựng bộ lọc bằng \texttt{\{filter\_field: value\}} với \texttt{filter\_field} do client kiểm soát hoàn toàn, đối thủ chọn được cả \emph{toán tử} --- đúng năng lực mà điều kiện T4 (Mục~\ref{tab:orm-threat-model}) mô tả. Khi dùng một toán tử so sánh có thứ tự trên trường bí mật (ví dụ lookup \texttt{\_\_gt}/\texttt{\_\_lt} của Django), mỗi vị trí ký tự được nhị phân hóa và chi phí giảm còn $\approx L\log_2|\Sigma|$. Ngược lại, nếu oracle chỉ phơi ra toán tử bằng hoặc chứa chuỗi (equality/substring) thì binary search không áp dụng và chi phí vẫn ở mức tuyến tính; do đó độ phức tạp phụ thuộc trực tiếp vào lớp toán tử mà API để lộ.
+
 Tín hiệu trực tiếp của lab là số bản ghi và độ dài phản hồi. Đây là side-channel ở mức ứng dụng: thuộc tính bí mật không xuất hiện trong payload, nhưng ảnh hưởng đến một đặc tính quan sát được của phản hồi. Lab không thêm độ trễ nhân tạo vì một tín hiệu được cài riêng cho mục đích minh họa có thể bị hiểu nhầm là hành vi tự nhiên của ORM.
 
 \subsubsection{Khoảng hở giữa kiểm tra và thực thi}

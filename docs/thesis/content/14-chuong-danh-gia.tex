@@ -51,14 +51,14 @@ XS-Leak redirect & Mở rộng & M2 & Oracle timing-route (SOCKETLIMIT, \texttt{
 \hline
 HTTP/2 CONNECT & Mở rộng & M3 & Oracle cấp stream và tunnel marker; hồi quy tự động RBAC insecure/secure, Envoy image digest đã pin và bản kê khai tái lập. & Proxy, cách cài đặt HTTP/2 và topology mạng. \\
 \hline
-Parser differentials & Cốt lõi & M3 & Differential hai parser (Go \texttt{yaml.v3} / Ruby Psych) với corpus witness; hồi quy tự động, \texttt{go.sum}+\texttt{Gemfile.lock} đã pin và bản kê khai tái lập. & Hai bộ phân tích cú pháp và khóa phụ thuộc. \\
+Parser differentials & Cốt lõi & M2 & Differential hai parser (Go \texttt{yaml.v3} / Ruby Psych) với corpus witness, đối chứng insecure/secure và hồi quy tự động (\texttt{go.sum}+\texttt{Gemfile.lock} đã pin). Nâng M3 cần kiểm chứng tái lập độc lập cho quan hệ differential. & Hai bộ phân tích cú pháp và khóa phụ thuộc. \\
 \hline
 \end{tabularx}
 \end{table}
 \end{landscape}
 \pagestyle{fancy}
 
-Bảng~\ref{tab:lab-maturity} chủ động công bố sự không đồng đều giữa các artifact. Các lab phụ thuộc browser, Windows hoặc giao thức proxy được xếp extension vì chi phí môi trường và độ nhạy phiên bản cao hơn; cách phân loại này tránh làm suy yếu tuyên bố tái lập của nhóm core. Mỗi lab được xếp M3 đều truy được tới một vật chứng chạy cụ thể: Bảng~\ref{tab:m3-evidence-pointer} (Phụ lục~\ref{sec:m3-evidence-pointer}) liệt kê đường dẫn \texttt{evidence/regression/summary.json}, kết luận đạt và giá trị băm SHA-256 cho cả tám lab, để tuyên bố M3 không dừng ở khẳng định mà gắn với tệp có thể mở và kiểm tra băm.
+Bảng~\ref{tab:lab-maturity} chủ động công bố sự không đồng đều giữa các artifact. Các lab phụ thuộc browser, Windows hoặc giao thức proxy được xếp extension vì chi phí môi trường và độ nhạy phiên bản cao hơn; cách phân loại này tránh làm suy yếu tuyên bố tái lập của nhóm core. Mỗi lab được xếp M3 đều truy được tới một vật chứng chạy cụ thể: Bảng~\ref{tab:m3-evidence-pointer} (Phụ lục~\ref{sec:m3-evidence-pointer}) liệt kê đường dẫn \texttt{evidence/regression/summary.json}, kết luận đạt và giá trị băm SHA-256 cho cả bảy lab, để tuyên bố M3 không dừng ở khẳng định mà gắn với tệp có thể mở và kiểm tra băm.
 
 \section{Ma trận so sánh kỹ thuật}
 

@@ -2,7 +2,7 @@
 
 \section{Kết quả đạt được và đóng góp}
 
-Khóa luận đã phân tích và thiết kế mười micro-lab theo một contract chung: mô tả vấn đề và mô hình đe dọa; cơ chế oracle, kênh kề hoặc khoảng hở logic; thiết kế kiến trúc, dữ liệu và điều kiện; phòng thủ; và bài học thực tế. Mức triển khai thực tế trải từ M0 đến M3 và được công bố tại Bảng~\ref{tab:lab-maturity}: tám lab đạt M3, một lab (XS-Leak redirect) ở M2 và một lab (SOAPwn) ở M0. Các lab sử dụng dữ liệu giả lập, phạm vi cục bộ và cơ chế giới hạn năng lực để giữ mục tiêu giáo dục. Mỗi chương phân biệt tín hiệu quan sát được từ phía đối thủ với bằng chứng đối chiếu nội bộ dành cho bộ quan sát, qua đó tránh dùng nhật ký nội bộ để chứng minh một oracle mà đối thủ không thể quan sát.
+Khóa luận đã phân tích và thiết kế mười micro-lab theo một contract chung: mô tả vấn đề và mô hình đe dọa; cơ chế oracle, kênh kề hoặc khoảng hở logic; thiết kế kiến trúc, dữ liệu và điều kiện; phòng thủ; và bài học thực tế. Mức triển khai thực tế trải từ M0 đến M3 và được công bố tại Bảng~\ref{tab:lab-maturity}: bảy lab đạt M3, hai lab (XS-Leak redirect và Parser differentials) ở M2 và một lab (SOAPwn) ở M0. Các lab sử dụng dữ liệu giả lập, phạm vi cục bộ và cơ chế giới hạn năng lực để giữ mục tiêu giáo dục. Mỗi chương phân biệt tín hiệu quan sát được từ phía đối thủ với bằng chứng đối chiếu nội bộ dành cho bộ quan sát, qua đó tránh dùng nhật ký nội bộ để chứng minh một oracle mà đối thủ không thể quan sát.
 
 Ba đóng góp chính có thể được xác định như sau:
 
@@ -22,7 +22,7 @@ Các lab tái dựng primitive cốt lõi trong môi trường giáo dục, khô
 
 \subsection{Độ hoàn thiện không đồng đều}
 
-Mức độ hoàn thiện của mười lab không đồng nhất. Tại thời điểm chốt bản thảo, tám lab (L1--L4, L6, L7, L9, L10) đạt M3 với hồi quy tự động insecure/secure, môi trường pin và bản kê khai tái lập; XS-Leak redirect (L8) dừng ở M2 vì oracle timing 255-socket được thiết kế cho thao tác trình duyệt thủ công và chưa được hồi quy tự động; SOAPwn (L5) dừng ở M0 do phụ thuộc Windows/.NET ngoài phạm vi đợt này. Việc công bố loại cốt lõi/mở rộng và mức M0--M3 giúp giới hạn tuyên bố theo đúng bằng chứng đã lưu.
+Mức độ hoàn thiện của mười lab không đồng nhất. Tại thời điểm chốt bản thảo, bảy lab (L1--L4, L6, L7, L9) đạt M3 với hồi quy tự động insecure/secure, môi trường pin và bản kê khai tái lập; XS-Leak redirect (L8) và Parser differentials (L10) dừng ở M2 (L8 vì oracle timing 255-socket được thiết kế cho thao tác trình duyệt thủ công và chưa được hồi quy tự động; L10 tuy đã có hồi quy tự động và môi trường pin nhưng cần thêm kiểm chứng tái lập độc lập cho quan hệ differential); SOAPwn (L5) dừng ở M0 do phụ thuộc Windows/.NET ngoài phạm vi đợt này. Việc công bố loại cốt lõi/mở rộng và mức M0--M3 giúp giới hạn tuyên bố theo đúng bằng chứng đã lưu.
 
 \subsection{Phụ thuộc phiên bản}
 

@@ -1,8 +1,11 @@
 \appendix
-\chapter{PHỤ LỤC TÁI LẬP}
+% Từ đây là phần Phụ lục: đổi nhãn tiêu đề chương từ "Chương" sang "Phụ lục".
+\titleformat{\chapter}[hang]{\bfseries\LARGE}{Phụ lục \thechapter.\quad}{0pt}{}
+\renewcommand{\chaptername}{Phụ lục}
+\chapter{TÁI LẬP}
 \label{app:reproducibility}
 
-Phụ lục này là bản kê khai ở mức kho mã. Mỗi dòng dẫn tới tệp cấu hình, lệnh và evidence có trong hiện vật thực nghiệm. Tám lab (L1--L4, L6, L7, L9, L10) đã có hồi quy tự động insecure/secure, môi trường pin và bản kê khai tái lập (\texttt{reproducibility.md}), tương ứng mức M3. L8 dừng ở M2: có chế độ đối chứng insecure/secure và contract test cho oracle lẫn phòng thủ, nhưng chưa có hồi quy timing tự động và phân phối được công bố. L5 (SOAPwn) còn ở M0 do phụ thuộc Windows/.NET ngoài phạm vi đợt này; với L5 phụ lục chỉ ghi contract thiết kế, không suy diễn đã có evidence run.
+Phụ lục này là bản kê khai ở mức kho mã. Mỗi dòng dẫn tới tệp cấu hình, lệnh và evidence có trong hiện vật thực nghiệm. Bảy lab (L1--L4, L6, L7, L9) đã có hồi quy tự động insecure/secure, môi trường pin và bản kê khai tái lập (\texttt{reproducibility.md}), tương ứng mức M3. L8 và L10 dừng ở M2: L8 có đối chứng insecure/secure và contract test cho oracle lẫn phòng thủ nhưng chưa có hồi quy timing tự động và phân phối được công bố; L10 (Parser differentials) có hồi quy tự động và môi trường pin nhưng được xếp M2, chờ kiểm chứng tái lập độc lập cho quan hệ differential. L5 (SOAPwn) còn ở M0 do phụ thuộc Windows/.NET ngoài phạm vi đợt này; với L5 phụ lục chỉ ghi contract thiết kế, không suy diễn đã có evidence run.
 
 \clearpage
 \begin{landscape}
@@ -89,11 +92,11 @@ Lệnh reset có tính phá hủy volume chỉ được dùng trong network cụ
 \section{Con trỏ bằng chứng chạy cho các lab M3}
 \label{sec:m3-evidence-pointer}
 
-Mỗi lab được xếp M3 trong Bảng~\ref{tab:lab-maturity} phải truy được tới một vật chứng chạy cụ thể, không chỉ là khẳng định. Bảng~\ref{tab:m3-evidence-pointer} liệt kê, cho từng lab M3, tệp kết quả hồi quy do cổng \texttt{./script.sh regression} (hoặc \texttt{regress}) sinh ra, kết luận đạt/không đạt và giá trị băm SHA-256 của tệp tại thời điểm chốt bản thảo. Tệp được commit cùng mã nguồn; giám khảo có thể mở trực tiếp hoặc kiểm tra lại băm bằng \texttt{sha256sum <đường dẫn>}. L5 (M0) và L8 (M2) không nằm trong bảng vì chưa có hồi quy tự động; trạng thái của chúng đã nêu ở đoạn trên.
+Mỗi lab được xếp M3 trong Bảng~\ref{tab:lab-maturity} phải truy được tới một vật chứng chạy cụ thể, không chỉ là khẳng định. Bảng~\ref{tab:m3-evidence-pointer} liệt kê, cho từng lab M3, tệp kết quả hồi quy do cổng \texttt{./script.sh regression} (hoặc \texttt{regress}) sinh ra, kết luận đạt/không đạt và giá trị băm SHA-256 của tệp tại thời điểm chốt bản thảo. Tệp được commit cùng mã nguồn; giám khảo có thể mở trực tiếp hoặc kiểm tra lại băm bằng \texttt{sha256sum <đường dẫn>}. L5 (M0), L8 (M2) và L10 (M2) không nằm trong bảng: L5 phụ thuộc Windows/.NET và L8 chưa có hồi quy timing tự động, còn L10 tuy có hồi quy tự động nhưng được xếp M2 vì đang chờ kiểm chứng tái lập độc lập cho quan hệ differential; trạng thái của chúng đã nêu ở đoạn trên.
 
 \begin{table}[htbp]
 \centering
-\caption{Con trỏ bằng chứng chạy (\texttt{evidence/regression/summary.json}) cho tám lab M3}
+\caption{Con trỏ bằng chứng chạy (\texttt{evidence/regression/summary.json}) cho bảy lab M3}
 \label{tab:m3-evidence-pointer}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -109,7 +112,6 @@ L4 Unicode normalization & \texttt{lab04-unicode-normalization} &pass & \texttt{
 L6 ETag length leak & \texttt{lab06-etag-length-leak} &pass & \texttt{e0b711affbcefbfc} \\
 L7 Next.js cache & \texttt{lab07-nextjs-cache-chain} &pass & \texttt{2dd211f78cba4fad} \\
 L9 HTTP/2 CONNECT & \texttt{lab09-http2-connect} &pass & \texttt{f1300017147563a7} \\
-L10 Parser differentials & \texttt{lab10-parser-differentials} &pass & \texttt{d2b05a6160d75467} \\
 \bottomrule
 \end{tabularx}
 \end{table}
