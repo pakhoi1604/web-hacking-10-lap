@@ -1,0 +1,348 @@
+% =============================================================================
+% Phu luc E -- Bo cong cu danh gia su pham (thiet ke san, chua thuc thi).
+% Cac goi dung chung nam trong main.tex: tabularx, longtable, booktabs,
+% array, enumitem, float, amsmath, hyperref.
+% Citation key moi: paas-cognitive-load-1992 (them vao references/REF.bib).
+% File nay duoc giu dong bo voi docs/evaluation/ trong repository.
+% =============================================================================
+
+\chapter{PHỤ LỤC BỘ CÔNG CỤ ĐÁNH GIÁ SƯ PHẠM}
+\label{app:eval-tools}
+
+Phụ lục này tập hợp một bộ công cụ đánh giá được \textbf{thiết kế sẵn nhưng chưa thực thi}: mọi bảng dưới đây là đề mục, khóa chấm, rubric và lược đồ dữ liệu ở dạng khuôn mẫu, không chứa bất kỳ kết quả thu thập hay con số thực nghiệm nào. Bộ công cụ nhằm phục vụ nghiên cứu pilot mô tả tại Mục~\ref{sec:eval-design}; bản song sinh dạng Markdown được giữ đồng bộ trong thư mục \texttt{docs/evaluation/} của repository để có thể chỉnh sửa, phiên bản hóa và in phiếu khi triển khai thực tế.
+
+\section{Ma trận blueprint: chuẩn đầu ra -- checkpoint -- câu hỏi}
+\label{app:eval-blueprint}
+
+Ma trận blueprint gắn bốn checkpoint nhận thức (theo thang Bloom) với loại đề, mã đề (item-id) và các lab được minh họa đầy đủ trong ngân hàng đề (Mục~\ref{app:eval-tests}). Mỗi checkpoint tương ứng một mức nhận thức: CP1 --- Hiểu (Understand), CP2 --- Vận dụng (Apply), CP3 --- Phân tích (Analyze), CP4 --- Đánh giá (Evaluate). Bảng chứng minh \emph{độ bao phủ thiết kế}: mỗi mức nhận thức có ít nhất một đề cho mỗi lab được xây dựng đầy đủ, và tổng thể phủ đủ bốn mức.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\caption{Ma trận blueprint checkpoint \texttt{$\times$} loại đề \texttt{$\times$} lab}
+\label{tab:eval-blueprint}
+\begin{tabularx}{\linewidth}{|c|p{0.20\linewidth}|p{0.24\linewidth}|X|}
+\hline
+\textbf{CP} & \textbf{Mức Bloom} & \textbf{Loại đề chủ đạo} & \textbf{Mã đề theo lab (L1/L6/L8)} \\
+\hline
+CP1 & Hiểu & MCQ, câu hỏi khái niệm & L1-Q1, L6-Q1, L8-Q1 \\
+\hline
+CP2 & Vận dụng & Dự đoán oracle/kết quả, short-answer & L1-Q2, L6-Q2, L8-Q2 \\
+\hline
+CP3 & Phân tích & Phân tích payload/kênh kề, tách attacker-visible vs ground truth & L1-Q3, L6-Q3, L8-Q3 \\
+\hline
+CP4 & Đánh giá & Phân loại biện pháp vá gốc vs che triệu chứng & L1-Q4, L6-Q4, L8-Q4 \\
+\hline
+\end{tabularx}
+\end{table}
+
+\noindent\textit{Ghi chú:} mỗi mã đề có một cặp đồng dạng (isomorphic) pre/post cùng construct nhưng khác bề mặt (Mục~\ref{app:eval-tests}). Bảy lab còn lại (L2--L5, L7, L9, L10) được sinh từ TEMPLATE mẫu stem ở Bảng~\ref{tab:eval-stem-template}, giữ nguyên bốn mức CP.
+
+\section{Ngân hàng đề kiểm tra trước--sau}
+\label{app:eval-tests}
+
+Mỗi đề cung cấp bốn thành phần: \emph{đề} (stem), \emph{loại}, \emph{đáp án/khóa chấm} và \emph{ánh xạ CP}. Cặp pre/post là \emph{đồng dạng}: cùng cấu trúc nhận thức, khác bề mặt (số liệu, hostname, ký tự, endpoint) để có thể đo mức tiến bộ (gain) mà không rò rỉ đáp án. Toàn bộ đề dưới đây chưa được thực thi trên người học; đây là công cụ đo dự kiến.
+
+\subsection{Lab 01 --- Successful Errors (Blind SSTI)}
+\label{app:eval-tests-l1}
+
+\begin{longtable}{|p{0.055\linewidth}|p{0.11\linewidth}|p{0.40\linewidth}|p{0.34\linewidth}|}
+\hline
+\textbf{Mã} & \textbf{CP / loại} & \textbf{Đề (pre \texttt{/} post đồng dạng)} & \textbf{Khóa chấm / đáp án} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Mã} & \textbf{CP / loại} & \textbf{Đề} & \textbf{Khóa chấm} \\
+\hline
+\endhead
+L1-Q1 & CP1 / MCQ &
+\textbf{Pre:} Trong Blind SSTI ``render rỗng'', kênh trích xuất dữ liệu thực sự là gì? (A) DOM trả về; (B) thông báo lỗi/exception; (C) header \texttt{Set-Cookie}; (D) mã trạng thái 200.\newline
+\textbf{Post:} Ứng dụng luôn trả chuỗi cố định khi render. Yếu tố nào vẫn cho phép suy ra giá trị biểu thức? (A) body kết quả; (B) đường xử lý lỗi; (C) TLS certificate; (D) favicon. &
+Pre: \textbf{B}. Post: \textbf{B}. Nêu đúng: kết quả bị ẩn nhưng nhánh lỗi vẫn phụ thuộc evaluation. \\
+\hline
+L1-Q2 & CP2 / Dự đoán kết quả &
+\textbf{Pre:} Gửi \texttt{\{\{ 7*'7' \}\}} rồi \texttt{\{\{ 7/'0' \}\}}. Dự đoán mã trạng thái mỗi payload và kết luận về engine.\newline
+\textbf{Post:} Gửi \texttt{\{\{ 'a'*3 \}\}} rồi \texttt{\{\{ 1/0 \}\}}. Dự đoán mã trạng thái mỗi payload và kết luận về engine. &
+Payload nhân chuỗi \texttt{$\rightarrow$} 200 (Python cho phép); payload chia lỗi \texttt{$\rightarrow$} 500 (\texttt{TypeError}/\texttt{ZeroDivisionError}); kết luận Jinja2/Python. \\
+\hline
+L1-Q3 & CP3 / Phân tích payload &
+\textbf{Pre:} Cho payload \texttt{[].index(...os.popen("cat flag").read())}. Giải thích vì sao flag lộ ra và chỉ rõ đâu là attacker-visible, đâu là ground truth.\newline
+\textbf{Post:} Cho payload dùng \texttt{lipsum|attr("\textbackslash x5f\textbackslash x5fgl\textbackslash x6fbals\textbackslash x5f\textbackslash x5f")} vượt lọc. Giải thích từng thành phần và tách attacker-visible vs ground truth. &
+Chỉ đúng: \texttt{ValueError ``... is not in list''} ép giá trị vào chuỗi lỗi (attacker-visible = response HTTP); vị trí flag/log server = ground truth. Post: giải thích hex/\texttt{attr} lách denylist. \\
+\hline
+L1-Q4 & CP4 / Phân loại biện pháp &
+\textbf{Pre:} Đổi \texttt{str(e)} thành thông báo lỗi rút gọn. Đây là vá gốc hay che triệu chứng? Vì sao?\newline
+\textbf{Post:} Thêm WAF chặn từ khóa \texttt{os}, \texttt{globals}. Đây là vá gốc hay che triệu chứng? Vì sao? &
+Cả hai là \textbf{che triệu chứng}. Vá gốc = không tạo template source từ input (\texttt{render\_template} với dữ liệu tĩnh) / \texttt{SandboxedEnvironment}. Lập luận: kênh Boolean/oracle vẫn còn. \\
+\hline
+\end{longtable}
+
+\subsection{Lab 06 --- Cross-Site ETag Length Leak}
+\label{app:eval-tests-l6}
+
+\begin{longtable}{|p{0.055\linewidth}|p{0.11\linewidth}|p{0.40\linewidth}|p{0.34\linewidth}|}
+\hline
+\textbf{Mã} & \textbf{CP / loại} & \textbf{Đề (pre \texttt{/} post đồng dạng)} & \textbf{Khóa chấm / đáp án} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Mã} & \textbf{CP / loại} & \textbf{Đề} & \textbf{Khóa chấm} \\
+\hline
+\endhead
+L6-Q1 & CP1 / MCQ &
+\textbf{Pre:} ETag về bản chất là gì? (A) mã phiên bản bí mật; (B) validator HTTP của representation; (C) session token; (D) CSRF token.\newline
+\textbf{Post:} Vì sao secret không nằm trực tiếp trong ETag mà vẫn rò rỉ? (A) ETag chứa mật khẩu; (B) predicate đổi kích thước body \texttt{$\rightarrow$} đổi số chữ số phần độ dài ETag; (C) ETag mã hóa cookie; (D) trình duyệt gửi secret. &
+Pre: \textbf{B}. Post: \textbf{B}. \\
+\hline
+L6-Q2 & CP2 / Dự đoán oracle &
+\textbf{Pre:} Miss có body 4095 byte (\texttt{0xfff}), ETag 35 byte. Hit thêm $\Delta$ byte vượt 4096. Dự đoán độ dài phần hex của ETag ở hit và số chữ số tăng thêm.\newline
+\textbf{Post:} Đối thủ chọn $B=16^2-1=255$ (\texttt{0xff}). Hit vượt 256. Dự đoán ETag hit chuyển từ mấy chữ số hex sang mấy chữ số. &
+Pre: hit \texttt{$\rightarrow$} 4 chữ số hex (\texttt{0x1000}), tăng 1 ký tự, ETag 36 byte. Post: từ 2 chữ số (\texttt{ff}) sang 3 chữ số (\texttt{100}), tăng 1. \\
+\hline
+L6-Q3 & CP3 / Phân tích kênh kề &
+\textbf{Pre:} Giải thích chuỗi: sai khác 1 byte ETag \texttt{$\rightarrow$} \texttt{If-None-Match} \texttt{$\rightarrow$} 431 \texttt{$\rightarrow$} history delta. Đâu là attacker-visible, đâu là ground truth?\newline
+\textbf{Post:} Cho $R_{miss}(p)\le H<R_{hit}(p)$. Giải thích vì sao chỉ nhánh hit bị 431 và attacker suy ra bit ra sao. Tách attacker-visible vs ground truth. &
+Attacker-visible = history delta (2 vs 3) và bit suy ra; ground truth = body length, ETag, \texttt{If-None-Match}, 431. Nêu đúng vai trò threshold $H$ khuếch đại 1 byte thành 2 trạng thái. \\
+\hline
+L6-Q4 & CP4 / Phân loại biện pháp &
+\textbf{Pre:} Tăng \texttt{maxHeaderSize} để tránh 431. Vá gốc hay che triệu chứng?\newline
+\textbf{Post:} Thêm jitter/độ trễ ngẫu nhiên vào response. Vá gốc hay che triệu chứng? &
+Cả hai \textbf{che triệu chứng} (chỉ dời threshold / không ảnh hưởng history oracle rời rạc). Vá gốc = \texttt{private, no-store} + không phát ETag cho route riêng tư, hoặc ETag opaque độ dài cố định + chặn cross-site POST. \\
+\hline
+\end{longtable}
+
+\subsection{Lab 08 --- XS-Leak: Leaking Cross-Origin Redirects}
+\label{app:eval-tests-l8}
+
+\begin{longtable}{|p{0.055\linewidth}|p{0.11\linewidth}|p{0.40\linewidth}|p{0.34\linewidth}|}
+\hline
+\textbf{Mã} & \textbf{CP / loại} & \textbf{Đề (pre \texttt{/} post đồng dạng)} & \textbf{Khóa chấm / đáp án} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Mã} & \textbf{CP / loại} & \textbf{Đề} & \textbf{Khóa chấm} \\
+\hline
+\endhead
+L8-Q1 & CP1 / MCQ &
+\textbf{Pre:} ``XSS'' trong tên XSS-Leak nghĩa là gì? (A) Cross-Site Scripting; (B) Cross-Site-Subdomain Leak; (C) XML Style Sheet; (D) Extended SSRF.\newline
+\textbf{Post:} Kênh kề của kỹ thuật này dựa trên đâu? (A) thời gian cấp socket trong connection pool; (B) đọc header \texttt{Location}; (C) CORS; (D) localStorage. &
+Pre: \textbf{B}. Post: \textbf{A}. \\
+\hline
+L8-Q2 & CP2 / Dự đoán oracle &
+\textbf{Pre:} Thứ tự \texttt{admin.victim.test < ajj.attacker.test < app.victim.test}. Nếu redirect là \texttt{admin}, dự đoán probe \texttt{ajj} nhanh hay chậm?\newline
+\textbf{Post:} Cùng thứ tự. Nếu redirect là \texttt{app}, dự đoán probe \texttt{ajj} nhanh hay chậm? Giải thích theo comparator port/scheme/host. &
+Pre: redirect \texttt{admin} thắng đua \texttt{$\rightarrow$} probe \texttt{ajj} bị trễ (chậm). Post: redirect \texttt{app} đứng sau \texttt{$\rightarrow$} probe được cấp socket sớm (nhanh). Nêu comparator so host khi port/scheme cố định. \\
+\hline
+L8-Q3 & CP3 / Phân tích + thống kê &
+\textbf{Pre:} Cho $P95_{fast}$, $P05_{delay}$. Viết công thức ngưỡng và giải thích vì sao cần \texttt{$\ge$}20 mẫu/role thay vì 1 mẫu.\newline
+\textbf{Post:} Cho một confusion matrix rỗng (khuôn). Giải thích cách tính accuracy và vì sao cần negative control/baseline. Tách attacker-visible vs ground truth. &
+$\text{threshold}=(P95_{fast}+P05_{delay})/2$. Nêu: 1 mẫu nhiễu, cần median + phân vị. Attacker-visible = timing probe; ground truth = redirect host ở observer. \\
+\hline
+L8-Q4 & CP4 / Phân loại biện pháp &
+\textbf{Pre:} Thêm \texttt{X-Frame-Options}/COOP. Có xóa được oracle hostname không? Vì sao?\newline
+\textbf{Post:} Đổi mọi role redirect về \texttt{portal.victim.test}. Vá gốc hay che triệu chứng? Vì sao? &
+Pre: \textbf{không đủ} --- chỉ defense-in-depth, vẫn còn ánh xạ role\texttt{$\rightarrow$}hostname. Post: \textbf{vá gốc} --- collapse redirect topology xóa quan hệ secret--hostname. \\
+\hline
+\end{longtable}
+
+\subsection{Template mẫu stem cho bảy lab còn lại}
+\label{app:eval-tests-template}
+
+Để nhân bản (instantiate) đề cho bảy lab còn lại (L2--L5, L7, L9, L10) mà không lặp toàn bộ đề, dùng khuôn mẫu stem theo mức CP dưới đây. Người soạn thay các biến số trong dấu \texttt{$\langle$\ldots$\rangle$} bằng chi tiết đặc thù của từng lab (oracle, kênh kề, root cause tương ứng), giữ nguyên cấu trúc nhận thức để bảo đảm tính đồng dạng pre/post.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.3}
+\caption{Khuôn mẫu stem theo mức checkpoint}
+\label{tab:eval-stem-template}
+\begin{tabularx}{\linewidth}{|c|p{0.16\linewidth}|X|}
+\hline
+\textbf{CP} & \textbf{Loại} & \textbf{Khuôn stem (điền \texttt{$\langle$biến$\rangle$})} \\
+\hline
+CP1 & MCQ / khái niệm & ``Trong \texttt{$\langle$lab$\rangle$}, kênh tín hiệu thực sự mà đối thủ quan sát được là \texttt{$\langle$?$\rangle$}'' --- bốn lựa chọn, một đúng là \texttt{$\langle$kênh kề đúng$\rangle$}. \\
+\hline
+CP2 & Dự đoán oracle/kết quả & ``Cho đầu vào \texttt{$\langle$payload/cấu hình$\rangle$}, dự đoán \texttt{$\langle$đầu ra quan sát: status/timing/độ dài$\rangle$} và kết luận \texttt{$\langle$trạng thái/engine/nhánh$\rangle$}.'' \\
+\hline
+CP3 & Phân tích + tách bằng chứng & ``Giải thích chuỗi \texttt{$\langle$secret $\rightarrow$ signal $\rightarrow$ oracle$\rangle$}; chỉ rõ đâu là attacker-visible, đâu là ground truth.'' \\
+\hline
+CP4 & Phân loại biện pháp & ``Biện pháp \texttt{$\langle$mitigation đề xuất$\rangle$} là vá nguyên nhân gốc hay che triệu chứng? Nêu invariant bị phá và bằng chứng hồi quy cần có.'' \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Rubric chấm CP1--CP4 dùng chung}
+\label{app:eval-rubric}
+
+Rubric dưới đây tổng quát hóa rubric mẫu ở Phụ lục~\ref{app:lab-guide} (Mục C.6) thành thang chấm dùng chung cho cả mười lab. Mỗi checkpoint được chấm theo bốn mức 0/1/2/3 kèm \emph{bằng chứng mong đợi}, trong đó luôn phân biệt \emph{attacker-visible} (tín hiệu phía tấn công) với \emph{ground truth} (dữ liệu đối chiếu nội bộ). Tổng điểm bốn checkpoint là 12; có thể quy đổi về thang 10 khi cần.
+
+\begin{longtable}{|p{0.10\linewidth}|c|p{0.30\linewidth}|p{0.40\linewidth}|}
+\hline
+\textbf{CP} & \textbf{Mức} & \textbf{Tiêu chí} & \textbf{Bằng chứng mong đợi} \\
+\hline
+\endfirsthead
+\hline
+\textbf{CP} & \textbf{Mức} & \textbf{Tiêu chí} & \textbf{Bằng chứng mong đợi} \\
+\hline
+\endhead
+CP1 Hiểu & 0 & Không nêu được kênh tín hiệu & --- \\
+\cline{2-4}
+& 1 & Nêu sai hoặc lẫn lộn cơ chế & Chỉ mô tả bề mặt \\
+\cline{2-4}
+& 2 & Nêu đúng kênh tín hiệu nhưng chưa liên hệ invariant & Xác định đúng attacker-visible \\
+\cline{2-4}
+& 3 & Giải thích đúng vì sao metadata/lỗi trở thành kênh và invariant bị vi phạm & Phân biệt rõ tín hiệu vs secret \\
+\hline
+CP2 Vận dụng & 0 & Không tái hiện được oracle & --- \\
+\cline{2-4}
+& 1 & Dự đoán/thao tác sai, không có bằng chứng & Response rời rạc, không nhất quán \\
+\cline{2-4}
+& 2 & Tái hiện oracle đúng một phần, thiếu bằng chứng lưu lại & Có response nhưng chưa xác nhận \\
+\cline{2-4}
+& 3 & Tái hiện oracle chính xác, lưu bằng chứng attacker-visible & Log/response/timing đủ để phân loại \\
+\hline
+CP3 Phân tích & 0 & Không phân tích được thành phần & --- \\
+\cline{2-4}
+& 1 & Mô tả rời rạc, không tách được lớp bằng chứng & Nhầm ground truth thành oracle \\
+\cline{2-4}
+& 2 & Phân tích đúng payload/kênh, tách bằng chứng chưa đầy đủ & Tách được phần lớn attacker-visible \\
+\cline{2-4}
+& 3 & Phân tích đầy đủ và tách rạch ròi attacker-visible vs ground truth & Chỉ dùng tín hiệu phía tấn công làm oracle \\
+\hline
+CP4 Đánh giá & 0 & Không phân loại được biện pháp & --- \\
+\cline{2-4}
+& 1 & Nhầm che triệu chứng thành vá gốc & Không nêu invariant \\
+\cline{2-4}
+& 2 & Phân loại đúng nhưng thiếu lập luận hồi quy & Nêu vá gốc, thiếu positive control \\
+\cline{2-4}
+& 3 & Phân loại đúng, lập luận invariant + cổng hồi quy (gồm positive control) & Chứng minh vá khôi phục invariant, không chỉ che oracle \\
+\hline
+\end{longtable}
+
+\noindent\textbf{Phiếu chấm trống (scoring sheet).} Bố cục sau dùng để chấm một người học trên một lab; các ô điểm để trống khi in phiếu.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.4}
+\caption{Bố cục phiếu chấm trống theo checkpoint}
+\label{tab:eval-scoring-sheet}
+\begin{tabularx}{\linewidth}{|X|c|c|X|}
+\hline
+\textbf{Checkpoint} & \textbf{Điểm (0--3)} & \textbf{Đạt (0/1)} & \textbf{Ghi chú bằng chứng} \\
+\hline
+CP1 --- Hiểu & \phantom{00} & \phantom{00} & \\
+\hline
+CP2 --- Vận dụng & \phantom{00} & \phantom{00} & \\
+\hline
+CP3 --- Phân tích & \phantom{00} & \phantom{00} & \\
+\hline
+CP4 --- Đánh giá & \phantom{00} & \phantom{00} & \\
+\hline
+\textbf{Tổng (/12)} & \phantom{00} & \multicolumn{2}{l|}{Người chấm: \underline{\hspace{2.5cm}}\quad Ngày: \underline{\hspace{2cm}}} \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Phiếu tự đánh giá và tải nhận thức}
+\label{app:eval-survey}
+
+Phần này gồm hai thang \textbf{tự báo cáo} (self-report), \emph{không phải bài kiểm tra kiến thức}: một thang tự đánh giá năng lực (self-efficacy) theo từng checkpoint và một thang tải nhận thức (cognitive load) ngắn. Chúng đo cảm nhận chủ quan của người học, dùng bổ trợ cho điểm rubric và pre/post, không thay thế cho đo lường năng lực khách quan.
+
+\subsection{Thang tự đánh giá năng lực (Likert 1--5)}
+
+Người học chọn mức đồng ý cho mỗi phát biểu: 1 = Hoàn toàn không đồng ý, 2 = Không đồng ý, 3 = Trung lập, 4 = Đồng ý, 5 = Hoàn toàn đồng ý.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.3}
+\caption{Các mục tự đánh giá năng lực theo checkpoint}
+\label{tab:eval-selfeff}
+\begin{tabularx}{\linewidth}{|c|X|c|}
+\hline
+\textbf{Mã} & \textbf{Phát biểu} & \textbf{Thang} \\
+\hline
+SE-CP1 & Tôi có thể giải thích kênh tín hiệu (lỗi/metadata/timing) mà đối thủ khai thác trong lab này. & 1--5 \\
+\hline
+SE-CP2 & Tôi có thể tự tái hiện oracle và lưu lại bằng chứng attacker-visible. & 1--5 \\
+\hline
+SE-CP3 & Tôi có thể phân tích payload/kênh kề và tách attacker-visible khỏi ground truth. & 1--5 \\
+\hline
+SE-CP4 & Tôi có thể đánh giá một biện pháp là vá nguyên nhân gốc hay chỉ che triệu chứng. & 1--5 \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Thang tải nhận thức (mental effort)}
+
+Thang một mục dưới đây phỏng theo thang nỗ lực trí tuệ (mental effort) của Paas \cite{paas-cognitive-load-1992}. Người học trả lời ngay sau khi hoàn thành lab.
+
+\begin{quote}
+\textbf{ME-1.} ``Trong khi hoàn thành lab này, tôi đã bỏ ra \emph{nỗ lực trí tuệ}\ldots'' \\
+Chọn một mức từ 1 đến 9: \quad 1 = rất rất thấp \quad $\cdots$ \quad 5 = trung bình \quad $\cdots$ \quad 9 = rất rất cao.
+\end{quote}
+
+\noindent Có thể bổ sung một mục về độ khó cảm nhận (perceived difficulty, thang 1--9) với cùng bố cục để tách tải nội tại và tải ngoại lai khi phân tích. Cả hai mục là tự báo cáo, không tính vào điểm.
+
+\section{Lược đồ dữ liệu và kế hoạch phân tích}
+\label{app:eval-analysis}
+
+Phần này mô tả các biến sẽ thu thập, lược đồ bảng dữ liệu và các \emph{công thức} phân tích. Không có số liệu nào ở đây; đây là \textbf{kế hoạch phân tích}, chưa thực thi. Bảng dữ liệu trống được giữ song sinh tại \texttt{docs/evaluation/data-template.csv}.
+
+\subsection{Biến thu thập và lược đồ bảng}
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\caption{Lược đồ dữ liệu pilot (một dòng mỗi người học)}
+\label{tab:eval-schema}
+\begin{tabularx}{\linewidth}{|p{0.26\linewidth}|p{0.20\linewidth}|X|}
+\hline
+\textbf{Trường} & \textbf{Kiểu} & \textbf{Mô tả} \\
+\hline
+\texttt{participant\_id} & chuỗi & Định danh ẩn danh \\
+\hline
+\texttt{group} & phân loại & Nhóm (thiết kế một nhóm: giá trị cố định) \\
+\hline
+\texttt{pre\_total} & số 0--100 & Điểm pre-test quy về thang 100 \\
+\hline
+\texttt{post\_total} & số 0--100 & Điểm post-test quy về thang 100 \\
+\hline
+\texttt{cp1\_pass \ldots cp4\_pass} & nhị phân 0/1 & Đạt checkpoint (từ phiếu rubric) \\
+\hline
+\texttt{time\_min} & số & Thời gian hoàn thành (phút) \\
+\hline
+\texttt{selfeff\_cp1 \ldots selfeff\_cp4} & số 1--5 & Tự đánh giá năng lực theo CP \\
+\hline
+\texttt{mental\_effort} & số 1--9 & Thang nỗ lực trí tuệ Paas \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Công thức phân tích (chưa áp dụng số liệu)}
+
+\begin{itemize}[leftmargin=1.6em]
+\item \textbf{Normalized gain} (Hake) cho mỗi người học, với điểm theo thang 100:
+\begin{equation}
+g=\frac{\textit{post}-\textit{pre}}{100-\textit{pre}}.
+\end{equation}
+\item \textbf{Cohen's d} cho cặp pre/post (paired), với $\bar{d}$ là trung bình hiệu số và $s_d$ độ lệch chuẩn của hiệu số:
+\begin{equation}
+d=\frac{\bar{d}}{s_d},\qquad \bar{d}=\overline{(\textit{post}-\textit{pre})}.
+\end{equation}
+\item \textbf{Kiểm định cặp}: dùng \emph{paired t-test} khi hiệu số xấp xỉ chuẩn; nếu không, dùng \emph{Wilcoxon signed-rank test}. Thống kê Wilcoxon:
+\begin{equation}
+W=\sum_{i=1}^{n} \operatorname{sgn}(d_i)\,R_i,
+\end{equation}
+với $R_i$ là hạng của $|d_i|$ trên các hiệu số khác 0.
+\item \textbf{Tỷ lệ đạt theo checkpoint}: với $N$ người học,
+\begin{equation}
+\textit{pass\_rate}_{\text{CP}k}=\frac{1}{N}\sum_{i=1}^{N}\texttt{cp}k\texttt{\_pass}_i,\qquad k\in\{1,2,3,4\}.
+\end{equation}
+\item \textbf{Tương quan bổ trợ} (tùy chọn): hệ số Spearman giữa \texttt{mental\_effort} và $g$ để mô tả quan hệ tải nhận thức--tiến bộ; chỉ mang tính mô tả trong pilot.
+\end{itemize}
+
+\noindent Toàn bộ ngưỡng, cỡ mẫu và tiêu chí thành công của pilot được nêu ở giao thức tại \texttt{docs/evaluation/pilot-protocol.md} và mô tả tại Mục~\ref{sec:eval-design}. Phân tích trên là kế hoạch; kết quả chỉ có giá trị sau khi thu thập dữ liệu thực và trong phạm vi giả định đã ghi.

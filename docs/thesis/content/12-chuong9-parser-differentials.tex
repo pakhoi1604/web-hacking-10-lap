@@ -126,8 +126,7 @@ Gateway chuyển raw YAML cùng trace ID cho Validator~A; ở insecure mode, raw
 
 \subsection{Phòng thủ và giảm thiểu}
 
-Kiến trúc validate--reparse--execute của Lab~10 theo mẫu chung (Hình~
-ef{fig:generic-lab-topology}): client gửi raw YAML; Validator~A (Ruby Psych) kiểm tra; ở insecure mode raw bytes tiếp tục sang Executor~B (Go 	exttt{yaml.v3}); mock registry ghi marker; observer chụp snapshot A/B.
+Kiến trúc validate--reparse--execute của Lab~10 theo mẫu chung (Hình~\ref{fig:generic-lab-topology}): client gửi raw YAML; Validator~A (Go \texttt{yaml.v3}) kiểm tra; ở insecure mode raw bytes tiếp tục sang Executor~B (Ruby Psych); mock registry ghi marker; observer chụp snapshot A/B.
 
 \subsubsection{Phân tích cú pháp một lần và truyền biểu diễn đã kiểm tra}
 

@@ -1,7 +1,7 @@
 \chapter{PHỤ LỤC BẰNG CHỨNG CHẠY TỐI THIỂU}
 \label{app:evidence}
 
-Phụ lục này trình bày bằng chứng chạy đại diện cho ba lab minh họa ba loại bằng chứng khác nhau --- transcript HTTP, tín hiệu quan sát trên trình duyệt và oracle timing --- nhằm trả lời trực tiếp câu hỏi ``sản phẩm thực nghiệm được đo bằng gì''. Ba lab được chọn phủ cả hai loại triển khai: L1 (Core), L6 (Extension --- trình duyệt) và L8 (Extension --- trình duyệt, timing). Mỗi mục chỉ trích phần cốt lõi; toàn bộ evidence thô (transcript đầy đủ, manifest băm) được lưu cùng mã nguồn tại thư mục \texttt{lab/<tên-lab>/evidence/} và trên đĩa CD kèm theo.
+Phụ lục này trình bày bằng chứng chạy đại diện cho ba lab minh họa ba loại bằng chứng khác nhau --- transcript HTTP, tín hiệu quan sát trên trình duyệt và oracle timing --- nhằm trả lời trực tiếp câu hỏi ``sản phẩm thực nghiệm được đo bằng gì''. Ba lab được chọn phủ cả hai loại triển khai: L1 (Core), L6 (Extension --- trình duyệt) và L8 (Extension --- trình duyệt, timing). Bổ sung một mục cho L5 SOAPwn (Extension, M0): vì lab này phụ thuộc Windows/.NET nên phần đó là transcript \emph{minh hoạ} dựng theo cơ chế, tách biệt rõ với bằng chứng chạy live của ba lab trên. Mỗi mục chỉ trích phần cốt lõi; toàn bộ evidence thô (transcript đầy đủ, manifest băm) được lưu cùng mã nguồn tại thư mục \texttt{lab/<tên-lab>/evidence/} và trên đĩa CD kèm theo.
 
 \lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,frame=single,columns=fullflexible,keepspaces=true,showstringspaces=false}
 
@@ -65,3 +65,29 @@ log(`result > 500 => ${result > 500}`);     // true => ro ri bi mat khac nguon
 \end{lstlisting}
 
 Lab~08 hiện ở mức M2: có chế độ không an toàn/an toàn, contract test cho oracle (\texttt{attacker/server.js}) và cho phòng thủ (common redirect host), cùng tách biệt bằng chứng. Do oracle 255-socket được thiết kế cho thao tác trình duyệt thủ công và nhạy với phiên bản Chromium, việc hồi quy timing tự động và dựng \emph{ma trận nhầm lẫn} định lượng cho bộ phân loại \texttt{result>500} được xếp vào hướng phát triển (Mục~\ref{sec:validity}), không tuyên bố là bằng chứng đã hoàn tất trong đợt này.
+
+\section{L5 SOAPwn --- transcript minh hoạ oracle Ohttp/Ofile (Extension, M0)}
+\label{sec:evidence-soapwn}
+
+Lab~05 phụ thuộc Windows và .NET Framework nên hiện ở mức M0; \emph{không có capture từ một lần chạy live}. Transcript dưới đây là bản \textbf{minh hoạ dựng theo cơ chế đã tài liệu hoá} tại Mục~\ref{sec:lab-soapwn}, để người học không có Windows/.NET vẫn phân tích được chuỗi WSDL $\rightarrow$ generated proxy $\rightarrow$ request factory $\rightarrow$ side effect và phân biệt hai lớp oracle. Bản đầy đủ kèm câu hỏi phân tích nằm tại \texttt{lab/lab05-soapwn/fixtures/soapwn-oracle-transcript.md}. Điểm vào chung là \texttt{POST /lab/invoke} với tên fixture (không nhận URL/method tuỳ ý); endpoint lấy từ \texttt{soap:address} của WSDL.
+
+\begin{lstlisting}[caption={L5 --- insecure mode, fixture \texttt{file-marker}: endpoint \texttt{file://} tạo oracle Ofile},captionpos=b]
+# WSDL: <soap:address location="file:///C:/SoapwnLab/out/marker-c-8f31.bin"/>
+# Ground truth (observer): WebRequest.Create(file://) -> FileWebRequest;
+#   GetRequestStream() ghi SOAP envelope VAO TEP roi dong stream
+#   => side effect hoan tat TRUOC exception; marker-c-8f31.bin chua envelope.
+# Attacker-visible (oracle Ofile):
+HTTP/1.1 502 Bad Gateway
+{"result":"SOAP_RESPONSE_INVALID","correlationId":"c-8f31"}
+\end{lstlisting}
+
+\begin{lstlisting}[caption={L5 --- baseline Ohttp (fixture \texttt{benign}) và secure mode (endpoint allowlist)},captionpos=b]
+# benign.wsdl -> soap:address la SOAP stub qua HTTP:
+HTTP/1.1 200 OK   {"result":"INVOCATION_OK","correlationId":"c-1a20"}    # Ohttp
+
+# secure: allow/deny chay TRUOC GetRequestStream; file:// bi tu choi,
+#   khong mo request stream, marker KHONG doi:
+HTTP/1.1 400 Bad Request   {"result":"ENDPOINT_DENIED","correlationId":"c-8f31"}
+\end{lstlisting}
+
+Bài học chính từ transcript: \texttt{502 SOAP\_RESPONSE\_INVALID} là bằng chứng attacker-visible cho việc request-stream đã chạy, nhưng \emph{không} chứng minh side effect vắng mặt --- envelope đã được ghi vào tệp ở bước request stream, trước exception ở bước response. Nội dung marker và concrete request type là ground truth, không phải oracle của attacker. Vì L5 ở M0, đây là transcript thiết kế phục vụ phân tích, không phải live reproduction.

@@ -128,8 +128,7 @@ Victim .NET Framework chỉ nhận tên fixture, không nhận URL hay method t�
 
 \subsection{Phòng thủ và giảm thiểu}
 
-Kiến trúc Lab~05 theo mẫu chung (Hình~
-ef{fig:generic-lab-topology}): tác nhân chọn WSDL fixture; victim .NET sinh proxy và gọi một operation cố định; endpoint có thể là SOAP stub qua HTTP hoặc 	exttt{file://}; marker directory là ground truth ngoài API attacker.
+Kiến trúc Lab~05 theo mẫu chung (Hình~\ref{fig:generic-lab-topology}): tác nhân chọn WSDL fixture; victim .NET sinh proxy và gọi một operation cố định; endpoint có thể là SOAP stub qua HTTP hoặc \texttt{file://}; marker directory là ground truth ngoài API attacker.
 
 Biện pháp ưu tiên là không import và compile proxy từ WSDL không tin cậy trong request path. Proxy nên được sinh ở build time từ service description đã review, quản lý phiên bản và kiểm tra integrity. Hướng này phù hợp với cảnh báo chính thức của \texttt{ServiceDescriptionImporter} \cite{microsoft-servicedescriptionimporter}.
 

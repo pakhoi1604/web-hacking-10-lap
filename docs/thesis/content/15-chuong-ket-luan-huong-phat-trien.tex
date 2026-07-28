@@ -30,7 +30,7 @@ Cơ chế lập lịch của browser, cache/history, cách framework phân loạ
 
 \subsection{Đánh giá sư phạm}
 
-Ánh xạ Bloom và CLO/PLO mới chứng minh cấu trúc nhiệm vụ có chủ đích. Khóa luận chưa có đánh giá độc lập của nhiều chuyên gia, thí điểm với sinh viên hoặc kiểm tra trước/sau. Vì vậy, ``giá trị sư phạm'' được giới hạn ở lập luận thiết kế và khả năng sử dụng làm hiện vật dạy học, không được trình bày như hiệu quả đã được kiểm chứng thực nghiệm.
+Ánh xạ Bloom và CLO/PLO mới chứng minh cấu trúc nhiệm vụ có chủ đích. Khóa luận chưa có đánh giá độc lập của nhiều chuyên gia, thí điểm với sinh viên hoặc kiểm tra trước/sau. Vì vậy, ``giá trị sư phạm'' được giới hạn ở lập luận thiết kế và khả năng sử dụng làm hiện vật dạy học, không được trình bày như hiệu quả đã được kiểm chứng thực nghiệm. Để rút ngắn khoảng cách này, khóa luận đã thiết kế sẵn bộ công cụ đánh giá và giao thức pilot (Mục~\ref{sec:eval-design}, Phụ lục~\ref{app:eval-tools}); giới hạn còn lại là việc thực thi và thu thập dữ liệu, nằm ngoài phạm vi đợt này.
 
 \section{Hướng phát triển}
 
@@ -47,6 +47,10 @@ CI nên chạy ma trận cốt lõi/mở rộng và không an toàn/an toàn. Đ
 \subsection{Ưu tiên 3: Fuzzing theo invariant}
 
 Kiểm thử mờ nên kiểm tra quan hệ giữa các tầng thay vì chỉ sinh tải trọng ngẫu nhiên. Sai khác bộ phân tích cú pháp cần so sánh AST hoặc phép chiếu bảo mật giữa bộ kiểm tra và bộ thực thi. Unicode cần kiểm thử dựa trên thuộc tính để tầng kiểm tra và điểm sử dụng dùng cùng dạng chuẩn hóa. SSRF cần sinh chuỗi chuyển hướng và kiểm tra chính sách đích sau từng bước chuyển. Lab bộ nhớ đệm cần biến đổi tiêu đề, truy vấn và biểu diễn để phát hiện va chạm khóa bộ nhớ đệm. Mọi đầu vào làm hai tầng khác nhau về quyết định bảo mật phải được thu nhỏ và lưu thành dữ liệu mẫu hồi quy.
+
+\subsection{Ưu tiên 4: Thực thi pilot đánh giá sư phạm}
+
+Với bộ công cụ và giao thức đã thiết kế (Mục~\ref{sec:eval-design}, Phụ lục~\ref{app:eval-tools}), bước kế tiếp là thực thi một pilot một-nhóm trước--sau trên sinh viên học phần An Ninh Mạng Máy Tính: chạy pretest, cho thực hành theo chuỗi checkpoint, chấm bằng rubric CP1--CP4, làm posttest đẳng cấu và thu phiếu tự đánh giá; sau đó phân tích độ lợi chuẩn hóa, cỡ hiệu ứng và kiểm định bắt cặp theo Phụ lục~\ref{app:eval-analysis}. Chỉ khi có dữ liệu, khóa luận mới có thể phát biểu về hiệu quả học tập; trước đó, các tuyên bố sư phạm được giữ ở mức thiết kế và độ bao phủ.
 
 \section{Kết luận}
 

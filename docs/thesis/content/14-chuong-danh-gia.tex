@@ -58,7 +58,7 @@ Parser differentials & Cốt lõi & M3 & Differential hai parser (Go \texttt{yam
 \end{landscape}
 \pagestyle{fancy}
 
-Bảng~\ref{tab:lab-maturity} chủ động công bố sự không đồng đều giữa các artifact. Các lab phụ thuộc browser, Windows hoặc giao thức proxy được xếp extension vì chi phí môi trường và độ nhạy phiên bản cao hơn; cách phân loại này tránh làm suy yếu tuyên bố tái lập của nhóm core.
+Bảng~\ref{tab:lab-maturity} chủ động công bố sự không đồng đều giữa các artifact. Các lab phụ thuộc browser, Windows hoặc giao thức proxy được xếp extension vì chi phí môi trường và độ nhạy phiên bản cao hơn; cách phân loại này tránh làm suy yếu tuyên bố tái lập của nhóm core. Mỗi lab được xếp M3 đều truy được tới một vật chứng chạy cụ thể: Bảng~\ref{tab:m3-evidence-pointer} (Phụ lục~\ref{sec:m3-evidence-pointer}) liệt kê đường dẫn \texttt{evidence/regression/summary.json}, kết luận đạt và giá trị băm SHA-256 cho cả tám lab, để tuyên bố M3 không dừng ở khẳng định mà gắn với tệp có thể mở và kiểm tra băm.
 
 \section{Ma trận so sánh kỹ thuật}
 
@@ -167,7 +167,7 @@ Core và extension & Tuân thủ local-only, dữ liệu giả lập, giới h�
 \end{tabularx}
 \end{table}
 
-Ánh xạ này chứng minh \emph{độ bao phủ thiết kế} của checkpoint, không chứng minh hiệu quả học tập thực tế. Việc đánh giá mức tiến bộ của sinh viên cần pilot, rubric chuyên gia hoặc pre-test/post-test và được xem là hướng phát triển.
+Ánh xạ này chứng minh \emph{độ bao phủ thiết kế} của checkpoint, không chứng minh hiệu quả học tập thực tế. Việc đánh giá mức tiến bộ của sinh viên cần pilot, rubric chuyên gia hoặc pre-test/post-test; bộ công cụ và giao thức cho việc này được thiết kế sẵn và trình bày tại Mục~\ref{sec:eval-design} cùng Phụ lục~\ref{app:eval-tools}, còn việc thực thi là hướng phát triển.
 
 \section{Đánh giá độ giá trị}
 \label{sec:validity}
@@ -184,10 +184,20 @@ Kết quả chỉ có giá trị trong profile đã pin. Oracle của nhóm E2--
 
 \subsection{Độ giá trị cấu trúc khái niệm}
 
-Đại lượng ``oracle phân biệt được'' đo \emph{độ bao phủ thiết kế} của chuỗi checkpoint, không đo trực tiếp năng lực học tập của người học. Ánh xạ Bloom/CLO/PLO ở trên là một construct thiết kế: nó chứng minh nhiệm vụ có bao phủ các mức nhận thức dự kiến, nhưng một sinh viên hoàn thành checkpoint chưa đồng nghĩa đã đạt learning outcome tương ứng. Việc thu hẹp khoảng cách giữa hai construct này cần một nghiên cứu sư phạm với pilot, rubric chuyên gia và pre-test/post-test; đây là giới hạn cấu trúc khái niệm được nêu rõ và đưa vào hướng phát triển, không phải một tuyên bố đã kiểm chứng.
+Đại lượng ``oracle phân biệt được'' đo \emph{độ bao phủ thiết kế} của chuỗi checkpoint, không đo trực tiếp năng lực học tập của người học. Ánh xạ Bloom/CLO/PLO ở trên là một construct thiết kế: nó chứng minh nhiệm vụ có bao phủ các mức nhận thức dự kiến, nhưng một sinh viên hoàn thành checkpoint chưa đồng nghĩa đã đạt learning outcome tương ứng. Việc thu hẹp khoảng cách giữa hai construct này cần một nghiên cứu sư phạm với pilot, rubric chuyên gia và pre-test/post-test; đây là giới hạn cấu trúc khái niệm được nêu rõ và đưa vào hướng phát triển, không phải một tuyên bố đã kiểm chứng. Bộ công cụ và giao thức cho nghiên cứu này đã được thiết kế sẵn (Mục~\ref{sec:eval-design}, Phụ lục~\ref{app:eval-tools}); phần còn lại là thực thi và thu thập dữ liệu.
 
 \section{Giới hạn của đánh giá}
 
 Đánh giá có bốn giới hạn. Thứ nhất, điểm số do tác giả xác lập trên artifact và threat model của khóa luận, chưa có nhiều chuyên gia chấm độc lập. Thứ hai, dữ liệu và dịch vụ giả lập không đo thiệt hại nghiệp vụ. Thứ ba, maturity không đồng đều; các lab extension phụ thuộc browser, Windows hoặc proxy cần được diễn giải cùng profile đã pin. Thứ tư, ánh xạ Bloom và CLO/PLO chỉ đánh giá cấu trúc nhiệm vụ, chưa đo hiệu quả sư phạm trên người học.
 
 Vì vậy, các bảng trong chương được dùng để kiểm tra tính nhất quán của thiết kế, công bố mức bằng chứng và định hướng ưu tiên hoàn thiện. Chúng không phải thang điểm thay thế CVSS, không chứng minh tính đầy đủ của mọi exploit chain và không cho phép tổng quát kết quả sang một hệ thống production chưa được kiểm thử.
+
+\section{Thiết kế đánh giá sư phạm và giao thức pilot}\label{sec:eval-design}
+
+Mục~\ref{sec:validity} đã chỉ ra rằng đại lượng ``oracle phân biệt được'' đo độ bao phủ thiết kế, không đo trực tiếp năng lực học tập. Để chuyển giới hạn cấu trúc khái niệm này từ một tuyên bố sang một nghiên cứu có thể thực thi, khóa luận thiết kế sẵn một bộ công cụ đánh giá và một giao thức pilot. Phần này mô tả thiết kế; toàn bộ công cụ nằm tại Phụ lục~\ref{app:eval-tools}. Do phạm vi hiện tại không thu thập dữ liệu người học, phần này \emph{không báo cáo kết quả}; mục tiêu là biến ``hướng phát triển'' mơ hồ thành một quy trình cụ thể, có thể tái lập và phản biện.
+
+\textbf{Bộ công cụ.} Bốn thành phần: (i) ma trận blueprint ánh xạ bốn mức nhận thức CP1--CP4 (Hiểu, Vận dụng, Phân tích, Đánh giá) sang từng câu hỏi (Phụ lục~\ref{app:eval-blueprint}); (ii) ngân hàng đề kiểm tra trước--sau \emph{đẳng cấu} (isomorphic: cùng cấu trúc, khác bề mặt để đo được độ lợi), đầy đủ cho L1, L6, L8 và template cho các lab còn lại (Phụ lục~\ref{app:eval-tests}); (iii) rubric CP1--CP4 dùng chung, mở rộng từ rubric mẫu tại Phụ lục~\ref{app:lab-guide} (Phụ lục~\ref{app:eval-rubric}); (iv) phiếu tự đánh giá năng lực và tải nhận thức (Phụ lục~\ref{app:eval-survey}).
+
+\textbf{Giao thức pilot.} Thiết kế đề xuất là một-nhóm trước--sau (one-group pretest--posttest) trên sinh viên học phần An Ninh Mạng Máy Tính; khi có nhóm chứng, thiết kế có thể nâng thành bán thực nghiệm. Quy trình: làm pretest, thực hành các lab theo chuỗi checkpoint, làm posttest dạng đẳng cấu, rồi điền phiếu tự đánh giá. Biến đo gồm điểm pre/post, độ lợi chuẩn hóa, tỉ lệ đạt từng CP, thời gian hoàn thành và điểm tự đánh giá. Kế hoạch phân tích và ngưỡng thành công đề xuất được nêu tại Phụ lục~\ref{app:eval-analysis}, dùng độ lợi chuẩn hóa $\langle g\rangle$, cỡ hiệu ứng Cohen's~$d$ và kiểm định bắt cặp Wilcoxon/t. Các giá trị này là \emph{chỉ tiêu thiết kế}, không phải kết quả đã đo.
+
+\textbf{Giới hạn giá trị của chính pilot.} Thiết kế pilot cũng có nguy cơ về độ giá trị, nhất quán với Mục~\ref{sec:validity}. Nội tại: thiết kế một-nhóm chịu nhiễu test--retest và trưởng thành, được giảm thiểu bằng đề đẳng cấu và, nếu điều kiện cho phép, đảo thứ tự (counterbalancing). Ngoại tại: một lớp trong một khóa không tổng quát cho mọi bối cảnh đào tạo. Cấu trúc khái niệm: đề phải đo được năng lực suy luận cơ chế (dự đoán oracle, phân loại biện pháp vá gốc so với che triệu chứng) thay vì ghi nhớ payload; ma trận blueprint (Phụ lục~\ref{app:eval-blueprint}) được dùng để kiểm soát điều này. Vì các lý do trên, việc thực thi pilot và diễn giải kết quả được đặt là bước kế tiếp trong hướng phát triển; mọi kết luận về hiệu quả học tập chỉ được đưa ra sau khi có dữ liệu.
