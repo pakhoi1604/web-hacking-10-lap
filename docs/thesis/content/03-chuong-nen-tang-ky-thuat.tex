@@ -117,7 +117,7 @@ Các lab dùng chung một mẫu topology (Hình~\ref{fig:generic-lab-topology})
 \midrule
 Oracle & L1, L2, L3, L6, L8, L9 \\
 Side-channel & L1, L2, L6, L8 \\
-Logic gap & L2, L3, L4, L5, L7, L9, L10 \\
+Logic gap & L4, L5, L7, L10 \\
 Bằng chứng phía tấn công quan sát được & L1--L10 \\
 Dữ liệu nền chuẩn & L1--L10 \\
 Đối chứng dương & L1--L10 \\
@@ -129,4 +129,10 @@ Hồi quy ghép cặp là mục tiêu thiết kế & L5 \\
 \end{tabularx}
 \end{table}
 
-Tiêu chí đánh dấu của hai hàng dễ gây nhầm cần được nêu rõ. Hàng \emph{Oracle} chỉ đánh dấu các lab mà cơ chế \emph{trung tâm} là suy luận qua oracle --- kẻ tấn công học dần một trạng thái ẩn bằng một bộ phân loại nhị phân lặp nhiều lần (L1, L2, L3, L6, L8, L9). Ngược lại, L4, L5, L7 và L10 tuy đều có định nghĩa oracle riêng trong chương tương ứng để \emph{phát hiện} hiệu ứng, nhưng cơ chế trung tâm của chúng là một \emph{logic gap} tạo hiệu ứng trực tiếp (vượt phân quyền, lộ dữ liệu, hiệu ứng phụ, hay phát lại cache) chứ không phải suy luận từng bit; vì vậy chúng nằm ở hàng \emph{Logic gap} chứ không ở hàng Oracle. Một lab có thể xuất hiện ở nhiều hàng khi sử dụng đồng thời nhiều khái niệm (ví dụ L2, L3, L9 vừa có oracle vừa có logic gap).
+Bảng~\ref{tab:concept-lab-mapping} phân loại các lab theo \emph{kênh khai thác chính} mà kẻ tấn công dựa vào, khác với cách phân loại theo \emph{bất biến bị phá vỡ} khi trả lời RQ1 ở Chương~\ref{chap:evaluation}; vì là hai trục khác nhau, một lab có thể nằm ở vị trí khác nhau giữa hai cách nhìn.
+
+Hàng \emph{Oracle} đánh dấu các lab mà kẻ tấn công phải dựa vào một tín hiệu quan sát được (oracle hoặc kênh kề) để trích xuất hoặc suy ra trạng thái ẩn khi đầu ra trực tiếp bị chặn (L1, L2, L3, L6, L8, L9). Oracle được dùng theo hai kiểu. Kiểu \emph{suy luận lặp từng bit} --- lặp một bộ phân loại nhị phân nhiều lần để học dần trạng thái ẩn --- áp dụng cho L2 (dò từng ký tự), L3 (dò khả năng tới), L6 (rò rỉ độ dài), L8 (đo thời gian) và L9 (dò khả năng tiếp cận). Kiểu \emph{đọc trực tiếp} --- tín hiệu mang thẳng giá trị cần lấy trong một lần quan sát --- áp dụng cho L1, nơi thông báo lỗi nhét thẳng dữ liệu bí mật.
+
+Hàng \emph{Logic gap} (khoảng hở logic) đánh dấu các lab mà kênh khai thác chính là một khoảng hở logic tạo hiệu ứng trực tiếp --- vượt phân quyền, lộ dữ liệu, sinh hiệu ứng phụ hoặc phát lại cache --- chứ không qua suy luận tín hiệu từng bước (L4, L5, L7, L10). Ở nhóm này, hiệu ứng đến từ hai tầng dùng chuẩn hóa hoặc biểu diễn khác nhau (L4, L7, L10) hoặc từ một capability/handler được cấp vượt ý định (L5). Các lab này vẫn có thể định nghĩa một oracle cục bộ trong chương tương ứng để \emph{phát hiện} hiệu ứng, nhưng oracle không phải kênh khai thác chính nên chúng không được đánh dấu ở hàng Oracle.
+
+Vì hai trục độc lập, một số lab nằm ở hàng kênh khai thác khác với nhóm bất biến của mình ở RQ1; điều này cần nêu rõ để không bị hiểu nhầm là phân loại mâu thuẫn. L1 và L5 cùng thuộc nhóm bất biến \emph{đầu vào trở thành ngữ nghĩa thực thi} (injection) nhưng nằm ở hai hàng khác nhau: L1 là bài blind nên kênh chính là oracle lỗi, còn L5 sinh hiệu ứng phụ trực tiếp (ghi tệp) nên kênh chính là khoảng hở logic. Tương tự, L2, L3 và L9 thuộc nhóm bất biến \emph{capability được cấp rộng hơn ý định} --- bản chất gốc là một khoảng hở logic --- nhưng chỉ khai thác được qua oracle lặp, nên chúng xếp ở hàng Oracle chứ không ở hàng Logic gap.
