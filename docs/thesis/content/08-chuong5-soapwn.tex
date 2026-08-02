@@ -19,9 +19,9 @@ Lab~05 là một \emph{tái dựng bảo toàn cơ chế}. Lab không tái hiệ
 
 \subsubsection{Vấn đề bảo mật}
 
-Một số ứng dụng .NET Framework tải WSDL tại runtime, sinh client proxy, compile generated code và gọi method trên proxy. WSDL khi đó không chỉ là metadata: thuộc tính \texttt{soap:address} có thể ảnh hưởng endpoint của generated proxy. Microsoft cảnh báo không dùng \texttt{ServiceDescriptionImporter} với đầu vào không tin cậy vì generated code có thể truy cập URL tùy ý hoặc khởi tạo các type .NET ngoài dự kiến \cite{microsoft-servicedescriptionimporter}.
+Một số ứng dụng .NET Framework tải WSDL tại runtime, sinh proxy máy khách, compile generated code và gọi method trên proxy. WSDL khi đó không chỉ là metadata: thuộc tính \texttt{soap:address} có thể ảnh hưởng điểm cuối của generated proxy. Microsoft cảnh báo không dùng \texttt{ServiceDescriptionImporter} với đầu vào không tin cậy vì generated code có thể truy cập URL tùy ý hoặc khởi tạo các type .NET ngoài dự kiến \cite{microsoft-servicedescriptionimporter}.
 
-WSDL là \emph{vector tiếp cận}; root cause nằm ở cách \texttt{HttpWebClientProtocol} duy trì concrete request type. Luồng rút gọn trong nghiên cứu gốc có dạng \cite{watchtowr-whitepaper}:
+WSDL là \emph{vector tiếp cận}; nguyên nhân gốc nằm ở cách \texttt{HttpWebClientProtocol} duy trì concrete request type. Luồng rút gọn trong nghiên cứu gốc có dạng \cite{watchtowr-whitepaper}:
 
 \begin{lstlisting}[
     style=academiccode,
@@ -52,24 +52,24 @@ Phép \texttt{as} trả về \texttt{null} khi cast thất bại. Nhánh cấu h
         \hline
         \textbf{Thành phần} & \textbf{Giả định} \\
         \hline
-        Đối thủ & Có quyền gọi chức năng tích hợp SOAP, chọn WSDL do nguồn không tin cậy kiểm soát và cung cấp correlation ID; không có shell hoặc quyền quản trị \\
+        Kẻ tấn công & Có quyền gọi chức năng tích hợp SOAP, chọn WSDL do nguồn không tin cậy kiểm soát và cung cấp correlation ID; không có shell hoặc quyền quản trị \\
         \hline
-        Điểm vào & \texttt{POST /lab/invoke}; phản hồi attacker-visible chỉ gồm HTTP status, result code và lỗi đã chuẩn hóa \\
+        Điểm vào & \texttt{POST /lab/invoke}; phản hồi phía tấn công quan sát được chỉ gồm trạng thái HTTP, mã kết quả và lỗi đã chuẩn hóa \\
         \hline
-        Victim & .NET Framework 4.8.1 nhập WSDL, sinh proxy kế thừa \texttt{SoapHttpClientProtocol} và gọi một operation cố định \\
+        Nạn nhân & .NET Framework 4.8.1 nhập WSDL, sinh proxy kế thừa \texttt{SoapHttpClientProtocol} và gọi một operation cố định \\
         \hline
         Tài sản & Tính toàn vẹn filesystem thuộc quyền process; lab chỉ cấp quyền ghi vào \texttt{C:/SoapwnLab/out/} \\
         \hline
         Ranh giới tin cậy & WSDL fetch, parser, code generator, generated proxy, endpoint policy, request factory, request stream và response parser \\
         \hline
-        Năng lực không có & Không truy cập Internet, SMB/UNC, web root, startup folder, executable path hoặc credential thật \\
+        Năng lực không có & Không truy cập Internet, SMB/UNC, web root, startup folder, executable path hoặc thông tin đăng nhập thật \\
         \hline
-        Điều kiện thành công & Insecure mode tạo marker và oracle phân biệt được; secure mode chặn endpoint trước khi request stream được mở \\
+        Điều kiện thành công & Chế độ không an toàn tạo dấu mốc và oracle phân biệt được; chế độ an toàn chặn điểm cuối trước khi request stream được mở \\
         \hline
     \end{tabularx}
 \end{table}
 
-Chuỗi yêu cầu năm điều kiện: attacker ảnh hưởng WSDL hoặc endpoint; WSDL tạo SOAP proxy; endpoint cuối không được allowlist; ứng dụng gọi method; và process có quyền ghi. Least privilege chỉ làm giảm tác động của điều kiện cuối. Che lỗi có thể làm mất oracle nhưng không bảo đảm side effect đã bị loại bỏ.
+Chuỗi yêu cầu năm điều kiện: kẻ tấn công ảnh hưởng WSDL hoặc điểm cuối; WSDL tạo SOAP proxy; điểm cuối sau cùng không được đưa vào danh sách cho phép; ứng dụng gọi method; và process có quyền ghi. Đặc quyền tối thiểu chỉ làm giảm tác động của điều kiện cuối. Che lỗi có thể làm mất oracle nhưng không bảo đảm hiệu ứng phụ đã bị loại bỏ.
 
 Nghiên cứu gốc phân tích arbitrary file write, NTLM relay và các chuỗi RCE phụ thuộc sản phẩm. Lab chỉ chứng minh invariant ``generated SOAP proxy dùng transport ngoài HTTP và ghi request body vào filesystem''. File write không tự động đồng nghĩa với RCE nếu chưa có thêm quyền ghi vào sink thực thi, khả năng định hình nội dung và component tải hoặc diễn giải tệp.
 
@@ -82,65 +82,65 @@ Generated proxy lấy URL từ \texttt{soap:address}, sau đó gọi \texttt{Inv
 \begin{enumerate}[label=\arabic*.]
     \item tạo concrete \texttt{WebRequest} từ \texttt{proxy.Url}
     \item chuẩn bị SOAP message và mở request stream
-    \item serialize SOAP envelope vào stream rồi đóng stream
-    \item yêu cầu SOAP response và kiểm tra content type
+    \item tuần tự hóa SOAP envelope vào stream rồi đóng stream
+    \item yêu cầu SOAP response và kiểm tra kiểu nội dung
     \item phát sinh exception vì filesystem không trả về \texttt{text/xml}
 \end{enumerate}
 
-Side effect ghi tệp hoàn thành ở bước 3, trước exception ở bước 5. Vì vậy, kết quả ``invocation failed'' không chứng minh hệ thống không thay đổi trạng thái. Nghiên cứu gốc cũng ghi nhận lỗi content-type đặc trưng khi proxy chờ SOAP response nhưng nhận phản hồi từ file handler \cite{watchtowr-whitepaper}.
+Hiệu ứng phụ ghi tệp hoàn thành ở bước 3, trước exception ở bước 5. Vì vậy, kết quả ``invocation failed'' không chứng minh hệ thống không thay đổi trạng thái. Nghiên cứu gốc cũng ghi nhận lỗi content-type đặc trưng khi proxy chờ SOAP response nhưng nhận phản hồi từ file handler \cite{watchtowr-whitepaper}.
 
 \subsubsection{Ba khoảng hở logic}
 
 \begin{enumerate}[label=\textbf{G\arabic*.}]
-    \item \textbf{Transport gap:} HTTP client proxy nhận một \texttt{WebRequest} được chọn theo scheme nhưng không enforce concrete type phải là \texttt{HttpWebRequest}
-    \item \textbf{Trust gap:} ứng dụng coi WSDL như metadata, trong khi WSDL là đầu vào cho quá trình sinh mã (\textit{code generation}) có thể đưa endpoint vào proxy được sinh ra
-    \item \textbf{Phase gap:} ứng dụng đánh giá invocation bằng exception ở response phase nhưng bỏ qua side effect ở request-stream phase
+    \item \textbf{Transport gap:} proxy máy khách HTTP nhận một \texttt{WebRequest} được chọn theo scheme nhưng không enforce concrete type phải là \texttt{HttpWebRequest}
+    \item \textbf{Trust gap:} ứng dụng coi WSDL như metadata, trong khi WSDL là đầu vào cho quá trình sinh mã (\textit{code generation}) có thể đưa điểm cuối vào proxy được sinh ra
+    \item \textbf{Phase gap:} ứng dụng đánh giá invocation bằng exception ở response phase nhưng bỏ qua hiệu ứng phụ ở request-stream phase
 \end{enumerate}
 
-G1 là root cause trong framework path được nghiên cứu. G2 làm root cause reachable từ chức năng nhập WSDL. G3 làm developer hoặc người kiểm thử dễ kết luận sai rằng request thất bại nên không có side effect.
+G1 là nguyên nhân gốc trong framework path được nghiên cứu. G2 làm nguyên nhân gốc reachable từ chức năng nhập WSDL. G3 làm developer hoặc người kiểm thử dễ kết luận sai rằng yêu cầu thất bại nên không có hiệu ứng phụ.
 
 \subsubsection{Oracle và kênh kề}
 
-Gọi $R(w)$ là phản hồi của Victim khi nhập fixture WSDL $w$. Oracle của lab được phân loại như sau:
+Gọi $R(w)$ là phản hồi của nạn nhân khi nhập WSDL mẫu cố định $w$. Oracle của lab được phân loại như sau:
 
 \[
 O(w) \in \{O_{http}, O_{file}, O_{reject}, O_{import}\}.
 \]
 
-Bảng~\ref{tab:soapwn-oracle} (Phụ lục~\ref{app:detail-tables}) liệt kê các lớp oracle quan sát được từ phía attacker và suy luận tương ứng.
+Bảng~\ref{tab:soapwn-oracle} (Phụ lục~\ref{app:detail-tables}) liệt kê các lớp oracle quan sát được từ phía kẻ tấn công và suy luận tương ứng.
 
-HTTP status, result code và lớp exception là \emph{side-channel} về state machine nội bộ. Tuy nhiên, $O_{file}$ chưa tự chứng minh file write. Marker file và concrete request type là ground truth để xác nhận quan hệ nhân quả, không phải bằng chứng attacker được phép dùng trong checkpoint khai thác.
+Trạng thái HTTP, mã kết quả và lớp exception là \emph{side-channel} về máy trạng thái nội bộ. Tuy nhiên, $O_{file}$ chưa tự chứng minh file write. Tệp đánh dấu và concrete request type là dữ liệu nền chuẩn để xác nhận quan hệ nhân quả, không phải bằng chứng kẻ tấn công được phép dùng trong checkpoint khai thác.
 
-Lab dùng bốn control:
+Lab dùng bốn đối chứng:
 
 \begin{itemize}
-    \item \texttt{benign.wsdl}: endpoint HTTP tới SOAP stub, tạo $O_{http}$
-    \item \texttt{file-marker.wsdl}: endpoint \texttt{file://}, tạo $O_{file}$ ở insecure mode
-    \item \texttt{blocked-http.wsdl}: đúng scheme HTTP nhưng sai host hoặc path
+    \item \texttt{benign.wsdl}: điểm cuối HTTP tới SOAP stub, tạo $O_{http}$
+    \item \texttt{file-marker.wsdl}: điểm cuối \texttt{file://}, tạo $O_{file}$ ở chế độ không an toàn
+    \item \texttt{blocked-http.wsdl}: đúng scheme HTTP nhưng sai máy chủ hoặc đường dẫn
     \item \texttt{malformed.wsdl}: WSDL sai cấu trúc, tạo $O_{import}$
 \end{itemize}
 
-Nếu file fixture tạo cùng phản hồi với malformed fixture, oracle chưa đủ phân giải. Nếu $O_{file}$ xuất hiện nhưng marker không đổi, kết luận file write bị bác bỏ. Nếu marker đổi nhưng attacker chỉ nhận lỗi chung giống mọi lỗi khác, primitive vẫn tồn tại nhưng oracle đã bị che.
+Nếu file fixture tạo cùng phản hồi với malformed fixture, oracle chưa đủ phân giải. Nếu $O_{file}$ xuất hiện nhưng dấu mốc không đổi, kết luận file write bị bác bỏ. Nếu dấu mốc đổi nhưng kẻ tấn công chỉ nhận lỗi chung giống mọi lỗi khác, khả năng khai thác cơ bản vẫn tồn tại nhưng oracle đã bị che.
 
 \subsection{Thiết kế lab}
 
-Victim .NET Framework chỉ nhận tên fixture, không nhận URL hay method tùy ý. \texttt{benign.wsdl}, \texttt{file-marker.wsdl}, \texttt{blocked-http.wsdl} và \texttt{malformed.wsdl} lần lượt tạo baseline, transport oracle, policy control và import-error control. Marker directory chỉ thuộc quyền process lab; observer dự kiến lưu request type, stream event và marker hash ngoài API attacker. Do phụ thuộc Windows/.NET Framework, tuyến live hiện là Extension M0; recorded trace chỉ dùng cho phân tích, không được báo là live reproduction.
+Nạn nhân .NET Framework chỉ nhận tên fixture, không nhận URL hay method tùy ý. \texttt{benign.wsdl}, \texttt{file-marker.wsdl}, \texttt{blocked-http.wsdl} và \texttt{malformed.wsdl} lần lượt tạo mốc cơ sở, transport oracle, đối chứng policy và đối chứng import-error. Thư mục đánh dấu chỉ thuộc quyền process lab; bộ quan sát dự kiến lưu request type, stream event và marker hash ngoài API của kẻ tấn công. Do phụ thuộc Windows/.NET Framework, tuyến live hiện là Extension M0; recorded trace chỉ dùng cho phân tích, không được báo là live reproduction.
 
 \subsection{Phòng thủ và giảm thiểu}
 
-Kiến trúc Lab~05 theo mẫu chung (Hình~\ref{fig:generic-lab-topology}): tác nhân chọn WSDL fixture; victim .NET sinh proxy và gọi một operation cố định; endpoint có thể là SOAP stub qua HTTP hoặc \texttt{file://}; marker directory là ground truth ngoài API attacker.
+Kiến trúc Lab~05 theo mẫu chung (Hình~\ref{fig:generic-lab-topology}): tác nhân chọn WSDL mẫu cố định; nạn nhân .NET sinh proxy và gọi một operation cố định; điểm cuối có thể là SOAP stub qua HTTP hoặc \texttt{file://}; thư mục đánh dấu là dữ liệu nền chuẩn ngoài API của kẻ tấn công.
 
-Biện pháp ưu tiên là không import và compile proxy từ WSDL không tin cậy trong request path. Proxy nên được sinh ở build time từ service description đã review, quản lý phiên bản và kiểm tra integrity. Hướng này phù hợp với cảnh báo chính thức của \texttt{ServiceDescriptionImporter} \cite{microsoft-servicedescriptionimporter}.
+Biện pháp ưu tiên là không import và compile proxy từ WSDL không tin cậy trong request path. Proxy nên được sinh ở build time từ service description đã rà soát, quản lý phiên bản và kiểm tra integrity. Hướng này phù hợp với cảnh báo chính thức của \texttt{ServiceDescriptionImporter} \cite{microsoft-servicedescriptionimporter}.
 
-Khi runtime generation là yêu cầu bắt buộc, cần kiểm tra endpoint \emph{hiệu lực} sau khi proxy được tạo và trước invocation. Chỉ kiểm tra URL tải WSDL không đủ vì \texttt{soap:address} có thể chỉ định endpoint khác. Policy phải là positive allowlist gồm scheme, IDN-normalized hostname, port và path.
+Khi runtime generation là yêu cầu bắt buộc, cần kiểm tra điểm cuối \emph{hiệu lực} sau khi proxy được tạo và trước invocation. Chỉ kiểm tra URL tải WSDL không đủ vì \texttt{soap:address} có thể chỉ định điểm cuối khác. Policy phải là danh sách cho phép positive gồm scheme, IDN-normalized hostname, cổng và đường dẫn.
 
-Một control chặn đúng chuỗi khi quyết định allow/deny diễn ra trước \texttt{GetRequestStream}, không tạo request ngoài policy, marker không đổi và luồng SOAP hợp lệ vẫn đi qua. Các lớp bổ sung gồm least privilege, tách mọi executable sink khỏi thư mục process có thể ghi, chặn outbound SMB, giới hạn WSDL import/compile, không cho chọn arbitrary method hoặc serializer và pin phiên bản trong CI.
+Một đối chứng chặn đúng chuỗi khi quyết định allow/deny diễn ra trước \texttt{GetRequestStream}, không tạo yêu cầu ngoài policy, dấu mốc không đổi và luồng SOAP hợp lệ vẫn đi qua. Các lớp bổ sung gồm đặc quyền tối thiểu, tách mọi executable sink khỏi thư mục process có thể ghi, chặn outbound SMB, giới hạn WSDL import/compile, không cho chọn arbitrary method hoặc serializer và cố định phiên bản trong CI.
 
 
-Regression phải kiểm tra state, không chỉ response. Một test chỉ xác nhận ``không còn thấy exception đặc trưng'' có thể chấp nhận một bản vá che oracle nhưng vẫn giữ vulnerability-present state.
+Kiểm thử hồi quy phải kiểm tra trạng thái, không chỉ phản hồi. Một kiểm thử chỉ xác nhận ``không còn thấy exception đặc trưng'' có thể chấp nhận một bản vá che oracle nhưng vẫn giữ trạng thái vulnerability-present.
 
 \subsection{Bài học cho thực tế}
 
-SOAPwn dẫn tới mấy bài học chính. Tên của một abstraction không phải security invariant; cần theo data flow thực tế từ URI tới request factory \cite{watchtowr-whitepaper,microsoft-webrequest-create}, và WSDL trong workflow sinh proxy động là đầu vào cho quá trình sinh mã chứ không phải metadata thụ động \cite{microsoft-servicedescriptionimporter}. Exception không hoàn tác side effect, nên test phải quan sát cả response lẫn state transition; file write cũng không tự động là RCE mà impact cuối phụ thuộc quyền ghi, nội dung và executable sink. Với framework cũ chưa thể thay thế, ứng dụng phải tự enforce final endpoint, áp least privilege và giữ regression.
+SOAPwn dẫn tới mấy bài học chính. Tên của một abstraction không phải security invariant; cần theo luồng dữ liệu thực tế từ URI tới request factory \cite{watchtowr-whitepaper,microsoft-webrequest-create}, và WSDL trong workflow sinh proxy động là đầu vào cho quá trình sinh mã chứ không phải metadata thụ động \cite{microsoft-servicedescriptionimporter}. Exception không hoàn tác hiệu ứng phụ, nên kiểm thử phải quan sát cả phản hồi lẫn chuyển trạng thái; file write cũng không tự động là RCE mà impact cuối phụ thuộc quyền ghi, nội dung và executable sink. Với framework cũ chưa thể thay thế, ứng dụng phải tự enforce điểm cuối sau cùng, áp đặc quyền tối thiểu và giữ kiểm thử hồi quy.
 
-Sau lab, sinh viên cần có khả năng mô hình hóa chuỗi WSDL $\rightarrow$ generated proxy $\rightarrow$ request factory $\rightarrow$ side effect; phân biệt oracle attacker-visible với ground truth; giải thích thứ tự side effect và exception; và đánh giá một mitigation là che oracle, giảm tác động hay chặn nguyên nhân.
+Sau lab, sinh viên cần có khả năng mô hình hóa chuỗi WSDL $\rightarrow$ generated proxy $\rightarrow$ request factory $\rightarrow$ hiệu ứng phụ; phân biệt oracle phía tấn công quan sát được với dữ liệu nền chuẩn; giải thích thứ tự hiệu ứng phụ và exception; và đánh giá một biện pháp giảm thiểu là che oracle, giảm tác động hay chặn nguyên nhân.

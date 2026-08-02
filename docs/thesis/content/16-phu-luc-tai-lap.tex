@@ -5,7 +5,7 @@
 \chapter{TÁI LẬP}
 \label{app:reproducibility}
 
-Phụ lục này là bản kê khai ở mức kho mã. Mỗi dòng dẫn tới tệp cấu hình, lệnh và evidence có trong hiện vật thực nghiệm. Bảy lab (L1--L4, L6, L7, L9) đã có hồi quy tự động insecure/secure, môi trường pin và bản kê khai tái lập (\texttt{reproducibility.md}), tương ứng mức M3. L8 và L10 dừng ở M2: L8 có đối chứng insecure/secure và contract test cho oracle lẫn phòng thủ nhưng chưa có hồi quy timing tự động và phân phối được công bố; L10 (Parser differentials) có hồi quy tự động và môi trường pin nhưng được xếp M2, chờ kiểm chứng tái lập độc lập cho quan hệ differential. L5 (SOAPwn) còn ở M0 do phụ thuộc Windows/.NET ngoài phạm vi đợt này; với L5 phụ lục chỉ ghi contract thiết kế, không suy diễn đã có evidence run.
+Phụ lục này là bản kê khai ở mức kho mã. Mỗi dòng dẫn tới tệp cấu hình, lệnh và bằng chứng có trong hiện vật thực nghiệm. Bảy lab (L1--L4, L6, L7, L9) đã có hồi quy tự động không an toàn/an toàn, môi trường cố định phiên bản và bản kê khai tái lập (\texttt{reproducibility.md}), tương ứng mức M3. L8 và L10 dừng ở M2: L8 có đối chứng không an toàn/an toàn và kiểm thử hợp đồng cho oracle lẫn phòng thủ nhưng chưa có hồi quy định thời tự động và phân phối được công bố; L10 (Parser differentials) có hồi quy tự động và môi trường cố định phiên bản nhưng được xếp M2, chờ kiểm chứng tái lập độc lập cho quan hệ differential. L5 (SOAPwn) còn ở M0 do phụ thuộc Windows/.NET ngoài phạm vi đợt này; với L5 phụ lục chỉ ghi hợp đồng thiết kế, không suy diễn đã có lần chạy bằng chứng.
 
 \clearpage
 \begin{landscape}
@@ -17,32 +17,32 @@ Phụ lục này là bản kê khai ở mức kho mã. Mỗi dòng dẫn tới t
 \caption{Môi trường và quy trình dựng lại của mười micro-lab}
 \label{tab:reproducibility-environment}\\
 \hline
-\textbf{Lab} & \textbf{Image/runtime} & \textbf{Phụ thuộc đã công bố} & \textbf{Dựng/reset} \\
+\textbf{Lab} & \textbf{Ảnh/runtime} & \textbf{Phụ thuộc đã công bố} & \textbf{Dựng/đặt lại} \\
 \hline
 \endfirsthead
 \hline
-\textbf{Lab} & \textbf{Image/runtime} & \textbf{Phụ thuộc đã công bố} & \textbf{Dựng/reset} \\
+\textbf{Lab} & \textbf{Ảnh/runtime} & \textbf{Phụ thuộc đã công bố} & \textbf{Dựng/đặt lại} \\
 \hline
 \endhead
-\textbf{L1 Successful Errors} & Docker Compose; victim/defense Dockerfile & Python requirements cho victim và defense; phiên bản pin trong \texttt{reproducibility.md} & \texttt{docker compose up --build}; secure overlay \texttt{docker-compose.secure.yml}; hồi quy \texttt{node tests/regression.mjs} \\
+\textbf{L1 Successful Errors} & Docker Compose; Dockerfile nạn nhân/phòng thủ & Python requirements cho nạn nhân và phòng thủ; phiên bản đã cố định trong \texttt{reproducibility.md} & \texttt{docker compose up --build}; lớp phủ an toàn \texttt{docker-compose.secure.yml}; hồi quy \texttt{node tests/regression.mjs} \\
 \hline
-\textbf{L2 ORM leak} & Docker Compose; victim/defense Dockerfile & \texttt{requirements.txt}; phiên bản ORM theo lock/dependency artifact & \texttt{./script.sh reset}; \texttt{./script.sh test} \\
+\textbf{L2 ORM leak} & Docker Compose; Dockerfile nạn nhân/phòng thủ & \texttt{requirements.txt}; phiên bản ORM theo tệp khóa/sản phẩm phụ thuộc & \texttt{./script.sh reset}; \texttt{./script.sh test} \\
 \hline
-\textbf{L3 SSRF redirect loop} & Docker Compose; Node victim/defense & \texttt{package.json}; image digest đã pin (xem \texttt{reproducibility.md}) & Compose thường hoặc secure overlay; hồi quy \texttt{tests/regression.mjs} \\
+\textbf{L3 SSRF redirect loop} & Docker Compose; Node nạn nhân/phòng thủ & \texttt{package.json}; mã băm ảnh đã cố định (xem \texttt{reproducibility.md}) & Compose thường hoặc lớp phủ an toàn; hồi quy \texttt{tests/regression.mjs} \\
 \hline
-\textbf{L4 Unicode} & Docker Compose; Node victim/defense & \texttt{package.json}; Dockerfile cho proxy/victim/defense & \texttt{docker compose up --build}; secure overlay; \texttt{./tests/test\_secure.sh} \\
+\textbf{L4 Unicode} & Docker Compose; Node nạn nhân/phòng thủ & \texttt{package.json}; Dockerfile cho proxy/nạn nhân/phòng thủ & \texttt{docker compose up --build}; lớp phủ an toàn; \texttt{./tests/test\_secure.sh} \\
 \hline
-\textbf{L5 SOAPwn} & Windows/.NET Framework victim; Docker helper & Windows profile là extension; version/digest phải ghi trong evidence run & \texttt{setup-lab-env.md}; Compose helper \\
+\textbf{L5 SOAPwn} & nạn nhân Windows/.NET Framework; dịch vụ hỗ trợ Docker & Windows profile là extension; version/mã băm phải ghi trong lần chạy bằng chứng & \texttt{setup-lab-env.md}; dịch vụ hỗ trợ Compose \\
 \hline
-\textbf{L6 ETag} & Docker Compose; Node và browser runner & \texttt{package.json}; browser image/profile theo artifact & \texttt{./script.sh}; browser-runner profile test; secure overlay \\
+\textbf{L6 ETag} & Docker Compose; Node và bộ chạy trình duyệt & \texttt{package.json}; ảnh/profile trình duyệt theo sản phẩm & \texttt{./script.sh}; kiểm thử profile bộ chạy trình duyệt; lớp phủ an toàn \\
 \hline
-\textbf{L7 Next.js} & Docker Compose; Next.js application & \texttt{package.json}; version pair 14.2.6/14.2.10 theo lockfile (xem \texttt{reproducibility.md}) & \texttt{reproducibility.md} và Compose \\
+\textbf{L7 Next.js} & Docker Compose; ứng dụng Next.js & \texttt{package.json}; cặp phiên bản 14.2.6/14.2.10 theo tệp khóa phiên bản (xem \texttt{reproducibility.md}) & \texttt{reproducibility.md} và Compose \\
 \hline
-\textbf{L8 XS-Leak redirect} & Docker Compose; Chromium/Playwright runner & Browser-runner \texttt{package.json}; image digest cần ghi cùng result & \texttt{./script.sh}; Compose thường hoặc secure overlay \\
+\textbf{L8 XS-Leak redirect} & Docker Compose; bộ chạy Chromium/Playwright & \texttt{package.json} của bộ chạy trình duyệt; mã băm ảnh cần ghi cùng kết quả & \texttt{./script.sh}; Compose thường hoặc lớp phủ an toàn \\
 \hline
-\textbf{L9 HTTP/2 CONNECT} & Docker Compose; Envoy proxy và H2 client & Envoy image digest đã pin; Go client theo \texttt{go.sum} (xem \texttt{reproducibility.md}) & Compose + secure/secure-strict overlay; hồi quy \texttt{tests/regression.mjs} \\
+\textbf{L9 HTTP/2 CONNECT} & Docker Compose; Envoy proxy và máy khách H2 & mã băm ảnh Envoy đã cố định; máy khách Go theo \texttt{go.sum} (xem \texttt{reproducibility.md}) & Compose + lớp phủ an toàn/an toàn nghiêm ngặt; hồi quy \texttt{tests/regression.mjs} \\
 \hline
-\textbf{L10 Parser differentials} & Docker Compose; Go \texttt{yaml.v3} và Ruby Psych services & \texttt{go.sum} + \texttt{Gemfile.lock} đã pin (xem \texttt{reproducibility.md}) & Compose + secure overlay; hồi quy \texttt{tests/regression.mjs} \\
+\textbf{L10 Parser differentials} & Docker Compose; dịch vụ Go \texttt{yaml.v3} và Ruby Psych & \texttt{go.sum} + \texttt{Gemfile.lock} đã cố định (xem \texttt{reproducibility.md}) & Compose + lớp phủ an toàn; hồi quy \texttt{tests/regression.mjs} \\
 \hline
 \end{longtable}
 \end{landscape}
@@ -53,7 +53,7 @@ Phụ lục này là bản kê khai ở mức kho mã. Mỗi dòng dẫn tới t
 \setlength{\tabcolsep}{3pt}
 \renewcommand{\arraystretch}{1.15}
 \begin{longtable}{|p{2.3cm}|p{6.0cm}|p{6.0cm}|p{6.2cm}|}
-\caption{Contract kiểm thử và bằng chứng tối thiểu của mười bài thực hành vi mô}
+\caption{Hợp đồng kiểm thử và bằng chứng tối thiểu của mười bài thực hành vi mô}
 \label{tab:reproducibility-manifest}\\
 \hline
 \textbf{Lab} & \textbf{Assertion không an toàn} & \textbf{Assertion an toàn mục tiêu} & \textbf{Bằng chứng} \\
@@ -63,31 +63,31 @@ Phụ lục này là bản kê khai ở mức kho mã. Mỗi dòng dẫn tới t
 \textbf{Lab} & \textbf{Assertion không an toàn} & \textbf{Assertion an toàn mục tiêu} & \textbf{Bằng chứng} \\
 \hline
 \endhead
-\textbf{L1 Successful Errors} & Error/template oracle theo checkpoint & Secure mode chặn boundary template, positive flow còn chạy & \texttt{guide.md}, Compose, checkpoint/regression test \\
+\textbf{L1 Successful Errors} & Error/template oracle theo checkpoint & Chế độ an toàn chặn boundary template, positive flow còn chạy & \texttt{guide.md}, Compose, kiểm thử checkpoint/hồi quy \\
 \hline
-\textbf{L2 ORM leak} & Result oracle và parser gap & Allowlist field--operator từ chối lookup ngoài contract & \texttt{script.sh}, Compose, pytest và request/response fixture \\
+\textbf{L2 ORM leak} & Oracle kết quả và khoảng hở parser & Danh sách cho phép trường--toán tử từ chối tra cứu ngoài hợp đồng & \texttt{script.sh}, Compose, pytest và dữ liệu mẫu yêu cầu/phản hồi \\
 \hline
-\textbf{L3 SSRF redirect loop} & Redirect chain tạo response oracle & Per-hop destination policy chặn redirect nội bộ & \texttt{reproducibility.md}, Compose và checkpoint test \\
+\textbf{L3 SSRF redirect loop} & Chuỗi chuyển hướng tạo oracle phản hồi & Chính sách đích mỗi chặng chặn chuyển hướng nội bộ & \texttt{reproducibility.md}, Compose và kiểm thử checkpoint \\
 \hline
-\textbf{L4 Unicode} & Principal/route differential xuất hiện & Canonical-first policy giữ Unicode positive control & \texttt{script.sh}, Compose, Node test và secure test \\
+\textbf{L4 Unicode} & Differential chủ thể/route xuất hiện & Chính sách canonical-first giữ đối chứng dương Unicode & \texttt{script.sh}, Compose, kiểm thử Node và kiểm thử an toàn \\
 \hline
-\textbf{L5 SOAPwn} & Mục tiêu: recorded trace hoặc Windows profile quan sát transport side effect & Mục tiêu: endpoint policy chặn trước request stream & Contract trong \texttt{guide.md} và \texttt{setup-lab-env.md}; chưa có evidence run công bố \\
+\textbf{L5 SOAPwn} & Mục tiêu: trace đã ghi hoặc Windows profile quan sát hiệu ứng phụ transport & Mục tiêu: chính sách điểm cuối chặn trước luồng yêu cầu & Hợp đồng trong \texttt{guide.md} và \texttt{setup-lab-env.md}; chưa có lần chạy bằng chứng công bố \\
 \hline
-\textbf{L6 ETag} & History oracle phân biệt hit/miss & \texttt{no-store} và CSRF defense làm oracle mất phân lớp & \texttt{script.sh}, Compose, browser output và secure test \\
+\textbf{L6 ETag} & Oracle lịch sử phân biệt trúng/trượt & \texttt{no-store} và phòng thủ CSRF làm oracle mất phân lớp & \texttt{script.sh}, Compose, đầu ra trình duyệt và kiểm thử an toàn \\
 \hline
-\textbf{L7 Next.js} & Cache classification/replay ở profile dễ tổn thương & Version đã vá không replay representation poison & \texttt{guide.md}, \texttt{script.sh}, build manifest và raw response \\
+\textbf{L7 Next.js} & Phân loại/phát lại cache ở profile dễ tổn thương & Phiên bản đã vá không phát lại đầu độc biểu diễn & \texttt{guide.md}, \texttt{script.sh}, bản kê khai bản dựng và phản hồi thô \\
 \hline
-\textbf{L8 XS-Leak redirect} & Redirect topology tạo tín hiệu timing quan sát được ở trình duyệt (\texttt{result>500}) & Common redirect host làm classifier về baseline & Contract test attacker/defense trong \texttt{tests/}, Compose + secure overlay; hồi quy timing tự động và phân phối là hướng phát triển \\
+\textbf{L8 XS-Leak redirect} & Topology chuyển hướng tạo tín hiệu định thời quan sát được ở trình duyệt (\texttt{result>500}) & Máy chủ chuyển hướng chung đưa bộ phân loại về mốc cơ sở & Kiểm thử hợp đồng kẻ tấn công/phòng thủ trong \texttt{tests/}, Compose + lớp phủ an toàn; hồi quy định thời tự động và phân phối là hướng phát triển \\
 \hline
-\textbf{L9 HTTP/2 CONNECT} & Stream-level 2xx/error oracle và tunnel marker & Destination ngoài allowlist bị chặn trước upstream connect (RBAC) & \texttt{tests/regression.mjs}, Compose, \texttt{evidence/regression/summary.json} và \texttt{reproducibility.md} \\
+\textbf{L9 HTTP/2 CONNECT} & Oracle 2xx/error cấp luồng và dấu mốc đường hầm & Đích ngoài danh sách cho phép bị chặn trước kết nối thượng nguồn (RBAC) & \texttt{tests/regression.mjs}, Compose, \texttt{evidence/regression/summary.json} và \texttt{reproducibility.md} \\
 \hline
-\textbf{L10 Parser differentials} & Cùng raw YAML tạo policy bypass và profile import (Go \texttt{yaml.v3} mù / Ruby Psych decode \texttt{!binary}) & DTO parse-once loại raw re-parse và marker & \texttt{tests/regression.mjs}, corpus witness, \texttt{evidence/regression/summary.json} và \texttt{reproducibility.md} \\
+\textbf{L10 Parser differentials} & Cùng YAML thô tạo vượt chính sách và profile import (Go \texttt{yaml.v3} mù / Ruby Psych giải mã \texttt{!binary}) & DTO parse-once loại phân tích lại thô và dấu mốc & \texttt{tests/regression.mjs}, witness tập ngữ liệu, \texttt{evidence/regression/summary.json} và \texttt{reproducibility.md} \\
 \hline
 \end{longtable}
 \end{landscape}
 \pagestyle{fancy}
 
-Lệnh reset có tính phá hủy volume chỉ được dùng trong network cục bộ của từng lab và phải được thực hiện từ đúng thư mục lab. Một lần tái lập hợp lệ lưu manifest môi trường, raw attacker-visible evidence và ground truth tách riêng. Với L5 (M0), phụ lục chỉ ghi contract thiết kế và đường dựng dự kiến; không suy diễn rằng đã có evidence run hoặc secure regression. Với L8 (M2), phụ lục ghi contract test và chế độ đối chứng; hồi quy timing tự động là hướng phát triển.
+Lệnh đặt lại có tính phá hủy volume chỉ được dùng trong mạng cục bộ của từng lab và phải được thực hiện từ đúng thư mục lab. Một lần tái lập hợp lệ lưu bản kê khai môi trường, bằng chứng thô phía tấn công quan sát được và dữ liệu nền chuẩn tách riêng. Với L5 (M0), phụ lục chỉ ghi hợp đồng thiết kế và đường dựng dự kiến; không suy diễn rằng đã có lần chạy bằng chứng hoặc hồi quy an toàn. Với L8 (M2), phụ lục ghi kiểm thử hợp đồng và chế độ đối chứng; hồi quy định thời tự động là hướng phát triển.
 
 \section{Con trỏ bằng chứng chạy cho các lab M3}
 \label{sec:m3-evidence-pointer}
@@ -116,4 +116,4 @@ L9 HTTP/2 CONNECT & \texttt{lab09-http2-connect} &pass & \texttt{f1300017147563a
 \end{tabularx}
 \end{table}
 
-Kết luận \texttt{pass} nghĩa là cổng hồi quy xác nhận đồng thời hai điều kiện trên cùng topology: chế độ không an toàn tái hiện oracle hoặc hiệu ứng phụ, còn chế độ an toàn loại bỏ nó trong khi chức năng hợp lệ vẫn chạy. Nội dung chi tiết từng tệp (mã môi trường đã pin, ma trận đối chứng, marker) nằm trong chính \texttt{summary.json} và các tệp evidence kèm theo của mỗi lab.
+Kết luận \texttt{pass} nghĩa là cổng hồi quy xác nhận đồng thời hai điều kiện trên cùng topology: chế độ không an toàn tái hiện oracle hoặc hiệu ứng phụ, còn chế độ an toàn loại bỏ nó trong khi chức năng hợp lệ vẫn chạy. Nội dung chi tiết từng tệp (mã môi trường đã cố định, ma trận đối chứng, dấu mốc) nằm trong chính \texttt{summary.json} và các tệp bằng chứng kèm theo của mỗi lab.

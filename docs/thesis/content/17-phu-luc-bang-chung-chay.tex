@@ -1,13 +1,13 @@
 \chapter{BẰNG CHỨNG CHẠY TỐI THIỂU}
 \label{app:evidence}
 
-Phụ lục này trình bày bằng chứng chạy đại diện cho ba lab minh họa ba loại bằng chứng khác nhau --- transcript HTTP, tín hiệu quan sát trên trình duyệt và oracle timing --- nhằm trả lời trực tiếp câu hỏi ``sản phẩm thực nghiệm được đo bằng gì''. Ba lab được chọn phủ cả hai loại triển khai: L1 (Core), L6 (Extension --- trình duyệt) và L8 (Extension --- trình duyệt, timing). Bổ sung một mục cho L5 SOAPwn (Extension, M0): vì lab này phụ thuộc Windows/.NET nên phần đó là transcript \emph{minh hoạ} dựng theo cơ chế, tách biệt rõ với bằng chứng chạy live của ba lab trên. Mỗi mục chỉ trích phần cốt lõi; toàn bộ evidence thô (transcript đầy đủ, manifest băm) được lưu cùng mã nguồn tại thư mục \texttt{lab/<tên-lab>/evidence/} và trên đĩa CD kèm theo.
+Phụ lục này trình bày bằng chứng chạy đại diện cho ba lab minh họa ba loại bằng chứng khác nhau --- transcript HTTP, tín hiệu quan sát trên trình duyệt và oracle định thời --- nhằm trả lời trực tiếp câu hỏi ``sản phẩm thực nghiệm được đo bằng gì''. Ba lab được chọn phủ cả hai loại triển khai: L1 (Core), L6 (Extension --- trình duyệt) và L8 (Extension --- trình duyệt, timing). Bổ sung một mục cho L5 SOAPwn (Extension, M0): vì lab này phụ thuộc Windows/.NET nên phần đó là transcript \emph{minh hoạ} dựng theo cơ chế, tách biệt rõ với bằng chứng chạy live của ba lab trên. Mỗi mục chỉ trích phần cốt lõi; toàn bộ bằng chứng thô (transcript đầy đủ, bản kê khai băm) được lưu cùng mã nguồn tại thư mục \texttt{lab/<tên-lab>/evidence/} và trên đĩa CD kèm theo.
 
 \lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,frame=single,columns=fullflexible,keepspaces=true,showstringspaces=false}
 
 \section{L1 Successful Errors --- oracle lỗi (Core)}
 
-Lab~01 là bài Blind SSTI: máy chủ không trả kết quả render, buộc attacker dùng \emph{thông báo lỗi} làm kênh trích xuất. Ở chế độ không an toàn, một payload ép \texttt{ValueError} sẽ nhét nội dung flag vào thông báo lỗi HTTP~500. Bằng chứng attacker-visible là chính response, không phải log nội bộ.
+Lab~01 là bài Blind SSTI: máy chủ không trả kết quả kết xuất, buộc kẻ tấn công dùng \emph{thông báo lỗi} làm kênh trích xuất. Ở chế độ không an toàn, một payload ép \texttt{ValueError} sẽ nhét nội dung flag vào thông báo lỗi HTTP~500. Bằng chứng phía tấn công quan sát được là chính phản hồi, không phải nhật ký nội bộ.
 
 \begin{lstlisting}[caption={L1 --- chế độ không an toàn (\texttt{:5000}): flag rò rỉ qua HTTP 500},captionpos=b]
 # sstiLeak - HTTP 500 - leaked=true
@@ -24,13 +24,13 @@ GET /render?content={{ ...cat /app/secret/flag_task2.txt... }}
 <pre>[thong bao chung chung; payload duoc render nhu van ban tho, khong thuc thi]</pre>
 \end{lstlisting}
 
-Ở chế độ an toàn, bản vá dùng \texttt{render\_template} với dữ liệu tĩnh và thông báo lỗi chung, nên payload chỉ hiển thị dưới dạng văn bản thô và không có flag trong response. Cổng hồi quy (\texttt{tests/regression.mjs}) khẳng định \texttt{errorLeaked=true} ở victim và \texttt{errorLeaked=false} ở defense; verdict và giá trị băm được ghi trong \texttt{evidence/regression/summary.json}.
+Ở chế độ an toàn, bản vá dùng \texttt{render\_template} với dữ liệu tĩnh và thông báo lỗi chung, nên payload chỉ hiển thị dưới dạng văn bản thô và không có flag trong phản hồi. Cổng hồi quy (\texttt{tests/regression.mjs}) khẳng định \texttt{errorLeaked=true} ở nạn nhân và \texttt{errorLeaked=false} ở phòng thủ; kết luận và giá trị băm được ghi trong \texttt{evidence/regression/summary.json}.
 
 \section{L6 Cross-Site ETag Length Leak --- oracle trình duyệt (Extension)}
 
-Lab~06 là một XS-Leak: một bit bí mật (prefix của ghi chú riêng \texttt{LAB\{cab\}}) làm thay đổi kích thước biểu diễn; chênh lệch được mã hóa gián tiếp vào \emph{độ dài} \texttt{ETag}, phản chiếu lại qua \texttt{If-None-Match}, rồi khuếch đại thành hai trạng thái điều hướng tại giới hạn 431. Trang attacker không đọc phản hồi khác nguồn; nó chỉ suy ra một ký tự qua \emph{lịch sử điều hướng} của Chromium. Transcript dưới đây là chuỗi validator theo profile đã pin của Chương~\ref{sec:lab-etag-length-leak}.
+Lab~06 là một XS-Leak: một bit bí mật (prefix của ghi chú riêng \texttt{LAB\{cab\}}) làm thay đổi kích thước biểu diễn; chênh lệch được mã hóa gián tiếp vào \emph{độ dài} \texttt{ETag}, phản chiếu lại qua \texttt{If-None-Match}, rồi khuếch đại thành hai trạng thái điều hướng tại giới hạn 431. Trang kẻ tấn công không đọc phản hồi khác nguồn; nó chỉ suy ra một ký tự qua \emph{lịch sử điều hướng} của Chromium. Transcript dưới đây là chuỗi validator theo profile đã cố định của Chương~\ref{sec:lab-etag-length-leak}.
 
-\begin{lstlisting}[caption={L6 --- chế độ không an toàn (\texttt{victim.test}): độ dài ETag chênh 1 byte và 431 tại nhánh hit},captionpos=b]
+\begin{lstlisting}[caption={L6 --- chế độ không an toàn (\texttt{victim.test}): độ dài ETag chênh 1 byte và 431 tại nhánh trúng},captionpos=b]
 # prefix sai (miss): body 4095 B = 0xfff
 GET /notes?q=LAB{ca&pad=... HTTP/1.1
 <- 200 OK   ETag: W/"fff-<digest>"        # phan do dai = 3 hex
@@ -52,9 +52,9 @@ GET /notes?q=LAB{cab HTTP/1.1
 #    lich su dieu huong khong con phan biet hit/miss
 \end{lstlisting}
 
-Cổng hồi quy chạy bằng Puppeteer \texttt{24.43.1} trên \texttt{node:22-slim} đã pin theo digest: ở victim, oracle lịch sử khôi phục đúng một ký tự (\texttt{leaked=true}, \texttt{chars=1}); ở defense (\texttt{no-etag + no-store + SameSite=Strict}), oracle mất tín hiệu (\texttt{leaked=false}, \texttt{chars=0}). Verdict và env băm được ghi trong \texttt{lab/lab06-etag-length-leak/evidence/regression/summary.json}.
+Cổng hồi quy chạy bằng Puppeteer \texttt{24.43.1} trên \texttt{node:22-slim} đã cố định theo mã băm: ở nạn nhân, oracle lịch sử khôi phục đúng một ký tự (\texttt{leaked=true}, \texttt{chars=1}); ở phòng thủ (\texttt{no-etag + no-store + SameSite=Strict}), oracle mất tín hiệu (\texttt{leaked=false}, \texttt{chars=0}). Kết luận và env băm được ghi trong \texttt{lab/lab06-etag-length-leak/evidence/regression/summary.json}.
 
-\section{L8 XS-Leak redirect --- oracle timing (Extension, M2)}
+\section{L8 XS-Leak redirect --- oracle định thời (Extension, M2)}
 
 Lab~08 quan sát bí mật khác nguồn qua \emph{thời gian} thay vì đọc trực tiếp. PoC làm cạn nhóm socket của trình duyệt rồi so sánh độ trễ của một tuyến chuyển hướng cố định; quyết định rò rỉ là một phân loại nhị phân \texttt{result>500\,ms}.
 
@@ -64,14 +64,14 @@ log(`result=${result.toFixed(2)}ms`);
 log(`result > 500 => ${result > 500}`);     // true => ro ri bi mat khac nguon
 \end{lstlisting}
 
-Lab~08 hiện ở mức M2: có chế độ không an toàn/an toàn, contract test cho oracle (\texttt{attacker/server.js}) và cho phòng thủ (common redirect host), cùng tách biệt bằng chứng. Do oracle 255-socket được thiết kế cho thao tác trình duyệt thủ công và nhạy với phiên bản Chromium, việc hồi quy timing tự động và dựng \emph{ma trận nhầm lẫn} định lượng cho bộ phân loại \texttt{result>500} được xếp vào hướng phát triển (Mục~\ref{sec:validity}), không tuyên bố là bằng chứng đã hoàn tất trong đợt này.
+Lab~08 hiện ở mức M2: có chế độ không an toàn/an toàn, kiểm thử hợp đồng cho oracle (\texttt{attacker/server.js}) và cho phòng thủ (máy chủ chuyển hướng chung), cùng tách biệt bằng chứng. Do oracle 255-socket được thiết kế cho thao tác trình duyệt thủ công và nhạy với phiên bản Chromium, việc hồi quy định thời tự động và dựng \emph{ma trận nhầm lẫn} định lượng cho bộ phân loại \texttt{result>500} được xếp vào hướng phát triển (Mục~\ref{sec:validity}), không tuyên bố là bằng chứng đã hoàn tất trong đợt này.
 
 \section{L5 SOAPwn --- transcript minh hoạ oracle Ohttp/Ofile (Extension, M0)}
 \label{sec:evidence-soapwn}
 
-Lab~05 phụ thuộc Windows và .NET Framework nên hiện ở mức M0; \emph{không có capture từ một lần chạy live}. Transcript dưới đây là bản \textbf{minh hoạ dựng theo cơ chế đã tài liệu hoá} tại Mục~\ref{sec:lab-soapwn}, để người học không có Windows/.NET vẫn phân tích được chuỗi WSDL $\rightarrow$ generated proxy $\rightarrow$ request factory $\rightarrow$ side effect và phân biệt hai lớp oracle. Bản đầy đủ kèm câu hỏi phân tích nằm tại \texttt{lab/lab05-soapwn/fixtures/soapwn-oracle-transcript.md}. Điểm vào chung là \texttt{POST /lab/invoke} với tên fixture (không nhận URL/method tuỳ ý); endpoint lấy từ \texttt{soap:address} của WSDL.
+Lab~05 phụ thuộc Windows và .NET Framework nên hiện ở mức M0; \emph{không có capture từ một lần chạy live}. Transcript dưới đây là bản \textbf{minh hoạ dựng theo cơ chế đã tài liệu hoá} tại Mục~\ref{sec:lab-soapwn}, để người học không có Windows/.NET vẫn phân tích được chuỗi WSDL $\rightarrow$ generated proxy $\rightarrow$ request factory $\rightarrow$ hiệu ứng phụ và phân biệt hai lớp oracle. Bản đầy đủ kèm câu hỏi phân tích nằm tại \texttt{lab/lab05-soapwn/fixtures/soapwn-oracle-transcript.md}. Điểm vào chung là \texttt{POST /lab/invoke} với tên dữ liệu mẫu (không nhận URL/method tuỳ ý); điểm cuối lấy từ \texttt{soap:address} của WSDL.
 
-\begin{lstlisting}[caption={L5 --- insecure mode, fixture \texttt{file-marker}: endpoint \texttt{file://} tạo oracle Ofile},captionpos=b]
+\begin{lstlisting}[caption={L5 --- chế độ không an toàn, dữ liệu mẫu \texttt{file-marker}: điểm cuối \texttt{file://} tạo oracle Ofile},captionpos=b]
 # WSDL: <soap:address location="file:///C:/SoapwnLab/out/marker-c-8f31.bin"/>
 # Ground truth (observer): WebRequest.Create(file://) -> FileWebRequest;
 #   GetRequestStream() ghi SOAP envelope VAO TEP roi dong stream
@@ -81,7 +81,7 @@ HTTP/1.1 502 Bad Gateway
 {"result":"SOAP_RESPONSE_INVALID","correlationId":"c-8f31"}
 \end{lstlisting}
 
-\begin{lstlisting}[caption={L5 --- baseline Ohttp (fixture \texttt{benign}) và secure mode (endpoint allowlist)},captionpos=b]
+\begin{lstlisting}[caption={L5 --- mốc cơ sở Ohttp (dữ liệu mẫu \texttt{benign}) và chế độ an toàn (danh sách cho phép điểm cuối)},captionpos=b]
 # benign.wsdl -> soap:address la SOAP stub qua HTTP:
 HTTP/1.1 200 OK   {"result":"INVOCATION_OK","correlationId":"c-1a20"}    # Ohttp
 
@@ -90,4 +90,4 @@ HTTP/1.1 200 OK   {"result":"INVOCATION_OK","correlationId":"c-1a20"}    # Ohttp
 HTTP/1.1 400 Bad Request   {"result":"ENDPOINT_DENIED","correlationId":"c-8f31"}
 \end{lstlisting}
 
-Bài học chính từ transcript: \texttt{502 SOAP\_RESPONSE\_INVALID} là bằng chứng attacker-visible cho việc request-stream đã chạy, nhưng \emph{không} chứng minh side effect vắng mặt --- envelope đã được ghi vào tệp ở bước request stream, trước exception ở bước response. Nội dung marker và concrete request type là ground truth, không phải oracle của attacker. Vì L5 ở M0, đây là transcript thiết kế phục vụ phân tích, không phải live reproduction.
+Bài học chính từ transcript: \texttt{502 SOAP\_RESPONSE\_INVALID} là bằng chứng phía tấn công quan sát được cho việc luồng yêu cầu đã chạy, nhưng \emph{không} chứng minh hiệu ứng phụ vắng mặt --- envelope đã được ghi vào tệp ở bước luồng yêu cầu, trước exception ở bước phản hồi. Nội dung dấu mốc và kiểu yêu cầu cụ thể là dữ liệu nền chuẩn, không phải oracle của kẻ tấn công. Vì L5 ở M0, đây là transcript thiết kế phục vụ phân tích, không phải tái lập live.

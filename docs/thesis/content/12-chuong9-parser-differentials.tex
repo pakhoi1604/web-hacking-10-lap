@@ -37,7 +37,7 @@ V(P_A(x)) = \texttt{allow}
 E(P_B(x)) = \texttt{sensitive\_action}.
 \end{equation}
 
-Nói cách khác, validator và executor đang nói về hai đối tượng khác nhau dù cùng nhận một input. Điểm yếu không nằm riêng trong parser A hoặc parser B, mà nằm trong \emph{hợp đồng dữ liệu} giữa hai thành phần.
+Nói cách khác, bộ xác thực và bộ thực thi đang nói về hai đối tượng khác nhau dù cùng nhận một đầu vào. Điểm yếu không nằm riêng trong parser A hoặc parser B, mà nằm trong \emph{hợp đồng dữ liệu} giữa hai thành phần.
 
 YAML phù hợp để minh họa vì đây là ngôn ngữ tuần tự hóa có mapping, sequence, scalar, tag, alias và nhiều bước chuyển từ presentation stream sang native data structure. Đặc tả YAML 1.2.2 quy định key trong mapping phải duy nhất, đồng thời cho phép tag cục bộ mang ngữ nghĩa phụ thuộc ứng dụng; việc construction và tag resolution vì thế có thể tạo khác biệt giữa các implementation nếu cấu hình hoặc mức hỗ trợ không đồng nhất \cite{yaml-spec-1-2-2}.
 
@@ -46,33 +46,33 @@ YAML phù hợp để minh họa vì đây là ngôn ngữ tuần tự hóa có 
 Lab sử dụng mô hình đe dọa tối giản sau:
 
 \begin{itemize}[leftmargin=2em]
-    \item attacker là người dùng hợp lệ, có quyền gửi một tài liệu YAML tới endpoint tạo workspace mô phỏng
+    \item kẻ tấn công là người dùng hợp lệ, có quyền gửi một tài liệu YAML tới điểm cuối tạo workspace mô phỏng
     \item \textbf{Validator A} kiểm tra chính sách ``không cho phép thuộc tính \texttt{parent}'' bằng Go \texttt{yaml.v3}, vốn không giải mã tag cục bộ \texttt{!binary} nên không dựng được key chuỗi \texttt{parent}
-    \item nếu A không thấy trường bị cấm, A chuyển tiếp \emph{raw body} sang \textbf{Executor B}
-    \item B parse lại raw body bằng Ruby Psych, vốn giải mã sẵn tag \texttt{!binary} một-bang (base64) mà không cần custom constructor; nếu thấy \texttt{parent}, B nạp một cấu hình cha từ registry nội bộ
-    \item registry chỉ chứa fixture an toàn; hành vi nhạy cảm được thay bằng việc áp dụng profile \texttt{import-demo} và ghi marker trong volume của lab
+    \item nếu A không thấy trường bị cấm, A chuyển tiếp \emph{thân thô} sang \textbf{Executor B}
+    \item B parse lại thân thô bằng Ruby Psych, vốn giải mã sẵn tag \texttt{!binary} một-bang (base64) mà không cần custom constructor; nếu thấy \texttt{parent}, B nạp một cấu hình cha từ registry nội bộ
+    \item registry chỉ chứa dữ liệu mẫu cố định an toàn; hành vi nhạy cảm được thay bằng việc áp dụng profile \texttt{import-demo} và ghi dấu mốc trong volume của lab
 \end{itemize}
 
-Tài sản cần bảo vệ gồm: tính đúng đắn của quyết định policy, tính toàn vẹn của cấu hình workspace và ranh giới giữa dữ liệu người dùng với chức năng import. Attacker không có quyền truy cập Docker socket, filesystem host hoặc Internet. Toàn bộ endpoint và registry chỉ tồn tại trong mạng cục bộ của lab.
+Tài sản cần bảo vệ gồm: tính đúng đắn của quyết định policy, tính toàn vẹn của cấu hình workspace và ranh giới giữa dữ liệu người dùng với chức năng import. Kẻ tấn công không có quyền truy cập Docker socket, filesystem host hoặc Internet. Toàn bộ điểm cuối và registry chỉ tồn tại trong mạng cục bộ của lab.
 
 \subsubsection{Quan hệ với trường hợp GitLab Devfile}
 
-Trường hợp công khai của GitLab cho thấy một Devfile được parse bằng Ruby để kiểm tra trường \texttt{parent}, sau đó dữ liệu YAML lại được chuyển sang mã Go trong \texttt{devfile-gem}. Với input có key gắn tag cục bộ \texttt{!binary}, Ruby và Go tạo hai kết quả khác nhau: Ruby không còn nhìn thấy key chuỗi \texttt{parent}, trong khi Go vẫn dựng key \texttt{parent}. Kết quả này làm lớp validation cho phép tài liệu nhưng phần xử lý downstream lại đi vào nhánh import parent \cite{gitlab-devfile-parser-differential-2024}.
+Trường hợp công khai của GitLab cho thấy một Devfile được parse bằng Ruby để kiểm tra trường \texttt{parent}, sau đó dữ liệu YAML lại được chuyển sang mã Go trong \texttt{devfile-gem}. Với đầu vào có key gắn tag cục bộ \texttt{!binary}, Ruby và Go tạo hai kết quả khác nhau: Ruby không còn nhìn thấy key chuỗi \texttt{parent}, trong khi Go vẫn dựng key \texttt{parent}. Kết quả này làm lớp kiểm tra hợp lệ cho phép tài liệu nhưng phần xử lý hạ nguồn lại đi vào nhánh import parent \cite{gitlab-devfile-parser-differential-2024}.
 
-Chuỗi thực tế còn kết hợp thêm một lỗi path traversal trong xử lý archive để đạt arbitrary file write. Lab này dừng trước primitive đó. Việc nạp profile nội bộ và ghi marker chỉ đóng vai trò sink an toàn nhằm chứng minh parser differential đã vượt qua policy.
+Chuỗi thực tế còn kết hợp thêm một lỗi path traversal trong xử lý archive để đạt arbitrary file write. Lab này dừng trước khả năng khai thác đó. Việc nạp profile nội bộ và ghi marker chỉ đóng vai trò sink an toàn nhằm chứng minh parser differential đã vượt qua policy.
 
-Cần lưu ý một khác biệt về hướng gán engine. Trường hợp GitLab có Ruby kiểm tra mù còn Go thực thi thấy \texttt{parent}; hướng này không tái hiện được trên cặp phiên bản thư viện đã pin của lab. Lý do nằm ở cách hai thư viện xử lý tag \texttt{!binary} một-bang: Ruby Psych xử lý sẵn cả \texttt{!binary} lẫn \texttt{!!binary} như kiểu binary và giải mã base64 mà không cần custom constructor, trong khi Go \texttt{yaml.v3} coi \texttt{!binary} là tag cục bộ không xác định nên để nguyên chuỗi \texttt{cGFyZW50}. Một spike sơ bộ trên cặp \texttt{go.sum}/\texttt{Gemfile.lock} đã pin cho thấy chiều gán engine này, nhưng đó mới là quan sát trên một profile và cần được tái lập độc lập (PoC kèm AST dump theo đúng phiên bản pin) trước khi khẳng định chắc chắn. Vì vậy lab tạm hoán vai --- Validator A dùng Go, Executor B dùng Ruby --- để bảo toàn đúng \emph{cơ chế} ``validator mù, executor thấy \texttt{parent}'' trên môi trường tái lập được, thay vì sao chép nguyên gán engine của sự cố gốc. Chi tiết này đồng thời cho thấy parser differential phụ thuộc mạnh vào phiên bản implementation, một điểm được bàn thêm ở phần đánh giá độ giá trị.
+Cần lưu ý một khác biệt về hướng gán engine. Trường hợp GitLab có Ruby kiểm tra mù còn Go thực thi thấy \texttt{parent}; hướng này không tái hiện được trên cặp phiên bản thư viện đã cố định của lab. Lý do nằm ở cách hai thư viện xử lý tag \texttt{!binary} một-bang: Ruby Psych xử lý sẵn cả \texttt{!binary} lẫn \texttt{!!binary} như kiểu binary và giải mã base64 mà không cần custom constructor, trong khi Go \texttt{yaml.v3} coi \texttt{!binary} là tag cục bộ không xác định nên để nguyên chuỗi \texttt{cGFyZW50}. Một spike sơ bộ trên cặp \texttt{go.sum}/\texttt{Gemfile.lock} đã cố định phiên bản cho thấy chiều gán engine này, nhưng đó mới là quan sát trên một profile và cần được tái lập độc lập (PoC kèm AST dump theo đúng phiên bản đã cố định) trước khi khẳng định chắc chắn. Vì vậy lab tạm hoán vai --- Validator A dùng Go, Executor B dùng Ruby --- để bảo toàn đúng \emph{cơ chế} ``bộ xác thực mù, bộ thực thi thấy \texttt{parent}'' trên môi trường tái lập được, thay vì sao chép nguyên gán engine của sự cố gốc. Chi tiết này đồng thời cho thấy parser differential phụ thuộc mạnh vào phiên bản implementation, một điểm được bàn thêm ở phần đánh giá độ giá trị.
 
 \subsection{Cơ chế kỹ thuật: oracle, kênh kề và khoảng hở logic}
 
 \subsubsection{Khoảng hở logic là cơ chế trung tâm}
 
-Chuỗi xử lý ở insecure mode gồm bốn bước:
+Chuỗi xử lý ở chế độ không an toàn gồm bốn bước:
 
 \begin{enumerate}[label=\arabic*.]
-    \item attacker gửi tài liệu YAML có cấu trúc hợp lệ nhưng chứa key được gắn tag
+    \item kẻ tấn công gửi tài liệu YAML có cấu trúc hợp lệ nhưng chứa key được gắn tag
     \item A dựng $P_A(x)$ và chỉ tìm key chuỗi chính xác \texttt{parent}
-    \item khi policy pass, A chuyển nguyên chuỗi byte $x$ sang B thay vì chuyển cấu trúc đã kiểm tra
+    \item khi policy đạt, A chuyển nguyên chuỗi byte $x$ sang B thay vì chuyển cấu trúc đã kiểm tra
     \item B dựng $P_B(x)$, nhận ra \texttt{parent} và gọi nhánh import
 \end{enumerate}
 
@@ -86,9 +86,9 @@ Logic gap có thể biểu diễn bằng mệnh đề:
 
 Điểm cần nhấn mạnh là payload cụ thể chỉ là một witness cho bất biến trên. Nếu chỉ chặn chuỗi \texttt{!binary}, hệ thống vẫn chưa chứng minh được rằng mọi biểu diễn được A cho phép sẽ có cùng ý nghĩa tại B.
 
-\subsubsection{Oracle quan sát từ vị trí attacker}
+\subsubsection{Oracle quan sát từ vị trí kẻ tấn công}
 
-Oracle của lab không dựa trên log nội bộ. Attacker chỉ được quan sát response của API và trạng thái job công khai. Với input $x$, oracle được định nghĩa:
+Oracle của lab không dựa trên nhật ký nội bộ. Kẻ tấn công chỉ được quan sát phản hồi của API và trạng thái job công khai. Với đầu vào $x$, oracle được định nghĩa:
 
 \begin{equation}
 O(x) = (s_{submit}, s_{job}, p_{job}),
@@ -97,7 +97,7 @@ O(x) = (s_{submit}, s_{job}, p_{job}),
 trong đó:
 
 \begin{itemize}[leftmargin=2em]
-    \item $s_{submit}$ là HTTP status của \texttt{POST /submit}
+    \item $s_{submit}$ là trạng thái HTTP của \texttt{POST /submit}
     \item $s_{job}$ là trạng thái từ \texttt{GET /jobs/\{id\}}
     \item $p_{job}$ là profile công khai của workspace mô phỏng
 \end{itemize}
@@ -109,7 +109,7 @@ Ba lớp kết quả được chuẩn hóa:
 \renewcommand{\arraystretch}{1.05}
 \begin{tabularx}{\linewidth}{>{\ttfamily}p{3.2cm} X X}
 \toprule
-\textbf{Kết quả} & \textbf{Diễn giải} & \textbf{Attacker-visible evidence} \\
+\textbf{Kết quả} & \textbf{Diễn giải} & \textbf{Bằng chứng phía tấn công quan sát được} \\
 \midrule
 POLICY\_DENIED & A nhìn thấy trường bị cấm & HTTP 403 \\
 DEFAULT\_APPLIED & A cho phép, B không import parent & HTTP 202; job hoàn tất với profile \texttt{default} \\
@@ -118,21 +118,21 @@ PARENT\_APPLIED & A cho phép, B nhận ra parent & HTTP 202; job hoàn tất v�
 \end{tabularx}
 \end{center}
 
-Sự khác biệt giữa \texttt{DEFAULT\_APPLIED} và \texttt{PARENT\_APPLIED} là oracle trực tiếp về state transition của ứng dụng. AST dump, concrete key type và marker file không được dùng làm oracle vì attacker trong mô hình không có quyền đọc chúng.
+Sự khác biệt giữa \texttt{DEFAULT\_APPLIED} và \texttt{PARENT\_APPLIED} là oracle trực tiếp về chuyển trạng thái của ứng dụng. AST dump, concrete key type và tệp đánh dấu không được dùng làm oracle vì kẻ tấn công trong mô hình không có quyền đọc chúng.
 
 \subsection{Thiết kế lab}
 
-Gateway chuyển raw YAML cùng trace ID cho Validator~A; ở insecure mode, raw bytes tiếp tục sang Executor~B. Corpus chỉ gồm \texttt{benign}, \texttt{explicit}, \texttt{tagged} và \texttt{invalid}; registry chỉ chấp nhận identifier giả lập. Secure mode tạo DTO schema cố định sau khi A validate, nên B không còn parser YAML trong request path. Job state/profile là oracle; digest và snapshot A/B là ground truth. Lab hiện được xếp M2: có đối chứng insecure/secure, positive control và hồi quy tự động (\texttt{./script.sh regression}) dựng cả hai chế độ, ghi \texttt{evidence/regression/summary.json} với \texttt{insecure.tagged=PARENT\_APPLIED}, \texttt{secure.tagged=DEFAULT\_APPLIED} và \texttt{validatorParse.hasParent=false}; môi trường pin bằng \texttt{go.sum} và \texttt{Gemfile.lock}. Do parser differential phụ thuộc mạnh vào phiên bản implementation, việc nâng lên M3 được đặt sau khi có kiểm chứng tái lập độc lập cho quan hệ differential; đây là hướng phát triển.
+Gateway chuyển raw YAML cùng trace ID cho Validator~A; ở chế độ không an toàn, raw bytes tiếp tục sang Executor~B. Tập ngữ liệu chỉ gồm \texttt{benign}, \texttt{explicit}, \texttt{tagged} và \texttt{invalid}; registry chỉ chấp nhận identifier giả lập. Chế độ an toàn tạo DTO schema cố định sau khi A kiểm tra hợp lệ, nên B không còn parser YAML trong request path. Job state/profile là oracle; mã băm và snapshot A/B là ground truth. Lab hiện được xếp M2: có đối chứng chế độ không an toàn/an toàn, đối chứng dương và hồi quy tự động (\texttt{./script.sh regression}) dựng cả hai chế độ, ghi \texttt{evidence/regression/summary.json} với \texttt{insecure.tagged=PARENT\_APPLIED}, \texttt{secure.tagged=DEFAULT\_APPLIED} và \texttt{validatorParse.hasParent=false}; môi trường cố định phiên bản bằng \texttt{go.sum} và \texttt{Gemfile.lock}. Do parser differential phụ thuộc mạnh vào phiên bản implementation, việc nâng lên M3 được đặt sau khi có kiểm chứng tái lập độc lập cho quan hệ differential; đây là hướng phát triển.
 
 \subsection{Phòng thủ và giảm thiểu}
 
-Kiến trúc validate--reparse--execute của Lab~10 theo mẫu chung (Hình~\ref{fig:generic-lab-topology}): client gửi raw YAML; Validator~A (Go \texttt{yaml.v3}) kiểm tra; ở insecure mode raw bytes tiếp tục sang Executor~B (Ruby Psych); mock registry ghi marker; observer chụp snapshot A/B.
+Kiến trúc validate--reparse--execute của Lab~10 theo mẫu chung (Hình~\ref{fig:generic-lab-topology}): máy khách gửi raw YAML; Validator~A (Go \texttt{yaml.v3}) kiểm tra; ở chế độ không an toàn raw bytes tiếp tục sang Executor~B (Ruby Psych); mock registry ghi dấu mốc; bộ quan sát chụp snapshot A/B.
 
 \subsubsection{Phân tích cú pháp một lần và truyền biểu diễn đã kiểm tra}
 
-Biện pháp mạnh nhất là tạo một nguồn sự thật duy nhất. Thành phần đã thực hiện security decision phải chuyển tiếp đúng cấu trúc đã được kiểm tra, hoặc một DTO được sinh từ cấu trúc đó. Downstream không được quay lại raw bytes và tự diễn giải lần nữa.
+Biện pháp mạnh nhất là tạo một nguồn sự thật duy nhất. Thành phần đã thực hiện security decision phải chuyển tiếp đúng cấu trúc đã được kiểm tra, hoặc một DTO được sinh từ cấu trúc đó. Hạ nguồn không được quay lại raw bytes và tự diễn giải lần nữa.
 
-Với kiến trúc bắt buộc dùng nhiều ngôn ngữ, DTO nên có schema nhỏ, kiểu dữ liệu rõ và serialization đơn nghĩa. Việc chuyển YAML sang JSON không tự động an toàn nếu downstream vẫn giữ một bản raw YAML khác để xử lý song song.
+Với kiến trúc bắt buộc dùng nhiều ngôn ngữ, DTO nên có schema nhỏ, kiểu dữ liệu rõ và tuần tự hóa đơn nghĩa. Việc chuyển YAML sang JSON không tự động an toàn nếu hạ nguồn vẫn giữ một bản raw YAML khác để xử lý song song.
 
 \subsubsection{Phân loại hiệu quả biện pháp}
 
@@ -142,10 +142,10 @@ Bảng~\ref{tab:parser-differential-defense-classification} (Phụ lục~\ref{ap
 
 \subsubsection{Bài học kiến trúc}
 
-Parser là một phần của trust boundary. Một validation rule không thể được đánh giá độc lập với cách dữ liệu được xây dựng và sử dụng downstream. Khi review hệ thống, cần truy dấu cả chuỗi byte lẫn chuỗi biểu diễn:
+Parser là một phần của ranh giới tin cậy. Một quy tắc kiểm tra hợp lệ không thể được đánh giá độc lập với cách dữ liệu được xây dựng và sử dụng ở hạ nguồn. Khi rà soát hệ thống, cần truy dấu cả chuỗi byte lẫn chuỗi biểu diễn:
 
 \begin{quote}
-Input nào được parse ở đâu, security decision dùng AST nào, và sink cuối cùng dùng chính AST đó hay một lần parse khác?
+Đầu vào nào được parse ở đâu, security decision dùng AST nào, và sink cuối cùng dùng chính AST đó hay một lần parse khác?
 \end{quote}
 
-Trường hợp GitLab minh họa rằng parser differential thường là primitive mở đường cho một sink khác, chứ không nhất thiết tự tạo RCE hoặc file write \cite{gitlab-devfile-parser-differential-2024}. Vì vậy, đánh giá tác động phải tách rõ bypass primitive và downstream capability.
+Trường hợp GitLab minh họa rằng parser differential thường là khả năng khai thác cơ bản mở đường cho một sink khác, chứ không nhất thiết tự tạo RCE hoặc file write \cite{gitlab-devfile-parser-differential-2024}. Vì vậy, đánh giá tác động phải tách rõ cơ chế vượt qua và capability hạ nguồn.

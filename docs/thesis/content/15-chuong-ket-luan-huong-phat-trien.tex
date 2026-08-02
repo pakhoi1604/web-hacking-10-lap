@@ -2,14 +2,14 @@
 
 \section{Kết quả đạt được và đóng góp}
 
-Khóa luận đã phân tích và thiết kế mười micro-lab theo một contract chung: mô tả vấn đề và mô hình đe dọa; cơ chế oracle, kênh kề hoặc khoảng hở logic; thiết kế kiến trúc, dữ liệu và điều kiện; phòng thủ; và bài học thực tế. Mức triển khai thực tế trải từ M0 đến M3 và được công bố tại Bảng~\ref{tab:lab-maturity}: bảy lab đạt M3, hai lab (XS-Leak redirect và Parser differentials) ở M2 và một lab (SOAPwn) ở M0. Các lab sử dụng dữ liệu giả lập, phạm vi cục bộ và cơ chế giới hạn năng lực để giữ mục tiêu giáo dục. Mỗi chương phân biệt tín hiệu quan sát được từ phía đối thủ với bằng chứng đối chiếu nội bộ dành cho bộ quan sát, qua đó tránh dùng nhật ký nội bộ để chứng minh một oracle mà đối thủ không thể quan sát.
+Khóa luận đã phân tích và thiết kế mười micro-lab theo một hợp đồng chung: mô tả vấn đề và mô hình đe dọa; cơ chế oracle, kênh kề hoặc khoảng hở logic; thiết kế kiến trúc, dữ liệu và điều kiện; phòng thủ; và bài học thực tế. Mức triển khai thực tế trải từ M0 đến M3 và được công bố tại Bảng~\ref{tab:lab-maturity}: bảy lab đạt M3, hai lab (XS-Leak redirect và Parser differentials) ở M2 và một lab (SOAPwn) ở M0. Các lab sử dụng dữ liệu giả lập, phạm vi cục bộ và cơ chế giới hạn năng lực để giữ mục tiêu giáo dục. Mỗi chương phân biệt tín hiệu quan sát được từ phía kẻ tấn công với bằng chứng đối chiếu nội bộ dành cho bộ quan sát, qua đó tránh dùng nhật ký nội bộ để chứng minh một oracle mà kẻ tấn công không thể quan sát.
 
 Ba đóng góp chính có thể được xác định như sau:
 
 \begin{enumerate}
-    \item \textbf{Bộ sản phẩm thực nghiệm cho các kỹ thuật mới và liên tầng.} Khóa luận cung cấp thiết kế thống nhất cho mười micro-lab, gồm ứng dụng đích hoặc dịch vụ hỗ trợ, dữ liệu mẫu, điểm kiểm tra, chế độ an toàn và tiêu chí hồi quy. Các lab cốt lõi hướng tới khả năng chạy cục bộ bằng Docker; các lab phụ thuộc trình duyệt, Windows hoặc proxy được công bố riêng dưới dạng mở rộng.
-    \item \textbf{Mô hình bằng chứng thống nhất.} Mỗi cơ chế được mô tả bằng điều kiện tiền đề, invariant bị phá vỡ, oracle từ vị trí đối thủ và bằng chứng đối chiếu nội bộ xác nhận hiệu ứng phụ. Mô hình này cho phép phân biệt quan sát bề mặt với quan hệ nhân quả.
-    \item \textbf{Phương pháp kiểm chứng bản vá.} Với các lab đạt M2--M3, cặp chế độ không an toàn/an toàn được kết hợp với đối chứng dương, đối chứng âm và dữ liệu mẫu hồi quy để phân biệt biện pháp khôi phục invariant với biện pháp chỉ che lỗi, giảm quyền hoặc làm oracle khó quan sát hơn; ở mức M3 các đối chứng này được tự động hóa và pin môi trường. Với L5 (M0), cấu trúc này là contract thiết kế cần tiếp tục kiểm chứng.
+    \item \textbf{Bộ sản phẩm thực nghiệm cho các kỹ thuật mới và liên tầng.} Khóa luận cung cấp thiết kế thống nhất cho mười micro-lab, gồm ứng dụng đích hoặc dịch vụ hỗ trợ, dữ liệu mẫu, checkpoint, chế độ an toàn và tiêu chí hồi quy. Các lab cốt lõi hướng tới khả năng chạy cục bộ bằng Docker; các lab phụ thuộc trình duyệt, Windows hoặc proxy được công bố riêng dưới dạng mở rộng.
+    \item \textbf{Mô hình bằng chứng thống nhất.} Mỗi cơ chế được mô tả bằng điều kiện tiền đề, invariant bị phá vỡ, oracle từ vị trí kẻ tấn công và bằng chứng đối chiếu nội bộ xác nhận hiệu ứng phụ. Mô hình này cho phép phân biệt quan sát bề mặt với quan hệ nhân quả.
+    \item \textbf{Phương pháp kiểm chứng bản vá.} Với các lab đạt M2--M3, cặp chế độ không an toàn/an toàn được kết hợp với đối chứng dương, đối chứng âm và dữ liệu mẫu hồi quy để phân biệt biện pháp khôi phục invariant với biện pháp chỉ che lỗi, giảm quyền hoặc làm oracle khó quan sát hơn; ở mức M3 các đối chứng này được tự động hóa và cố định môi trường. Với L5 (M0), cấu trúc này là hợp đồng thiết kế cần tiếp tục kiểm chứng.
 \end{enumerate}
 
 Các đóng góp trên được phát biểu ở mức sản phẩm thực nghiệm và lập luận thiết kế. Khóa luận không tuyên bố đã tái tạo toàn bộ chuỗi khai thác của từng sản phẩm thực tế, cũng không suy rộng kết quả lab thành đánh giá an toàn cho hệ thống vận hành.
@@ -18,31 +18,31 @@ Các đóng góp trên được phát biểu ở mức sản phẩm thực nghi�
 
 \subsection{Phạm vi kỹ thuật và tính khái quát}
 
-Các lab tái dựng primitive cốt lõi trong môi trường giáo dục, không tái tạo đầy đủ mọi điều kiện, quyền và sink của sản phẩm thực tế. Dữ liệu giả lập giúp kiểm soát rủi ro nhưng không phản ánh thiệt hại nghiệp vụ. Kết quả vì vậy chứng minh causal chain trong profile đã công bố, không thay thế pentest hoặc risk assessment của một hệ thống bên ngoài.
+Các lab tái dựng cơ chế khai thác cốt lõi trong môi trường giáo dục, không tái tạo đầy đủ mọi điều kiện, quyền và sink của sản phẩm thực tế. Dữ liệu giả lập giúp kiểm soát rủi ro nhưng không phản ánh thiệt hại nghiệp vụ. Kết quả vì vậy chứng minh causal chain trong profile đã công bố, không thay thế kiểm thử xâm nhập hoặc đánh giá rủi ro của một hệ thống bên ngoài.
 
 \subsection{Độ hoàn thiện không đồng đều}
 
-Mức độ hoàn thiện của mười lab không đồng nhất. Tại thời điểm chốt bản thảo, bảy lab (L1--L4, L6, L7, L9) đạt M3 với hồi quy tự động insecure/secure, môi trường pin và bản kê khai tái lập; XS-Leak redirect (L8) và Parser differentials (L10) dừng ở M2 (L8 vì oracle timing 255-socket được thiết kế cho thao tác trình duyệt thủ công và chưa được hồi quy tự động; L10 tuy đã có hồi quy tự động và môi trường pin nhưng cần thêm kiểm chứng tái lập độc lập cho quan hệ differential); SOAPwn (L5) dừng ở M0 do phụ thuộc Windows/.NET ngoài phạm vi đợt này. Việc công bố loại cốt lõi/mở rộng và mức M0--M3 giúp giới hạn tuyên bố theo đúng bằng chứng đã lưu.
+Mức độ hoàn thiện của mười lab không đồng nhất. Tại thời điểm chốt bản thảo, bảy lab (L1--L4, L6, L7, L9) đạt M3 với hồi quy tự động không an toàn/an toàn, môi trường cố định và bản kê khai tái lập; XS-Leak redirect (L8) và Parser differentials (L10) dừng ở M2 (L8 vì oracle định thời 255-socket được thiết kế cho thao tác trình duyệt thủ công và chưa được hồi quy tự động; L10 tuy đã có hồi quy tự động và môi trường cố định nhưng cần thêm kiểm chứng tái lập độc lập cho quan hệ differential); SOAPwn (L5) dừng ở M0 do phụ thuộc Windows/.NET ngoài phạm vi đợt này. Việc công bố loại cốt lõi/mở rộng và mức M0--M3 giúp giới hạn tuyên bố theo đúng bằng chứng đã lưu.
 
 \subsection{Phụ thuộc phiên bản}
 
-Cơ chế lập lịch của browser, cache/history, cách framework phân loại response, thư viện Unicode, parser và HTTP client có thể thay đổi. Pinning giảm biến thiên trong một lần thực nghiệm nhưng tạo chi phí bảo trì. Khóa luận chưa đánh giá đầy đủ độ bền của oracle trên nhiều hệ điều hành, kiến trúc CPU hoặc phiên bản browser/framework.
+Cơ chế lập lịch của browser, cache/history, cách framework phân loại phản hồi, thư viện Unicode, parser và máy khách HTTP có thể thay đổi. Cố định phiên bản giảm biến thiên trong một lần thực nghiệm nhưng tạo chi phí bảo trì. Khóa luận chưa đánh giá đầy đủ độ bền của oracle trên nhiều hệ điều hành, kiến trúc CPU hoặc phiên bản browser/framework.
 
 \subsection{Đánh giá sư phạm}
 
-Ánh xạ Bloom và CLO/PLO mới chứng minh cấu trúc nhiệm vụ có chủ đích. Khóa luận chưa có đánh giá độc lập của nhiều chuyên gia, thí điểm với sinh viên hoặc kiểm tra trước/sau. Vì vậy, ``giá trị sư phạm'' được giới hạn ở lập luận thiết kế và khả năng sử dụng làm hiện vật dạy học, không được trình bày như hiệu quả đã được kiểm chứng thực nghiệm. Để rút ngắn khoảng cách này, khóa luận đã thiết kế sẵn bộ công cụ đánh giá và giao thức pilot (Mục~\ref{sec:eval-design}, Phụ lục~\ref{app:eval-tools}); giới hạn còn lại là việc thực thi và thu thập dữ liệu, nằm ngoài phạm vi đợt này.
+Ánh xạ Bloom và CLO/PLO mới chứng minh cấu trúc nhiệm vụ có chủ đích. Khóa luận chưa có đánh giá độc lập của nhiều chuyên gia, thí điểm với sinh viên hoặc kiểm tra trước/sau. Vì vậy, ``giá trị sư phạm'' được giới hạn ở lập luận thiết kế và khả năng sử dụng làm hiện vật dạy học, không được trình bày như hiệu quả đã được kiểm chứng thực nghiệm. Để rút ngắn khoảng cách này, khóa luận đã thiết kế sẵn bộ công cụ đánh giá và giao thức thí điểm (Mục~\ref{sec:eval-design}, Phụ lục~\ref{app:eval-tools}); giới hạn còn lại là việc thực thi và thu thập dữ liệu, nằm ngoài phạm vi đợt này.
 
 \section{Hướng phát triển}
 
 \subsection{Ưu tiên 1: Hoàn thiện sản phẩm thực nghiệm và phụ lục tái lập}
 
-Ưu tiên đầu tiên là đưa hai lab còn lại lên mức có hồi quy tự động đầy đủ. SOAPwn (L5) cần duy trì vết thực thi ghi sẵn cho tuyến phân tích và hồ sơ chạy trực tiếp trên Windows để đạt tối thiểu M2. XS-Leak redirect (L8) cần một trình chạy trình duyệt tự động thu phân phối timing lặp lại và ma trận nhầm lẫn của bộ phân loại \texttt{result>500}, kèm hợp đồng khởi động để phát hiện khi oracle đổi theo phiên bản Chromium; đây là điều kiện để nâng L8 từ M2 lên M3. Mỗi lab cần một bản kê khai gồm giá trị băm image, phiên bản môi trường chạy/trình duyệt/proxy, mã kiểm tra dữ liệu, lệnh đặt lại, điểm kiểm tra và bằng chứng kỳ vọng.
+Ưu tiên đầu tiên là đưa hai lab còn lại lên mức có hồi quy tự động đầy đủ. SOAPwn (L5) cần duy trì vết thực thi ghi sẵn cho tuyến phân tích và hồ sơ chạy trực tiếp trên Windows để đạt tối thiểu M2. XS-Leak redirect (L8) cần một trình chạy trình duyệt tự động thu phân phối thời gian lặp lại và ma trận nhầm lẫn của bộ phân loại \texttt{result>500}, kèm hợp đồng khởi động để phát hiện khi oracle đổi theo phiên bản Chromium; đây là điều kiện để nâng L8 từ M2 lên M3. Mỗi lab cần một bản kê khai gồm giá trị băm image, phiên bản môi trường chạy/trình duyệt/proxy, mã kiểm tra dữ liệu, lệnh đặt lại, checkpoint và bằng chứng kỳ vọng.
 
 \subsection{Ưu tiên 2: Trình chạy chung và CI}
 
 Trình chạy chung cần thực hiện theo thứ tự: kiểm tra phạm vi chỉ cục bộ, dựng môi trường, đặt lại trạng thái, chạy đường cơ sở không an toàn, chạy hồi quy an toàn, thu siêu dữ liệu và xuất báo cáo đạt/không đạt. Trình chạy chỉ gọi các kiểm thử đã định nghĩa, không nhận dải IP hoặc URL tùy ý và không trở thành công cụ quét tổng quát.
 
-CI nên chạy ma trận cốt lõi/mở rộng và không an toàn/an toàn. Đường ống phải thất bại khi chế độ an toàn tái xuất hiện oracle, khi hiệu ứng phụ vẫn còn hoặc khi đường cơ sở không an toàn không còn phù hợp với hồ sơ đã pin. Nhật ký đã lọc, dữ liệu mẫu yêu cầu/phản hồi, ảnh chụp màn hình và vết thực thi có thể được lưu làm hiện vật phục vụ phân tích; hiện vật dùng để lưu kết quả chạy, không thay thế bộ nhớ đệm phụ thuộc \cite{github-actions-artifacts}. Quy trình cần dùng quyền token tối thiểu, phụ thuộc và image đã pin, đồng thời không thực thi mã không tin cậy với quyền ghi. Việc tích hợp kiểm thử an ninh vào vòng đời phát triển phù hợp với định hướng phát triển an toàn và bảo vệ CI/CD \cite{owasp-secure-development,owasp-ci-cd-security}.
+CI nên chạy ma trận cốt lõi/mở rộng và không an toàn/an toàn. Đường ống phải thất bại khi chế độ an toàn tái xuất hiện oracle, khi hiệu ứng phụ vẫn còn hoặc khi đường cơ sở không an toàn không còn phù hợp với hồ sơ đã cố định. Nhật ký đã lọc, dữ liệu mẫu yêu cầu/phản hồi, ảnh chụp màn hình và vết thực thi có thể được lưu làm hiện vật phục vụ phân tích; hiện vật dùng để lưu kết quả chạy, không thay thế bộ nhớ đệm phụ thuộc \cite{github-actions-artifacts}. Quy trình cần dùng quyền token tối thiểu, phụ thuộc và image đã cố định, đồng thời không thực thi mã không tin cậy với quyền ghi. Việc tích hợp kiểm thử an ninh vào vòng đời phát triển phù hợp với định hướng phát triển an toàn và bảo vệ CI/CD \cite{owasp-secure-development,owasp-ci-cd-security}.
 
 \subsection{Ưu tiên 3: Fuzzing theo invariant}
 
@@ -50,7 +50,7 @@ Kiểm thử mờ nên kiểm tra quan hệ giữa các tầng thay vì chỉ si
 
 \subsection{Ưu tiên 4: Thực thi pilot đánh giá sư phạm}
 
-Với bộ công cụ và giao thức đã thiết kế (Mục~\ref{sec:eval-design}, Phụ lục~\ref{app:eval-tools}), bước kế tiếp là thực thi một pilot một-nhóm trước--sau trên sinh viên học phần An Ninh Mạng Máy Tính: chạy pretest, cho thực hành theo chuỗi checkpoint, chấm bằng rubric CP1--CP4, làm posttest đẳng cấu và thu phiếu tự đánh giá; sau đó phân tích độ lợi chuẩn hóa, cỡ hiệu ứng và kiểm định bắt cặp theo Phụ lục~\ref{app:eval-analysis}. Chỉ khi có dữ liệu, khóa luận mới có thể phát biểu về hiệu quả học tập; trước đó, các tuyên bố sư phạm được giữ ở mức thiết kế và độ bao phủ.
+Với bộ công cụ và giao thức đã thiết kế (Mục~\ref{sec:eval-design}, Phụ lục~\ref{app:eval-tools}), bước kế tiếp là thực thi một thí điểm một-nhóm trước--sau trên sinh viên học phần An Ninh Mạng Máy Tính: chạy kiểm tra trước, cho thực hành theo chuỗi checkpoint, chấm bằng bảng tiêu chí chấm CP1--CP4, làm kiểm tra sau đẳng cấu và thu phiếu tự đánh giá; sau đó phân tích độ lợi chuẩn hóa, cỡ hiệu ứng và kiểm định bắt cặp theo Phụ lục~\ref{app:eval-analysis}. Chỉ khi có dữ liệu, khóa luận mới có thể phát biểu về hiệu quả học tập; trước đó, các tuyên bố sư phạm được giữ ở mức thiết kế và độ bao phủ.
 
 \section{Kết luận}
 

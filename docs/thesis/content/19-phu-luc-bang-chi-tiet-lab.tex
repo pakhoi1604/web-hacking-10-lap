@@ -1,7 +1,7 @@
 \chapter{BẢNG CHI TIẾT THEO LAB}
 \label{app:detail-tables}
 
-Phụ lục này gom các bảng thứ cấp (ma trận kiểm soát, phân lớp oracle, logic gap, phân loại phòng thủ, hostname và checkpoint) được dẫn chiếu từ các chương lab. Nội dung không thay đổi; việc tách khỏi thân bài chỉ nhằm giữ mạch đọc của từng lab gọn hơn. Mỗi bảng vẫn được tham chiếu tại đúng vị trí lập luận trong Chương~\ref{chap:lab-implementation}.
+Phụ lục này gom các bảng thứ cấp (ma trận kiểm soát, phân lớp oracle, logic gap, phân loại phòng thủ, tên máy chủ và checkpoint) được dẫn chiếu từ các chương lab. Nội dung không thay đổi; việc tách khỏi thân bài chỉ nhằm giữ mạch đọc của từng lab gọn hơn. Mỗi bảng vẫn được tham chiếu tại đúng vị trí lập luận trong Chương~\ref{chap:lab-implementation}.
 
 \section*{Lab 01 --- Successful Errors}
 \addcontentsline{toc}{section}{Lab 01 --- Successful Errors}
@@ -14,19 +14,19 @@ Phụ lục này gom các bảng thứ cấp (ma trận kiểm soát, phân lớ
         \hline
         \textbf{Biện pháp} & \textbf{Vai trò} & \textbf{Rủi ro còn lại} \\
         \hline
-        Template cố định, input là dữ liệu &
+        Template cố định, đầu vào là dữ liệu &
         Xử lý nguyên nhân gốc &
-        Không xử lý các lỗi escape hoặc logic khác ngoài SSTI. \\
+        Không xử lý các lỗi thoát ký tự hoặc logic khác ngoài SSTI. \\
         \hline
-        Lỗi chung, log nội bộ &
+        Lỗi chung, nhật ký nội bộ &
         Giảm khả năng quan sát &
-        Oracle theo status, redirect hoặc timing có thể còn. \\
+        Oracle theo trạng thái, chuyển hướng hoặc định thời có thể còn. \\
         \hline
         Sandbox và context tối thiểu &
-        Giảm primitive và tác động &
-        DoS, sai allowlist hoặc object nguy hiểm còn sót. \\
+        Giảm khả năng khai thác và tác động &
+        DoS, sai danh sách cho phép hoặc object nguy hiểm còn sót. \\
         \hline
-        Quyền thấp, filesystem chỉ đọc, no-egress &
+        Quyền thấp, filesystem chỉ đọc, chặn kết nối ra &
         Giảm phạm vi ảnh hưởng &
         Không loại bỏ source injection. \\
         \hline
@@ -38,17 +38,17 @@ Phụ lục này gom các bảng thứ cấp (ma trận kiểm soát, phân lớ
 \begin{table}[htbp]
     \centering
     \small
-    \caption{Các lớp oracle quan sát từ phía attacker}
+    \caption{Các lớp oracle quan sát từ phía kẻ tấn công}
     \label{tab:soapwn-oracle}
     \begin{tabularx}{\textwidth}{|p{0.17\textwidth}|p{0.28\textwidth}|X|}
         \hline
         \textbf{Lớp} & \textbf{Biểu hiện} & \textbf{Suy luận cho phép} \\
         \hline
-        $O_{http}$ & HTTP~200, \texttt{INVOCATION\_OK} & Proxy dùng endpoint HTTP hợp lệ và nhận SOAP response \\
+        $O_{http}$ & HTTP~200, \texttt{INVOCATION\_OK} & Proxy dùng điểm cuối HTTP hợp lệ và nhận phản hồi SOAP \\
         \hline
-        $O_{file}$ & HTTP~502, \texttt{SOAP\_RESPONSE\_INVALID} & Request phase đã chạy nhưng response không phải SOAP; đây là oracle ứng viên cho transport ngoài HTTP \\
+        $O_{file}$ & HTTP~502, \texttt{SOAP\_RESPONSE\_INVALID} & Giai đoạn yêu cầu đã chạy nhưng phản hồi không phải SOAP; đây là oracle ứng viên cho transport ngoài HTTP \\
         \hline
-        $O_{reject}$ & HTTP~400, \texttt{ENDPOINT\_DENIED} & Secure policy chặn endpoint trước invocation \\
+        $O_{reject}$ & HTTP~400, \texttt{ENDPOINT\_DENIED} & Chính sách an toàn chặn điểm cuối trước invocation \\
         \hline
         $O_{import}$ & HTTP~422, \texttt{WSDL\_INVALID} & WSDL không import hoặc generated proxy không compile \\
         \hline
@@ -66,14 +66,14 @@ Phụ lục này gom các bảng thứ cấp (ma trận kiểm soát, phân lớ
 \hline
 \textbf{Logic gap} & \textbf{Mô tả} \\
 \hline
-Biên tin cậy & Header có ý nghĩa nội bộ vẫn được chấp nhận từ traffic công khai;
-tên header không tạo tính xác thực. \\
+Biên tin cậy & Tiêu đề có ý nghĩa nội bộ vẫn được chấp nhận từ traffic công khai;
+tên tiêu đề không tạo tính xác thực. \\
 \hline
-Phân loại & Route dùng \texttt{getServerSideProps} nhưng thuộc tính request có
+Phân loại & Route dùng \texttt{getServerSideProps} nhưng thuộc tính yêu cầu có
 thể làm framework coi nó như SSG và cấp shared-cache policy. \\
 \hline
-Representation--cache key & Data response và page response khác nhau nhưng data
-representation có thể được lưu vào entry mà request HTML sử dụng. \\
+Biểu diễn--cache key & Phản hồi data và phản hồi page khác nhau nhưng biểu diễn
+data có thể được lưu vào entry mà yêu cầu HTML sử dụng. \\
 \hline
 \end{tabular}
 \end{table}
@@ -82,19 +82,19 @@ representation có thể được lưu vào entry mà request HTML sử dụng. 
 \addcontentsline{toc}{section}{Lab 08 --- XS-Leak redirect}
 \begin{table}[H]
 \centering
-\caption{Hostname dùng trong phép đo}
+\caption{Tên máy chủ dùng trong phép đo}
 \label{tab:xsr-hostnames}
 \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.3cm} X}
 \toprule
-\textbf{Hostname} & \textbf{Vai trò}\\
+\textbf{Tên máy chủ} & \textbf{Vai trò}\\
 \midrule
-\texttt{auth.victim.test} & Host xác thực; \texttt{/login} redirect theo role ở vulnerable mode.\\
-\texttt{admin.victim.test}, \texttt{app.victim.test} & Các đích redirect của admin và user.\\
-\texttt{portal.victim.test} & Đích redirect chung trong secure mode.\\
+\texttt{auth.victim.test} & Máy chủ xác thực; \texttt{/login} chuyển hướng theo role ở chế độ có lỗ hổng.\\
+\texttt{admin.victim.test}, \texttt{app.victim.test} & Các đích chuyển hướng của admin và user.\\
+\texttt{portal.victim.test} & Đích chuyển hướng chung trong chế độ an toàn.\\
 \texttt{attacker.test} & Trang điều phối phép đo.\\
-\texttt{ajj.attacker.test} & Probe nằm giữa \texttt{admin} và \texttt{app}.\\
-\texttt{000.attacker.test} & Amplifier luôn đứng trước các hostname khác.\\
-\texttt{sleep000.attacker.test} \dots \texttt{sleep255.attacker.test} & Các origin bão hòa socket pool.\\
+\texttt{ajj.attacker.test} & Mẫu thử nằm giữa \texttt{admin} và \texttt{app}.\\
+\texttt{000.attacker.test} & Amplifier luôn đứng trước các tên máy chủ khác.\\
+\texttt{sleep000.attacker.test} \dots \texttt{sleep255.attacker.test} & Các nguồn bão hòa nhóm socket.\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -107,12 +107,12 @@ representation có thể được lưu vào entry mà request HTML sử dụng. 
 \toprule
 \textbf{CP} & \textbf{Bằng chứng mong đợi}\\
 \midrule
-CP1 & \texttt{/login} redirect theo role ở vulnerable mode.\\
-CP2 & Attacker không đọc \texttt{Location} nhưng tạo được navigation cross-origin và timing iframe.\\
-CP3 & Socket pool bị bão hòa; request cuối bị stalled.\\
+CP1 & \texttt{/login} chuyển hướng theo role ở chế độ có lỗ hổng.\\
+CP2 & Kẻ tấn công không đọc \texttt{Location} nhưng tạo được điều hướng khác nguồn và định thời iframe.\\
+CP3 & Nhóm socket bị bão hòa; yêu cầu cuối bị treo.\\
 CP4 & Oracle phân loại được admin/user qua nhiều lần chạy.\\
-CP5 & Báo cáo median, P95/P05, accuracy và confusion matrix.\\
-CP6 & Secure mode làm hai phân phối timing hội tụ về mức nền.\\
+CP5 & Báo cáo trung vị, P95/P05, độ chính xác và ma trận nhầm lẫn.\\
+CP6 & Chế độ an toàn làm hai phân phối định thời hội tụ về mức nền.\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -129,13 +129,13 @@ CP6 & Secure mode làm hai phân phối timing hội tụ về mức nền.\\
 \toprule
 \textbf{Biện pháp} & \textbf{Đánh giá} \\
 \midrule
-Parse một lần, truyền DTO đã validate & Loại bỏ quan hệ validate-A/execute-B trên raw input \\
-Bỏ raw forwarding nhưng giữ chức năng baseline & Vá nguyên nhân gốc trong lab \\
-Cùng parser, cùng config, có contract test & Giảm mạnh rủi ro; vẫn cần regression khi nâng phiên bản \\
+Parse một lần, truyền DTO đã kiểm tra hợp lệ & Loại bỏ quan hệ validate-A/execute-B trên đầu vào thô \\
+Bỏ chuyển tiếp thô nhưng giữ chức năng mốc cơ sở & Vá nguyên nhân gốc trong lab \\
+Cùng parser, cùng config, có kiểm thử hợp đồng & Giảm mạnh rủi ro; vẫn cần kiểm thử hồi quy khi nâng phiên bản \\
 Strict schema và reject ambiguous constructs & Giảm bề mặt tấn công \\
 Chặn riêng chuỗi \texttt{!binary} & Vá hẹp theo payload \\
-Ẩn log, đổi status hoặc làm response đồng nhất & Chỉ giảm khả năng quan sát oracle \\
-Chạy executor quyền thấp & Giảm tác động nếu bypass khác còn tồn tại \\
+Ẩn nhật ký, đổi trạng thái hoặc làm phản hồi đồng nhất & Chỉ giảm khả năng quan sát oracle \\
+Chạy bộ thực thi quyền thấp & Giảm tác động nếu bypass khác còn tồn tại \\
 \bottomrule
 \end{tabularx}
 \end{table}

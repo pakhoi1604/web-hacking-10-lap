@@ -5,17 +5,17 @@ Chương này xác lập bối cảnh, khoảng trống nghiên cứu, câu hỏ
 
 \section{Lý do chọn đề tài và động cơ nghiên cứu}
 
-Ứng dụng web hiện đại thường gồm nhiều tầng xử lý: trình duyệt, proxy, cache, framework, dịch vụ nội bộ và thư viện phân tích dữ liệu. Một request có thể được giải mã, chuẩn hóa, định tuyến, lưu đệm và kiểm tra quyền theo những quy tắc khác nhau tại từng tầng. Vì vậy, nhiều lỗ hổng mới không xuất phát từ một câu lệnh sai đơn lẻ mà từ sự không nhất quán giữa các thành phần, từ một capability được cấp vượt quá ý định nghiệp vụ, hoặc từ một tác dụng phụ mà kẻ tấn công có thể quan sát dù không đọc trực tiếp dữ liệu bí mật.
+Ứng dụng web hiện đại thường gồm nhiều tầng xử lý: trình duyệt, proxy, cache, framework, dịch vụ nội bộ và thư viện phân tích dữ liệu. Một yêu cầu có thể được giải mã, chuẩn hóa, định tuyến, lưu đệm và kiểm tra quyền theo những quy tắc khác nhau tại từng tầng. Vì vậy, nhiều lỗ hổng mới không xuất phát từ một câu lệnh sai đơn lẻ mà từ sự không nhất quán giữa các thành phần, từ một capability được cấp vượt quá ý định nghiệp vụ, hoặc từ một hiệu ứng phụ mà kẻ tấn công có thể quan sát dù không đọc trực tiếp dữ liệu bí mật.
 
-Bài tổng hợp \textit{Top 10 Web Hacking Techniques of 2025} của PortSwigger Research cho thấy xu hướng này qua mười nghiên cứu về error oracle, ORM leak, SSRF kết hợp redirect, Unicode normalization, SOAP/WSDL proxy, ETag, cache của Next.js, XS-Leak, HTTP/2 CONNECT và parser differential. PortSwigger cũng nhận định side-channel đã trở thành một primitive khai thác nổi bật trong các nghiên cứu năm 2025~\cite{portswigger-top10-2025}.
+Bài tổng hợp \textit{Top 10 Web Hacking Techniques of 2025} của PortSwigger Research cho thấy xu hướng này qua mười nghiên cứu về error oracle, ORM leak, SSRF kết hợp chuyển hướng, Unicode normalization, SOAP/WSDL proxy, ETag, cache của Next.js, XS-Leak, HTTP/2 CONNECT và parser differential. PortSwigger cũng nhận định side-channel đã trở thành một khả năng khai thác cơ bản nổi bật trong các nghiên cứu năm 2025~\cite{portswigger-top10-2025}.
 
-Các kỹ thuật trên khó được giảng dạy chỉ bằng mô tả lý thuyết. Người học cần quan sát request, response, trạng thái cache, redirect chain, khác biệt giữa các parser, log của từng tầng và kết quả trước--sau khi áp dụng biện pháp phòng thủ. Động cơ của đề tài là chuyển các nghiên cứu này thành môi trường thực hành có kiểm soát, qua đó hỗ trợ người học hình thành ba năng lực: xác định điều kiện tạo lỗ hổng, xây dựng bằng chứng phù hợp với mô hình đe dọa và kiểm chứng liệu biện pháp phòng thủ có thực sự loại bỏ nguyên nhân gốc hay chỉ làm giảm khả năng quan sát.
+Các kỹ thuật trên khó được giảng dạy chỉ bằng mô tả lý thuyết. Người học cần quan sát yêu cầu, phản hồi, trạng thái cache, chuỗi chuyển hướng, khác biệt giữa các parser, nhật ký của từng tầng và kết quả trước--sau khi áp dụng biện pháp phòng thủ. Động cơ của đề tài là chuyển các nghiên cứu này thành môi trường thực hành có kiểm soát, qua đó hỗ trợ người học hình thành ba năng lực: xác định điều kiện tạo lỗ hổng, xây dựng bằng chứng phù hợp với mô hình đe dọa và kiểm chứng liệu biện pháp phòng thủ có thực sự loại bỏ nguyên nhân gốc hay chỉ làm giảm khả năng quan sát.
 
 \section{Khoảng trống nghiên cứu}
 
 Các nền tảng thực hành web security hiện có có thể chia thành hai nhóm chính. Nhóm thứ nhất gồm các ứng dụng cố ý dễ tổn thương có thể triển khai cục bộ, chẳng hạn DVWA, WebGoat/WebWolf và OWASP Juice Shop. Nhóm thứ hai gồm các nền tảng đào tạo trực tuyến hoặc theo mô hình bài tập, chẳng hạn PortSwigger Web Security Academy, PentesterLab, Hack The Box Academy và TryHackMe. Các nền tảng này cung cấp nhiều nội dung thực hành có giá trị, từ lỗ hổng phổ biến đến bài tập có hướng dẫn, môi trường mô phỏng và theo dõi tiến độ.
 
-Tuy nhiên, khảo sát tài liệu công khai được trình bày tại Chương~\ref{chap:related-work} chưa tìm thấy một artifact kết hợp đồng thời bốn đặc tính sau: (1) tập trung vào các kỹ thuật nghiên cứu mới được công bố trong năm 2025; (2) triển khai local-only với topology và dữ liệu giả lập do người học kiểm soát; (3) sử dụng một mô hình bằng chứng thống nhất, phân tách tín hiệu mà attacker quan sát được với log hoặc trace nội bộ dùng làm ground truth; và (4) tổ chức cặp insecure/secure kèm regression test để kiểm chứng bản vá trên cùng điều kiện thực nghiệm. Khoảng trống này là cơ sở để định vị đóng góp của đề tài. Khóa luận không nhằm thay thế các nền tảng hiện có về độ phủ nội dung hoặc quy mô cộng đồng, mà tập trung vào độ mới của kỹ thuật, khả năng kiểm tra và đối chiếu bằng chứng, cùng khả năng kiểm chứng phòng thủ.
+Tuy nhiên, khảo sát tài liệu công khai được trình bày tại Chương~\ref{chap:related-work} chưa tìm thấy một sản phẩm kết hợp đồng thời bốn đặc tính sau: (1) tập trung vào các kỹ thuật nghiên cứu mới được công bố trong năm 2025; (2) triển khai local-only với topology và dữ liệu giả lập do người học kiểm soát; (3) sử dụng một mô hình bằng chứng thống nhất, phân tách tín hiệu mà kẻ tấn công quan sát được với nhật ký hoặc trace nội bộ dùng làm dữ liệu nền chuẩn; và (4) tổ chức cặp chế độ không an toàn/an toàn kèm kiểm thử hồi quy để kiểm chứng bản vá trên cùng điều kiện thực nghiệm. Khoảng trống này là cơ sở để định vị đóng góp của đề tài. Khóa luận không nhằm thay thế các nền tảng hiện có về độ phủ nội dung hoặc quy mô cộng đồng, mà tập trung vào độ mới của kỹ thuật, khả năng kiểm tra và đối chiếu bằng chứng, cùng khả năng kiểm chứng phòng thủ.
 
 \section{Câu hỏi nghiên cứu}
 
@@ -25,43 +25,43 @@ Khóa luận trả lời bốn câu hỏi nghiên cứu sau:
 \item[\textbf{RQ1 -- Các nhóm invariant chung.}]
 Mười kỹ thuật được khảo sát có thể quy về những nhóm invariant chung nào, và việc phân nhóm đó định hướng thiết kế micro-lab, mô hình bằng chứng và biện pháp phòng thủ như thế nào?
 
-\item[\textbf{RQ2 -- Hiệu lực của paired regression.}]
-Việc kết hợp insecure/secure mode với regression test có giúp phân biệt bản vá xử lý nguyên nhân gốc với biện pháp chỉ che, làm nhiễu hoặc giảm tác động của triệu chứng hay không?
+\item[\textbf{RQ2 -- Hiệu lực của hồi quy ghép cặp.}]
+Việc kết hợp chế độ không an toàn/an toàn với kiểm thử hồi quy có giúp phân biệt bản vá xử lý nguyên nhân gốc với biện pháp chỉ che, làm nhiễu hoặc giảm tác động của triệu chứng hay không?
 
 \item[\textbf{RQ3 -- Ảnh hưởng của điều kiện môi trường.}]
-Phiên bản browser, framework, proxy, runtime và topology mạng ảnh hưởng như thế nào đến khả năng tái hiện và độ ổn định của oracle, logic gap hoặc capability trong từng lab?
+Phiên bản trình duyệt, framework, proxy, runtime và topology mạng ảnh hưởng như thế nào đến khả năng tái hiện và độ ổn định của oracle, logic gap hoặc capability trong từng lab?
 
 \item[\textbf{RQ4 -- Giá trị sư phạm ở mức thiết kế.}]
-Chuỗi checkpoint, mô hình bằng chứng và paired regression của bộ lab bao phủ các mức nhận thức và chuẩn đầu ra dự kiến như thế nào?
+Chuỗi checkpoint, mô hình bằng chứng và hồi quy ghép cặp của bộ lab bao phủ các mức nhận thức và chuẩn đầu ra dự kiến như thế nào?
 \end{description}
 
-Chương đánh giá sử dụng ma trận độ hoàn thiện, kết quả thực nghiệm trước--sau, phân tích theo nhóm cơ chế và ánh xạ checkpoint để trả lời bốn câu hỏi trên. RQ4 chỉ đánh giá độ bao phủ của thiết kế; khóa luận không đặt câu hỏi về mức tăng kết quả học tập của sinh viên vì phạm vi hiện tại chưa bao gồm một nghiên cứu thực nghiệm sư phạm quy mô lớp học. Tuy vậy, bộ công cụ đánh giá và giao thức pilot cho nghiên cứu đó được thiết kế sẵn như một hiện vật (Mục~\ref{sec:eval-design}, Phụ lục~\ref{app:eval-tools}), để việc thực thi về sau có thể tiến hành trực tiếp.
+Chương đánh giá sử dụng ma trận độ hoàn thiện, kết quả thực nghiệm trước--sau, phân tích theo nhóm cơ chế và ánh xạ checkpoint để trả lời bốn câu hỏi trên. RQ4 chỉ đánh giá độ bao phủ của thiết kế; khóa luận không đặt câu hỏi về mức tăng kết quả học tập của sinh viên vì phạm vi hiện tại chưa bao gồm một nghiên cứu thực nghiệm sư phạm quy mô lớp học. Tuy vậy, bộ công cụ đánh giá và giao thức nghiên cứu thử nghiệm cho nghiên cứu đó được thiết kế sẵn như một hiện vật (Mục~\ref{sec:eval-design}, Phụ lục~\ref{app:eval-tools}), để việc thực thi về sau có thể tiến hành trực tiếp.
 
 \section{Mục tiêu và sản phẩm của đề tài}
 
-Mục tiêu tổng quát là xây dựng và đánh giá một bộ micro-lab cho mười kỹ thuật web hacking chuyên sâu, có thể triển khai trên máy cá nhân hoặc phòng máy, vận hành trong phạm vi cục bộ và \emph{được thiết kế cho} học phần An Ninh Mạng Máy Tính. Mức phù hợp thực tế với học phần là một mục tiêu thiết kế, chưa phải kết quả đã kiểm chứng: nó cần pilot, rubric chuyên gia hoặc pre-test/post-test để xác nhận (xem Mục~\ref{sec:validity} và giới hạn tại Chương~\ref{chap:evaluation}).
+Mục tiêu tổng quát là xây dựng và đánh giá một bộ micro-lab cho mười kỹ thuật web hacking chuyên sâu, có thể triển khai trên máy cá nhân hoặc phòng máy, vận hành trong phạm vi cục bộ và \emph{được thiết kế cho} học phần An Ninh Mạng Máy Tính. Mức phù hợp thực tế với học phần là một mục tiêu thiết kế, chưa phải kết quả đã kiểm chứng: nó cần nghiên cứu thử nghiệm, bảng tiêu chí chấm của chuyên gia hoặc kiểm tra trước/kiểm tra sau để xác nhận (xem Mục~\ref{sec:validity} và giới hạn tại Chương~\ref{chap:evaluation}).
 
 Các mục tiêu cụ thể gồm:
 
 \begin{enumerate}[label=\arabic*.]
 \item Phân tích cơ chế cốt lõi của từng kỹ thuật theo các thành phần: điều kiện tiền đề, mô hình đe dọa, invariant bị phá vỡ, oracle hoặc logic gap, tác động và biện pháp giảm thiểu.
-\item Chuyển mỗi kỹ thuật thành một micro-lab độc lập, ưu tiên Docker Compose, dữ liệu giả lập, cấu hình local-only và khả năng reset trạng thái.
+\item Chuyển mỗi kỹ thuật thành một micro-lab độc lập, ưu tiên Docker Compose, dữ liệu giả lập, cấu hình local-only và khả năng đặt lại trạng thái.
 \item Thiết kế checkpoint theo tiến trình quan sát, tái hiện, phân tích nguyên nhân, áp dụng phòng thủ và chạy kiểm thử hồi quy.
-\item Phân tách bằng chứng mà attacker có thể quan sát khỏi log, trace hoặc debug data chỉ dùng để xác nhận ground truth của thí nghiệm.
+\item Phân tách bằng chứng mà kẻ tấn công có thể quan sát khỏi nhật ký, trace hoặc debug data chỉ dùng để xác nhận dữ liệu nền chuẩn của thí nghiệm.
 \item Đánh giá từng lab theo độ trung thực kỹ thuật, khả năng tái lập, độ ổn định của tín hiệu, hiệu lực của bản vá và mức độ phù hợp với mục tiêu học tập.
 \end{enumerate}
 
-Đề tài tạo ra hai sản phẩm chính. Sản phẩm thứ nhất là báo cáo khoa học trình bày nền tảng, công trình liên quan, cơ chế kỹ thuật, thiết kế thực nghiệm, kết quả kiểm chứng và bàn luận. Sản phẩm thứ hai là bộ artifact thực hành gồm mã nguồn victim và helper service, cấu hình triển khai, dữ liệu mẫu, Lab Guide, chế độ phòng thủ, regression test và evidence package của các lần chạy đã được dùng trong báo cáo.
+Đề tài tạo ra hai sản phẩm chính. Sản phẩm thứ nhất là báo cáo khoa học trình bày nền tảng, công trình liên quan, cơ chế kỹ thuật, thiết kế thực nghiệm, kết quả kiểm chứng và bàn luận. Sản phẩm thứ hai là bộ sản phẩm thực hành gồm mã nguồn dịch vụ nạn nhân và dịch vụ hỗ trợ, cấu hình triển khai, dữ liệu mẫu, Lab Guide, chế độ phòng thủ, kiểm thử hồi quy và gói bằng chứng của các lần chạy đã được dùng trong báo cáo.
 
 \section{Đối tượng và phạm vi nghiên cứu}\label{sec:thesis-scope}
 
 Đối tượng nghiên cứu là mười kỹ thuật trong danh sách PortSwigger 2025: Successful Errors, ORM leak, SSRF redirect loop, Unicode normalization, SOAPwn, ETag length leak, Next.js cache poisoning, XS-Leak redirect, HTTP/2 CONNECT và Parser Differentials. Tên gốc, phạm vi tái dựng và nguồn của từng kỹ thuật được nêu tại các Mục~4.1--4.10.
 
-Phạm vi của khóa luận là tái hiện primitive hoặc quan hệ nhân quả cốt lõi trong môi trường giáo dục, không tái tạo toàn bộ exploit chain ngoài thực tế. Mỗi lab phải chỉ rõ cấu hình hoặc logic không an toàn, tín hiệu quan sát được, ground truth dùng để xác nhận và điều kiện khiến biện pháp phòng thủ được xem là đạt. Dữ liệu bí mật, metadata service, redirect target, tài khoản và dịch vụ nội bộ đều là dữ liệu giả lập.
+Phạm vi của khóa luận là tái hiện cơ chế khai thác hoặc quan hệ nhân quả cốt lõi trong môi trường giáo dục, không tái tạo toàn bộ chuỗi khai thác ngoài thực tế. Mỗi lab phải chỉ rõ cấu hình hoặc logic không an toàn, tín hiệu quan sát được, dữ liệu nền chuẩn dùng để xác nhận và điều kiện khiến biện pháp phòng thủ được xem là đạt. Dữ liệu bí mật, dịch vụ metadata, đích chuyển hướng, tài khoản và dịch vụ nội bộ đều là dữ liệu giả lập.
 
-Ngoài phạm vi là kiểm thử hệ thống không được cấp quyền, publish dịch vụ ra Internet, endpoint/credential thật, công cụ quét hoặc khai thác tổng quát, tối ưu vượt qua sản phẩm phòng thủ thương mại và tuyên bố hiệu quả học tập khi chưa có pilot hay đánh giá chuyên gia.
+Ngoài phạm vi là kiểm thử hệ thống không được cấp quyền, publish dịch vụ ra Internet, điểm cuối/thông tin đăng nhập thật, công cụ quét hoặc khai thác tổng quát, tối ưu vượt qua sản phẩm phòng thủ thương mại và tuyên bố hiệu quả học tập khi chưa có nghiên cứu thử nghiệm hay đánh giá chuyên gia.
 
-Phần lớn lab ưu tiên container hóa. Riêng SOAPwn phụ thuộc .NET Framework và Windows, do đó được triển khai theo mô hình hybrid gồm Windows victim và các helper service cục bộ; đây là ngoại lệ môi trường được công bố rõ, không làm thay đổi nguyên tắc local-only của đề tài.
+Phần lớn lab ưu tiên container hóa. Riêng SOAPwn phụ thuộc .NET Framework và Windows, do đó được triển khai theo mô hình hybrid gồm nạn nhân Windows và các dịch vụ hỗ trợ cục bộ; đây là ngoại lệ môi trường được công bố rõ, không làm thay đổi nguyên tắc local-only của đề tài.
 
 \section{Ranh giới đạo đức và an toàn}\label{sec:lab-safety}
 
@@ -70,51 +70,51 @@ Bộ lab được xây dựng cho mục đích học tập, nghiên cứu có ki
 Mọi thí nghiệm phải tuân theo các nguyên tắc sau:
 
 \begin{enumerate}[label=\arabic*.]
-\item \textbf{Local-only by default}: dịch vụ chỉ bind vào localhost hoặc mạng nội bộ cần thiết; không có cấu hình công khai mặc định.
+\item \textbf{Local-only by default}: dịch vụ chỉ gắn vào localhost hoặc mạng nội bộ cần thiết; không có cấu hình công khai mặc định.
 \item \textbf{Fake targets}: mọi tài nguyên nhạy cảm đều là dịch vụ và dữ liệu giả lập.
 \item \textbf{Controlled capability}: script chỉ thực hiện checkpoint đã định nghĩa, không cung cấp chức năng quét hoặc lựa chọn đích tùy ý.
-\item \textbf{Evidence separation}: oracle của attacker phải được quan sát từ đúng vị trí của attacker; log server, trace trình duyệt và debug endpoint chỉ là ground truth cho người hướng dẫn hoặc quá trình hậu kiểm.
-\item \textbf{Defense required}: mỗi lab phải nêu biện pháp xử lý nguyên nhân gốc, các lớp defense-in-depth và cách kiểm chứng hồi quy.
+\item \textbf{Evidence separation}: oracle của kẻ tấn công phải được quan sát từ đúng vị trí của kẻ tấn công; nhật ký máy chủ, trace trình duyệt và điểm cuối debug chỉ là dữ liệu nền chuẩn cho người hướng dẫn hoặc quá trình hậu kiểm.
+\item \textbf{Defense required}: mỗi lab phải nêu biện pháp xử lý nguyên nhân gốc, phòng thủ nhiều lớp và cách kiểm chứng hồi quy.
 \item \textbf{Explicit authorization}: người học chỉ thực hành trên môi trường do mình sở hữu hoặc được đơn vị đào tạo cấp quyền rõ ràng.
-\item \textbf{Minimized blast radius}: container, VM, tài khoản tiến trình và network policy chỉ được cấp quyền tối thiểu cần thiết cho primitive đang nghiên cứu.
+\item \textbf{Minimized blast radius}: container, VM, tài khoản tiến trình và network policy chỉ được cấp quyền tối thiểu cần thiết cho khả năng khai thác đang nghiên cứu.
 \end{enumerate}
 
-Docker Compose được dùng để cô lập service, đặt tên miền nội bộ và chỉ publish các cổng cần thiết. Tuy nhiên, container không tự động tạo ra ranh giới an toàn tuyệt đối; cấu hình port, network, volume, capability và quyền truy cập vẫn phải được kiểm tra trong từng lab~\cite{docker-compose-networking}.
+Docker Compose được dùng để cô lập dịch vụ, đặt tên miền nội bộ và chỉ publish các cổng cần thiết. Tuy nhiên, container không tự động tạo ra ranh giới an toàn tuyệt đối; cấu hình cổng, network, volume, capability và quyền truy cập vẫn phải được kiểm tra trong từng lab~\cite{docker-compose-networking}.
 
-OWASP Web Security Testing Guide (WSTG) được dùng như khung phương pháp, không phải danh sách thay thế mười kỹ thuật. Mỗi lab kế thừa chu trình xác định mục tiêu và mô hình đe dọa, chuẩn bị điều kiện, thu bằng chứng từ đúng vị trí quan sát, phân tích tác động, áp dụng giảm thiểu và kiểm thử lại. Nhóm kiểm thử input handling áp dụng cho L1, L2, L4 và L10; server-side request cho L3, L5 và L9; cache/HTTP behavior cho L6--L7; còn client-side testing cho L8. Cơ chế và checkpoint cụ thể vẫn xuất phát từ nghiên cứu gốc của từng lab \cite{owasp-wstg-v42}.
+OWASP Web Security Testing Guide (WSTG) được dùng như khung phương pháp, không phải danh sách thay thế mười kỹ thuật. Mỗi lab kế thừa chu trình xác định mục tiêu và mô hình đe dọa, chuẩn bị điều kiện, thu bằng chứng từ đúng vị trí quan sát, phân tích tác động, áp dụng giảm thiểu và kiểm thử lại. Nhóm kiểm thử xử lý đầu vào áp dụng cho L1, L2, L4 và L10; yêu cầu phía máy chủ cho L3, L5 và L9; hành vi cache/HTTP cho L6--L7; còn kiểm thử phía máy khách cho L8. Cơ chế và checkpoint cụ thể vẫn xuất phát từ nghiên cứu gốc của từng lab \cite{owasp-wstg-v42}.
 
 \section{Mô hình thiết kế và tiêu chí độ hoàn thiện của lab}
 
 Mỗi lab được tổ chức như một micro-lab độc lập với sáu vai trò logic:
 
 \begin{enumerate}[label=\arabic*.]
-\item \textit{victim}: ứng dụng hoặc dịch vụ chứa cấu hình hay logic không an toàn.
-\item \textit{helper/infra}: proxy, cache, redirect server, fake metadata, WSDL server hoặc parser thứ hai khi kỹ thuật yêu cầu.
-\item \textit{attacker/browser harness}: trang web, script hoặc trình duyệt tự động hóa thực hiện phép đo trong đúng mô hình đe dọa.
-\item \textit{observer}: log và telemetry dùng để giải thích hoặc xác nhận, không thay thế oracle của attacker.
-\item \textit{defense}: cấu hình hoặc mã nguồn xử lý nguyên nhân gốc và các lớp giảm thiểu bổ sung.
-\item \textit{tests}: kiểm thử chứng minh insecure mode tái hiện được cơ chế, secure mode loại bỏ cơ chế đó và chức năng hợp lệ vẫn hoạt động.
+\item \textit{nạn nhân}: ứng dụng hoặc dịch vụ chứa cấu hình hay logic không an toàn.
+\item \textit{dịch vụ hỗ trợ/hạ tầng}: proxy, cache, máy chủ chuyển hướng, metadata giả, máy chủ WSDL hoặc parser thứ hai khi kỹ thuật yêu cầu.
+\item \textit{kẻ tấn công/bộ khung chạy trình duyệt}: trang web, script hoặc trình duyệt tự động hóa thực hiện phép đo trong đúng mô hình đe dọa.
+\item \textit{bộ quan sát}: nhật ký và telemetry dùng để giải thích hoặc xác nhận, không thay thế oracle của kẻ tấn công.
+\item \textit{phòng thủ}: cấu hình hoặc mã nguồn xử lý nguyên nhân gốc và các lớp giảm thiểu bổ sung.
+\item \textit{kiểm thử}: kiểm thử chứng minh chế độ không an toàn tái hiện được cơ chế, chế độ an toàn loại bỏ cơ chế đó và chức năng hợp lệ vẫn hoạt động.
 \end{enumerate}
 
-Tiến trình thực hành gồm bốn bước: quan sát baseline; tái hiện và thu bằng chứng attacker-visible; phân tích root cause rồi áp dụng phòng thủ; chạy lại cùng phép đo để kiểm chứng hồi quy. Mô hình này tránh hai sai lệch phổ biến: coi log nội bộ là bằng chứng khai thác dù attacker không đọc được log, và coi một bản vá là đạt chỉ vì nó làm oracle nhiễu hơn trong khi nguyên nhân thiết kế vẫn tồn tại.
+Tiến trình thực hành gồm bốn bước: quan sát mốc cơ sở; tái hiện và thu bằng chứng phía tấn công quan sát được; phân tích nguyên nhân gốc rồi áp dụng phòng thủ; chạy lại cùng phép đo để kiểm chứng hồi quy. Mô hình này tránh hai sai lệch phổ biến: coi nhật ký nội bộ là bằng chứng khai thác dù kẻ tấn công không đọc được nhật ký, và coi một bản vá là đạt chỉ vì nó làm oracle nhiễu hơn trong khi nguyên nhân thiết kế vẫn tồn tại.
 
-Để tránh đánh đồng phạm vi triển khai với độ mạnh của bằng chứng, khóa luận sử dụng hai trục độc lập: \emph{deployment class} và \emph{evidence maturity}.
+Để tránh đánh đồng phạm vi triển khai với độ mạnh của bằng chứng, khóa luận sử dụng hai trục độc lập: \emph{hạng triển khai} và \emph{độ hoàn thiện bằng chứng}.
 
 \begin{description}
-\item[\textbf{Core / Extension.}] \emph{Core} là lab chạy theo đường local-only mặc định; \emph{Extension} cần browser, Windows, proxy hoặc môi trường chuyên biệt ngoài đường mặc định. Đây chỉ là lớp triển khai, không phải mức hoàn thiện.
-\item[\textbf{M0--M3.}] Evidence maturity dùng bốn mức M0 (thiết kế), M1 (quan sát cơ chế), M2 (đối chứng insecure/secure) và M3 (hồi quy tự động với môi trường pin). Định nghĩa chi tiết và mức của từng lab được trình bày tại Chương~\ref{chap:evaluation}.
+\item[\textbf{Core / Extension.}] \emph{Core} là lab chạy theo đường local-only mặc định; \emph{Extension} cần trình duyệt, Windows, proxy hoặc môi trường chuyên biệt ngoài đường mặc định. Đây chỉ là lớp triển khai, không phải mức hoàn thiện.
+\item[\textbf{M0--M3.}] Độ hoàn thiện bằng chứng dùng bốn mức M0 (thiết kế), M1 (quan sát cơ chế), M2 (đối chứng không an toàn/an toàn) và M3 (hồi quy tự động với môi trường cố định phiên bản). Định nghĩa chi tiết và mức của từng lab được trình bày tại Chương~\ref{chap:evaluation}.
 \end{description}
 
-Việc gán deployment class và maturity dựa trên audit repository, test output, positive control và evidence package, sau đó được tổng hợp trong chương đánh giá. Hai trục không được chọn trước rồi hợp thức hóa bằng mô tả thiết kế.
+Việc gán hạng triển khai và độ hoàn thiện dựa trên audit kho mã, kết quả kiểm thử, đối chứng dương và gói bằng chứng, sau đó được tổng hợp trong chương đánh giá. Hai trục không được chọn trước rồi hợp thức hóa bằng mô tả thiết kế.
 
 \section{Đóng góp và cấu trúc khóa luận}
 
 Khóa luận hướng tới ba đóng góp có thể kiểm chứng:
 
 \begin{enumerate}[label=\arabic*.]
-\item \textbf{Đóng góp artifact}: một bộ micro-lab cho mười kỹ thuật web hacking mới, trong đó topology, dữ liệu, phiên bản, trạng thái độ hoàn thiện và giới hạn tái hiện được công bố rõ thay vì giả định mọi lab có cùng mức ổn định.
-\item \textbf{Đóng góp phương pháp bằng chứng}: một mô hình thống nhất phân tách attacker-visible evidence với observer ground truth, qua đó buộc kết luận khai thác phải phù hợp với quyền quan sát trong mô hình đe dọa.
-\item \textbf{Đóng góp kiểm chứng phòng thủ}: phương pháp paired insecure/secure regression kết hợp positive control để phân biệt bản vá xử lý nguyên nhân gốc với biện pháp chỉ che triệu chứng, giảm tín hiệu hoặc giới hạn blast radius.
+\item \textbf{Đóng góp sản phẩm}: một bộ micro-lab cho mười kỹ thuật web hacking mới, trong đó topology, dữ liệu, phiên bản, trạng thái độ hoàn thiện và giới hạn tái hiện được công bố rõ thay vì giả định mọi lab có cùng mức ổn định.
+\item \textbf{Đóng góp phương pháp bằng chứng}: một mô hình thống nhất phân tách bằng chứng phía tấn công quan sát được với dữ liệu nền chuẩn của bộ quan sát, qua đó buộc kết luận khai thác phải phù hợp với quyền quan sát trong mô hình đe dọa.
+\item \textbf{Đóng góp kiểm chứng phòng thủ}: phương pháp hồi quy ghép cặp không an toàn/an toàn kết hợp đối chứng dương để phân biệt bản vá xử lý nguyên nhân gốc với biện pháp chỉ che triệu chứng, giảm tín hiệu hoặc giới hạn bán kính ảnh hưởng.
 \end{enumerate}
 
-Chương~\ref{chap:related-work} khảo sát DVWA, WebGoat/WebWolf, OWASP Juice Shop, PortSwigger Web Security Academy, PentesterLab, Hack The Box Academy và TryHackMe, sau đó xác lập khoảng trống nghiên cứu theo các tiêu chí đã công bố. Chương~\ref{chap:technical-foundations} trình bày các khái niệm dùng chung cho từ hai lab trở lên, gồm mô hình evidence, HTTP caching và ETag, redirect, canonicalization, proxy và HTTP/2. Các chương tiếp theo phân tích mười kỹ thuật theo cùng cấu trúc: mô hình đe dọa, cơ chế, thiết kế thực nghiệm, kết quả, phòng thủ và giới hạn. Chương đánh giá tổng hợp maturity, khả năng tái lập, kết quả trước--sau, ánh xạ Bloom/CLO/PLO và trả lời RQ1--RQ4; riêng RQ4 chỉ đánh giá độ bao phủ thiết kế. Chương kết luận giới hạn các tuyên bố theo bằng chứng thực tế và nêu hướng hoàn thiện ba lab còn dưới M3 (SOAPwn ở M0; XS-Leak redirect và Parser differentials ở M2).
+Chương~\ref{chap:related-work} khảo sát DVWA, WebGoat/WebWolf, OWASP Juice Shop, PortSwigger Web Security Academy, PentesterLab, Hack The Box Academy và TryHackMe, sau đó xác lập khoảng trống nghiên cứu theo các tiêu chí đã công bố. Chương~\ref{chap:technical-foundations} trình bày các khái niệm dùng chung cho từ hai lab trở lên, gồm mô hình bằng chứng, HTTP caching và ETag, chuyển hướng, canonicalization, proxy và HTTP/2. Các chương tiếp theo phân tích mười kỹ thuật theo cùng cấu trúc: mô hình đe dọa, cơ chế, thiết kế thực nghiệm, kết quả, phòng thủ và giới hạn. Chương đánh giá tổng hợp độ hoàn thiện, khả năng tái lập, kết quả trước--sau, ánh xạ Bloom/CLO/PLO và trả lời RQ1--RQ4; riêng RQ4 chỉ đánh giá độ bao phủ thiết kế. Chương kết luận giới hạn các tuyên bố theo bằng chứng thực tế và nêu hướng hoàn thiện ba lab còn dưới M3 (SOAPwn ở M0; XS-Leak redirect và Parser differentials ở M2).

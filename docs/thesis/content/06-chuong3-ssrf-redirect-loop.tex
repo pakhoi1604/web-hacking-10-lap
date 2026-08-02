@@ -8,22 +8,22 @@
 
 Kỹ thuật \textit{Novel SSRF Technique Involving HTTP Redirect Loops} được xếp thứ ba trong danh sách các kỹ thuật tấn công web nổi bật năm 2025 của PortSwigger. Điểm mới của nghiên cứu không phải là tạo SSRF bằng chuyển hướng, mà là làm một SSRF khó quan sát chuyển sang trạng thái trả về toàn bộ chuỗi phản hồi, bao gồm phản hồi HTTP~200 cuối. Chuỗi được phát hiện bằng kiểm thử hộp đen: thay đổi số bước chuyển, mã trạng thái và loại lỗi để suy ra máy trạng thái nội bộ của ứng dụng \cite{portswigger-top10-2025,ref61}.
 
-Các khái niệm SSRF, URL parsing, redirect và kiểm soát egress đã được trình bày tại Chương~\ref{chap:technical-foundations}. Phần này chỉ phân tích invariant riêng của kỹ thuật: URL do người dùng ảnh hưởng được fetch ở phía server; các redirect làm thay đổi trạng thái xử lý; parser từ chối body cuối; và bộ định dạng lỗi vô tình tuần tự hóa raw response chain. Lab~03 là một \emph{tái dựng bảo toàn cơ chế} trong Docker. Do mã nguồn của sản phẩm được nghiên cứu không công khai, lab không tuyên bố tái hiện nguyên xi implementation hoặc chứng minh mã trạng thái 305 là nguyên nhân phổ quát.
+Các khái niệm SSRF, URL parsing, chuyển hướng và kiểm soát luồng ra mạng đã được trình bày tại Chương~\ref{chap:technical-foundations}. Phần này chỉ phân tích invariant riêng của kỹ thuật: URL do người dùng ảnh hưởng được fetch ở phía máy chủ; các chuyển hướng làm thay đổi trạng thái xử lý; parser từ chối thân cuối; và bộ định dạng lỗi vô tình tuần tự hóa chuỗi phản hồi thô. Lab~03 là một \emph{tái dựng bảo toàn cơ chế} trong Docker. Do mã nguồn của sản phẩm được nghiên cứu không công khai, lab không tuyên bố tái hiện nguyên xi implementation hoặc chứng minh mã trạng thái 305 là nguyên nhân phổ quát.
 
 \subsection{Mô tả vấn đề và mô hình đe dọa}
 
 \subsubsection{Từ SSRF mù đến rò rỉ phản hồi}
 
-Victim Service cung cấp endpoint \nolinkurl{/api/import?url=} để tải một manifest JSON từ URL bên ngoài. Ứng dụng kiểm tra URL ban đầu, gửi request, tự động theo redirect và kiểm tra body cuối theo schema nghiệp vụ. Nếu body không có các trường bắt buộc, client chỉ nhận lỗi phân tích chung. Trong trạng thái này, request phía server có thể đã tới một tài nguyên nội bộ nhưng response body chưa xuất hiện ở phía attacker; đây là blind SSRF theo ranh giới quan sát của lab.
+Dịch vụ nạn nhân cung cấp điểm cuối \nolinkurl{/api/import?url=} để tải một bản kê khai JSON từ URL bên ngoài. Ứng dụng kiểm tra URL ban đầu, gửi yêu cầu, tự động theo chuyển hướng và kiểm tra thân cuối theo schema nghiệp vụ. Nếu thân không có các trường bắt buộc, máy khách chỉ nhận lỗi phân tích chung. Trong trạng thái này, yêu cầu phía máy chủ có thể đã tới một tài nguyên nội bộ nhưng thân phản hồi chưa xuất hiện ở phía kẻ tấn công; đây là blind SSRF theo ranh giới quan sát của lab.
 
 Blind SSRF và disclosure là hai tính chất khác nhau:
 
 \begin{itemize}
-    \item \textbf{SSRF reachability:} attacker khiến Victim gửi request tới đích mà attacker không truy cập trực tiếp được
-    \item \textbf{Response disclosure:} attacker nhận được header hoặc body của response nội bộ qua phản hồi của Victim
+    \item \textbf{SSRF reachability:} kẻ tấn công khiến nạn nhân gửi yêu cầu tới đích mà kẻ tấn công không truy cập trực tiếp được
+    \item \textbf{Response disclosure:} kẻ tấn công nhận được tiêu đề hoặc thân của phản hồi nội bộ qua phản hồi của nạn nhân
 \end{itemize}
 
-Redirect loop không tự tạo quyền truy cập mạng. Nó tác động lên state machine của HTTP client và ứng dụng. Khi một error state được bật nhưng tiến trình fetch vẫn tiếp tục, raw redirect chain có thể được giữ lại và đưa vào lỗi trả cho client. Vì vậy chuỗi cần phân tích đồng thời ba ranh giới: chính sách URL, xử lý redirect và serialization của lỗi.
+Vòng lặp chuyển hướng không tự tạo quyền truy cập mạng. Nó tác động lên máy trạng thái của máy khách HTTP và ứng dụng. Khi một trạng thái lỗi được bật nhưng tiến trình fetch vẫn tiếp tục, chuỗi chuyển hướng thô có thể được giữ lại và đưa vào lỗi trả cho máy khách. Vì vậy chuỗi cần phân tích đồng thời ba ranh giới: chính sách URL, xử lý chuyển hướng và tuần tự hóa lỗi.
 
 \subsubsection{Mô hình đe dọa}
 
@@ -36,30 +36,30 @@ Redirect loop không tự tạo quyền truy cập mạng. Nó tác động lên
         \hline
         \textbf{Thành phần} & \textbf{Giả định} \\
         \hline
-        Đối thủ & Người dùng có quyền gọi chức năng import manifest, kiểm soát URL đầu vào và gửi lặp request; không có shell hoặc quyền truy cập mạng Docker nội bộ \\
+        Kẻ tấn công & Người dùng có quyền gọi chức năng import bản kê khai, kiểm soát URL đầu vào và gửi lặp yêu cầu; không có shell hoặc quyền truy cập mạng Docker nội bộ \\
         \hline
-        Điểm vào & \texttt{GET /api/import?url=...}; response phía client gồm status, mã lỗi và JSON do Victim trả về \\
+        Điểm vào & \texttt{GET /api/import?url=...}; phản hồi phía máy khách gồm trạng thái, mã lỗi và JSON do nạn nhân trả về \\
         \hline
-        Victim & Có quyền kết nối Redirector và Metadata Mock; không có egress ra Internet \\
+        Nạn nhân & Có quyền kết nối Redirector và Metadata Mock; không có luồng ra mạng tới Internet \\
         \hline
-        Tài sản & Role name, access key, token và flag giả lập; không có credential thật \\
+        Tài sản & Role name, access key, token và flag giả lập; không có thông tin đăng nhập thật \\
         \hline
-        Ranh giới tin cậy & URL đi qua validator ban đầu, resolver, redirect handler, parser manifest và error formatter \\
+        Ranh giới tin cậy & URL đi qua bộ xác thực ban đầu, resolver, redirect handler, parser manifest và error formatter \\
         \hline
-        Năng lực không có & Attacker không đọc log, packet capture, container volume hoặc response trực tiếp từ Metadata Mock \\
+        Năng lực không có & Kẻ tấn công không đọc nhật ký, packet capture, container volume hoặc phản hồi trực tiếp từ Metadata Mock \\
         \hline
-        Điều kiện thành công & Chứng minh request nội bộ và sau đó làm lộ response cuối chỉ bằng dữ liệu attacker-visible; log nội bộ chỉ dùng làm ground truth cho giảng viên \\
+        Điều kiện thành công & Chứng minh yêu cầu nội bộ và sau đó làm lộ phản hồi cuối chỉ bằng dữ liệu phía tấn công quan sát được; nhật ký nội bộ chỉ dùng làm dữ liệu nền chuẩn cho giảng viên \\
         \hline
     \end{tabularx}
 \end{table}
 
-Ranh giới local-only, dữ liệu giả lập và việc tách attacker-visible evidence khỏi ground truth tuân theo Mục~\ref{sec:lab-safety}. Điều này ngăn việc dùng access log như một oracle thay thế cho cơ chế mà lab cần kiểm chứng.
+Ranh giới local-only, dữ liệu giả lập và việc tách bằng chứng phía tấn công quan sát được khỏi dữ liệu nền chuẩn tuân theo Mục~\ref{sec:lab-safety}. Điều này ngăn việc dùng nhật ký truy cập như một oracle thay thế cho cơ chế mà lab cần kiểm chứng.
 
 \subsection{Cơ chế kỹ thuật: oracle, kênh kề và khoảng hở logic}
 
 \subsubsection{Các lớp oracle}
 
-Gọi $R(x)$ là phản hồi của Victim khi fetch chuỗi redirect $x$. Lab phân loại phản hồi thành bốn lớp:
+Gọi $R(x)$ là phản hồi của nạn nhân khi fetch chuỗi chuyển hướng $x$. Lab phân loại phản hồi thành bốn lớp:
 
 
 Oracle có thể biểu diễn bởi
@@ -68,26 +68,26 @@ Oracle có thể biểu diễn bởi
 O(x) \in \{O_{ok}, O_{parse}, O_{network}, O_{trace}\}.
 \]
 
-Trong đó, $O_{ok}$ là manifest hợp lệ, $O_{parse}$ là lỗi parse hoặc schema, $O_{network}$ là lỗi transport hoặc redirect, còn $O_{trace}$ là lỗi có chứa raw response chain.
+Trong đó, $O_{ok}$ là bản kê khai hợp lệ, $O_{parse}$ là lỗi parse hoặc schema, $O_{network}$ là lỗi transport hoặc chuyển hướng, còn $O_{trace}$ là lỗi có chứa chuỗi phản hồi thô.
 
-Status code, mã lỗi và cấu trúc JSON là side-channel về trạng thái nội bộ. Khi $O_{trace}$ chứa body cuối, tín hiệu không còn chỉ là inference mà đã chuyển thành disclosure trực tiếp. Timing không phải tín hiệu bắt buộc của lab và không được thêm độ trễ nhân tạo.
+Mã trạng thái, mã lỗi và cấu trúc JSON là side-channel về trạng thái nội bộ. Khi $O_{trace}$ chứa thân cuối, tín hiệu không còn chỉ là inference mà đã chuyển thành disclosure trực tiếp. Định thời không phải tín hiệu bắt buộc của lab và không được thêm độ trễ nhân tạo.
 
 \subsubsection{Hai khoảng hở logic độc lập}
 
 Chuỗi chỉ hoàn chỉnh khi tồn tại đồng thời hai khoảng hở:
 
 \begin{enumerate}[label=\textbf{G\arabic*.}]
-    \item \textbf{Khoảng hở điều hướng:} validator chỉ đánh giá URL ban đầu; URL lấy từ mỗi header \texttt{Location} không được kiểm tra lại sau resolve và DNS
-    \item \textbf{Khoảng hở trạng thái lỗi:} ứng dụng bật diagnostic state sau một số redirect hoặc status bất thường nhưng fetcher vẫn tiếp tục I/O; parser sau đó thất bại và error formatter tuần tự hóa raw chain
+    \item \textbf{Khoảng hở điều hướng:} bộ xác thực chỉ đánh giá URL ban đầu; URL lấy từ mỗi tiêu đề \texttt{Location} không được kiểm tra lại sau resolve và DNS
+    \item \textbf{Khoảng hở trạng thái lỗi:} ứng dụng bật trạng thái diagnostic sau một số chuyển hướng hoặc trạng thái bất thường nhưng fetcher vẫn tiếp tục I/O; parser sau đó thất bại và error formatter tuần tự hóa chuỗi thô
 \end{enumerate}
 
-G1 tạo khả năng tiếp cận đích nội bộ. G2 biến khả năng tiếp cận đó thành response disclosure. Chỉ che body diagnostic có thể loại G2 nhưng vẫn để SSRF xảy ra; chỉ chặn một địa chỉ nội bộ cụ thể có thể làm exploit hiện tại thất bại nhưng chưa sửa hợp đồng URL hoặc các redirect hop khác.
+G1 tạo khả năng tiếp cận đích nội bộ. G2 biến khả năng tiếp cận đó thành response disclosure. Chỉ che thân diagnostic có thể loại G2 nhưng vẫn để SSRF xảy ra; chỉ chặn một địa chỉ nội bộ cụ thể có thể làm exploit hiện tại thất bại nhưng chưa sửa hợp đồng URL hoặc các hop chuyển hướng khác.
 
 Luồng không an toàn được mô hình hóa như sau:
 
 \begin{lstlisting}[
     style=academiccode,
-    caption={State machine rút gọn của chế độ không an toàn},
+    caption={Máy trạng thái rút gọn của chế độ không an toàn},
     label={lst:ssrf-insecure-state-machine}
 ]
 validate_initial(start_url)
@@ -154,36 +154,36 @@ while true:
     \label{fig:ssrf-lab-architecture}
 \end{figure}
 
-Docker Compose tạo hai mạng \texttt{internal: true}. Mạng \texttt{edge\_net} nối Victim với Redirector; mạng \texttt{metadata\_net} nối Victim với Metadata Mock. Chỉ Victim được bind vào \nolinkurl{127.0.0.1:5003}. Metadata Mock không publish cổng và dùng hostname nội bộ \nolinkurl{metadata.lab}. Đích giả lập giữ nguyên chênh lệch quyền truy cập mà không tạo kết nối ngoài phạm vi lab.
+Docker Compose tạo hai mạng \texttt{internal: true}. Mạng \texttt{edge\_net} nối nạn nhân với Redirector; mạng \texttt{metadata\_net} nối nạn nhân với Metadata Mock. Chỉ nạn nhân được gắn vào \nolinkurl{127.0.0.1:5003}. Metadata Mock không publish cổng và dùng tên máy chủ nội bộ \nolinkurl{metadata.lab}. Đích giả lập giữ nguyên chênh lệch quyền truy cập mà không tạo kết nối ngoài phạm vi lab.
 
 
 \subsubsection{Bộ kiểm thử hồi quy}
 
-Bộ hồi quy dùng cùng dữ liệu và endpoint cho hai chế độ:
+Bộ hồi quy dùng cùng dữ liệu và điểm cuối cho hai chế độ:
 
 \begin{enumerate}[label=\textbf{T\arabic*.}]
-    \item manifest hợp lệ qua destination được phép vẫn trả HTTP~200
-    \item URL trực tiếp tới Metadata Mock bị từ chối trước request
-    \item Redirector chuyển tới Metadata Mock bị từ chối tại hop tương ứng; observer không ghi hit mới
-    \item loop vượt giới hạn trả lỗi chung, không chứa raw header, body hoặc target nội bộ
-    \item HTTP~500 không làm response upstream xuất hiện ở client
-    \item một 305, nhiều 302 và status sweep đều không tạo \texttt{trace}
-    \item hostname có A/AAAA trỏ vào private, loopback hoặc link-local bị từ chối theo cùng policy
+    \item bản kê khai hợp lệ qua đích được phép vẫn trả HTTP~200
+    \item URL trực tiếp tới Metadata Mock bị từ chối trước yêu cầu
+    \item Redirector chuyển tới Metadata Mock bị từ chối tại hop tương ứng; bộ quan sát không ghi hit mới
+    \item vòng lặp vượt giới hạn trả lỗi chung, không chứa tiêu đề thô, thân hoặc đích nội bộ
+    \item HTTP~500 không làm phản hồi thượng nguồn xuất hiện ở máy khách
+    \item một 305, nhiều 302 và sweep mã trạng thái đều không tạo \texttt{trace}
+    \item tên máy chủ có A/AAAA trỏ vào private, loopback hoặc link-local bị từ chối theo cùng chính sách
 \end{enumerate}
 
-Bản vá chỉ đạt khi vừa ngăn request trái chính sách, vừa ngăn disclosure. Việc đổi status, xóa một field trong JSON, thêm jitter hoặc cắt riêng route tới \texttt{metadata.lab} chỉ che một triệu chứng và không đủ vượt CP4.
+Bản vá chỉ đạt khi vừa ngăn yêu cầu trái chính sách, vừa ngăn disclosure. Việc đổi trạng thái, xóa một trường trong JSON, thêm jitter hoặc cắt riêng route tới \texttt{metadata.lab} chỉ che một triệu chứng và không đủ vượt CP4.
 
 \subsection{Phòng thủ và giảm thiểu}
 
-OWASP ưu tiên allowlist khi tập destination nghiệp vụ có thể xác định, khuyến nghị không theo redirect nếu không cần và kết hợp kiểm soát ở ứng dụng với kiểm soát mạng \cite{ref59}.
+OWASP ưu tiên danh sách cho phép khi tập đích nghiệp vụ có thể xác định, khuyến nghị không theo chuyển hướng nếu không cần và kết hợp kiểm soát ở ứng dụng với kiểm soát mạng \cite{ref59}.
 
 
-Secure mode áp dụng một hợp đồng destination tường minh:
+Chế độ an toàn áp dụng một hợp đồng đích tường minh:
 
-Với mỗi \texttt{Location}, victim resolve URL tương đối theo URL hiện tại, validate scheme, host, port và toàn bộ kết quả DNS, rồi mới gọi \texttt{request\_once}.
+Với mỗi \texttt{Location}, nạn nhân resolve URL tương đối theo URL hiện tại, kiểm tra scheme, máy chủ, cổng và toàn bộ kết quả DNS, rồi mới gọi \texttt{request\_once}.
 
-Chỉ ẩn diagnostic body làm giảm khả năng quan sát nhưng vẫn để request nội bộ xảy ra. Chỉ cô lập mạng có thể giảm tác động trong topology hiện tại nhưng chưa sửa logic ứng dụng. Bản vá nguyên nhân gốc cần kiểm soát destination ở từng hop và bảo đảm error path không thể công bố dữ liệu upstream.
+Chỉ ẩn thân diagnostic làm giảm khả năng quan sát nhưng vẫn để yêu cầu nội bộ xảy ra. Chỉ cô lập mạng có thể giảm tác động trong topology hiện tại nhưng chưa sửa logic ứng dụng. Bản vá nguyên nhân gốc cần kiểm soát đích ở từng hop và bảo đảm error path không thể công bố dữ liệu thượng nguồn.
 
 \subsection{Bài học cho thực tế}
 
-Blind SSRF cần được đánh giá theo mức quan sát: error class, status và cấu trúc response có thể tạo oracle trước khi body bị lộ trực tiếp. Mỗi header \texttt{Location} là một input mạng mới, nên chính sách chỉ áp dụng cho URL đầu không bảo vệ webhook, URL preview, trình tải avatar hay PDF renderer khỏi redirect tới mạng nội bộ; muốn thăm dò state machine, status và redirect depth phải được thay đổi độc lập chứ bản thân một mã trạng thái bất thường chưa là bằng chứng root cause. Lỗi thường xuất hiện ở ranh giới giữa transport, parser và error formatter---một tầng đã đánh dấu thất bại nhưng tầng khác vẫn tiếp tục I/O và giữ dữ liệu nhạy cảm. Vì vậy phòng thủ phải phân biệt hai mục tiêu, ngăn server phát request trái chính sách và ngăn dữ liệu upstream xuất hiện trong phản hồi, và regression phải chứng minh cả hai; đồng thời một lab tái lập cần ghi rõ phần nào là bằng chứng công khai, phần nào là giả thuyết và phần nào là cơ chế mô phỏng để tránh biến suy luận thành khẳng định.
+Blind SSRF cần được đánh giá theo mức quan sát: error class, trạng thái và cấu trúc phản hồi có thể tạo oracle trước khi thân bị lộ trực tiếp. Mỗi tiêu đề \texttt{Location} là một đầu vào mạng mới, nên chính sách chỉ áp dụng cho URL đầu không bảo vệ webhook, URL preview, trình tải avatar hay PDF renderer khỏi chuyển hướng tới mạng nội bộ; muốn thăm dò máy trạng thái, trạng thái và độ sâu chuyển hướng phải được thay đổi độc lập chứ bản thân một mã trạng thái bất thường chưa là bằng chứng nguyên nhân gốc. Lỗi thường xuất hiện ở ranh giới giữa transport, parser và error formatter---một tầng đã đánh dấu thất bại nhưng tầng khác vẫn tiếp tục I/O và giữ dữ liệu nhạy cảm. Vì vậy phòng thủ phải phân biệt hai mục tiêu, ngăn máy chủ phát yêu cầu trái chính sách và ngăn dữ liệu thượng nguồn xuất hiện trong phản hồi, và kiểm thử hồi quy phải chứng minh cả hai; đồng thời một lab tái lập cần ghi rõ phần nào là bằng chứng công khai, phần nào là giả thuyết và phần nào là cơ chế mô phỏng để tránh biến suy luận thành khẳng định.

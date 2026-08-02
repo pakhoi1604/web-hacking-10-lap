@@ -9,7 +9,7 @@ khung WSDL/.NET trong SOAPwn, hay vòng đời frame cụ thể của lab HTTP/2
 không được trình bày đầy đủ ở đây mà chỉ được nhắc ở mức từ vựng nền~\cite{portswigger-top10-2025,rfc9113,nextjs-caching-v15}.
 
 \section{Mô hình khái niệm dùng chung}\label{sec:shared-conceptual-model}
-Trong khóa luận này, các thuật ngữ sau được dùng theo \emph{nghĩa thao tác} thống nhất cho toàn bộ artifact:
+Trong khóa luận này, các thuật ngữ sau được dùng theo \emph{nghĩa thao tác} thống nhất cho toàn bộ sản phẩm:
 
 \begin{enumerate}
   \item \textbf{Oracle}: tín hiệu quan sát được cho phép phân biệt ít nhất hai giả thuyết về trạng thái hệ thống.
@@ -17,41 +17,41 @@ Trong khóa luận này, các thuật ngữ sau được dùng theo \emph{nghĩa
   chuyển hướng, hoặc khả năng/không khả năng hoàn thành một hành vi trên trình duyệt hay proxy.
 
   \item \textbf{Side-channel}: kênh suy luận không đi qua dữ liệu nghiệp vụ mà đi qua thuộc tính phụ
-  của quá trình xử lý, ví dụ cache validator, lịch sử điều hướng, thời gian, độ dài, hoặc lịch
+  của quá trình xử lý, ví dụ bộ xác thực cache, lịch sử điều hướng, thời gian, độ dài, hoặc lịch
   lập lịch kết nối. Một side-channel thường được thực thi như một oracle nhiều lần lặp.
 
   \item \textbf{Logic gap}: khoảng sai khác giữa \emph{ý nghĩa an ninh mong muốn} và \emph{hành vi thực thi thực tế}
   do hệ thống kiểm tra, chuẩn hoá, cache, uỷ quyền, hoặc định tuyến ở những bước không đồng nhất.
 
-  \item \textbf{Attacker-visible evidence}: phần bằng chứng mà kẻ tấn công thực sự nhìn thấy từ vị trí của mình,
-  không giả định quyền đọc log, shell hay database. Đây là lớp bằng chứng dùng để kết luận rằng kỹ thuật
+  \item \textbf{Bằng chứng phía tấn công quan sát được}: phần bằng chứng mà kẻ tấn công thực sự nhìn thấy từ vị trí của mình,
+  không giả định quyền đọc nhật ký, shell hay database. Đây là lớp bằng chứng dùng để kết luận rằng kỹ thuật
   có thể khai thác được từ góc nhìn bên ngoài.
 
-  \item \textbf{Ground truth}: bằng chứng nội tại dùng để xác nhận cơ chế thật sự đã xảy ra, ví dụ marker file,
-  trace proxy, log ứng dụng, stream/connection identifier, hoặc trạng thái backend. Ground truth không dùng
+  \item \textbf{Dữ liệu nền chuẩn}: bằng chứng nội tại dùng để xác nhận cơ chế thật sự đã xảy ra, ví dụ tệp đánh dấu,
+  trace proxy, nhật ký ứng dụng, định danh stream/kết nối, hoặc trạng thái phần nền. Dữ liệu nền chuẩn không dùng
   để thay thế oracle, mà để kiểm chứng rằng oracle phản ánh đúng nguyên nhân.
 
-  \item \textbf{Positive control}: ca kiểm thử gần với ca tấn công nhưng được thiết kế để \emph{vẫn phải hoạt động đúng}
+  \item \textbf{Đối chứng dương}: ca kiểm thử gần với ca tấn công nhưng được thiết kế để \emph{vẫn phải hoạt động đúng}
   sau khi vá, nhằm chứng minh biện pháp phòng thủ không vô hiệu hoá nhầm chức năng hợp lệ.
 
-  \item \textbf{Negative control}: ca kiểm thử được thiết kế để \emph{không kích hoạt} oracle hay sink đang khảo sát,
+  \item \textbf{Đối chứng âm}: ca kiểm thử được thiết kế để \emph{không kích hoạt} oracle hay sink đang khảo sát,
   nhằm chặn diễn giải sai do nhiễu môi trường, caching ngẫu nhiên, hay tín hiệu nền.
 
-  \item \textbf{Paired regression}: phương pháp dùng cùng một topology và cùng một bộ kiểm thử để so sánh
-  \emph{insecure mode} và \emph{secure mode}. Một bản vá chỉ được xem là mạnh khi oracle biến mất hoặc đổi nghĩa
-  do nguyên nhân gốc đã bị loại bỏ, trong khi positive control vẫn giữ được hành vi hợp lệ.
+  \item \textbf{Hồi quy ghép cặp}: phương pháp dùng cùng một topology và cùng một bộ kiểm thử để so sánh
+  \emph{chế độ không an toàn} và \emph{chế độ an toàn}. Một bản vá chỉ được xem là mạnh khi oracle biến mất hoặc đổi nghĩa
+  do nguyên nhân gốc đã bị loại bỏ, trong khi đối chứng dương vẫn giữ được hành vi hợp lệ.
 \end{enumerate}
 
 \section{Nền tảng giao thức và xử lý dùng chung}
 
 \subsection{Bộ nhớ đệm, trình xác thực và chuyển hướng}
-Về mặt chuẩn, \texttt{ETag} là một \emph{validator} của biểu diễn tài nguyên; caching semantics
-được mô tả riêng trong RFC~9111, còn redirect semantics nằm trong RFC~9110
+Về mặt chuẩn, \texttt{ETag} là một \emph{bộ xác thực} của biểu diễn tài nguyên; ngữ nghĩa caching
+được mô tả riêng trong RFC~9111, còn ngữ nghĩa chuyển hướng nằm trong RFC~9110
 ~\cite{rfc9110,rfc9111}. Vì vậy, trong khóa luận này:
 (i) \texttt{ETag} được hiểu như tín hiệu xác thực/phân biệt biểu diễn chứ không mặc nhiên đồng nhất với độ dài nội dung;
-(ii) redirect được xem là chuyển tiếp có ngữ nghĩa riêng của HTTP; và
-(iii) một oracle dựa trên cache hoặc redirect chỉ có ý nghĩa khi được ràng bằng attacker-visible evidence
-và ground truth, thay vì suy đoán từ một phản hồi đơn lẻ.
+(ii) chuyển hướng được xem là chuyển tiếp có ngữ nghĩa riêng của HTTP; và
+(iii) một oracle dựa trên cache hoặc chuyển hướng chỉ có ý nghĩa khi được ràng bằng bằng chứng phía tấn công quan sát được
+và dữ liệu nền chuẩn, thay vì suy đoán từ một phản hồi đơn lẻ.
 Cụm kiến thức này được dùng lặp lại ở các lab về SSRF redirect loops, Cross-Site ETag Length Leak,
 Next.js cache poisoning và XSS-Leak redirect~\cite{rfc9110,rfc9111,portswigger-top10-2025}.
 
@@ -67,13 +67,13 @@ Cụm nền tảng này được dùng ở lab Unicode normalization, Parser dif
 liên quan route/cache/key derivation~\cite{rfc3986,unicode-tr15,portswigger-top10-2025}.
 
 \subsection{Proxy, CONNECT và ghép kênh}
-HTTP/2 đưa nhiều request/response độc lập lên cùng một kết nối thông qua các \emph{stream},
-còn \texttt{CONNECT} trong HTTP/2 mở tunnel trên \emph{một stream}, thay vì biến toàn bộ kết nối
-thành tunnel như cách diễn giải quen thuộc ở HTTP/1.1~\cite{rfc9113}. Do đó, ở mức nền tảng,
+HTTP/2 đưa nhiều yêu cầu/phản hồi độc lập lên cùng một kết nối thông qua các \emph{stream},
+còn \texttt{CONNECT} trong HTTP/2 mở đường hầm trên \emph{một stream}, thay vì biến toàn bộ kết nối
+thành đường hầm như cách diễn giải quen thuộc ở HTTP/1.1~\cite{rfc9113}. Do đó, ở mức nền tảng,
 khóa luận phân biệt ba đơn vị: \emph{kết nối vật lý}, \emph{stream logic}, và \emph{điểm đích cuối cùng}.
 Sự phân biệt này không chỉ cần cho lab HTTP/2 CONNECT, mà còn giúp mô tả các cơ chế proxy,
-upstream authorization và connection scheduling trong các lab liên quan side-channel trình duyệt
-và redirect~\cite{rfc9113,portswigger-top10-2025}.
+phân quyền thượng nguồn và lập lịch kết nối trong các lab liên quan side-channel trình duyệt
+và chuyển hướng~\cite{rfc9113,portswigger-top10-2025}.
 
 \section{Ánh xạ khái niệm sang các bài thực hành}
 \noindent\textbf{Ký hiệu lab:}
@@ -88,22 +88,22 @@ L8 XSS-Leak Redirect;
 L9 HTTP/2 CONNECT;
 L10 Parser Differentials.
 
-Các lab dùng chung một mẫu topology (Hình~\ref{fig:generic-lab-topology}): một tác nhân tấn công hoặc test-runner đo \emph{oracle} qua gateway tới victim và các dịch vụ helper, trong khi \emph{observer} (log, trace) chỉ là ground truth và nằm ngoài đường quan sát của attacker. Mỗi chương lab chỉ nêu phần khác biệt so với mẫu này thay vì vẽ lại toàn bộ.
+Các lab dùng chung một mẫu topology (Hình~\ref{fig:generic-lab-topology}): một tác nhân tấn công hoặc bộ chạy kiểm thử đo \emph{oracle} qua gateway tới nạn nhân và các dịch vụ hỗ trợ, trong khi \emph{bộ quan sát} (nhật ký, trace) chỉ là dữ liệu nền chuẩn và nằm ngoài đường quan sát của kẻ tấn công. Mỗi chương lab chỉ nêu phần khác biệt so với mẫu này thay vì vẽ lại toàn bộ.
 
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[node distance=6mm and 13mm,
   box/.style={draw, rounded corners, align=center, minimum height=8mm, text width=25mm, font=\small},
   arr/.style={-{Latex[length=2mm]}, thick}, dline/.style={-{Latex[length=2mm]}, dashed}]
-  \node[box](att){Attacker /\\Test runner};
+  \node[box](att){Kẻ tấn công /\\Bộ chạy kiểm thử};
   \node[box, right=of att](gw){Gateway};
-  \node[box, right=of gw](vic){Victim /\\Helper};
-  \node[box, below=of vic](obs){Observer\\(log, trace)};
+  \node[box, right=of gw](vic){Nạn nhân /\\Dịch vụ hỗ trợ};
+  \node[box, below=of vic](obs){Bộ quan sát\\(nhật ký, trace)};
   \draw[arr](att)--(gw); \draw[arr](gw)--(vic);
   \draw[arr](vic) to[bend right=28] node[below, font=\scriptsize]{oracle} (att);
   \draw[dline](vic)--(obs);
 \end{tikzpicture}
-\caption{Mẫu topology micro-lab dùng chung. Observer là ground truth, tách khỏi đường quan sát của attacker.}
+\caption{Mẫu topology micro-lab dùng chung. Bộ quan sát là dữ liệu nền chuẩn, tách khỏi đường quan sát của kẻ tấn công.}
 \label{fig:generic-lab-topology}
 \end{figure}
 
@@ -118,15 +118,15 @@ Các lab dùng chung một mẫu topology (Hình~\ref{fig:generic-lab-topology})
 Oracle & L1, L2, L3, L6, L8, L9 \\
 Side-channel & L1, L2, L6, L8 \\
 Logic gap & L2, L3, L4, L5, L7, L9, L10 \\
-Attacker-visible evidence & L1--L10 \\
-Ground truth & L1--L10 \\
-Positive control & L1--L10 \\
-Negative control & L1, L2, L3, L4, L6, L8, L9 \\
-Đối chứng insecure/secure được áp dụng & L1--L4, L6--L10 \\
-Paired regression tự động (M3) & L1--L4, L6, L7, L9 \\
-Paired regression là mục tiêu thiết kế & L5 \\
+Bằng chứng phía tấn công quan sát được & L1--L10 \\
+Dữ liệu nền chuẩn & L1--L10 \\
+Đối chứng dương & L1--L10 \\
+Đối chứng âm & L1, L2, L3, L4, L6, L8, L9 \\
+Đối chứng không an toàn/an toàn được áp dụng & L1--L4, L6--L10 \\
+Hồi quy ghép cặp tự động (M3) & L1--L4, L6, L7, L9 \\
+Hồi quy ghép cặp là mục tiêu thiết kế & L5 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Tiêu chí đánh dấu của hai hàng dễ gây nhầm cần được nêu rõ. Hàng \emph{Oracle} chỉ đánh dấu các lab mà cơ chế \emph{trung tâm} là suy luận qua oracle --- đối thủ học dần một trạng thái ẩn bằng một bộ phân loại nhị phân lặp nhiều lần (L1, L2, L3, L6, L8, L9). Ngược lại, L4, L5, L7 và L10 tuy đều có định nghĩa oracle riêng trong chương tương ứng để \emph{phát hiện} hiệu ứng, nhưng cơ chế trung tâm của chúng là một \emph{logic gap} tạo hiệu ứng trực tiếp (vượt phân quyền, lộ dữ liệu, side effect, hay phát lại cache) chứ không phải suy luận từng bit; vì vậy chúng nằm ở hàng \emph{Logic gap} chứ không ở hàng Oracle. Một lab có thể xuất hiện ở nhiều hàng khi sử dụng đồng thời nhiều khái niệm (ví dụ L2, L3, L9 vừa có oracle vừa có logic gap).
+Tiêu chí đánh dấu của hai hàng dễ gây nhầm cần được nêu rõ. Hàng \emph{Oracle} chỉ đánh dấu các lab mà cơ chế \emph{trung tâm} là suy luận qua oracle --- kẻ tấn công học dần một trạng thái ẩn bằng một bộ phân loại nhị phân lặp nhiều lần (L1, L2, L3, L6, L8, L9). Ngược lại, L4, L5, L7 và L10 tuy đều có định nghĩa oracle riêng trong chương tương ứng để \emph{phát hiện} hiệu ứng, nhưng cơ chế trung tâm của chúng là một \emph{logic gap} tạo hiệu ứng trực tiếp (vượt phân quyền, lộ dữ liệu, hiệu ứng phụ, hay phát lại cache) chứ không phải suy luận từng bit; vì vậy chúng nằm ở hàng \emph{Logic gap} chứ không ở hàng Oracle. Một lab có thể xuất hiện ở nhiều hàng khi sử dụng đồng thời nhiều khái niệm (ví dụ L2, L3, L9 vừa có oracle vừa có logic gap).

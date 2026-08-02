@@ -14,7 +14,7 @@ Lab~02 mô phỏng chuỗi nghiên cứu theo hướng Harbor/Beego: một API t
 
 \subsubsection{Bài toán phân quyền trên điều kiện lọc}
 
-Một endpoint tìm kiếm có thể chỉ tuần tự hóa các thuộc tính công khai như \texttt{id}, \texttt{username} và \texttt{role}. Tuy nhiên, nếu client được chọn tên trường và toán tử cho câu truy vấn, client có thể có quyền đặt điều kiện trên các thuộc tính không xuất hiện trong phản hồi, chẳng hạn \texttt{password\_hash}, \texttt{salt} hoặc \texttt{reset\_token}. Khi đó, bộ tuần tự hóa không ngăn được rò rỉ: bí mật không cần xuất hiện trực tiếp trong JSON; việc một bản ghi có hoặc không thỏa điều kiện đã tạo ra tín hiệu quan sát được.
+Một điểm cuối tìm kiếm có thể chỉ tuần tự hóa các thuộc tính công khai như \texttt{id}, \texttt{username} và \texttt{role}. Tuy nhiên, nếu máy khách được chọn tên trường và toán tử cho câu truy vấn, máy khách có thể có quyền đặt điều kiện trên các thuộc tính không xuất hiện trong phản hồi, chẳng hạn \texttt{password\_hash}, \texttt{salt} hoặc \texttt{reset\_token}. Khi đó, bộ tuần tự hóa không ngăn được rò rỉ: bí mật không cần xuất hiện trực tiếp trong JSON; việc một bản ghi có hoặc không thỏa điều kiện đã tạo ra tín hiệu quan sát được.
 
 Đây không phải SQL injection theo nghĩa truyền thống. ORM vẫn có thể sinh câu SQL tham số hóa hợp lệ. Sai sót nằm ở \emph{quyền sử dụng trường làm điều kiện truy vấn}: ứng dụng cho phép người dùng đặt câu hỏi về một thuộc tính mà họ không được phép đọc. Vì vậy, kiểm soát danh sách trường trả về và kiểm soát danh sách trường được lọc là hai quyết định phân quyền độc lập.
 
@@ -29,7 +29,7 @@ Một endpoint tìm kiếm có thể chỉ tuần tự hóa các thuộc tính c
         \hline
         \textbf{Thành phần} & \textbf{Giả định} \\
         \hline
-        Đối thủ & Người dùng đã xác thực với quyền liệt kê tài khoản hoặc vai trò thử nghiệm tương đương; có thể gửi lặp yêu cầu HTTP nhưng không có quyền quản trị cơ sở dữ liệu. \\
+        Kẻ tấn công & Người dùng đã xác thực với quyền liệt kê tài khoản hoặc vai trò thử nghiệm tương đương; có thể gửi lặp yêu cầu HTTP nhưng không có quyền quản trị cơ sở dữ liệu. \\
         \hline
         Điểm vào & \texttt{GET /api/users?q=...} nhận biểu thức lọc và trả danh sách chỉ gồm thuộc tính công khai. \\
         \hline
@@ -37,24 +37,24 @@ Một endpoint tìm kiếm có thể chỉ tuần tự hóa các thuộc tính c
         \hline
         Ranh giới tin cậy & Dữ liệu HTTP đi qua parser của API, lớp kiểm tra chính sách và parser biểu thức của ORM trước khi trở thành điều kiện truy vấn. \\
         \hline
-        Năng lực không có & Không đọc log ứng dụng, SQL trace, volume cơ sở dữ liệu, biến môi trường hoặc mạng Docker nội bộ. \\
+        Năng lực không có & Không đọc nhật ký ứng dụng, SQL trace, volume cơ sở dữ liệu, biến môi trường hoặc mạng Docker nội bộ. \\
         \hline
-        Điều kiện thành công & Suy luận đúng một tiền tố bí mật bằng dữ liệu quan sát từ phản hồi HTTP; không dùng log nội bộ làm oracle. \\
+        Điều kiện thành công & Suy luận đúng một tiền tố bí mật bằng dữ liệu quan sát từ phản hồi HTTP; không dùng nhật ký nội bộ làm oracle. \\
         \hline
     \end{tabularx}
 \end{table}
 
-Oracle chỉ hình thành khi đồng thời thỏa bốn điều kiện: client ảnh hưởng đến biểu thức lọc; thuộc tính bí mật có thể được ORM tham chiếu; toán tử đủ mạnh để đặt mệnh đề phân biệt; và kết quả mệnh đề làm thay đổi tín hiệu HTTP. Log và SQL trace chỉ là \emph{ground truth} cho giảng viên kiểm tra cơ chế, không phải bằng chứng phía người học dùng để suy luận.
+Oracle chỉ hình thành khi đồng thời thỏa bốn điều kiện: máy khách ảnh hưởng đến biểu thức lọc; thuộc tính bí mật có thể được ORM tham chiếu; toán tử đủ mạnh để đặt mệnh đề phân biệt; và kết quả mệnh đề làm thay đổi tín hiệu HTTP. Nhật ký và SQL trace chỉ là \emph{dữ liệu nền chuẩn} cho giảng viên kiểm tra cơ chế, không phải bằng chứng phía người học dùng để suy luận.
 
 \subsection{Cơ chế kỹ thuật: oracle, kênh kề và khoảng hở logic}
 
 \subsubsection{Từ bộ lọc động đến oracle kết quả}
 
-Điểm nhận lookup động trong chế độ không an toàn có dạng rút gọn như sau:
+Điểm nhận tra cứu động trong chế độ không an toàn có dạng rút gọn như sau:
 
 \begin{lstlisting}[
     style=academiccode,
-    caption={Sink nhận biểu thức lọc do client kiểm soát},
+    caption={Sink nhận biểu thức lọc do máy khách kiểm soát},
     label={lst:orm-insecure-sink}
 ]
 filterExpr, filterValue := parseQuery(request.URL.Query().Get("q"))
@@ -64,7 +64,7 @@ users := selectPublicFields(query)
 returnJSON(users)
 \end{lstlisting}
 
-Vấn đề không nằm ở \texttt{filterValue} vì giá trị vẫn có thể được tham số hóa. Biến \texttt{filterExpr} quyết định trường, đường quan hệ và toán tử. Khi client kiểm soát biến này, API đã để lộ một phần ngôn ngữ truy vấn nội bộ.
+Vấn đề không nằm ở \texttt{filterValue} vì giá trị vẫn có thể được tham số hóa. Biến \texttt{filterExpr} quyết định trường, đường quan hệ và toán tử. Khi máy khách kiểm soát biến này, API đã để lộ một phần ngôn ngữ truy vấn nội bộ.
 
 Với tiền tố ứng viên $p$, gọi $R(p)$ là tập người dùng được trả về khi lọc \texttt{password\_hash} theo tiền tố $p$. Oracle kết quả được mô hình hóa bởi
 
@@ -85,7 +85,7 @@ Với bí mật dài $L$ và bảng ký tự $\Sigma$, số yêu cầu kỳ vọ
 E[N] \approx L\frac{|\Sigma|+1}{2}.
 \]
 
-Con số tuyến tính này chỉ là cận trên. Vì chế độ không an toàn dựng bộ lọc bằng \texttt{\{filter\_field: value\}} với \texttt{filter\_field} do client kiểm soát hoàn toàn, đối thủ chọn được cả \emph{toán tử} --- đúng năng lực mà điều kiện T4 (Mục~\ref{tab:orm-threat-model}) mô tả. Khi dùng một toán tử so sánh có thứ tự trên trường bí mật (ví dụ lookup \texttt{\_\_gt}/\texttt{\_\_lt} của Django), mỗi vị trí ký tự được nhị phân hóa và chi phí giảm còn $\approx L\log_2|\Sigma|$. Ngược lại, nếu oracle chỉ phơi ra toán tử bằng hoặc chứa chuỗi (equality/substring) thì binary search không áp dụng và chi phí vẫn ở mức tuyến tính; do đó độ phức tạp phụ thuộc trực tiếp vào lớp toán tử mà API để lộ.
+Con số tuyến tính này chỉ là cận trên. Vì chế độ không an toàn dựng bộ lọc bằng \texttt{\{filter\_field: value\}} với \texttt{filter\_field} do máy khách kiểm soát hoàn toàn, kẻ tấn công chọn được cả \emph{toán tử} --- đúng năng lực mà điều kiện T4 (Mục~\ref{tab:orm-threat-model}) mô tả. Khi dùng một toán tử so sánh có thứ tự trên trường bí mật (ví dụ tra cứu \texttt{\_\_gt}/\texttt{\_\_lt} của Django), mỗi vị trí ký tự được nhị phân hóa và chi phí giảm còn $\approx L\log_2|\Sigma|$. Ngược lại, nếu oracle chỉ phơi ra toán tử bằng hoặc chứa chuỗi (equality/substring) thì binary search không áp dụng và chi phí vẫn ở mức tuyến tính; do đó độ phức tạp phụ thuộc trực tiếp vào lớp toán tử mà API để lộ.
 
 Tín hiệu trực tiếp của lab là số bản ghi và độ dài phản hồi. Đây là side-channel ở mức ứng dụng: thuộc tính bí mật không xuất hiện trong payload, nhưng ảnh hưởng đến một đặc tính quan sát được của phản hồi. Lab không thêm độ trễ nhân tạo vì một tín hiệu được cài riêng cho mục đích minh họa có thể bị hiểu nhầm là hành vi tự nhiên của ORM.
 
@@ -96,7 +96,7 @@ Bản vá từng phần thứ nhất chỉ kiểm tra thành phần đầu của
 
 Lớp kiểm tra kết luận dựa trên \texttt{first}, còn Beego phân tích lại toàn bộ \texttt{filterExpr}. Khi một trường không phải quan hệ được dùng như thành phần trung gian, parser có thể ghi đè trường hiện tại bằng segment tiếp theo. Do đó, kết quả thực thi không còn tương ứng với thuộc tính đã được kiểm tra.
 
-Bản vá từng phần thứ hai giới hạn số segment trước khi lớp ánh xạ kiểu giá trị chạy. Tuy nhiên, cú pháp fuzzy có thể biến cặp \texttt{field=\textasciitilde value} thành lookup \texttt{field\_\_icontains} sau bước kiểm tra. Đây là một trường hợp \emph{validate-before-transform}: chính sách đánh giá biểu diễn A, nhưng ORM nhận biểu diễn B.
+Bản vá từng phần thứ hai giới hạn số segment trước khi lớp ánh xạ kiểu giá trị chạy. Tuy nhiên, cú pháp fuzzy có thể biến cặp \texttt{field=\textasciitilde value} thành tra cứu \texttt{field\_\_icontains} sau bước kiểm tra. Đây là một trường hợp \emph{validate-before-transform}: chính sách đánh giá biểu diễn A, nhưng ORM nhận biểu diễn B.
 
 Ba lớp cần được phân biệt rõ:
 
@@ -106,19 +106,19 @@ Ba lớp cần được phân biệt rõ:
     \item \textbf{Logic gap}: lớp kiểm tra và lớp thực thi không thống nhất về biểu thức cuối cùng
 \end{enumerate}
 
-Việc làm phản hồi đồng đều hơn có thể làm oracle khó đo nhưng không loại bỏ logic gap. Bản vá nguyên nhân gốc phải ngăn client tạo điều kiện trên trường bí mật trước khi QuerySet được xây dựng.
+Việc làm phản hồi đồng đều hơn có thể làm oracle khó đo nhưng không loại bỏ logic gap. Bản vá nguyên nhân gốc phải ngăn máy khách tạo điều kiện trên trường bí mật trước khi QuerySet được xây dựng.
 
 \subsection{Thiết kế lab}
 
 \subsubsection{Kiến trúc và ranh giới quan sát}
 
-Kiến trúc Lab~02 theo mẫu micro-lab chung (Hình~\ref{fig:generic-lab-topology}): máy kiểm thử chỉ quan sát HTTP; tham số \texttt{q} đi qua parser và ánh xạ toán tử, lớp chính sách lọc rồi Beego ORM tới PostgreSQL; log và SQL trace là ground truth của giảng viên, tách khỏi đường quan sát.
+Kiến trúc Lab~02 theo mẫu micro-lab chung (Hình~\ref{fig:generic-lab-topology}): máy kiểm thử chỉ quan sát HTTP; tham số \texttt{q} đi qua parser và ánh xạ toán tử, lớp chính sách lọc rồi Beego ORM tới PostgreSQL; nhật ký và SQL trace là dữ liệu nền chuẩn của giảng viên, tách khỏi đường quan sát.
 
-Lab dùng một API, một cơ sở dữ liệu và hai chính sách chạy trên cùng mã nguồn. Biến cấu hình chọn \texttt{FILTER\_POLICY=insecure} hoặc \texttt{FILTER\_POLICY=secure}; dữ liệu seed và hợp đồng phản hồi không thay đổi giữa hai chế độ. Cổng API chỉ bind vào \texttt{127.0.0.1:5002}; PostgreSQL không công khai cổng ra host. Log và SQL trace nằm trên mạng nội bộ, tách khỏi đường quan sát của máy kiểm thử.
+Lab dùng một API, một cơ sở dữ liệu và hai chính sách chạy trên cùng mã nguồn. Biến cấu hình chọn \texttt{FILTER\_POLICY=insecure} hoặc \texttt{FILTER\_POLICY=secure}; dữ liệu mồi và hợp đồng phản hồi không thay đổi giữa hai chế độ. Cổng API chỉ gắn vào \texttt{127.0.0.1:5002}; PostgreSQL không công khai cổng ra máy chủ. Nhật ký và SQL trace nằm trên mạng nội bộ, tách khỏi đường quan sát của máy kiểm thử.
 
 \subsubsection{Tiêu chí xác nhận oracle và hồi quy}
 
-Một phản hồi đơn lẻ không đủ chứng minh oracle. CP2 phải có ít nhất một điều kiện dương, hai điều kiện âm và lặp lại phép thử sau khi reset dữ liệu. Người học chỉ được dùng status, số phần tử và số byte từ phía HTTP. Ground truth được giảng viên dùng để xác nhận rằng ORM đã tạo điều kiện dự kiến, nhưng không được đưa vào thuật toán suy luận.
+Một phản hồi đơn lẻ không đủ chứng minh oracle. CP2 phải có ít nhất một điều kiện dương, hai điều kiện âm và lặp lại phép thử sau khi đặt lại dữ liệu. Người học chỉ được dùng trạng thái, số phần tử và số byte từ phía HTTP. Dữ liệu nền chuẩn được giảng viên dùng để xác nhận rằng ORM đã tạo điều kiện dự kiến, nhưng không được đưa vào thuật toán suy luận.
 
 Bộ hồi quy CP4 gồm năm nhóm:
 
@@ -130,21 +130,21 @@ Bộ hồi quy CP4 gồm năm nhóm:
     \item trường hoặc quan hệ mới trong model vẫn bị từ chối mặc định
 \end{enumerate}
 
-Bản vá chỉ đạt khi test xác nhận client không còn khả năng tạo điều kiện trên thuộc tính bí mật. Việc trả lỗi chung, giảm số bản ghi, thêm jitter hoặc rate limit không đủ để kết luận đã vá nguyên nhân gốc.
+Bản vá chỉ đạt khi kiểm thử xác nhận máy khách không còn khả năng tạo điều kiện trên thuộc tính bí mật. Việc trả lỗi chung, giảm số bản ghi, thêm jitter hoặc rate limit không đủ để kết luận đã vá nguyên nhân gốc.
 
 \subsection{Phòng thủ và giảm thiểu}
 
 \subsubsection{Hợp đồng lọc tường minh}
 
-Biện pháp chính là không chuyển trực tiếp cú pháp ORM nội bộ từ client. API công khai một tập tên bộ lọc nghiệp vụ và ánh xạ chính xác sang lookup cố định, chẳng hạn \texttt{username\_prefix} $\mapsto$ \texttt{username\_\_startswith} và \texttt{active} $\mapsto$ \texttt{is\_active\_\_exact}.
+Biện pháp chính là không chuyển trực tiếp cú pháp ORM nội bộ từ máy khách. API công khai một tập tên bộ lọc nghiệp vụ và ánh xạ chính xác sang tra cứu cố định, chẳng hạn \texttt{username\_prefix} $\mapsto$ \texttt{username\_\_startswith} và \texttt{active} $\mapsto$ \texttt{is\_active\_\_exact}.
 
 
-Server so khớp toàn bộ tên công khai với một khóa đã phê duyệt; không tách chuỗi do client cung cấp rồi ghép lại thành lookup. Nếu nghiệp vụ cho phép nhiều toán tử trên cùng trường, mỗi cặp trường--toán tử phải được khai báo riêng. QuerySet nền cũng phải áp dụng điều kiện tenant, vai trò hoặc phạm vi sở hữu trước khi thêm bộ lọc nghiệp vụ.
+Máy chủ so khớp toàn bộ tên công khai với một khóa đã phê duyệt; không tách chuỗi do máy khách cung cấp rồi ghép lại thành tra cứu. Nếu nghiệp vụ cho phép nhiều toán tử trên cùng trường, mỗi cặp trường--toán tử phải được khai báo riêng. QuerySet nền cũng phải áp dụng điều kiện bên thuê, vai trò hoặc phạm vi sở hữu trước khi thêm bộ lọc nghiệp vụ.
 
 OWASP API3:2023 xem quyền truy cập thuộc tính là một quyết định phân quyền riêng. Đối với ORM leak, nguyên tắc này cần được mở rộng từ thuộc tính được trả về sang thuộc tính được phép tham gia điều kiện lọc \cite{owasp-api3-2023}.
 
 \subsection{Bài học cho thực tế}
 
-Khả năng lọc là một quyền đọc gián tiếp: thuộc tính không xuất hiện trong phản hồi vẫn có thể bị suy luận qua điều kiện đúng--sai, và tham số hóa chỉ ngăn SQL injection chứ không kiểm soát quyền dùng trường để lọc. Vì vậy chính sách phải áp dụng trên biểu diễn cuối cùng, sau khi mọi bước chuẩn hóa, ánh xạ toán tử và parsing hoàn tất; kiểm tra từng segment không mô hình hóa được toàn bộ ngôn ngữ truy vấn. Oracle phải được chứng minh từ vị trí đối thủ---log, SQL trace và dữ liệu seed chỉ là ground truth---còn regression test phải mặc định khóa mọi trường hoặc quan hệ mới cho tới khi được thêm có chủ đích vào hợp đồng lọc.
+Khả năng lọc là một quyền đọc gián tiếp: thuộc tính không xuất hiện trong phản hồi vẫn có thể bị suy luận qua điều kiện đúng--sai, và tham số hóa chỉ ngăn SQL injection chứ không kiểm soát quyền dùng trường để lọc. Vì vậy chính sách phải áp dụng trên biểu diễn cuối cùng, sau khi mọi bước chuẩn hóa, ánh xạ toán tử và parsing hoàn tất; kiểm tra từng segment không mô hình hóa được toàn bộ ngôn ngữ truy vấn. Oracle phải được chứng minh từ vị trí kẻ tấn công---nhật ký, SQL trace và dữ liệu mồi chỉ là dữ liệu nền chuẩn---còn kiểm thử hồi quy phải mặc định khóa mọi trường hoặc quan hệ mới cho tới khi được thêm có chủ đích vào hợp đồng lọc.
 
 Các câu hỏi thảo luận cuối lab nằm trong \texttt{lab/lab02-orm-leak/guide.md}.
