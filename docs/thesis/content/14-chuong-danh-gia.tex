@@ -2,7 +2,7 @@
 
 Chương này tổng hợp kết quả thiết kế và kiểm chứng của mười micro-lab theo cùng một khung bằng chứng. Mục tiêu không phải là xếp hạng mức độ nghiêm trọng tuyệt đối của các kỹ thuật ngoài thực tế, mà là trả lời các câu hỏi nghiên cứu trong phạm vi mô hình đe dọa, dữ liệu giả lập và điều kiện thực nghiệm đã công bố. Vì vậy, mọi kết luận trong chương chỉ có giá trị đối với cơ chế khai thác được tái dựng và mức bằng chứng tương ứng của từng lab.
 
-Đơn vị đánh giá của bốn RQ là một \emph{causal chain}: điều kiện tiền đề, invariant bị phá vỡ, tín hiệu phía tấn công quan sát được và hiệu ứng phụ được bộ quan sát xác nhận. Nhật ký, AST dump, browser trace hoặc dấu mốc chỉ là dữ liệu nền chuẩn; chúng không thay oracle khi tác nhân không có quyền truy cập.
+Đơn vị đánh giá của bốn RQ là một \emph{chuỗi nhân quả}: điều kiện tiền đề, invariant bị phá vỡ, tín hiệu phía tấn công quan sát được và hiệu ứng phụ được bộ quan sát xác nhận. Nhật ký, AST dump, browser trace hoặc dấu mốc chỉ là dữ liệu nền chuẩn; chúng không thay oracle khi tác nhân không có quyền truy cập.
 
 \section{Khung đánh giá}
 
@@ -127,7 +127,7 @@ Cặp không an toàn/an toàn chỉ có giá trị khi đi kèm ít nhất bố
     \item dữ liệu mẫu hồi quy bao phủ nguyên nhân gốc, không chỉ payload ban đầu.
 \end{enumerate}
 
-Do đó, chế độ không an toàn/an toàn \emph{không tự động} chứng minh đã vá gốc. Việc đổi mã lỗi, làm nhiễu thời gian, ẩn tiêu đề hoặc giảm quyền có thể làm oracle yếu hơn nhưng vẫn để causal path tồn tại. Bản vá được xếp bền khi nó khôi phục hợp đồng: phân tích một lần, danh sách cho phép capability, xác thực đích sau mỗi lần biến đổi, loại bỏ observable phụ thuộc bí mật hoặc nâng cấp implementation đã sửa nguyên nhân. Kết quả này trả lời RQ2 theo hướng có điều kiện: cặp chế độ kết hợp dữ liệu nền chuẩn, đối chứng và hồi quy có thể phân biệt hai loại biện pháp; chỉ so sánh hai phản hồi bề mặt thì chưa đủ.
+Do đó, chế độ không an toàn/an toàn \emph{không tự động} chứng minh đã vá gốc. Việc đổi mã lỗi, làm nhiễu thời gian, ẩn tiêu đề hoặc giảm quyền có thể làm oracle yếu hơn nhưng vẫn để đường nhân quả tồn tại. Bản vá được xếp bền khi nó khôi phục hợp đồng: phân tích một lần, danh sách cho phép capability, xác thực đích sau mỗi lần biến đổi, loại bỏ observable phụ thuộc bí mật hoặc nâng cấp implementation đã sửa nguyên nhân. Kết quả này trả lời RQ2 theo hướng có điều kiện: cặp chế độ kết hợp dữ liệu nền chuẩn, đối chứng và hồi quy có thể phân biệt hai loại biện pháp; chỉ so sánh hai phản hồi bề mặt thì chưa đủ.
 
 \subsection{RQ3: Ảnh hưởng của điều kiện môi trường}
 
