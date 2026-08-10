@@ -1,14 +1,12 @@
 // comic-detail-view.js — Trang chi tiết truyện: bìa/mô tả/chương + khu bình luận.
-// SINK ẨN: ô "Xem trước bình luận" gửi tới /safe-render (blacklist).
-//   - từ khóa cấm (_ , os, popen…) → 403 "nội dung nghi ngờ".
-//   - payload hex-bypass (+ key) → 500 rò rỉ FLAG_TASK4.
-// "Tùy chọn nâng cao → Thẻ đính kèm" ánh xạ tham số key (đúng payload T4).
+// SINK (ẩn): ô "Xem trước bình luận" gửi tới /safe-render (backend có blacklist) dạng
+// fire-and-forget → xuất hiện trong Burp HTTP history. FE chỉ hiện preview trung tính;
+// việc bypass filter + đọc flag (thêm &key=FLAG_TASK4) làm trong Burp/Repeater.
 
 import { el, clear } from './dom.js';
 import { COMIC_BY_ID } from './catalog.js';
 import { coverEl } from './site-ui.js';
-import { request } from './api-client.js';
-import { renderServerError } from './leak-detector.js';
+import { fireSink } from './api-client.js';
 
 const STATIC_COMMENTS = [
     { user: 'Minh Anh', color: '#7c3aed', when: '2 giờ trước', text: 'Chương này đỉnh quá, cắm mốc hóng chương sau!' },
@@ -90,21 +88,12 @@ function renderComments() {
 
     // Form viết bình luận + xem trước.
     const textarea = el('textarea', { placeholder: 'Viết bình luận của bạn…', 'aria-label': 'Nội dung bình luận' });
-    const keyInput = el('input', { type: 'text', placeholder: 'vd: tag, nhãn…', 'aria-label': 'Thẻ đính kèm' });
-    const adv = el('details.adv', {}, [
-        el('summary', { text: 'Tùy chọn nâng cao' }),
-        el('div', { style: 'margin-top:8px' }, [
-            el('label', { style: 'font-size:12.5px;color:var(--muted)' }, ['Thẻ đính kèm (tham số bổ sung):']),
-            keyInput
-        ])
-    ]);
     const previewArea = el('div.preview-box', { id: 'preview-area' });
 
     const form = el('div.comment-form', {}, [
         textarea,
-        adv,
         el('div.row', {}, [
-            el('button.btn.btn-primary', { type: 'button', onClick: () => preview(textarea.value, keyInput.value, previewArea) }, ['Xem trước']),
+            el('button.btn.btn-primary', { type: 'button', onClick: () => preview(textarea.value, previewArea) }, ['Xem trước']),
             el('button.btn.btn-ghost.btn-sm', { type: 'button', disabled: 'true' }, ['Gửi (yêu cầu đăng nhập)'])
         ]),
         previewArea
@@ -113,29 +102,17 @@ function renderComments() {
     return panel;
 }
 
-async function preview(content, key, area) {
+function preview(content, area) {
     clear(area);
-    if (!content.trim()) { area.appendChild(el('div.notice.info', {}, [el('span.ic', { text: 'ℹ️' }), el('span', { text: 'Nhập nội dung để xem trước.' })])); return; }
-
-    // Đúng như payloads.js buildPath bypass: content encode, &key= ngoài phần encode.
-    let path = `/safe-render?content=${encodeURIComponent(content)}`;
-    if (key.trim()) path += `&key=${encodeURIComponent(key.trim())}`;
-
-    const res = await request(path);
-    if (res.networkError) { area.appendChild(el('div.notice.block', {}, [el('span.ic', { text: '🔌' }), el('span', { text: res.error })])); return; }
-
-    if (res.status === 403) {
-        area.appendChild(el('div.notice.block', {}, [
-            el('span.ic', { text: '🚫' }),
-            el('span', { text: 'Bình luận chứa nội dung nghi ngờ và đã bị hệ thống chặn.' })
-        ]));
-    } else if (res.status >= 500) {
-        renderServerError(area, res, path);   // rò rỉ (bypass) + cập nhật tiến độ
-    } else {
-        // 200 (blind): xem trước nội dung thô (textContent — không render HTML).
-        area.appendChild(el('div.notice.info', {}, [
-            el('span.ic', { text: '👁️' }),
-            el('div', {}, [el('b', { text: 'Xem trước:' }), el('p', { style: 'margin:4px 0 0', text: content })])
-        ]));
+    if (!content.trim()) {
+        area.appendChild(el('div.notice.info', {}, [el('span.ic', { text: 'ℹ️' }), el('span', { text: 'Nhập nội dung để xem trước.' })]));
+        return;
     }
+    // SINK: gửi bình luận qua backend preview (sink có blacklist). Chỉ để lộ endpoint trong Burp.
+    fireSink(`/safe-render?content=${encodeURIComponent(content)}`);
+    // Preview trung tính (blind): hiện lại nội dung dạng text — không đọc response server.
+    area.appendChild(el('div.notice.info', {}, [
+        el('span.ic', { text: '👁️' }),
+        el('div', {}, [el('b', { text: 'Xem trước:' }), el('p', { style: 'margin:4px 0 0', text: content })])
+    ]));
 }

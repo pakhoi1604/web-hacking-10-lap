@@ -1,14 +1,13 @@
-// search-view.js — Trang kết quả tìm kiếm.
-// Bề mặt: lọc catalog client-side → hiện truyện thật (như site bình thường).
-// SINK ẨN: cùng query được gửi tới /render (backend render_template_string).
-//   - 200 → render thành công ngầm, chỉ hiện kết quả catalog (đúng chất blind).
-//   - 500 → trang lỗi server rò rỉ (kênh khai thác). Không gợi ý/callout (recon CTF).
+// search-view.js — Trang kết quả tìm kiếm (bề mặt site thật).
+// Hiển thị: lọc catalog client-side → lưới truyện khớp.
+// SINK (ẩn): cùng query được gửi tới /render (backend render_template_string) dạng
+// fire-and-forget → xuất hiện trong Burp HTTP history. FE KHÔNG đọc/hiện response;
+// việc khai thác (đọc raw 500, soi flag) làm trong Burp/Repeater.
 
 import { el, clear } from './dom.js';
 import { searchComics } from './catalog.js';
 import { comicGrid } from './site-ui.js';
-import { request } from './api-client.js';
-import { renderServerError } from './leak-detector.js';
+import { fireSink } from './api-client.js';
 
 export function renderSearch(root, query) {
     clear(root);
@@ -20,11 +19,6 @@ export function renderSearch(root, query) {
     // Tiêu đề dùng textContent → không echo query dạng HTML.
     page.appendChild(el('h1', { text: `Kết quả cho: “${query}”` }));
 
-    // Vùng lỗi server (điền khi backend trả 500). Đặt trên kết quả để dễ nhận ra khi fuzz.
-    const serverArea = el('div', { id: 'server-area' });
-    page.appendChild(serverArea);
-
-    // Kết quả catalog (bề mặt "site thật").
     const results = searchComics(query);
     if (results.length) {
         page.appendChild(el('p.result-count', { text: `Tìm thấy ${results.length} truyện.` }));
@@ -38,17 +32,6 @@ export function renderSearch(root, query) {
 
     root.appendChild(page);
 
-    // SINK: gửi query tới backend render (blind). Chỉ 500 mới lộ.
-    fireBackendSearch(query, serverArea);
-}
-
-async function fireBackendSearch(query, serverArea) {
-    if (!query) return;
-    const path = `/render?content=${encodeURIComponent(query)}`;
-    const res = await request(path);
-    if (res.networkError) return;                 // im lặng như site thật (không lộ hạ tầng)
-    if (res.status >= 500) {
-        clear(serverArea);
-        renderServerError(serverArea, res, path);  // trang lỗi rò rỉ + cập nhật tiến độ
-    }
+    // SINK: đẩy query qua backend render (sink SSTI). Chỉ để lộ endpoint trong Burp.
+    if (query) fireSink(`/render?content=${encodeURIComponent(query)}`);
 }

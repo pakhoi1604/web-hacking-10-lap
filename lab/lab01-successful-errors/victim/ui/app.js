@@ -1,11 +1,11 @@
 // app.js — MangaVerse SPA router. Parse location.hash → mount view vào #view.
-// Routes: #/ (home) · #/comic/<id> · #/search?q=… · #/guide[/section]
-// FE do victim serve same-origin; view search/comment gọi endpoint khai thác.
+// Routes: #/ (home) · #/comic/<id> · #/search?q=…
+// Site là TARGET để khai thác bằng Burp: các tính năng (search, xem trước bình luận)
+// tự phát request tới endpoint lỗ hổng → sinh viên thấy sink trong Burp HTTP history.
 
 import { renderHome } from './home-view.js';
 import { renderComicDetail } from './comic-detail-view.js';
 import { renderSearch } from './search-view.js';
-import { renderGuide } from './guide-view.js';
 
 const view = document.getElementById('view');
 
@@ -25,7 +25,6 @@ function route() {
 
     if (head === 'comic' && path[1]) renderComicDetail(view, path[1]);
     else if (head === 'search') renderSearch(view, query.get('q') || '');
-    else if (head === 'guide') renderGuide(view, path[1] || '');
     else renderHome(view);
 
     view.focus();
