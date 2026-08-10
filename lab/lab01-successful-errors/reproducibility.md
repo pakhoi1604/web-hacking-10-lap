@@ -11,31 +11,33 @@ Môi trường pin, một lệnh dựng lại toàn bộ bằng chứng M3.
 - Proxy: `nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10`.
 - Bind chỉ `127.0.0.1` (victim :5000, defense :5001) — không phơi ra ngoài.
 
-## Giao diện: site "MangaVerse" (victim cấu hình sai) + trang Guide
-Victim (BE Flask) serve một **web đọc truyện tranh** tĩnh (`victim/ui/`, SPA) tại
-`/` — same-origin với các endpoint khai thác. Đây là victim để thực hành kiểu CTF:
-lỗ hổng SSTI nằm ẩn trong tính năng site, sinh viên tự đi tìm.
+## Giao diện: site "MangaVerse" là TARGET khai thác bằng Burp
+Victim (BE Flask) serve một **web đọc truyện tranh** (`victim/ui/`, SPA) tại `/`. Đây
+là một **CTF target**: lỗ hổng SSTI nằm ẩn trong tính năng site; sinh viên dùng **Burp**
+tự phát hiện và khai thác. Site KHÔNG có console/hướng dẫn in-app — khai thác làm trong Burp.
 ```bash
-./script.sh up            # dựng victim → mở http://localhost:5000/ (site MangaVerse)
-./script.sh up-secure     # dựng bản vá  → http://localhost:5001/ (CÙNG site MangaVerse, backend đã vá)
+./script.sh up            # dựng victim  → http://localhost:5000/ (site MangaVerse)
+./script.sh up-secure     # dựng bản vá  → http://localhost:5001/ (CÙNG site, backend đã vá)
 ```
-> `:5001` serve **cùng bộ FE** (`defense/ui/` = bản copy của `victim/ui/`) trên backend
-> đã vá: cùng payload ở ô search/bình luận trả 200 escaped hoặc 500 generic — **không rò rỉ**.
-> Mở song song `:5000` và `:5001`, chạy cùng payload để thấy differential rõ ràng.
+> `:5001` serve **cùng bộ FE** (`defense/ui/` = bản copy của `victim/ui/`) trên backend đã vá.
+> **Differential tuần tự:** `:5000` và `:5001` **không chạy đồng thời** (chung compose project —
+> `up-secure` hạ `:5000`). Khai thác trên `:5000` trước, rồi `up-secure` và gửi lại đúng request
+> đó sang `:5001` để thấy không còn rò. Muốn tự động cả hai: `./script.sh regress`.
+> **Đồng bộ FE:** sửa `victim/ui/` thì copy lại sang `defense/ui/`.
 
-**Điểm khai thác (ẩn trong UX site):**
-- **Ô tìm kiếm** (header) → gọi `/render`. Gõ truyện thường → ra kết quả bình thường;
-  gõ payload SSTI → hiện **trang lỗi 500** rò rỉ trace/flag (kênh khai thác — blind SSTI).
-- **Ô "Xem trước bình luận"** (trang chi tiết truyện) → gọi `/safe-render` (blacklist).
-  Từ khóa cấm → 403; payload hex-bypass + "Thẻ đính kèm" = `FLAG_TASK4` → rò rỉ flag Task 4.
+**Phương pháp: Burp Suite (chính) — curl (fallback).**
+1. Trỏ proxy trình duyệt vào Burp (`127.0.0.1:8080`) hoặc dùng Burp embedded browser.
+   Target là **HTTP localhost** → **không cần cài CA cert**.
+2. Duyệt MangaVerse; các tính năng tự phát request lỗ hổng → xem **Proxy → HTTP history**.
 
-**Trang Guide** (`http://localhost:5000/#/guide`, link kín đáo ở footer): hướng dẫn 4
-bước (Định vị → Hiểu → Khai thác → Vá) + **lab console** (preset T1–T4, checklist,
-nộp flag `/check/<task>`, diff + differential victim↔defense). Tiến độ dùng chung với
-các surface site (localStorage).
+**Điểm khai thác (ẩn trong UX site — lộ trong Burp history):**
+- **Ô tìm kiếm** (header) → phát `GET /render?content=` (SSTI không filter). Xem CP1.
+- **Ô "Xem trước bình luận"** (trang chi tiết) → phát `GET /safe-render?content=` (blacklist).
+  Bypass bằng hex + `&key=FLAG_TASK4` (thêm trong Repeater). Xem CP2.
+- Nộp flag: `GET /check/<task>?flag=…` (gửi trong Burp/curl).
 
 - FE vanilla HTML/CSS/JS (không build step), COPY vào image lúc build → tương thích `read_only`.
-- KHÔNG đổi logic endpoint/blacklist/`str(e)`; cổng M3 (`check`, `regress`) vẫn xanh.
+- KHÔNG đổi logic endpoint/blacklist/`str(e)`; chấm điểm tự động qua `./script.sh regress` (không phụ thuộc Burp); cổng M3 (`check`, `regress`) vẫn xanh.
 
 ## Chạy nhanh
 ```bash
