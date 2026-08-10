@@ -17,8 +17,12 @@ Victim (BE Flask) serve một **web đọc truyện tranh** tĩnh (`victim/ui/`,
 lỗ hổng SSTI nằm ẩn trong tính năng site, sinh viên tự đi tìm.
 ```bash
 ./script.sh up            # dựng victim → mở http://localhost:5000/ (site MangaVerse)
-./script.sh up-secure     # dựng bản vá  → http://localhost:5001/ (defense đã vá)
+./script.sh up-secure     # dựng bản vá  → http://localhost:5001/ (CÙNG site MangaVerse, backend đã vá)
 ```
+> `:5001` serve **cùng bộ FE** (`defense/ui/` = bản copy của `victim/ui/`) trên backend
+> đã vá: cùng payload ở ô search/bình luận trả 200 escaped hoặc 500 generic — **không rò rỉ**.
+> Mở song song `:5000` và `:5001`, chạy cùng payload để thấy differential rõ ràng.
+
 **Điểm khai thác (ẩn trong UX site):**
 - **Ô tìm kiếm** (header) → gọi `/render`. Gõ truyện thường → ra kết quả bình thường;
   gõ payload SSTI → hiện **trang lỗi 500** rò rỉ trace/flag (kênh khai thác — blind SSTI).

@@ -1,9 +1,14 @@
 # defense/app.py
+#
+# FE trong defense/ui/ là BẢN COPY của victim/ui/ (giữ đồng bộ khi đổi UI) — cùng
+# site MangaVerse nhưng chạy trên backend ĐÃ VÁ: /render + /safe-render trả 200
+# escaped hoặc 500 generic, không rò rỉ. Dùng cho đối chiếu (differential) tại :5001.
 from flask import Flask, request, render_template
 import logging
 import os
 
-app = Flask(__name__)
+# static_folder='ui' → serve FE tại /ui/*. KHÔNG đổi logic /render, /safe-render (đã vá).
+app = Flask(__name__, static_folder='ui', static_url_path='/ui')
 
 # Logger ghi ra stderr → Docker thu thập qua stdout/stderr
 logging.basicConfig(
@@ -42,10 +47,10 @@ def safe_render():
         return '<pre>500 Internal Server Error</pre>', 500
 
 
-# ── Trang chủ ─────────────────────────────────────────────────────────────────
+# ── Trang chủ: serve site MangaVerse (bản vá) từ ui/ ──────────────────────────
 @app.route('/')
 def index():
-    return render_template('index.html')
+    return app.send_static_file('index.html')
 
 
 if __name__ == '__main__':

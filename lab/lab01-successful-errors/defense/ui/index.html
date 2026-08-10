@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MangaVerse — Đọc truyện tranh online</title>
+    <meta name="description" content="MangaVerse: kho truyện tranh cập nhật mỗi ngày. Đọc manga, manhwa, manhua miễn phí.">
+    <link rel="stylesheet" href="/ui/styles.css">
+    <!--
+      MangaVerse frontend (SPA). Nội dung truyện là dữ liệu tĩnh trong catalog.js.
+      TODO(dev): tính năng tìm kiếm & xem trước bình luận đang render qua template
+      engine ở backend — nhớ rà soát sanitize trước khi lên production.
+    -->
+</head>
+<body>
+    <a class="sr-only" href="#view">Bỏ qua tới nội dung</a>
+
+    <!-- ── Top navigation ─────────────────────────────────────────────────── -->
+    <header class="topnav">
+        <div class="wrap">
+            <a class="brand" href="#/" aria-label="MangaVerse trang chủ">
+                <span class="logo" aria-hidden="true">📚</span>
+                <b>Manga<span>Verse</span></b>
+            </a>
+            <nav class="nav-links" aria-label="Điều hướng chính">
+                <a href="#/">Trang chủ</a>
+                <a href="#/">Thịnh hành</a>
+                <a href="#/">Mới cập nhật</a>
+            </nav>
+            <span class="spacer"></span>
+            <form class="search-form" id="search-form" role="search">
+                <input type="search" id="search-input" name="q" placeholder="Tìm truyện, tác giả, thể loại…" aria-label="Tìm truyện" autocomplete="off">
+                <button type="submit" aria-label="Tìm">🔍</button>
+            </form>
+        </div>
+    </header>
+
+    <!-- ── View mount ─────────────────────────────────────────────────────── -->
+    <main id="view" tabindex="-1"></main>
+
+    <!-- ── Footer (link Guide kín đáo) ────────────────────────────────────── -->
+    <footer class="site-footer">
+        <div class="wrap">
+            <div class="cols">
+                <span>© 2026 MangaVerse</span>
+                <a href="#/">Trang chủ</a>
+                <a href="#/">Thể loại</a>
+                <a href="#/">Bảng xếp hạng</a>
+                <a href="#/guide">Tài liệu lab</a>
+            </div>
+            <span>⚠️ Lab bảo mật — chỉ chạy trên localhost / mạng riêng.</span>
+        </div>
+    </footer>
+
+    <script type="module" src="/ui/app.js"></script>
+</body>
+</html>

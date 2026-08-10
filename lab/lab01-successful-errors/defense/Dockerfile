@@ -5,5 +5,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY app.py .
 COPY templates/ templates/
+# Site MangaVerse (bản vá) — FE tĩnh, COPY vào image (tương thích read_only)
+COPY ui/ ui/
 # Không có flag nào trong defense container
 CMD ["python", "app.py"]
