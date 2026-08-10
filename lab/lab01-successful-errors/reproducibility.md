@@ -11,6 +11,28 @@ Môi trường pin, một lệnh dựng lại toàn bộ bằng chứng M3.
 - Proxy: `nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10`.
 - Bind chỉ `127.0.0.1` (victim :5000, defense :5001) — không phơi ra ngoài.
 
+## Giao diện: site "MangaVerse" (victim cấu hình sai) + trang Guide
+Victim (BE Flask) serve một **web đọc truyện tranh** tĩnh (`victim/ui/`, SPA) tại
+`/` — same-origin với các endpoint khai thác. Đây là victim để thực hành kiểu CTF:
+lỗ hổng SSTI nằm ẩn trong tính năng site, sinh viên tự đi tìm.
+```bash
+./script.sh up            # dựng victim → mở http://localhost:5000/ (site MangaVerse)
+./script.sh up-secure     # dựng bản vá  → http://localhost:5001/ (defense đã vá)
+```
+**Điểm khai thác (ẩn trong UX site):**
+- **Ô tìm kiếm** (header) → gọi `/render`. Gõ truyện thường → ra kết quả bình thường;
+  gõ payload SSTI → hiện **trang lỗi 500** rò rỉ trace/flag (kênh khai thác — blind SSTI).
+- **Ô "Xem trước bình luận"** (trang chi tiết truyện) → gọi `/safe-render` (blacklist).
+  Từ khóa cấm → 403; payload hex-bypass + "Thẻ đính kèm" = `FLAG_TASK4` → rò rỉ flag Task 4.
+
+**Trang Guide** (`http://localhost:5000/#/guide`, link kín đáo ở footer): hướng dẫn 4
+bước (Định vị → Hiểu → Khai thác → Vá) + **lab console** (preset T1–T4, checklist,
+nộp flag `/check/<task>`, diff + differential victim↔defense). Tiến độ dùng chung với
+các surface site (localStorage).
+
+- FE vanilla HTML/CSS/JS (không build step), COPY vào image lúc build → tương thích `read_only`.
+- KHÔNG đổi logic endpoint/blacklist/`str(e)`; cổng M3 (`check`, `regress`) vẫn xanh.
+
 ## Chạy nhanh
 ```bash
 # Insecure victim

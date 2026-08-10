@@ -1,9 +1,16 @@
 # challenge-flask/app.py
+#
+# Vị trí flag (tham chiếu cho guide/UI — KHÔNG đổi logic khai thác):
+#   - Task 2 (SSTI):   /app/secret/flag_task2.txt
+#   - Task 3 (RCE):    /flag_rce.txt   (ở thư mục root, KHÔNG phải trong /tmp)
+#   - Task 4 (Bypass): biến môi trường FLAG_TASK4
 import os
 
 from flask import Flask, request, render_template_string
 
-app = Flask(__name__)
+# static_folder='ui' → giao diện học tập (FE tĩnh) được victim (BE) serve tại /ui/*.
+# FE gọi chính các endpoint khai thác dưới đây same-origin (localhost:5000).
+app = Flask(__name__, static_folder='ui', static_url_path='/ui')
 os.environ['FLAG_TASK4'] = 'FLAG{BYPASS_F1lt3r_Und3rsc0r3_Enc0d1ng}'
 
 # ── SSTI không filter ───────────────────────────────────────
@@ -52,84 +59,13 @@ def check_flag(task):
         return f'<pre>✅ CORRECT — {task}: +{pts}đ</pre>'
     else:
         return f'<pre>❌ WRONG flag for {task}</pre>', 403
-# ── Trang chủ ───────────────────────────────────────────────────────────────
+# ── Trang chủ: serve giao diện học tập (FE tĩnh trong ui/) ────────────────────
 @app.route('/')
 def index():
-    return '''
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <title>Lab 01 - Successful Errors</title>
-</head>
-<body>
-    <div class="container">
-        <div class="header">
-            <h1>Lab 01: Successful Errors <span class="badge">v1.0</span></h1>
-            <p>Nghiên cứu kỹ thuật New Code Injection & SSTI trong bối cảnh Blind.</p>
-        </div>
+    # send_static_file trả ui/index.html; các asset (/ui/*.css, /ui/*.js) được
+    # Flask static handler phục vụ tự động. Endpoint khai thác giữ nguyên bên trên.
+    return app.send_static_file('index.html')
 
-        <div class="card">
-            <h3>Phase I: Identification & Escalation <span class="points">(75 Points)</span></h3>
-            <p><strong>Target Endpoint:</strong> <code>GET /render?content=</code></p>
-            <ul>
-                <li><strong>Task 1 — Fingerprinting (15đ):</strong> Sử dụng kỹ thuật "Successful Errors" để xác định chính xác Template Engine thông qua Error Messages.</li>
-                <li><strong>Task 2 — Data Exfiltration & RCE (60đ):</strong>
-                    <br>- Khai thác SSTI để trích xuất <code>/app/secret/flag_task2.txt</code>.
-                    <br>- Leo thang lên RCE để đọc <code>/flag_rce.txt</code>.
-                </li>
-            </ul>
-        </div>
 
-        <div class="card">
-            <h3>Phase II: Advanced Bypass & Defense <span class="points">(25 Points)</span></h3>
-            <p><strong>Target Endpoint:</strong> <code>GET /safe-render?content=</code></p>
-            <ul>
-                <li><strong>Blacklist Analysis:</strong> Hệ thống đã áp dụng bộ lọc từ khóa nguy hiểm như <code>_</code>, <code>os</code>, <code>popen</code>...</li>
-                <li><strong>Bypass Challenge:</strong> Sử dụng Object traversal, Hex encoding hoặc Attribute filters để đọc biến môi trường <code>FLAG_TASK4</code>.</li>
-                <li><strong>Scientific Report:</strong> Đề xuất phương án fix triệt để thay vì dùng Blacklist.</li>
-            </ul>
-        </div>
-
-        <div class="card">
-            <h3>Flag Submission</h3>
-            <p>Sau khi tìm được flag, submit tại endpoint sau để xác nhận điểm:</p>
-            <table border="1" cellpadding="6" cellspacing="0">
-                <thead>
-                    <tr>
-                        <th>Task</th>
-                        <th>Endpoint</th>
-                        <th>Điểm</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>Task 2 — SSTI</td>
-                        <td><code>GET /check/task2?flag=FLAG{...}</code></td>
-                        <td>30đ</td>
-                    </tr>
-                    <tr>
-                        <td>Task 3 — RCE</td>
-                        <td><code>GET /check/task3?flag=FLAG{...}</code></td>
-                        <td>30đ</td>
-                    </tr>
-                    <tr>
-                        <td>Task 4 — Bypass</td>
-                        <td><code>GET /check/task4?flag=FLAG{...}</code></td>
-                        <td>25đ</td>
-                    </tr>
-                </tbody>
-            </table>
-            <br>
-            <p><strong>Ví dụ:</strong></p>
-            <code>curl "http://localhost:5000/check/task2?flag=FLAG{ABCD1234EFGH5678}"</code>
-            <br><br>
-            <p><em>⚠️ Task 1 không có flag — nộp screenshot error message trong worksheet để lấy 15đ.</em></p>
-        </div>
-
-    </div>
-</body>
-</html>
-'''
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)
