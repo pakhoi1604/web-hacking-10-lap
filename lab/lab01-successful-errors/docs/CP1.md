@@ -1,12 +1,12 @@
-# CP1 — Trinh sát, Fingerprint & Exfil bằng Burp (site MangaVerse)
+# CP1 — Trinh sát, Fingerprint & Exfil (site MangaVerse)
 
 ## Sinh viên học được gì
 
-- Dùng **Burp Proxy** để soi traffic của một site trông vô hại (**MangaVerse**) và **tự phát hiện endpoint khả nghi** (`/render`) mà UI không hề quảng cáo.
-- Dùng **Burp Repeater** để lặp payload SSTI và đọc **raw response** — đúng quy trình pentest thật, thay vì một "nút bấm" dựng sẵn.
+- **Triage nhanh bằng DevTools (Network)**: gõ payload vào ô search, thấy `{{ 7/'7' }}` → **500** ⇒ input đang bị **thực thi** như template. Bước xác nhận zero-setup trước khi mở Burp.
+- **Đào sâu bằng Burp Repeater**: lặp payload SSTI, encode, và đọc **raw response** — đúng quy trình pentest thật, thay vì một "nút bấm" dựng sẵn.
 - Vì sao đây là **Blind SSTI**: render thành công bị server nuốt (không echo); chỉ khi **ép lỗi** thì dữ liệu mới lọt ra qua `str(e)` trong body 500.
 
-Kết thúc CP1 bạn phải trả lời được: *"nhìn Burp history ở đâu để biết ô search chạy template engine, và vì sao phải làm nó LỖI mới đọc được flag?"*
+Kết thúc CP1 bạn phải trả lời được: *"nhìn vào đâu (DevTools/Burp) để biết ô search chạy template engine, và vì sao phải làm nó LỖI mới đọc được flag?"*
 
 ---
 
@@ -27,20 +27,32 @@ cd lab/lab01-successful-errors
 ./script.sh up            # victim → http://localhost:5000/
 ```
 
+---
+
+## 2. Triage nhanh bằng DevTools (Network) — "có bị thực thi không?"
+
+Chưa cần Burp. Mở **DevTools → tab Network** (F12), rồi gõ payload vào ô **search**:
+
+- Gõ `hello` → request `GET /render?content=hello` trả **200** (không lỗi).
+- Gõ `{{ 7/'7' }}` → request `GET /render?content=…` trả **500**; mở tab **Response/Preview** thấy `unsupported operand type(s) for /: 'int' and 'str'`.
+
+Cùng một ô mà biểu thức template gây **lỗi** còn chữ thường thì không → **input đang bị đánh giá như template** (code được thực thi). Trong lab BLIND này, **lỗi 500 mới là bằng chứng mạnh** — 200 chỉ nghĩa "không lỗi" (server nuốt output nên không phân biệt được "đã tính" với "chuỗi thường"). Xác nhận xong → chuyển sang Burp khai thác sâu.
+
+> DevTools cũng đọc được body leak ở tab **Response**; nhưng để lặp payload / encode / bypass có hệ thống thì **Repeater** thoải mái hơn nhiều.
+
+---
+
+## 3. Đào sâu bằng Burp — fingerprint → exfil
+
 > **Setup Burp.** Trỏ proxy trình duyệt vào Burp (mặc định `127.0.0.1:8080`), hoặc dùng
 > **Burp embedded browser**. Target là **HTTP localhost** → **KHÔNG cần cài CA cert**.
 > Tắt Intercept, để **Proxy → HTTP history** ghi lại traffic.
 
----
-
-## 2. Workflow Burp — từ recon tới exfil
-
-1. **Recon (Proxy history):** duyệt MangaVerse, gõ đại một từ vào ô **search**. Trong **HTTP history** sẽ thấy một request lạ:
+1. **Bắt request trong Proxy history:** duyệt MangaVerse qua Burp; ô search phát ra chính endpoint bạn đã thấy ở Bước 2:
    ```http
    GET /render?content=berserk HTTP/1.1
    Host: localhost:5000
    ```
-   Endpoint tên `/render` cho một ô "search" → đáng ngờ. Đây là sink.
 2. **Gửi tới Repeater:** chuột phải request → **Send to Repeater** (Ctrl+R). Từ đây chỉ sửa tham số `content` và bấm **Send**, đọc **Response**.
 3. **Fingerprint** (đọc status ở panel Response):
    - `content={{ 7*'7' }}` → **200** (render OK ngầm — blind).
@@ -58,7 +70,7 @@ cd lab/lab01-successful-errors
 
 ---
 
-## 3. Kết quả — đọc raw response và nó chứng minh điều gì
+## 4. Kết quả — đọc raw response và nó chứng minh điều gì
 
 Response trong Repeater/curl là **nguyên văn server trả** (không tô vẽ, không highlight — bạn tự soi flag):
 

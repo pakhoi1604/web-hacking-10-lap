@@ -46,20 +46,72 @@ Kiểm chứng tự động: `./script.sh run` → `evidence/insecure/summary.js
 
 ---
 
-## 3. Vá & chứng minh vá — mỗi thay đổi đóng mắt xích nào
+## 3. Vá & chứng minh vá — so sánh mã trước/sau và vì sao
 
-Bản vá `defense/app.py` **giữ nguyên UI (cùng site MangaVerse)**, chỉ đổi cách xử lý input:
+Bản vá `defense/app.py` **giữ nguyên UI (cùng site MangaVerse)**, chỉ đổi cách xử lý input. Ba thay đổi cốt lõi:
 
-| Lớp vá | Ở đâu (`defense/app.py`) | Đóng mắt xích nào |
-| --- | --- | --- |
-| Không render input như template | `render_template('render.html', content=content)` | `content` thành **dữ liệu** → triệt tiêu SSTI (CP1 lẫn CP2) |
-| Không echo exception | `logger.error(...)` + `'500 Internal Server Error'` generic | Đóng **kênh lỗi** → oracle `ValueError` không nhét được gì ra |
-| Whitelist thay blacklist + `debug=False` | `safe_render` escape input; tắt debug | Không dựa vào danh sách cấm (luôn bị né); không lộ traceback |
+### Fix 1 — Không render input như template (đóng gốc SSTI)
 
-Vì sao **fix nguồn là chính**: bỏ blacklist đi, chỉ cần không-render-template + generic-error là chuỗi khai thác đã chết.
+```python
+# victim/app.py — LỖ HỔNG
+result = render_template_string(content)          # content bị BIÊN DỊCH + THỰC THI như Jinja2
+return f'<pre>Update dữ liệu thành công</pre>'
+```
+```python
+# defense/app.py — ĐÃ VÁ
+return render_template('render.html', content=content)   # content là DỮ LIỆU chèn vào template tĩnh
+```
+**Vì sao:** `render_template_string(content)` coi chính chuỗi người dùng *là* template → mọi `{{…}}` được đánh giá (SSTI). `render_template('render.html', …)` nạp template **tĩnh từ file**; `content` chỉ là biến được chèn và **auto-escape** → không mã nào của attacker chạy. Đây là fix **gốc rễ**, đóng cả CP1 (`/render`) lẫn CP2 (`/safe-render`).
 
-**Chứng minh (differential) — TUẦN TỰ.** Victim (`:5000`) và defense (`:5001`) **không chạy
-đồng thời** (dùng chung compose project; `up-secure` sẽ hạ `:5000`). Vì vậy làm nối tiếp:
+### Fix 2 — Không echo exception ra response (đóng kênh lỗi)
+
+```python
+# victim/app.py — LỖ HỔNG
+except Exception as e:
+    return f'<pre>Error: {str(e)}</pre>', 500     # str(e) ĐẨY dữ liệu ra client
+```
+```python
+# defense/app.py — ĐÃ VÁ
+except Exception as e:
+    logger.error('render_page error | ip=%s | content=%r | err=%s',
+                 request.remote_addr, content, str(e))   # chi tiết vào LOG nội bộ
+    return '<pre>500 Internal Server Error</pre>', 500    # client chỉ thấy lỗi CHUNG CHUNG
+```
+**Vì sao:** oracle `[].index(<data>)` chỉ rò được vì `str(e)` in nguyên `ValueError: '<data> is not in list'` vào body. Đẩy chi tiết vào **log** + trả **500 generic** ⇒ dù còn exception cũng **không lộ dữ liệu**. (Ngay cả khi Fix 1 bị bỏ sót, Fix 2 vẫn bịt kênh khai thác "successful errors".)
+
+### Fix 3 — Whitelist thay blacklist + tắt debug
+
+```python
+# victim/app.py — LỖ HỔNG
+blacklist = ['_', 'os', 'system', 'popen', 'eval', 'exec',
+             'import', 'class', 'subclasses', 'globals']
+if any(b in content.lower() for b in blacklist):         # danh sách ĐEN → luôn bị né
+    return '<h3>Blocked: Suspicious content detected!</h3>', 403
+...
+app.run(host='0.0.0.0', port=5000, debug=True)           # lộ traceback
+```
+```python
+# defense/app.py — ĐÃ VÁ
+return render_template('safe_render.html', content=content)   # escape as data, KHÔNG blacklist
+...
+app.run(host='0.0.0.0', port=5001, debug=False)               # không lộ traceback
+```
+**Vì sao:** blacklist là danh sách đen — luôn có cách lọt (chính CP2 đã né bằng hex `\x5f\x5f…` + đẩy `FLAG_TASK4` qua `request.args.key`). Cách đúng là **không nhận template từ user** (escape as data = "whitelist rỗng"), nên chẳng cần blacklist. `debug=False` chặn traceback Werkzeug phòng khi có lỗi khác.
+
+### Tổng kết: mỗi lớp đóng mắt xích nào
+
+| Lớp vá | Đóng mắt xích nào của chuỗi khai thác |
+| --- | --- |
+| Fix 1 · `render_template` | `content` thành dữ liệu → **triệt tiêu SSTI** (CP1 + CP2) |
+| Fix 2 · generic error + log | Đóng **kênh lỗi** → oracle `ValueError` không nhét được gì ra |
+| Fix 3 · whitelist + `debug=False` | Bỏ blacklist luôn-bị-né; không lộ traceback |
+
+Vì sao **fix nguồn (1+2) là chính**: bỏ hẳn blacklist (Fix 3) đi mà vẫn an toàn — chỉ cần không-render-template + generic-error là chuỗi khai thác đã chết. Ba lớp = phòng thủ theo tầng.
+
+### Chứng minh vá (differential) — tuần tự
+
+Victim (`:5000`) và defense (`:5001`) **không chạy đồng thời** (dùng chung compose project;
+`up-secure` sẽ hạ `:5000`). Vì vậy làm nối tiếp:
 
 ```bash
 # 1) Trên victim: Send request CP1/CP2 trong Repeater → 500 RÒ flag (đã làm ở trên).
