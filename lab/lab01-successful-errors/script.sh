@@ -25,27 +25,21 @@ case "$command" in
     docker compose up -d --build
     ;;
   down)
-    docker compose down
+    docker compose down --remove-orphans
     ;;
   reset)
-    docker compose down -v && docker compose up -d --build
+    docker compose down -v --remove-orphans && docker compose up -d --build
     ;;
   logs)
     docker compose logs -f
     ;;
+  config)
+    docker compose config
+    ;;
 
-  # ── Secure defense (docker-compose.secure.yml, host 127.0.0.1:5001) ────────
-  up-secure)
+  # ── Secure defense (docker-compose.secure.yml, host 127.0.0.1:5001, coexists) ─
+  secure)
     docker compose -f docker-compose.secure.yml up -d --build
-    ;;
-  down-secure)
-    docker compose -f docker-compose.secure.yml down
-    ;;
-  reset-secure)
-    docker compose -f docker-compose.secure.yml down -v && docker compose -f docker-compose.secure.yml up -d --build
-    ;;
-  logs-secure)
-    docker compose -f docker-compose.secure.yml logs -f
     ;;
 
   # ── Exploit runner against a running target ────────────────────────────────
@@ -73,7 +67,7 @@ case "$command" in
     ;;
 
   *)
-    echo "Usage: $0 {up|down|reset|logs|up-secure|down-secure|reset-secure|logs-secure|run|run-secure|regress|check}" >&2
+    echo "Usage: $0 {up|down|reset|logs|config|secure|run|run-secure|regress|check}" >&2
     exit 64
     ;;
 esac

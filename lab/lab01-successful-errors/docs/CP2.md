@@ -111,11 +111,11 @@ Vì sao **fix nguồn (1+2) là chính**: bỏ hẳn blacklist (Fix 3) đi mà v
 ### Chứng minh vá (differential) — tuần tự
 
 Victim (`:5000`) và defense (`:5001`) **không chạy đồng thời** (dùng chung compose project;
-`up-secure` sẽ hạ `:5000`). Vì vậy làm nối tiếp:
+`secure` sẽ hạ `:5000`). Vì vậy làm nối tiếp:
 
 ```bash
 # 1) Trên victim: Send request CP1/CP2 trong Repeater → 500 RÒ flag (đã làm ở trên).
-./script.sh up-secure     # 2) dựng bản vá → http://localhost:5001/ (:5000 lúc này tắt)
+./script.sh secure         # 2) dựng bản vá → http://localhost:5001/ (:5000 lúc này tắt)
 ```
 - Trong Repeater, đổi target/Host của **đúng request đó** sang `localhost:5001` → **Send**:
   - `:5001` (defense) → **200 escaped** (hoặc 500 generic), **không có flag** → bản vá chặn.

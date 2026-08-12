@@ -17,11 +17,11 @@ là một **CTF target**: lỗ hổng SSTI nằm ẩn trong tính năng site; si
 tự phát hiện và khai thác. Site KHÔNG có console/hướng dẫn in-app — khai thác làm trong Burp.
 ```bash
 ./script.sh up            # dựng victim  → http://localhost:5000/ (site MangaVerse)
-./script.sh up-secure     # dựng bản vá  → http://localhost:5001/ (CÙNG site, backend đã vá)
+./script.sh secure         # dựng bản vá  → http://localhost:5001/ (CÙNG site, backend đã vá)
 ```
 > `:5001` serve **cùng bộ FE** (`defense/ui/` = bản copy của `victim/ui/`) trên backend đã vá.
 > **Differential tuần tự:** `:5000` và `:5001` **không chạy đồng thời** (chung compose project —
-> `up-secure` hạ `:5000`). Khai thác trên `:5000` trước, rồi `up-secure` và gửi lại đúng request
+> `secure` hạ `:5000`). Khai thác trên `:5000` trước, rồi `secure` và gửi lại đúng request
 > đó sang `:5001` để thấy không còn rò. Muốn tự động cả hai: `./script.sh regress`.
 > **Đồng bộ FE:** sửa `victim/ui/` thì copy lại sang `defense/ui/`.
 
@@ -47,9 +47,9 @@ tự phát hiện và khai thác. Site KHÔNG có console/hướng dẫn in-app 
 ./script.sh down
 
 # Secure defense
-./script.sh up-secure     # dựng defense (127.0.0.1:5001)
+./script.sh secure         # dựng defense (127.0.0.1:5001)
 ./script.sh run-secure    # chạy exploit → evidence/secure/summary.json (errorLeaked=false)
-./script.sh down-secure
+./script.sh down
 ```
 
 ## Cổng M3 (một lệnh, differential)
