@@ -22,12 +22,14 @@ wait_for() {
 case "$command" in
   # ── Insecure victim (docker-compose.yml, host 127.0.0.1:5000) ──────────────
   up)
+    echo "victim MSSV=${MSSV:-DEFAULT}"
     docker compose up -d --build
     ;;
   down)
     docker compose down --remove-orphans
     ;;
   reset)
+    echo "victim MSSV=${MSSV:-DEFAULT}"
     docker compose down -v --remove-orphans && docker compose up -d --build
     ;;
   logs)

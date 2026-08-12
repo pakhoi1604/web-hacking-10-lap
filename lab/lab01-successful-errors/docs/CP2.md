@@ -118,7 +118,7 @@ Host: localhost:5000
 
 > **Bạn dự đoán gì?** `content` giờ sạch chữ cấm → filter cho qua; Jinja giải mã hex → chạy đúng như CP1 → `[].index` ép lỗi.
 
-**Kết quả:** `500`, body rò `FLAG{BYPASS_F1lt3r...}`.
+**Kết quả:** `500`, body rò `FLAG{BYPASS_F1lt3r_...}` (đuôi theo MSSV nếu bạn có đặt). Tự kiểm tùy chọn: `GET /check/task4?flag=FLAG{BYPASS_F1lt3r_...}` → `✅ CORRECT — task4: +25đ`.
 
 > **Fallback `curl`:**
 > ```bash

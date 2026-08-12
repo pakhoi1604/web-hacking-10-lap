@@ -218,10 +218,12 @@ Response là **nguyên văn server trả** — không tô vẽ, ta tự soi flag
 ```text
 HTTP/1.1 500 INTERNAL SERVER ERROR
 ...
-<pre>Error: 'FLAG{RCE_0wn3d_W3b_S3rv3r_v1a_SSTI}\n' is not in list</pre>
+<pre>Error: 'FLAG{RCE_0wn3d_09c52bcf9b98}' is not in list</pre>
 ```
 
-Payload đầu cho ra `FLAG{SSTI_BASIC...}`; payload sau cho ra `FLAG{RCE_0wn3d...}`.
+Payload đầu cho ra `FLAG{SSTI_BASIC_...}`; payload sau cho ra `FLAG{RCE_0wn3d_...}`.
+
+> **Cờ theo MSSV (tùy chọn):** phần đuôi (sau prefix) là HMAC theo `MSSV` — nếu bạn dựng lab với `MSSV=...` thì cờ mang dấu riêng, không đặt thì dùng giá trị mặc định (`09c52bcf9b98` ở trên chỉ là của môi trường mặc định). Đây chỉ là **cá nhân hóa**, *không phải* cơ chế chống gian lận (secret nằm công khai trong repo). Cờ bạn `cat` được cũng chính là cờ dùng để **tự kiểm** ở `/check` (tùy chọn, bước dưới).
 
 > **Fallback không cần Burp (`curl`):**
 > ```bash
@@ -259,10 +261,12 @@ Bốn cờ này tương ứng bốn điều ta đã chứng minh: nhận diện 
 
 ## Bài nộp
 
-Nộp **ảnh chụp Burp Repeater** thể hiện đủ hai điều:
+Bài nộp là **ảnh chụp Burp Repeater của toàn bộ quá trình khai thác** (không phải chỉ mỗi cái flag), thể hiện được:
 
 1. **Một bước recon** (`pwd` / `ls` / `find`) cho thấy ta *tự định vị* path flag qua kênh lỗi — không dùng đường dẫn cho sẵn.
-2. **Hai flag** `FLAG{SSTI_BASIC...}` và `FLAG{RCE_0wn3d...}` sau khi `cat` đúng path đó.
+2. **Hai flag** `FLAG{SSTI_BASIC_...}` và `FLAG{RCE_0wn3d_...}` (đuôi theo MSSV nếu bạn có đặt) sau khi `cat` đúng path đó.
+
+> **Tự kiểm (tùy chọn):** dán cờ vừa rò vào endpoint tự chấm — `GET /check/task2?flag=FLAG{SSTI_BASIC_...}` → `✅ CORRECT — task2: +30đ` (tương tự `task3`). Chỉ để bạn tự xác nhận đã đọc đúng cờ; **không thay** cho ảnh chụp quá trình.
 
 Kèm **một đoạn giải thích "tại sao"** (3–5 câu), trả lời được: ô search đưa input vào `render_template_string` nên chuỗi bị chạy như Jinja2; render thành công bị nuốt (blind); `str(e)` biến mọi exception thành kênh rò; và `[].index(<data>)` ép `ValueError` để nhét output lệnh vào chính thông báo lỗi.
 

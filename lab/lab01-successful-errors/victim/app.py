@@ -8,10 +8,13 @@ import os
 
 from flask import Flask, request, render_template_string
 
+from flag_util import make_flag  # nguồn cờ duy nhất: exfil == cờ /check chấm
+
 # static_folder='ui' → giao diện học tập (FE tĩnh) được victim (BE) serve tại /ui/*.
 # FE gọi chính các endpoint khai thác dưới đây same-origin (localhost:5000).
 app = Flask(__name__, static_folder='ui', static_url_path='/ui')
-os.environ['FLAG_TASK4'] = 'FLAG{BYPASS_F1lt3r_Und3rsc0r3_Enc0d1ng}'
+# Task 4 (Bypass) rò qua env; sinh theo MSSV để khớp /check.
+os.environ['FLAG_TASK4'] = make_flag('task4')
 
 # ── SSTI không filter ───────────────────────────────────────
 @app.route('/render')
@@ -44,14 +47,9 @@ def check_flag(task):
     if not submitted:
         return '<pre>Usage: /check/task2?flag=FLAG{...}</pre>', 400
 
-    import hmac as _hmac, hashlib as _hashlib
-    secret  = "lab01-ssti-2026"
-    mssv    = os.environ.get("MSSV", "DEFAULT")
-    expected = "FLAG{" + _hmac.new(
-        secret.encode(),
-        f"{mssv}:{task}".encode(),
-        _hashlib.sha256
-    ).hexdigest()[:16].upper() + "}"
+    if task not in ("task2", "task3", "task4"):
+        return f'<pre>❌ WRONG flag for {task}</pre>', 403
+    expected = make_flag(task)   # cùng hàm với cờ được plant → exfil == nộp
 
     if submitted == expected:
         scores = {"task2": 30, "task3": 30, "task4": 25}

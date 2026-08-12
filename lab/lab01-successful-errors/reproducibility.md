@@ -11,6 +11,16 @@ Môi trường pin, một lệnh dựng lại toàn bộ bằng chứng M3.
 - Proxy: `nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10`.
 - Bind chỉ `127.0.0.1` (victim :5000, defense :5001) — không phơi ra ngoài.
 
+## Cờ per-MSSV (tùy chọn — cá nhân hóa, không phải chống gian lận)
+Cờ sinh theo MSSV lúc **build image** (build-arg → `flag_util.make_flag`); cờ khai thác được
+cũng chính là cờ `/check` tự chấm. Đây là **tính năng tùy chọn** để mỗi sinh viên có cờ mang
+dấu riêng — *không* phải cơ chế xác thực (secret `FLAG_SECRET` công khai trong repo).
+```bash
+MSSV=2012345 ./script.sh reset   # bake cờ theo MSSV rồi dựng lại
+```
+Đổi MSSV phải `reset` (build lại), **đừng** truyền `-e MSSV` lúc chạy — file cờ đã bake lúc build.
+Không set `MSSV` → mặc định `DEFAULT` (lab vẫn chạy, cổng M3 vẫn xanh).
+
 ## Giao diện: site "MangaVerse" là TARGET khai thác bằng Burp
 Victim (BE Flask) serve một **web đọc truyện tranh** (`victim/ui/`, SPA) tại `/`. Đây
 là một **CTF target**: lỗ hổng SSTI nằm ẩn trong tính năng site; sinh viên dùng **Burp**
@@ -34,7 +44,7 @@ tự phát hiện và khai thác. Site KHÔNG có console/hướng dẫn in-app 
 - **Ô tìm kiếm** (header) → phát `GET /render?content=` (SSTI không filter). Xem CP1.
 - **Ô "Xem trước bình luận"** (trang chi tiết) → phát `GET /safe-render?content=` (blacklist).
   Bypass bằng hex + `&key=FLAG_TASK4` (thêm trong Repeater). Xem CP2.
-- Nộp flag: `GET /check/<task>?flag=…` (gửi trong Burp/curl).
+- Nộp flag: `GET /check/<task>?flag=…` (gửi trong Burp/curl). Cờ **per-MSSV**: chính cờ bạn rò ra là cờ `/check` chấm `CORRECT` (`task2`/`task3` từ file, `task4` từ env `FLAG_TASK4`).
 
 - FE vanilla HTML/CSS/JS (không build step), COPY vào image lúc build → tương thích `read_only`.
 - KHÔNG đổi logic endpoint/blacklist/`str(e)`; chấm điểm tự động qua `./script.sh regress` (không phụ thuộc Burp); cổng M3 (`check`, `regress`) vẫn xanh.

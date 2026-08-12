@@ -4,3 +4,5 @@ evidence/*
 evidence/regression/*
 !evidence/regression/summary.json
 node_modules/
+__pycache__/
+*.pyc

@@ -4,6 +4,7 @@
 > **Thời lượng:** 40–60 phút · **Công cụ:** Burp Repeater (hoặc `curl`) + `./script.sh`
 > **An toàn:** Lab chỉ chạy trên `localhost` trong Docker. Flag là giả.
 > **Cần trước:** đã hoàn thành **CP2a** (`CP2a-Bypass-filter.md`) — **và còn giữ request rò `FLAG{BYPASS...}` trong Repeater**, vì bằng chứng ở đây dựa trên chính request đó.
+> *(Cờ rò là bản per-MSSV `FLAG{BYPASS_F1lt3r_...}`; phần differential không phụ thuộc giá trị cụ thể — chỉ cần victim rò, defense im.)*
 
 ---
 

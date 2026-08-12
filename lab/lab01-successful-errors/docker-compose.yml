@@ -1,6 +1,10 @@
 services:
   victim:
-    build: ./victim
+    build:
+      context: ./victim
+      args:
+        MSSV: "${MSSV:-DEFAULT}"
+        FLAG_SECRET: "${FLAG_SECRET:-lab01-ssti-2026}"
     container_name: lab01_victim
     expose:
       - "5000"
