@@ -152,7 +152,7 @@ Ta có lệnh chạy được, nhưng nhớ là mình **mù** — nếu payload 
 
 Mẹo dùng ở đây là `[].index(x)`:
 
-> **Vì sao `[].index(x)` moi được dữ liệu?**
+> Vì sao `[].index(x)` moi được dữ liệu?
 > `[].index(x)` nghĩa là "tìm phần tử `x` trong danh sách rỗng". Danh sách rỗng thì chẳng chứa gì → Python ném `ValueError` với thông báo: **`'<đúng nội dung của x>' is not in list`**. Nếu `x` chính là output của lệnh shell, thì output đó bị **in nguyên văn** vào thông báo lỗi → chui vào `str(e)` → hiện ra trong body `500`.
 > Nói cách khác: `[].index()` là cái phễu biến "kết quả lệnh" thành "nội dung của một exception có thể đọc được".
 
@@ -162,7 +162,7 @@ Payload hoàn chỉnh có dạng (chỉ đổi phần lệnh trong `popen('...')
 {{ [].index(config.__class__.__init__.__globals__['os'].popen('LỆNH').read()) }}
 ```
 
-> **Kết luận Câu hỏi 4:** ta ghép hai ý tưởng — (a) *leo object để chạm `os`* và (b) *dùng `[].index()` để ép output thành lỗi đọc được* — thành một cỗ máy chạy được **lệnh tùy ý** và đọc kết quả qua kênh lỗi.
+> **Kết luận Câu hỏi 4:** ta ghép hai ý tưởng — (a) *leo object để chạm `os`* và (b) *dùng `[].index()` để ép output thành lỗi đọc được* — thành một cỗ máy chạy được lệnh tùy ý và đọc kết quả qua kênh lỗi.
 
 ---
 

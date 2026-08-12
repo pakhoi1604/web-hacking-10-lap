@@ -118,7 +118,7 @@ Lỗi cú pháp thường dừng ở giai đoạn parse nên phù hợp cho phá
 
 \subsubsection{Giới hạn mô phỏng}
 
-Hai helper được cung cấp có chủ đích để cô lập invariant của kỹ thuật. \texttt{lab.read\_secret()} đại diện cho một biểu thức nội bộ đã có thể truy cập; \texttt{lab.missing\_attr()} đại diện cho khả năng khai thác cơ bản ở runtime phản chiếu toán hạng. Vì vậy, kết quả lab chứng minh cơ chế oracle dựa trên lỗi, không chứng minh mọi cấu hình Jinja2 đều có cùng cơ chế đó hoặc cùng khả năng khai thác. Thiết kế này giữ phạm vi an toàn nhưng vẫn bảo toàn quan hệ nhân quả cần quan sát.
+Lab dựng lỗ hổng ở dạng đầy đủ chứ không giả lập context: đầu vào người dùng trở thành template source qua \texttt{render\_template\_string}, nên context mặc định của Flask/Jinja2 (\texttt{config}, \texttt{request}\ldots) đều truy cập được và không có sandbox. Giá trị mục tiêu là nội dung một tệp bí mật trên đĩa, được tính tại runtime bằng chuỗi phản chiếu \texttt{config.\_\_class\_\_.\_\_init\_\_.\_\_globals\_\_['os']} rồi \texttt{.popen(cmd).read()}; sau đó \texttt{[].index(x)} ép \texttt{ValueError} để đưa giá trị đã tính vào thông báo lỗi. Vì vậy, kết quả lab chứng minh cơ chế oracle dựa trên lỗi (giá trị được tính trước rồi lọt vào exception), không khẳng định mọi cấu hình Jinja2 đều lộ cùng cơ chế hoặc cùng khả năng khai thác. Thiết kế giữ phạm vi kiểm thử trong container cô lập (\texttt{read\_only}, không luồng ra mạng) nhưng vẫn bảo toàn quan hệ nhân quả cần quan sát.
 
 \subsection{Thiết kế và kiểm chứng Lab~01}
 
@@ -156,22 +156,22 @@ Gateway là thành phần duy nhất được gắn vào \texttt{127.0.0.1:8080}
 
 \subsubsection{Dữ liệu và hành vi ứng dụng}
 
-Mỗi instance dùng secret giả lập \texttt{LAB\{successful\_errors\_demo\}}; secret có thể được sinh từ seed và mã số sinh viên bằng HMAC. Context chỉ expose \texttt{public\_message}, \texttt{lab.read\_secret()}, \texttt{lab.missing\_attr()} và \texttt{request\_id}; không expose \texttt{os}, \texttt{subprocess}, filesystem, request object hoặc network client. Điểm khác biệt giữa hai chế độ là:
+Ở chế độ không an toàn, flag là các tệp thật trên đĩa trong container nạn nhân: \texttt{/app/secret/flag\_task2.txt} chứa \texttt{FLAG\{SSTI\_BASIC\ldots\}} và \texttt{/flag\_rce.txt} chứa \texttt{FLAG\{RCE\_0wn3d\ldots\}}; một flag mở rộng khác đặt ở biến môi trường \texttt{FLAG\_TASK4}. Việc chấm điểm dùng flag suy ra từ HMAC theo seed và mã số sinh viên, tách khỏi flag tĩnh dùng làm bằng chứng rò rỉ. Context không bị giới hạn: \texttt{render\_template\_string} cho phép truy cập context mặc định của Jinja2, từ đó leo tới \texttt{os} và đọc tệp qua chuỗi phản chiếu; không có sandbox, danh sách cho phép thuộc tính hay context tối thiểu. Điểm khác biệt giữa hai chế độ là:
 
 \begin{lstlisting}[style=academiccode,language=Python]
 # insecure: user input becomes template source
-env.from_string(user_input).render(context)
-# secure: user input remains template data
-render_template("preview.html", user_text=user_input)
+render_template_string(user_input)
+# secure: user input passed as context data
+render_template("render.html", content=user_input)
 \end{lstlisting}
 
-Điểm gây lỗi là \texttt{from\_string(source)}: đầu vào được parse như source. Ở điểm cuối an toàn, chuỗi có cú pháp Jinja2 chỉ được xử lý như dữ liệu và không đi qua vòng parse thứ hai.
+Điểm gây lỗi là \texttt{render\_template\_string(source)}: đầu vào được parse như template source. Ở điểm cuối an toàn, chuỗi có cú pháp Jinja2 chỉ được truyền như biến context (\texttt{content}) và không đi qua vòng parse thứ hai.
 
 \subsection{Phòng thủ và giảm thiểu}
 
 \subsubsection{Loại bỏ nguyên nhân gốc}
 
-Biện pháp ưu tiên là không tạo template source từ đầu vào không tin cậy. Template được lưu trong kho mã hoặc kho cấu hình tin cậy, còn dữ liệu người dùng được truyền qua biến context và thoát ký tự theo ngữ cảnh. Việc thay lời gọi \texttt{from\_string} trên đầu vào bằng một template cố định như \texttt{preview.html} loại bỏ lần phân tích template thứ hai trên dữ liệu người dùng và xử lý trực tiếp nguyên nhân của SSTI. Kiểm tra hợp lệ, giới hạn độ dài và danh sách chặn thuộc tính chỉ là các lớp giảm thiểu bổ sung.
+Biện pháp ưu tiên là không tạo template source từ đầu vào không tin cậy. Template được lưu trong kho mã hoặc kho cấu hình tin cậy, còn dữ liệu người dùng được truyền qua biến context và thoát ký tự theo ngữ cảnh. Việc thay lời gọi \texttt{render\_template\_string} trên đầu vào bằng một template cố định như \texttt{render.html} (đầu vào truyền qua biến context) loại bỏ lần phân tích template thứ hai trên dữ liệu người dùng và xử lý trực tiếp nguyên nhân của SSTI. Kiểm tra hợp lệ, giới hạn độ dài và danh sách chặn thuộc tính chỉ là các lớp giảm thiểu bổ sung.
 
 \subsubsection{Giảm khả năng quan sát và phạm vi ảnh hưởng}
 
