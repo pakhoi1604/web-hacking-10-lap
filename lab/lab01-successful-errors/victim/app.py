@@ -26,7 +26,7 @@ def render_page():
     except Exception as e:
         return f'<pre>Error: {str(e)}</pre>', 500
 
-# ── Task 3 (Bypass): có blacklist đơn giản ────────────────────────────────────
+# ── Task 4 (Bypass): có blacklist đơn giản ────────────────────────────────────
 @app.route('/safe-render')
 def safe_render():
     content = request.args.get('content', '')

@@ -41,10 +41,10 @@ tự phát hiện và khai thác. Site KHÔNG có console/hướng dẫn in-app 
 2. Duyệt MangaVerse; các tính năng tự phát request lỗ hổng → xem **Proxy → HTTP history**.
 
 **Điểm khai thác (ẩn trong UX site — lộ trong Burp history):**
-- **Ô tìm kiếm** (header) → phát `GET /render?content=` (SSTI không filter). Xem CP1.
+- **Ô tìm kiếm** (header) → phát `GET /render?content=` (SSTI không filter). Xem `CP1-Understand.md` → `CP2-Apply.md`.
 - **Ô "Xem trước bình luận"** (trang chi tiết) → phát `GET /safe-render?content=` (blacklist).
-  Bypass bằng hex + `&key=FLAG_TASK4` (thêm trong Repeater). Xem CP2.
-- Nộp flag: `GET /check/<task>?flag=…` (gửi trong Burp/curl). Cờ **per-MSSV**: chính cờ bạn rò ra là cờ `/check` chấm `CORRECT` (`task2`/`task3` từ file, `task4` từ env `FLAG_TASK4`).
+  Bypass bằng hex/`attr()` để đọc lại flag `task2` xuyên qua bộ lọc. Xem `CP3-Analyze.md`.
+- Nộp flag: `GET /check/<task>?flag=…` (gửi trong Burp/curl). Cờ **per-MSSV**: chính cờ bạn rò ra là cờ `/check` chấm `CORRECT` (`task2`/`task3` từ file). `task4` (bypass `FLAG_TASK4` từ env) là **bonus tùy chọn** — không plant ra file, không nằm trong cổng hồi quy tự động (`regress` chỉ assert `errorLeaked` = ssti + rce).
 
 - FE vanilla HTML/CSS/JS (không build step), COPY vào image lúc build → tương thích `read_only`.
 - KHÔNG đổi logic endpoint/blacklist/`str(e)`; chấm điểm tự động qua `./script.sh regress` (không phụ thuộc Burp); cổng M3 (`check`, `regress`) vẫn xanh.

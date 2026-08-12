@@ -155,7 +155,7 @@ test('script.sh exposes the M3 subcommands the gate and graders rely on', async 
     const script = await readFile(labFile('script.sh'), 'utf8');
     assert.match(script, /regress\)\s+node tests\/regression\.mjs/s);
     assert.match(script, /check\)/);
-    assert.match(script, /up-secure\)/);
+    assert.match(script, /\n\s*secure\)/);
     assert.match(script, /run-secure\)/);
     assert.match(script, /wait_for\(\)/);
 });
