@@ -15,7 +15,7 @@ Môi trường pin, một lệnh dựng lại toàn bộ bằng chứng M3.
 ## Chạy nhanh
 ```bash
 ./script.sh up && ./script.sh run           # victim → evidence/insecure/summary.json (leaked=true)
-./script.sh up-secure && ./script.sh run-secure  # defense → evidence/secure/summary.json (leaked=false)
+./script.sh secure && ./script.sh run-secure     # defense → evidence/secure/summary.json (leaked=false)
 ```
 
 ## Cổng M3 (một lệnh, differential)
@@ -53,4 +53,4 @@ Hai compose cùng project (thư mục) nên chia sẻ service `db` + volume `pgd
 ## Troubleshooting
 - **Port 5002/5003 bận**: dừng tiến trình chiếm cổng hoặc đổi mapping trong compose.
 - **Gate treo "did not become healthy"**: `docker compose logs victim` — thường do build/migrate lỗi.
-- **`fieldBlocked=false` trên secure**: rate-limit (429) che 403 nếu probe sau extraction — runner đã probe field-blocked TRƯỚC extraction để tránh; nếu chạy tay nhiều lần, `reset-secure` để xoá rate state.
+- **`fieldBlocked=false` trên secure**: rate-limit (429) che 403 nếu probe sau extraction — runner đã probe field-blocked TRƯỚC extraction để tránh; nếu chạy tay nhiều lần, `./script.sh reset && ./script.sh secure` để xoá rate state.

@@ -20,13 +20,16 @@ case "${1:-help}" in
     ;;
   secure)
     # Bring up the patched defense build on the same host port (5003).
-    docker compose down -v --remove-orphans >/dev/null 2>&1 || true
+    docker compose down --remove-orphans >/dev/null 2>&1 || true
     docker compose "${SECURE[@]}" up -d --build
     echo "victim (secure): http://127.0.0.1:5003"
     ;;
   config)
     docker compose config >/dev/null && docker compose "${SECURE[@]}" config >/dev/null
     echo "compose OK"
+    ;;
+  logs)
+    docker compose logs -f
     ;;
   test)
     # Manual checkpoint helpers (require a stack already up via ./script.sh up).
@@ -52,6 +55,7 @@ Usage:
   ./script.sh reset       Full reset: down -v + rebuild + up (detached)
   ./script.sh secure      Bring up the patched defense build on :5003
   ./script.sh config      Validate both compose profiles
+  ./script.sh logs        Follow container logs
   ./script.sh test        Run the manual checkpoint helpers (stack must be up)
   ./script.sh regression  M3 gate: automated before/after + evidence/regression/summary.json
   ./script.sh smoke       Static checks + compose status

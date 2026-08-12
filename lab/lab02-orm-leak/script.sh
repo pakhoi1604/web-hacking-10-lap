@@ -36,15 +36,13 @@ command="${1:-help}"
 case "$command" in
   # ── Insecure victim (docker-compose.yml, host 127.0.0.1:5002) ──────────────
   up)     docker compose up -d --build ;;
-  down)   docker compose down ;;
-  reset)  docker compose down -v && docker compose up -d --build ;;
+  down)   docker compose down --remove-orphans ;;
+  reset)  docker compose down -v --remove-orphans && docker compose up -d --build ;;
   logs)   docker compose logs -f victim ;;
+  config) docker compose config ;;
 
-  # ── Secure defense (docker-compose.secure.yml, host 127.0.0.1:5003) ────────
-  up-secure)    docker compose -f docker-compose.secure.yml up -d --build ;;
-  down-secure)  docker compose -f docker-compose.secure.yml down ;;
-  reset-secure) docker compose -f docker-compose.secure.yml down -v && docker compose -f docker-compose.secure.yml up -d --build ;;
-  logs-secure)  docker compose -f docker-compose.secure.yml logs -f defense ;;
+  # ── Secure defense (docker-compose.secure.yml, host 127.0.0.1:5003, coexists) ─
+  secure) docker compose -f docker-compose.secure.yml up -d --build ;;
 
   # ── ORM-leak oracle against a running target ───────────────────────────────
   run)
@@ -78,7 +76,7 @@ case "$command" in
   shell)  docker exec -it lab02-victim python manage.py shell ;;
 
   *)
-    echo "Usage: ./script.sh {up|down|reset|logs|up-secure|down-secure|reset-secure|logs-secure|run|run-secure|regress|check|shell}" >&2
+    echo "Usage: ./script.sh {up|down|reset|logs|config|secure|run|run-secure|regress|check|shell}" >&2
     exit 64
     ;;
 esac

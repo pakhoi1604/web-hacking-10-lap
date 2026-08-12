@@ -10,7 +10,7 @@ Xem `../defense/userapi/views.py` + `../guide.md` (Remediations). CP này liệt
 
 ## Chứng minh vá
 ```bash
-./script.sh up-secure && ./script.sh run-secure
+./script.sh secure && ./script.sh run-secure
 ```
 - [ ] `evidence/secure/summary.json` → `flag1Leaked:false`, `flag2Leaked:false`, `fieldBlocked:true`, `leaked:false`.
 

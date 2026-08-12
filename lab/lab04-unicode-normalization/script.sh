@@ -19,13 +19,16 @@ case "${1:-help}" in
     echo "victim (insecure): http://127.0.0.1:5004"
     ;;
   secure)
-    docker compose down -v --remove-orphans >/dev/null 2>&1 || true
+    docker compose down --remove-orphans >/dev/null 2>&1 || true
     docker compose "${SECURE[@]}" up -d --build
     echo "victim (secure): http://127.0.0.1:5004"
     ;;
   config)
     docker compose config >/dev/null && docker compose "${SECURE[@]}" config >/dev/null
     echo "compose OK"
+    ;;
+  logs)
+    docker compose logs -f
     ;;
   test)
     # Local unit tests (no Docker needed): normalization property/unit checks.
@@ -52,6 +55,7 @@ Usage:
   ./script.sh reset       Full reset: down -v + rebuild + up (detached)
   ./script.sh secure      Bring up the patched defense build on :5004
   ./script.sh config      Validate both compose profiles
+  ./script.sh logs        Follow container logs
   ./script.sh test        Run local normalization unit tests (no Docker)
   ./script.sh regression  M3 gate: automated before/after + evidence/<target>/
   ./script.sh smoke       Static checks + unit tests + compose status

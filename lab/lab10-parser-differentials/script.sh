@@ -18,8 +18,14 @@ case "${1:-help}" in
   down)
     docker compose down --remove-orphans
     ;;
+  reset)
+    docker compose down -v --remove-orphans && docker compose up -d --build
+    ;;
   config)
     docker compose config >/dev/null && echo "compose OK"
+    ;;
+  logs)
+    docker compose logs -f
     ;;
   test)
     node --test tests/*.test.mjs
@@ -58,6 +64,8 @@ case "${1:-help}" in
 Usage:
   ./script.sh up          Build/start the insecure stack (validator-a on 127.0.0.1:5010)
   ./script.sh down        Stop/reset the stack
+  ./script.sh reset       Full reset: down -v + rebuild + up (detached)
+  ./script.sh logs        Follow container logs
   ./script.sh config      Validate Compose syntax
   ./script.sh test        Static contract tests + M3 evidence guard
   ./script.sh cp1         CP1 — observe the parser differential (docs/CP1.md)

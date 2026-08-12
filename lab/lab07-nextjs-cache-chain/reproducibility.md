@@ -27,9 +27,9 @@ Môi trường pin, một lệnh dựng lại toàn bộ bằng chứng M3 cho c
 ./script.sh down
 
 # Profile đã vá (14.2.10, cổng 3008)
-./script.sh up-secure
+./script.sh secure
 # lặp lại run/run-xss/... với NEXT_VERSION=14.2.10 (xem regress cho bản tự động)
-./script.sh down-secure
+./script.sh down
 ```
 
 ## Cổng M3 (một lệnh, differential trước–sau)

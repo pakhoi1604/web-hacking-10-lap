@@ -31,10 +31,16 @@ case "${1:-help}" in
     docker compose up -d --build
     ;;
   down)
-    docker compose down
+    docker compose down --remove-orphans
+    ;;
+  reset)
+    docker compose down -v --remove-orphans && docker compose up -d --build
     ;;
   config)
     docker compose config
+    ;;
+  logs)
+    docker compose logs -f
     ;;
   test)
     npm test
@@ -98,6 +104,8 @@ case "${1:-help}" in
 Usage:
   ./script.sh up      Build/start the insecure stack (detached)
   ./script.sh down    Stop/reset the stack
+  ./script.sh reset   Full reset: down -v + rebuild + up (detached)
+  ./script.sh logs    Follow container logs
   ./script.sh config  Validate Compose syntax
   ./script.sh test    Run static + (LAB09_RUNTIME=1) runtime contract tests
   ./script.sh cp1     CP1 — multiplexing evidence (scan + pcap)

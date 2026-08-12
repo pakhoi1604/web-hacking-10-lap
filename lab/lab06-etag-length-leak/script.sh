@@ -21,6 +21,9 @@ case "${1:-help}" in
   config)
     docker compose config
     ;;
+  logs)
+    docker compose logs -f
+    ;;
   test)
     npm test
     ;;
@@ -62,6 +65,7 @@ Usage:
   ./script.sh up          Build/start the full insecure stack (detached)
   ./script.sh down        Stop/reset the stack
   ./script.sh reset       Full reset: down -v + rebuild + up (detached)
+  ./script.sh logs        Follow container logs
   ./script.sh config      Validate Compose syntax
   ./script.sh test        Run static contract tests + M3 evidence guard
   ./script.sh cp1         CP1 — recon: ETag/If-None-Match in DevTools (docs/CP1.md)
