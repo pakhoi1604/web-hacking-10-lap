@@ -17,7 +17,7 @@ Nguồn: `github.com/arkark/my-ctf-challenges` → `challenges/202512_SECCON_CTF
 | Điểm | Gốc | Lab | Lý do |
 |---|---|---|---|
 | Topology | attacker external (`attacker.example.com`) | `attacker.test` vs `victim.test` qua CoreDNS, network `internal: true` | Self-contained cross-site, không cần Internet. |
-| Điều khiển browser | không có GUI | thêm Chromium GUI (Selkies) `127.0.0.1:3001` | Học viên trinh sát/quan sát trực tiếp trong container. |
+| Điều khiển browser | không có GUI | thêm Chromium GUI (noVNC) `127.0.0.1:3001` | Học viên trinh sát/quan sát trực tiếp trong container. |
 | Flag | `SECCON{lumiose_city}`, regex `^SECCON\{[a-z_]+\}$` | `FLAG{lumiose_city}`, regex `^FLAG\{[a-z_]+\}$` | Theo yêu cầu lab. |
 | `appUrl` bot | `http://web:3000` | `http://victim.test` | Trỏ domain cross-site nội bộ. |
 | `BASE_URL` exploit | `http://web:3000` | `http://victim.test` | Như trên. |

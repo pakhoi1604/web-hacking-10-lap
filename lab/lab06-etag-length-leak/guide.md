@@ -21,7 +21,7 @@
 | attacker (exploit host) | `attacker.test` | 172.29.240.10 | 80 |
 | admin bot (giữ flag) | `bot.test` | 172.29.240.21 | 1337 |
 | CoreDNS | — | 172.29.240.53 | 53 |
-| GUI Chromium (Selkies) | — | 172.29.240.30 | 3001 (expose 127.0.0.1) |
+| GUI Chromium (noVNC) | — | 172.29.240.30 | 3001 (expose 127.0.0.1) |
 
 `attacker.test` và `victim.test` là **hai registrable domain khác nhau** → cross-site thật → SameSite cookie có hiệu lực. Network `internal: true` — không có Internet. Cửa duy nhất ra host là GUI browser tại `http://127.0.0.1:3001`.
 
@@ -57,7 +57,7 @@ oracle chạy được → **CP3**; bản vá + đối chứng → **CP4**.
 ```bash
 cd lab/lab06-etag-length-leak
 docker compose up --build            # dựng toàn stack
-# mở GUI: http://127.0.0.1:3001, điều hướng tới bot.test:1337
+# mở GUI (noVNC): http://127.0.0.1:3001/vnc.html?autoconnect=true&resize=scale
 ```
 
 Xem `setup-lab-env.md` để biết yêu cầu tài nguyên và cách dừng.

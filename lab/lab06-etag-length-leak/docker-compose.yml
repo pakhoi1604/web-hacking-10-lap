@@ -6,19 +6,13 @@ name: lab06-etag-length-leak
 #   victim.test      -> victim   (172.29.240.20)
 #   bot.test             -> admin bot console (172.29.240.21)
 # The internal network has no Internet; the only host-exposed surface is the
-# Selkies Chromium GUI on 127.0.0.1:3001.
+# noVNC Chromium GUI on 127.0.0.1:3001 (built from ./infra/novnc). noVNC paints
+# the desktop onto a 2D canvas, so it renders in every browser (Chrome included)
+# unlike the previous Selkies/WebRTC image, which showed a black screen in Chrome.
 
-x-browser-cli: &browser-cli
-  CHROME_CLI: >-
-    --user-data-dir=/tmp/lab06-chromium-profile
-    --no-first-run
-    --no-default-browser-check
-    --disable-session-crashed-bubble
-    --disable-quic
-    --disable-background-networking
-    --disable-component-update
-    --new-window
-    http://bot.test:1337/
+x-browser-env: &browser-env
+  # Page the in-container Chromium auto-opens. Its flags live in infra/novnc/start.sh.
+  START_URL: http://bot.test:1337/
 
 services:
   dns:
@@ -100,13 +94,13 @@ services:
       retries: 5
 
   browser:
-    image: linuxserver/chromium:version-cfb96b07@sha256:1de241edc4de970d4f0698e3407eedea65628d7222c291a098178f7185081207
+    build: ./infra/novnc
     container_name: lab06-browser
     shm_size: 2gb
     environment:
-      <<: *browser-cli
+      <<: *browser-env
     ports:
-      - target: 3000
+      - target: 6080
         published: "3001"
         host_ip: 127.0.0.1
         protocol: tcp

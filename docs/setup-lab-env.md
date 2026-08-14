@@ -336,14 +336,14 @@ cd lab/lab06-etag-length-leak
 docker compose up --build
 ```
 Lần chạy đầu sẽ build: victim (Node), attacker (Node), bot (Node + Chromium qua apt),
-CoreDNS, và pull Chromium GUI image.
+CoreDNS, và GUI Chromium+noVNC (`infra/novnc`).
 
 ### Mở GUI
 ```text
-https://127.0.0.1:3001/
+http://127.0.0.1:3001/vnc.html?autoconnect=true&resize=scale
 ```
-Chấp nhận cảnh báo cert cục bộ. GUI là Chromium chạy bên trong một container
-(LinuxServer/Selkies). Điều hướng tới:
+GUI là Chromium chạy bên trong một container, xem qua **noVNC** (client VNC trên
+web, hiển thị trên mọi trình duyệt kể cả Chrome). Điều hướng tới:
 - `http://bot.test:1337/` — panel Admin Bot để submit URL.
 - `http://web.victim.test:3000/` — victim app (CP1 recon).
 - `http://attacker.test/` — trang exploit.
@@ -366,7 +366,7 @@ Notes ở dạng in-memory, nên restart sẽ reset trạng thái lab.
 
 ### Xử lý sự cố
 - Port `3001` bận: dừng tiến trình kia hoặc đổi host port.
-- GUI mở nhưng tab Chromium trắng: restart container `browser`.
+- noVNC báo "Failed to connect" hoặc màn hình trống: bấm **Connect**/reload, hoặc restart container `browser`.
 - Tên `.test` không phân giải trong browser: `docker compose ps`, xác nhận `lab06-dns` healthy.
 - Bot thoát ngay lập tức: kiểm tra env `FLAG` khớp `^FLAG\{[a-z_]+\}$` (mặc định `FLAG{lumiose_city}`).
 

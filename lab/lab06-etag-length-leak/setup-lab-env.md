@@ -18,10 +18,11 @@ Lần đầu sẽ build: victim (Node), attacker (Node), bot (Node + Chromium qu
 ## Mở GUI
 
 ```text
-http://127.0.0.1:3001/
+http://127.0.0.1:3001/vnc.html?autoconnect=true&resize=scale
 ```
 
-GUI là Chromium chạy trong container (LinuxServer/Selkies). Trong GUI, điều hướng tới:
+GUI là Chromium chạy trong container, xem qua **noVNC** (client VNC trên web,
+hiển thị trên mọi trình duyệt — Chrome/Chromium/Firefox/Safari). Trong GUI, điều hướng tới:
 
 - `http://bot.test:1337/` — bảng Admin Bot để nộp URL.
 - `http://victim.test/` — victim app (trinh sát CP1).
@@ -51,7 +52,7 @@ Notes lưu in-memory nên restart là reset trạng thái lab.
 ## Xử lý sự cố
 
 - Cổng `3001` bận: dừng tiến trình khác hoặc đổi cổng host.
-- GUI mở nhưng Chromium trắng tab: restart container `browser`.
+- noVNC báo "Failed to connect" hoặc màn hình trống: bấm **Connect**/reload, hoặc restart container `browser`.
 - Tên `.test` không phân giải trong browser: `docker compose ps`, xác nhận `lab06-dns` healthy.
 - Bot exit ngay: kiểm `FLAG` env đúng dạng `^FLAG\{[a-z_]+\}$` (mặc định `FLAG{lumiose_city}`).
 

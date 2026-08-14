@@ -11,7 +11,7 @@ immutable `@sha256` digest; every Node service installs from a committed
 | node (victim / attacker / defense) | 22-slim | `sha256:6c74791e557ce11fc957704f6d4fe134a7bc8d6f5ca4403205b2966bd488f6b3` |
 | node (bot) | 22-bookworm | `sha256:5647be709086c696ff32edaaf1c70cd26d1da6ab2b39c32f3c7b4c4a31957e37` |
 | coredns/coredns (dns) | 1.12.0 | `sha256:40384aa1f5ea6bfdc77997d243aec73da05f27aed0c5e9d65bfa98933c519d97` |
-| linuxserver/chromium (GUI) | version-cfb96b07 | `sha256:1de241edc4de970d4f0698e3407eedea65628d7222c291a098178f7185081207` |
+| debian (GUI build base, `infra/novnc`) | bookworm-slim | `sha256:abd67ffcfa541b485a3dff59865ab629aa048a6c613e639d36e7456b0b229241` |
 
 ## Node dependencies (pinned via package-lock.json + npm ci)
 
