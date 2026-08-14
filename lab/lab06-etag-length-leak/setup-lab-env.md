@@ -13,12 +13,12 @@ cd lab/lab06-etag-length-leak
 docker compose up --build
 ```
 
-Lần đầu sẽ build: victim (Node), attacker (Node), bot (Node + Chromium qua apt), CoreDNS, và pull image Chromium GUI.
+Lần đầu sẽ build: victim (Node), attacker (Node), bot (Node + Chromium qua apt), CoreDNS, và GUI Chromium+noVNC (`infra/novnc`).
 
 ## Mở GUI
 
 ```text
-http://127.0.0.1:3001/vnc.html?autoconnect=true&resize=scale
+http://127.0.0.1:3001/vnc.html?autoconnect=true&resize=remote
 ```
 
 GUI là Chromium chạy trong container, xem qua **noVNC** (client VNC trên web,

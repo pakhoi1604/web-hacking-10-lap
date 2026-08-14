@@ -14,13 +14,14 @@ FROM debian:bookworm-slim@sha256:abd67ffcfa541b485a3dff59865ab629aa048a6c613e639
 ENV DEBIAN_FRONTEND=noninteractive
 
 # chromium: the in-container browser the student drives
-# xvfb/openbox/x11vnc: virtual display + minimal WM + VNC server
-# websockify/novnc: WebSocket bridge + browser-side VNC client
+# tigervnc-standalone-server: Xvnc = X server + VNC + RandR remote-resize, so
+#   noVNC resize=remote resizes the desktop to the browser (no black bars).
+# openbox: minimal WM. websockify/novnc: WebSocket bridge + browser VNC client.
 # dbus-x11/tini/ca-certificates/fonts-liberation: runtime plumbing + fonts
 RUN apt-get update && apt-get install -y --no-install-recommends \
       chromium \
-      xvfb \
-      x11vnc \
+      tigervnc-standalone-server \
+      tigervnc-common \
       openbox \
       websockify \
       novnc \
@@ -35,10 +36,12 @@ RUN if [ -f /usr/share/novnc/vnc.html ] && [ ! -e /usr/share/novnc/index.html ];
       ln -s /usr/share/novnc/vnc.html /usr/share/novnc/index.html; \
     fi
 
-# Auto-opened page and virtual display geometry (overridable from compose).
+# Auto-opened page and initial desktop geometry (WxH; noVNC resize=remote then
+# adjusts it to the browser). Overridable from compose.
 ENV START_URL=http://bot.test:1337/ \
-    GEOMETRY=1600x900x24
+    GEOMETRY=1600x900
 
+COPY openbox-rc.xml /etc/xdg/openbox/rc.xml
 COPY start.sh /usr/local/bin/start.sh
 RUN chmod +x /usr/local/bin/start.sh
 

@@ -1,23 +1,27 @@
 #!/bin/sh
-# Boot order matters: Xvfb -> WM -> Chromium -> x11vnc -> websockify (PID 1).
+# Boot order: Xvnc (X server + VNC + RandR) -> WM -> Chromium -> websockify (PID 1).
 set -eu
 
 START_URL="${START_URL:-http://bot.test:1337/}"
-GEOMETRY="${GEOMETRY:-1600x900x24}"
+GEOMETRY="${GEOMETRY:-1600x900}"
 export DISPLAY=:0
 
-# Clear stale X locks so restarts of the container are clean.
+# Clear stale X locks so container restarts are clean.
 rm -f /tmp/.X0-lock 2>/dev/null || true
 rm -f /tmp/.X11-unix/X0 2>/dev/null || true
 
-# Virtual display. RANDR lets noVNC's remote-resize work if enabled later.
-Xvfb :0 -screen 0 "$GEOMETRY" -ac +extension RANDR -nolisten tcp &
+# TigerVNC Xvnc is the X server AND the VNC server in one, with RandR support so
+# noVNC's resize=remote can resize the desktop to the browser (no black bars).
+# SecurityTypes None + localhost: no auth, bound to loopback; websockify is the
+# only public surface.
+Xvnc :0 -geometry "$GEOMETRY" -depth 24 -rfbport 5900 \
+  -SecurityTypes None -localhost -AlwaysShared -desktop lab06 &
 
 # Wait for the X socket before starting clients.
 i=0
 while [ ! -S /tmp/.X11-unix/X0 ]; do
   i=$((i + 1))
-  [ "$i" -gt 100 ] && { echo "[start] Xvfb did not come up" >&2; exit 1; }
+  [ "$i" -gt 100 ] && { echo "[start] Xvnc did not come up" >&2; exit 1; }
   sleep 0.1
 done
 
@@ -25,8 +29,8 @@ done
 openbox &
 
 # In-container browser. --no-sandbox is required (unprivileged container, no
-# user namespaces); --disable-gpu avoids Xvfb GPU probes. The .test names
-# resolve via the CoreDNS server wired in docker-compose.yml.
+# user namespaces); --disable-gpu avoids GPU probes on the virtual display. The
+# .test names resolve via the CoreDNS server wired in docker-compose.yml.
 # Supervise it: relaunch on crash so the desktop never silently goes blank
 # (websockify is PID 1 and would otherwise keep the container up over a dead tab).
 (
@@ -52,9 +56,6 @@ openbox &
   done
 ) &
 
-# Export the display over VNC (loopback only; websockify is the public surface).
-x11vnc -display :0 -rfbport 5900 -localhost -forever -shared -nopw -quiet &
-
-# websockify connects to :5900 lazily (only when a browser client attaches), by
-# which time x11vnc is ready. Hand PID 1 to it so the container stays alive.
+# websockify connects to :5900 lazily (only when a browser client attaches).
+# Hand PID 1 to it so the container stays alive.
 exec websockify --web=/usr/share/novnc 6080 localhost:5900

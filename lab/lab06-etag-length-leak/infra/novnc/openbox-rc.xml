@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Minimal openbox config for the lab GUI: every window (Chromium) opens
+     maximized and undecorated, and openbox re-fits maximized windows when
+     Xvnc's RandR desktop size changes (noVNC resize=remote), so Chromium always
+     fills the browser viewport with no black gap. -->
+<openbox_config xmlns="http://openbox.org/3.4/rc">
+  <applications>
+    <application class="*">
+      <maximized>yes</maximized>
+      <decor>no</decor>
+    </application>
+  </applications>
+</openbox_config>

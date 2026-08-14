@@ -340,7 +340,7 @@ CoreDNS, và GUI Chromium+noVNC (`infra/novnc`).
 
 ### Mở GUI
 ```text
-http://127.0.0.1:3001/vnc.html?autoconnect=true&resize=scale
+http://127.0.0.1:3001/vnc.html?autoconnect=true&resize=remote
 ```
 GUI là Chromium chạy bên trong một container, xem qua **noVNC** (client VNC trên
 web, hiển thị trên mọi trình duyệt kể cả Chrome). Điều hướng tới:

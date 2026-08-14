@@ -57,7 +57,7 @@ oracle chạy được → **CP3**; bản vá + đối chứng → **CP4**.
 ```bash
 cd lab/lab06-etag-length-leak
 docker compose up --build            # dựng toàn stack
-# mở GUI (noVNC): http://127.0.0.1:3001/vnc.html?autoconnect=true&resize=scale
+# mở GUI (noVNC): http://127.0.0.1:3001/vnc.html?autoconnect=true&resize=remote
 ```
 
 Xem `setup-lab-env.md` để biết yêu cầu tài nguyên và cách dừng.
