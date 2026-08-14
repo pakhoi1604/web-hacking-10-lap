@@ -29,7 +29,7 @@ Nguồn: `github.com/arkark/my-ctf-challenges` → `challenges/202512_SECCON_CTF
 
 ## Bản vá (thêm ở lab, không có trong repo gốc CTF)
 
-- `defense/` = copy của `victim/` (giữ UI + hành vi) vá 3 lớp: L1 tắt ETag, L2 `Cache-Control: no-store`, L3 cookie `SameSite=Strict`. Xem `docs/CP3.md`.
+- `defense/` = copy của `victim/` (giữ UI + hành vi) vá 3 lớp: L1 tắt ETag, L2 `Cache-Control: no-store`, L3 cookie `SameSite=Strict`. Xem `docs/CP4-Evaluate.md`.
 - `docker-compose.secure.yml` swap `web` → build `./defense`. Chạy lại CP2 solution vào bản vá → rò **0** ký tự (`/flag` = `FLAG{}`).
 
 ## Bằng chứng chạy thật

@@ -7,7 +7,7 @@ Set-Location $PSScriptRoot
 
 function Show-Usage {
   Write-Host 'Usage: pwsh -File script.ps1 <up|down|reset|logs|config|secure>'
-  Write-Host '  secure = bring up the patched stack only; run ./script.sh secure in bash/WSL for the CP3 demonstration.'
+  Write-Host '  secure = bring up the patched stack only; run ./script.sh secure in bash/WSL for the CP4 (defense) demonstration.'
   Write-Host '  Exploit/grading commands (cp*, regression, test, ...) live in script.sh (bash/WSL).'
 }
 

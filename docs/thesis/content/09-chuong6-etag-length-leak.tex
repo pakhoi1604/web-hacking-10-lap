@@ -15,7 +15,7 @@ Các khái niệm HTTP caching, validator, conditional request, same-origin poli
 \subsection{Mô tả vấn đề và mô hình đe dọa}
 \label{sec:etag-problem-threat}
 
-Nạn nhân là ứng dụng ghi chú theo phiên đăng nhập. Điểm cuối \texttt{GET /notes} nhận tham số tìm kiếm \texttt{q} và chỉ kết xuất các ghi chú phù hợp. Phiên nạn nhân có một ghi chú riêng tư, chẳng hạn \texttt{LAB\{cab\}}. Kẻ tấn công điều khiển \texttt{attacker.test} và muốn xác định ``\texttt{q} có khớp prefix bí mật hay không'' mà không đọc DOM, thân, ETag, độ dài nội dung hoặc mã trạng thái của nạn nhân.
+Nạn nhân là ứng dụng ghi chú theo phiên đăng nhập. Điểm cuối \texttt{GET /?query=...} nhận tham số tìm kiếm \texttt{query} và chỉ kết xuất các ghi chú phù hợp (\texttt{note.includes(query)}). Phiên nạn nhân có một ghi chú riêng tư, chẳng hạn \texttt{FLAG\{lumiose\_city\}}. Kẻ tấn công điều khiển \texttt{attacker.test} và muốn xác định ``\texttt{query} có khớp prefix bí mật hay không'' mà không đọc DOM, thân, ETag, độ dài nội dung hoặc mã trạng thái của nạn nhân.
 
 Kẻ tấn công có thể mở popup, thực hiện điều hướng top-level có thông tin đăng nhập và, trong chế độ không an toàn, gửi POST khác trang để tạo note padding. Kẻ tấn công không có XSS, không có CORS đọc dữ liệu, không biết cookie và không truy cập bộ quan sát, database hoặc Docker network.
 
@@ -111,7 +111,7 @@ O(q)=
 \end{cases}
 \end{equation}
 
-Trong profile đã hiệu chỉnh, $O(q)$ ánh xạ tới $P(q,S)$. Với prefix đã biết $K$ và alphabet $\Sigma$, lab chỉ yêu cầu suy ra một ký tự từ các candidate $K\Vert c$, thay vì tối ưu thành công cụ exfiltration tổng quát.
+Trong profile đã hiệu chỉnh, $O(q)$ ánh xạ tới $P(q,S)$. Với prefix đã biết $K$ (khởi đầu \texttt{FLAG\{}) và alphabet $\Sigma=\texttt{[a-z\_]}$, lab chỉ yêu cầu suy ra một ký tự từ các candidate $K\Vert c$, thay vì tối ưu thành công cụ exfiltration tổng quát.
 
 \begin{figure}[H]
 \centering
@@ -143,21 +143,28 @@ Bằng chứng được tách thành ba lớp: history delta và kết quả suy
 
 \subsubsection{Kiến trúc, dữ liệu và chế độ}
 
-Lab dùng hai site nội bộ qua HTTPS: \texttt{victim.test} và \texttt{attacker.test}. Toàn bộ dịch vụ chỉ gắn localhost hoặc Docker network.
+Lab dùng hai site nội bộ qua HTTP: \texttt{victim.test} và \texttt{attacker.test}. Toàn bộ dịch vụ chỉ gắn localhost hoặc Docker network.
 
 
-Dữ liệu tối thiểu gồm secret \texttt{LAB\{cab\}}, một prefix hit, một prefix miss và các note padding. Các route chính:
+Dữ liệu tối thiểu gồm secret \texttt{FLAG\{lumiose\_city\}} (charset thân cờ \texttt{[a-z\_]}), một prefix hit, một prefix miss và các note padding. Các route chính:
 \begin{itemize}[itemsep=0.1em]
-    \item \texttt{GET /notes}: tìm kiếm note; tham số padding chỉ làm dài request target;
-    \item \texttt{POST /notes}: chế độ không an toàn cho phép thay đổi trạng thái khác trang;
-    \item \texttt{POST /reset}: chỉ bộ chạy kiểm thử nội bộ dùng để khôi phục dữ liệu mẫu cố định;
-    \item \texttt{GET /health}: không dùng phiên hoặc ETag phụ thuộc dữ liệu.
+    \item \texttt{GET /?query=...}: tìm kiếm note theo chuỗi con; tham số \texttt{pad} chỉ làm dài request target;
+    \item \texttt{POST /new}: chế độ không an toàn cho phép tạo note (thay đổi trạng thái) khác trang;
+    \item \texttt{GET /healthz}: healthcheck, không dùng phiên hoặc ETag phụ thuộc dữ liệu.
 \end{itemize}
+Trạng thái mẫu được khôi phục bằng mỗi \texttt{browserContext} mới của bot (và \texttt{docker compose} khi chạy hồi quy), không qua route ứng dụng riêng.
 
 Chế độ không an toàn dùng ETag biến thiên, buộc revalidation và cố ý thiếu CSRF protection. Chế độ an toàn giữ nguyên topology và dữ liệu nhưng dùng \texttt{private, no-store}, không phát ETag cho route riêng tư, bảo vệ route thay đổi trạng thái và áp dụng browsing-context isolation khi phù hợp.
 
 \subsubsection{Checkpoint và tiêu chí hoàn thành}
 
+Lab được chia thành bốn checkpoint theo thang nhận thức Bloom, đi cùng thang độ chín bằng chứng và ánh xạ trực tiếp tới bốn tài liệu hướng dẫn trong kho mã:
+\begin{itemize}[itemsep=0.12em]
+    \item \textbf{CP1 — Hiểu (Understand):} quan sát trực tiếp validator phụ thuộc kích thước (\texttt{ETag}/\texttt{If-None-Match}) trong DevTools; đạt khi giải thích được vì sao độ dài ETag phản chiếu kích thước thân (\texttt{docs/CP1-Understand.md}).
+    \item \textbf{CP2 — Vận dụng (Apply):} dựng oracle từ skeleton \texttt{attacker/public/index.html} và rò toàn bộ cờ của bot qua tín hiệu 431/history-delta, không đọc phản hồi nạn nhân (\texttt{docs/CP2-Apply.md}).
+    \item \textbf{CP3 — Phân tích (Analyze):} tách chuỗi thành từng mắt xích và chạy đối chứng bỏ từng điều kiện (cùng trang, thiếu CSRF, không validator) để chỉ ra mắt xích bắt buộc (\texttt{docs/CP3-Analyze.md}).
+    \item \textbf{CP4 — Đánh giá (Evaluate):} áp bản vá và chứng minh bằng đối chứng hồi quy rằng cùng exploit không còn rò (0 ký tự), ánh xạ mỗi lớp vá với mắt xích bị cắt (\texttt{docs/CP4-Evaluate.md}).
+\end{itemize}
 
 Bộ chạy kiểm thử của kẻ tấn công đo chênh lệch \texttt{history.length} trước và sau hai điều hướng cùng URL, sau đó quay về \texttt{about:blank}; mã bộ chạy kiểm thử và phép hiệu chuẩn đầy đủ nằm trong kho mã.
 

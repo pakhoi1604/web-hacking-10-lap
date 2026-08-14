@@ -37,11 +37,16 @@ Chuỗi tấn công (chạy trong browser bot khi bot ghé `attacker.test`):
 4. Đọc `window.history.length` (đọc được cross-origin): `diff===2` ⇒ 431 (trúng), `diff===3` ⇒ 200 (trượt).
 5. Binary search ngưỡng `pad` + baseline `known+"X"`; lặp từng ký tự để rò `FLAG{...}`.
 
-## Mission
+## Mission (checkpoint nhận thức theo Bloom)
 
-- **CP1 — trinh sát:** dùng GUI Chromium + DevTools quan sát `ETag` weak size-hex và `If-None-Match` trên `victim.test`. Xem `docs/CP1.md`.
-- **CP2 — leak end-to-end:** nộp URL attacker cho bot; oracle cross-site rò từng ký tự flag. Xem `docs/CP2.md`. Trước khi nộp bot: **self-test cục bộ** (tạo note qua UI victim → mở attacker trong GUI → Start → panel rò đúng note).
-- **CP3 — bản vá:** `defense/` (tắt ETag + `no-store` + `SameSite=Strict`); chạy lại CP2 vào bản vá → rò 0 ký tự. Xem `docs/CP3.md`.
+Bốn checkpoint đi theo thang Bloom; bản đầy đủ ở `docs/CP1-Understand.md` … `CP4-Evaluate.md`.
+Ánh xạ nhanh: trinh sát primitive → **CP1**; dựng+chạy oracle rò flag → **CP2**; mổ xẻ *vì sao*
+oracle chạy được → **CP3**; bản vá + đối chứng → **CP4**.
+
+- **CP1 — Hiểu (trinh sát):** dùng GUI Chromium + DevTools quan sát `ETag` weak size-hex và `If-None-Match` trên `victim.test`. Xem `docs/CP1-Understand.md`.
+- **CP2 — Vận dụng (leak end-to-end):** nộp URL attacker cho bot; oracle cross-site rò từng ký tự flag. Xem `docs/CP2-Apply.md`. Trước khi nộp bot: **self-test cục bộ** (tạo note qua UI victim → mở attacker trong GUI → Start → panel rò đúng note).
+- **CP3 — Phân tích (vì sao):** mổ xẻ oracle — `history.length` diff, đối chứng bỏ từng điều kiện, xử lý nhiễu (majority-vote / re-calibrate), góc nhìn phòng thủ. Không viết code mới. Xem `docs/CP3-Analyze.md`.
+- **CP4 — Đánh giá (bản vá):** `defense/` (tắt ETag + `no-store` + `SameSite=Strict`); chạy lại exploit CP2 vào bản vá → rò 0 ký tự. Xem `docs/CP4-Evaluate.md`.
 
 > **Scope:** thứ duy nhất sinh viên viết lại là exploit `attacker/public/index.html`. `infra/bot/` là **admin nạn nhân** (giữ flag, ghé link) — hạ tầng cố định như `infra/dns/`, **không** sửa; sửa nó là phá mô hình đe dọa.
 
