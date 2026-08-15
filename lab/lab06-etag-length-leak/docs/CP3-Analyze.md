@@ -84,6 +84,34 @@ Oracle không "sạch" tuyệt đối — nó là phép đo trên một hệ có
 
 ---
 
+## Câu hỏi 5 — Biến thể B: vì sao CSRF POST (A) không phải là điều kiện cốt lõi?
+
+Biến thể A nhồi kích thước response bằng **CSRF `POST /new`** (trồng note). Điều này gây hai hạn chế mà nhiều người *nhầm* là bản chất của lỗ hổng:
+
+1. **Note hiện ra** → victim có thể thấy (lộ vết ghi).
+2. **Chỉ khai thác được trong ~2 phút** — vì cross-site **POST** chỉ mang cookie trong cửa **Lax-allowing-unsafe 2 phút**.
+
+**Biến thể B** (`attacker/public/getnav.html`, phục vụ tại `/getnav`) chứng minh cả hai chỉ là **đặc tính của cách nhồi kích thước A chọn**, không phải của kỹ thuật:
+
+- Nhồi kích thước response bằng **param GET `rpad`** victim **reflect** (escaped) vào body — thay cho trồng note.
+- Toàn bộ chạy qua **điều hướng top-level GET** (đã là cách đọc oracle của A). Cookie **SameSite=Lax vẫn tự gửi ở MỌI điều hướng top-level** (không phải POST) → **không có cửa 2 phút**.
+- **Không `POST /new`** → **không note nào bị trồng** → tàng hình hơn A (đối chiếu Câu hỏi 4).
+
+| | Biến thể A (CSRF POST) | Biến thể B (GET-nav) |
+|---|---|---|
+| Nguồn nhồi response | Trồng note qua `POST /new` | `rpad` reflect qua GET |
+| Cookie cross-site | POST → **cửa Lax-unsafe 2 phút** | Top-level GET → **mọi lần, không giới hạn** |
+| Dấu vết ở victim | **Note hiện ra** | **Không ghi gì (tàng hình)** |
+| Oracle | `history.length` + 431 (giống nhau) | `history.length` + 431 (giống nhau) |
+
+Bài học lõi về SameSite: **Lax chặn cookie trên cross-site POST (trừ cửa unsafe 2 phút), nhưng vẫn gửi cookie trên cross-site top-level GET/điều hướng.** Đó là lý do XS-Leak thực tế ưu tiên kênh GET/nav (đọc-thuần, tàng hình, không giới hạn thời gian).
+
+**Bản vá vẫn chặn cả B** (không cần đổi CP4): L1 tắt ETag (mất bit rò), L2 `no-store` (không revalidate → không `If-None-Match` → không 431), L3 `SameSite=Strict` (cross-site top-level GET **không** mang cookie). Mỗi lớp một mình đủ giết B; L3 nhắm đúng kênh của B.
+
+> Chạy thử B: mở `http://attacker.test/getnav?known=FLAG{` trong GUI (Start), hoặc nộp URL đó cho bot / đặt `EXPLOIT_PATH=/getnav`. So sánh: sau khi chạy, danh sách note ở victim **không đổi** (A thì đầy note đệm).
+
+---
+
 ## Bài nộp (CP3)
 
 Không rò flag mới ở CP3. Nộp một **bản phân tích ngắn** (không cần code), gồm:

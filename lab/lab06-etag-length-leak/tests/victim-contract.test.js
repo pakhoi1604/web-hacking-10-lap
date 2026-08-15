@@ -38,3 +38,14 @@ test("EJS renders one <li> per note with the indentation the exploit expects", (
   // exploit's `part` = "\n        <li>" + "</li>\n      "
   assert.ok(ejs.includes("        <li><%= note %></li>"));
 });
+
+test("victim reflects rpad HTML-escaped (variant B GET response-size lever)", () => {
+  // index.js reads `rpad` and passes it to the view (does not touch note filter).
+  assert.match(src, /rpad\s*=\s*""/, "GET / must read rpad with a default");
+  assert.match(src, /render\("index",\s*\{[^}]*rpad/, "rpad must be passed to the view");
+  // The view MUST escape rpad (<%= %>), never raw-interpolate it (<%- %>) -> no XSS.
+  assert.match(ejs, /<%=\s*rpad\s*%>/, "rpad must be reflected escaped");
+  // Guarded so it renders only when non-empty -> default page (variant A) unchanged.
+  assert.match(ejs, /<%\s*if\s*\(typeof rpad[^%]*\)\s*\{/, "rpad must be guarded");
+  assert.ok(!/<%-[^%]*rpad/.test(ejs), "rpad must NOT be raw-interpolated (<%- %>)");
+});

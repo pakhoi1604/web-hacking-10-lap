@@ -32,9 +32,12 @@ app.get("/healthz", (req, res) => {
 });
 
 app.get("/", (req, res) => {
-  const { query = "" } = req.query;
+  const { query = "", rpad = "" } = req.query;
   const notes = getNotes(req.session.id).filter((note) => note.includes(query));
-  res.render("index", { notes });
+  // `rpad` is a GET-controllable response-size lever for teaching variant B
+  // (reflected below, HTML-escaped). It does NOT affect note filtering. Capped
+  // so a single request cannot inflate the response unboundedly.
+  res.render("index", { notes, rpad: String(rpad).slice(0, 4096) });
 });
 
 app.post("/new", (req, res) => {

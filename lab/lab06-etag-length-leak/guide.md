@@ -48,6 +48,8 @@ oracle chạy được → **CP3**; bản vá + đối chứng → **CP4**.
 - **CP3 — Phân tích (vì sao):** mổ xẻ oracle — `history.length` diff, đối chứng bỏ từng điều kiện, xử lý nhiễu (majority-vote / re-calibrate), góc nhìn phòng thủ. Không viết code mới. Xem `docs/CP3-Analyze.md`.
 - **CP4 — Đánh giá (bản vá):** `defense/` (tắt ETag + `no-store` + `SameSite=Strict`); chạy lại exploit CP2 vào bản vá → rò 0 ký tự. Xem `docs/CP4-Evaluate.md`.
 
+> **Biến thể B (mở rộng dạy học) — GET/điều hướng top-level, tàng hình.** Cùng leak ETag-length nhưng nhồi response bằng param GET `rpad` (victim reflect) thay vì CSRF POST: **không trồng note**, **không cửa Lax 2 phút** (cookie Lax gửi ở mọi điều hướng top-level GET). Chạy: mở `http://attacker.test/getnav?known=FLAG{` trong GUI rồi Start, hoặc nộp URL đó cho bot / đặt `EXPLOIT_PATH=/getnav`. Đối chiếu A vs B ở `docs/CP3-Analyze.md` (Câu hỏi 5). Bản vá CP4 vẫn chặn B.
+
 > **Scope:** thứ duy nhất sinh viên viết lại là exploit `attacker/public/index.html`. `infra/bot/` là **admin nạn nhân** (giữ flag, ghé link) — hạ tầng cố định như `infra/dns/`, **không** sửa; sửa nó là phá mô hình đe dọa.
 
 Độ chín bằng chứng: lab đạt **M3** (hồi quy tự động + môi trường pin). Một lệnh đối chứng insecure/secure: `./script.sh regression` → `evidence/regression/summary.json`. Xem `reproducibility.md` và mục "Evidence maturity (M0–M3)" trong `glossary.md`.

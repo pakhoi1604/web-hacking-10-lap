@@ -10,7 +10,8 @@ const CONNECTBACK_URL = process.env.CONNECTBACK_URL ?? "http://attacker.test";
 const AUTO_REPORT = process.env.AUTO_REPORT === "1";
 const REPORT_COUNT = Number.parseInt(process.env.REPORT_COUNT ?? "5", 10);
 // Which exploit page the auto-driver points the bot at. Default "/" = the
-// student skeleton (leaks nothing until filled); "/solution" = the reference.
+// student skeleton (leaks nothing until filled); "/solution" = the reference
+// (variant A, CSRF POST); "/getnav" = variant B (GET-nav, reflected rpad).
 const EXPLOIT_PATH = process.env.EXPLOIT_PATH ?? "/";
 const PORT = "80";
 
@@ -43,6 +44,16 @@ app.get("/solution", async (req, reply) => {
     .header("Cache-Control", "no-store")
     .type("text/html; charset=utf-8")
     .send(await fs.readFile("public/index.solution.html"));
+});
+
+app.get("/getnav", async (req, reply) => {
+  // Teaching variant B: same ETag-length leak driven by top-level GET navigation
+  // with a reflected `rpad` response pad (no CSRF POST, no planted notes, no
+  // Lax-POST 2-min window). Set EXPLOIT_PATH=/getnav to point the bot at it.
+  reply
+    .header("Cache-Control", "no-store")
+    .type("text/html; charset=utf-8")
+    .send(await fs.readFile("public/getnav.html"));
 });
 
 app.get("/healthz", async (req, reply) => {

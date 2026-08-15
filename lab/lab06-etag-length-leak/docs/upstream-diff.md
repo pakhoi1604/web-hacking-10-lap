@@ -32,6 +32,18 @@ Nguồn: `github.com/arkark/my-ctf-challenges` → `challenges/202512_SECCON_CTF
 - `defense/` = copy của `victim/` (giữ UI + hành vi) vá 3 lớp: L1 tắt ETag, L2 `Cache-Control: no-store`, L3 cookie `SameSite=Strict`. Xem `docs/CP4-Evaluate.md`.
 - `docker-compose.secure.yml` swap `web` → build `./defense`. Chạy lại CP2 solution vào bản vá → rò **0** ký tự (`/flag` = `FLAG{}`).
 
+## Mở rộng dạy học (không có trong repo gốc CTF)
+
+**Biến thể B — GET/điều hướng top-level, reflected `rpad`** (`attacker/public/getnav.html`, phục vụ tại `/getnav`).
+
+| Thành phần | Ghi chú |
+|---|---|
+| `victim/index.js` + `views/index.ejs` | Thêm param GET `rpad` reflect (HTML-escaped, capped 4096) làm lever kích-thước-response qua GET. **Không** đụng filter `note.includes(query)` hay cách render `<li>`; **`pad` (request-only) và toàn bộ biến thể A giữ nguyên**. |
+| `attacker/public/getnav.html` | Bản exploit chạy được của B: bỏ `POST /new`/`prepare`/`createNote`, nhồi response bằng `rpad`, tái dùng oracle `history.length`/431 qua **điều hướng top-level GET**. |
+| `attacker/index.js` | Thêm route `/getnav`; `EXPLOIT_PATH=/getnav` để lái bot vào B. |
+
+Mục đích: cho sinh viên thấy trực tiếp **cross-site POST (Lax chặn, trừ cửa 2 phút) vs cross-site top-level GET (Lax vẫn gửi cookie)** — B tàng hình (không trồng note) và không giới hạn 2 phút. Phân tích A vs B: `docs/CP3-Analyze.md` (Câu hỏi 5). Bản vá CP4 (L1/L2/L3) **chặn cả B**; L3 (`SameSite=Strict`) nhắm đúng kênh GET-nav của B.
+
 ## Bằng chứng chạy thật
 
 - 431 boundary (HTTP): pad ~16380 byte → 431 (giới hạn header Node ~16 KiB).

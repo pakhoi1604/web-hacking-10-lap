@@ -67,5 +67,8 @@
         </form>
       </section>
     </main>
+<% if (typeof rpad !== 'undefined' && rpad) { -%>
+    <div hidden data-rpad><%= rpad %></div>
+<% } -%>
   </body>
 </html>
