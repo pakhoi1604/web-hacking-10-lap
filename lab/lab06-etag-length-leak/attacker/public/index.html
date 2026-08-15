@@ -44,24 +44,24 @@
   </style>
   <main id="intro">
     <h1>Lab06 — Exploit host (self-test)</h1>
-    <p>JS tấn công chạy trong <b>chính trình duyệt của bạn</b>. Tự kiểm trước khi nộp bot:</p>
+    <p>The attack JS runs in <b>your own browser</b>. Self-test before submitting to the bot:</p>
     <ol>
-      <li>Mở <code>http://victim.test</code>, tạo 1 note đã biết (vd <code>FLAG{selftest}</code>) — cùng session.</li>
-      <li>Quay lại trang này <b>kèm <code>?known=FLAG{</code></b> (bắt buộc — không còn mặc định), trong ~2 phút, rồi bấm <b>Start attack</b>.</li>
-      <li>Xem panel rò từng ký tự; <code>known</code> phải dựng lại đúng note đã tạo.</li>
+      <li>Open <code>http://victim.test</code> and create a known note (e.g. <code>FLAG{selftest}</code>) - same session.</li>
+      <li>Return to this page <b>with <code>?known=FLAG{</code></b> (required — no default anymore), within ~2 min, then click <b>Start attack</b>.</li>
+      <li>Watch the panel leak character by character; <code>known</code> must rebuild the note you created.</li>
     </ol>
-    <p><b>Lưu ý self-test:</b></p>
+    <p><b>Self-test notes:</b></p>
     <ol>
-      <li><b>Note ngắn</b>: thân trong ngoặc khoảng <b>3–8 ký tự</b> <code>[a-z_]</code> (vd <code>FLAG{abc}</code>) để leak kịp trong ~2 phút.</li>
-      <li><b>Mỗi lần thử = một cửa sổ ẩn danh mới</b> (<code>Ctrl+Shift+N</code>) → cookie tươi. Xong hoặc hết ~2 phút: <b>đóng</b> (<code>Ctrl+Shift+W</code>) rồi mở lại — khỏi xoá cookie tay.</li>
-      <li>Dòng <code>known+X</code> (vd <code>abcX</code>) trong panel là <b>hiệu chỉnh ngưỡng</b>, KHÔNG phải ký tự tìm được (<code>X</code> ∉ flag). Ký tự thật là các dòng <code>known+[a-z_]</code>.</li>
-      <li>Hết ~2 phút → note cũ vô dụng (cookie quá cửa sổ Lax-POST). Mở incognito mới, trồng lại note, chạy <code>?known=&lt;phần đã rò&gt;</code>. Muốn rò full một mạch: nộp <b>bot</b> (Report).</li>
+      <li><b>Short note</b>: body inside braces about <b>3-8 chars</b> <code>[a-z_]</code> (e.g. <code>FLAG{abc}</code>) so it leaks within ~2 min.</li>
+      <li><b>Each attempt = a fresh incognito window</b> (<code>Ctrl+Shift+N</code>) -&gt; fresh cookie. When done or after ~2 min: <b>close</b> (<code>Ctrl+Shift+W</code>) and reopen - no manual cookie clearing.</li>
+      <li>The <code>known+X</code> row (e.g. <code>abcX</code>) in the panel is <b>threshold calibration</b>, NOT a found character (<code>X</code> not in flag). Real characters are the <code>known+[a-z_]</code> rows.</li>
+      <li>After ~2 min the old note is useless (cookie past the Lax-POST window). Open a new incognito, replant the note, run <code>?known=&lt;leaked-so-far&gt;</code>. To leak the full flag in one shot: submit to the <b>bot</b> (Report).</li>
     </ol>
   </main>
   <!-- Panel quan sát self-test (luôn hiện). Bot headless không nhìn DOM nên vô hại. -->
   <div id="panel">
     <div class="head">
-      <button id="start">▶ Start attack</button>
+      <button id="start">Start attack</button>
       <span class="status">status: <b id="status">idle</b></span>
     </div>
     <div class="meta">
@@ -74,7 +74,7 @@
         <tbody id="log"></tbody>
       </table>
     </div>
-    <p class="hint">Tạo note qua UI victim (cùng session) → Start. Bot chạy tự động, không cần Start.</p>
+    <p class="hint">Create a note via the victim UI (same session), then Start. The bot runs automatically, no Start needed.</p>
   </div>
   <form id="create" class="visually-hidden" action="..." method="post" target="csrf">
     <input type="text" name="note" />
@@ -203,7 +203,7 @@
     const main = async () => {
       if (running) return;
       if (!known) {
-        addRow("", "", "thiếu tiền tố — thêm ?known=FLAG{ vào URL rồi Enter (nạp lại trang)", "msg");
+        addRow("", "", "missing prefix - add ?known=FLAG{ to the URL then Enter (reload the page)", "msg");
         setStatus("error");
         return;
       }
@@ -236,7 +236,7 @@
       win = null;
       csrfWin = null;
       if (!openWindows()) {
-        addRow("", "", "popup blocked — cho phép popup cho attacker.test rồi bấm lại", "msg");
+        addRow("", "", "popup blocked - allow popups for attacker.test then click again", "msg");
         return;
       }
       known = new URLSearchParams(location.search).get("known");
