@@ -35,7 +35,7 @@ Chương này chỉ giữ lập luận, hợp đồng bằng chứng và kiểm 
 
 Trong phạm vi Lab~01, chương này lựa chọn blind SSTI trên Jinja2 làm trường hợp nghiên cứu. Lab không mô phỏng thoát sandbox, thực thi lệnh hệ điều hành hoặc khai thác mục tiêu bên ngoài; dữ liệu bí mật và cơ chế khai thác qua lỗi được giới hạn trong một ngữ cảnh giả lập. Nội dung tập trung vào mô hình đe dọa, cơ chế oracle, thiết kế lab, tiêu chí kiểm chứng và biện pháp phòng thủ.
 
-\subsection{Mô tả vấn đề và mô hình đe dọa}
+\subsection{Mô tả vấn đề}
 
 \subsubsection{Bài toán SSTI mù}
 
@@ -45,86 +45,29 @@ Trong trường hợp thông thường, biểu thức như \texttt{\{\{7*7\}\}} 
 
 Vì vậy, việc không nhìn thấy đầu ra không chứng minh rằng biểu thức không được thực thi. Câu hỏi cần kiểm chứng là quá trình parse hoặc evaluation có tạo ra tín hiệu khác mà phía gửi yêu cầu quan sát được hay không. Trong \textit{Successful Errors}, tín hiệu đó đến từ lỗi thực thi: nội dung lỗi có thể trực tiếp chứa giá trị cần lấy, hoặc sự xuất hiện của lỗi có thể biểu diễn kết quả đúng--sai của một predicate.
 
-\subsubsection{Mô hình đe dọa}
-
-\begin{table}[htbp]
-    \centering
-    \caption{Mô hình đe dọa của Lab~01}
-    \label{tab:se-threat-model}
-    \small
-    \begin{tabular}{|p{0.22\textwidth}|p{0.68\textwidth}|}
-        \hline
-        \textbf{Thành phần} & \textbf{Giả định của lab} \\
-        \hline
-        Điểm vào &
-        Phía kiểm thử điều khiển trường \texttt{template}. Ở chế độ không an toàn, chuỗi này được phân tích như template source. \\
-        \hline
-        Năng lực quan sát &
-        Gửi nhiều yêu cầu và quan sát mã trạng thái, thân phản hồi, kích thước, tiêu đề, chuyển hướng và thời gian. Không đọc được nhật ký ứng dụng hoặc filesystem container. \\
-        \hline
-        Tài sản &
-        Secret giả lập \texttt{LAB\{SE\_...\}} và kết quả đúng--sai của predicate trên dữ liệu đó. \\
-        \hline
-        Điều kiện dễ tổn thương &
-        Đầu vào trở thành template source; engine đánh giá biểu thức; đường xử lý lỗi làm lộ exception hoặc tạo khác biệt ổn định giữa nhánh có lỗi và không lỗi. \\
-        \hline
-        Dữ liệu đối chiếu &
-        Bộ quan sát ghi lớp exception, mã tương quan và thời gian xử lý. Nhật ký chỉ dùng để giải thích, không được xem là oracle của phía kiểm thử. \\
-        \hline
-        Ngoài phạm vi &
-        Quét mục tiêu bên ngoài, truy cập Internet, thực thi lệnh tùy ý, thoát container và sử dụng dữ liệu thật. \\
-        \hline
-    \end{tabular}
-\end{table}
-
-Mô hình phân biệt ba mức quan sát:
-
-\begin{enumerate}[label=\arabic*.]
-    \item \textbf{Đầu ra trực tiếp}: giá trị biểu thức xuất hiện trong phản hồi; đây không phải blind injection.
-    \item \textbf{Lỗi chi tiết}: đầu ra bình thường bị ẩn nhưng exception được trả về; trường hợp này phù hợp với Error-Based SSTI.
-    \item \textbf{Lỗi tổng quát}: cả đầu ra lẫn exception đều bị ẩn, nhưng nhánh lỗi vẫn tạo khác biệt ổn định; trường hợp này có thể tạo Boolean Error-Based Blind oracle.
-\end{enumerate}
-
 \subsection{Cơ chế kỹ thuật: khoảng hở logic và oracle}
 
 \subsubsection{Khoảng hở logic trong đường xử lý lỗi}
 
-Gọi $s$ là template source do phía kiểm thử kiểm soát, $c$ là context và $E(s,c)$ là quá trình parse rồi đánh giá. Ở điểm cuối blind, kết quả bình thường được ánh xạ thành phản hồi cố định $r_0$:
+Hãy hình dung phản hồi của ứng dụng như một hộp đen có hai cửa ra. Khi template được phân tích và đánh giá bình thường, ứng dụng luôn trả về một thông báo cố định, ví dụ ``OK'', không kèm bất kỳ kết quả tính toán nào. Nhưng khi quá trình đánh giá gặp lỗi (exception), ứng dụng chuyển sang một \emph{đường xử lý khác}, và đường này thường có phản hồi khác: mã trạng thái HTTP khác, nội dung thông báo khác, hoặc thậm chí không phản hồi gì cả.
 
-\begin{equation}
-    E(s,c)=v
-    \quad \Longrightarrow \quad
-    R_{\mathrm{normal}}(v)=r_0.
-\end{equation}
 
-Nếu quá trình đánh giá phát sinh exception $e$, ứng dụng chuyển sang đường xử lý khác:
+\textbf{Khoảng hở logic} (logic gap) nằm chính ở điểm này: ứng dụng đã giấu giá trị kết quả, nhưng lại không giấu được câu hỏi \emph{``quá trình thực thi có thất bại hay không''}. Mỗi yêu cầu gửi vào, phía kiểm thử chỉ cần so sánh phản hồi nhận được với phản hồi cố định ``OK'': nếu khớp thì không có lỗi, nếu khác thì có lỗi. Sự khác nhau đó chính là oracle --- một kênh truyền tin mà ứng dụng không hề chủ đích tạo ra.
 
-\begin{equation}
-    E(s,c)=e
-    \quad \Longrightarrow \quad
-    R_{\mathrm{error}}(e).
-\end{equation}
+Kênh này có hai mức khả năng, tùy theo nội dung phản hồi khi có lỗi:
 
-Logic gap nằm ở chỗ ứng dụng đã ẩn $v$ nhưng vẫn để phản hồi phụ thuộc vào việc evaluation có phát sinh lỗi hay không. Oracle được mô hình hóa bởi:
+\begin{enumerate}
+    \item \textbf{Oracle Error-Based (trực tiếp).} Nếu thông báo lỗi \emph{in kèm giá trị vừa được tính} ra ngoài, một yêu cầu duy nhất có thể trả về nhiều thông tin. Ví dụ, một template cố tình gây lỗi tại vị trí chứa kết quả sẽ khiến chuỗi lỗi phản ánh nội dung giá trị đó. Đây là kênh truyền tin nhanh: mỗi yêu cầu mang theo một phần dữ liệu thực.
+    \item \textbf{Oracle Boolean Error-Based (gián tiếp).} Nếu ứng dụng chỉ phân biệt được ``có lỗi'' và ``không lỗi'' mà không tiết lộ nội dung lỗi, mỗi yêu cầu chỉ trả lời được \emph{một câu hỏi đúng/sai}. Để trích xuất dữ liệu, phía kiểm thử phải xây dựng các template dạng ``nếu điều kiện đúng thì gây lỗi, ngược lại chạy bình thường'', rồi gửi hàng loạt yêu cầu, mỗi yêu cầu kiểm chứng một bit hoặc một ký tự theo phương pháp tìm kiếm nhị phân.
+\end{enumerate}
 
-\begin{equation}
-    O(s)=F(\textit{status},\textit{body},\textit{length},
-    \textit{headers},\textit{redirects},\textit{latency}),
-\end{equation}
 
-trong đó $F$ phân loại yêu cầu thành nhánh có lỗi hoặc không lỗi. Khi exception chứa trực tiếp một hàm của $v$, oracle có thể truyền nhiều thông tin trong một phản hồi. Khi chỉ phân biệt được hai nhánh, mỗi yêu cầu kiểm chứng một predicate nhị phân.
-
-Lỗi cú pháp thường dừng ở giai đoạn parse nên phù hợp cho phát hiện và nhận diện, nhưng không tự động tạo khả năng trích xuất dữ liệu. Error-Based SSTI yêu cầu một lỗi runtime xuất hiện sau khi giá trị mục tiêu đã được tính và đưa giá trị đó vào exception \cite{korchagin-successful-errors}.
-
-\subsubsection{Giới hạn mô phỏng}
-
-Lab dựng lỗ hổng ở dạng đầy đủ chứ không giả lập context: đầu vào người dùng trở thành template source qua \texttt{render\_template\_string}, nên context mặc định của Flask/Jinja2 (\texttt{config}, \texttt{request}\ldots) đều truy cập được và không có sandbox. Giá trị mục tiêu là nội dung một tệp bí mật trên đĩa, được tính tại runtime bằng chuỗi phản chiếu \texttt{config.\_\_class\_\_.\_\_init\_\_.\_\_globals\_\_['os']} rồi \texttt{.popen(cmd).read()}; sau đó \texttt{[].index(x)} ép \texttt{ValueError} để đưa giá trị đã tính vào thông báo lỗi. Vì vậy, kết quả lab chứng minh cơ chế oracle dựa trên lỗi (giá trị được tính trước rồi lọt vào exception), không khẳng định mọi cấu hình Jinja2 đều lộ cùng cơ chế hoặc cùng khả năng khai thác. Thiết kế giữ phạm vi kiểm thử trong container cô lập (\texttt{read\_only}, không luồng ra mạng) nhưng vẫn bảo toàn quan hệ nhân quả cần quan sát.
-
+Một phân biệt quan trọng cuối cùng: \textbf{lỗi cú pháp} (parse error) xảy ra khi template engine đọc và phân tích chuỗi trước khi thực thi, nên payload sai cú pháp rất phù hợp để \emph{phát hiện} điểm tiêm SSTI và \emph{nhận diện} engine đang dùng. Tuy nhiên, tại thời điểm lỗi cú pháp xảy ra, chưa giá trị nào được tính toán cả, nên kênh này không tự động giúp \emph{trích xuất} dữ liệu. Muốn lấy dữ liệu qua lỗi, cần một \textbf{lỗi runtime}: lỗi xảy ra \emph{sau khi} giá trị mục tiêu đã được tính xong, và đưa chính giá trị đó vào thông báo exception \cite{korchagin-successful-errors}.
 \subsection{Thiết kế và kiểm chứng Lab~01}
 
 \subsubsection{Kiến trúc lab}
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \setlength{\unitlength}{1mm}
     \begin{picture}(150,70)
@@ -153,8 +96,6 @@ Lab dựng lỗ hổng ở dạng đầy đủ chứ không giả lập context:
     \label{fig:se-architecture}
 \end{figure}
 
-Mỗi chế độ chạy độc lập thành một stack: một nginx infra publish cổng loopback (\texttt{127.0.0.1:5000} cho bản không an toàn, \texttt{127.0.0.1:5001} cho bản phòng thủ) rồi chuyển tiếp tới ứng dụng Flask phía sau; cache, retry và compression được tắt ở điểm cuối đo. Hai ứng dụng dùng cùng bề mặt route (\texttt{/render}, \texttt{/safe-render}) nhưng khác đường xử lý: bản không an toàn kết xuất template từ đầu vào, bản phòng thủ truyền đầu vào qua biến context và kết xuất template cố định. Container nạn nhân đặt \texttt{read\_only} và không có flag trong bản phòng thủ. Bộ quan sát chỉ đọc nhật ký nội bộ theo mã tương quan và không publish cổng cho phía kiểm thử. \texttt{FLASK\_DEBUG} luôn bằng 0; chế độ lỗi chi tiết không sử dụng Werkzeug interactive debugger.
-
 \subsubsection{Dữ liệu và hành vi ứng dụng}
 
 Ở chế độ không an toàn, flag là các tệp thật trên đĩa trong container nạn nhân: \texttt{/app/secret/flag\_task2.txt} chứa \texttt{FLAG\{SSTI\_BASIC\ldots\}} và \texttt{/flag\_rce.txt} chứa \texttt{FLAG\{RCE\_0wn3d\ldots\}}; một flag mở rộng khác đặt ở biến môi trường \texttt{FLAG\_TASK4}. Mỗi flag mang định dạng \texttt{FLAG\{<prefix>\_<hmac>\}}: prefix mô tả cố định, phần đuôi là HMAC theo mã số sinh viên (MSSV), sinh lúc build image từ một hàm duy nhất dùng chung. Nhờ vậy flag khai thác được cũng chính là flag mà endpoint \texttt{/check} tự chấm --- không còn tách làm hai hệ. Đây là tùy chọn \emph{cá nhân hóa} (mỗi sinh viên một flag), không phải cơ chế kiểm soát toàn vẹn: \texttt{FLAG\_SECRET} công khai nên phần MSSV chỉ tạo khác biệt hiển thị. Context không bị giới hạn: \texttt{render\_template\_string} cho phép truy cập context mặc định của Jinja2, từ đó leo tới \texttt{os} và đọc tệp qua chuỗi phản chiếu; không có sandbox, danh sách cho phép thuộc tính hay context tối thiểu. Điểm khác biệt giữa hai chế độ là:
@@ -167,20 +108,38 @@ render_template("render.html", content=user_input)
 \end{lstlisting}
 
 Điểm gây lỗi là \texttt{render\_template\_string(source)}: đầu vào được parse như template source. Ở điểm cuối an toàn, chuỗi có cú pháp Jinja2 chỉ được truyền như biến context (\texttt{content}) và không đi qua vòng parse thứ hai.
-
 \subsection{Phòng thủ và giảm thiểu}
+
+Các biện pháp phòng thủ đối với Successful Errors được sắp xếp theo hai hướng: trước hết là triệt tiêu nguyên nhân gốc của lỗ hổng, sau đó là thu hẹp những gì kẻ tấn công còn có thể nhìn thấy hoặc chạm tới khi nguyên nhân gốc chưa thể loại bỏ.
 
 \subsubsection{Loại bỏ nguyên nhân gốc}
 
-Biện pháp ưu tiên là không tạo template source từ đầu vào không tin cậy. Template được lưu trong kho mã hoặc kho cấu hình tin cậy, còn dữ liệu người dùng được truyền qua biến context và thoát ký tự theo ngữ cảnh. Việc thay lời gọi \texttt{render\_template\_string} trên đầu vào bằng một template cố định như \texttt{render.html} (đầu vào truyền qua biến context) loại bỏ lần phân tích template thứ hai trên dữ liệu người dùng và xử lý trực tiếp nguyên nhân của SSTI. Kiểm tra hợp lệ, giới hạn độ dài và danh sách chặn thuộc tính chỉ là các lớp giảm thiểu bổ sung.
+Cách phòng thủ hiệu quả nhất là không bao giờ biến đầu vào của người dùng thành template source. Nguyên tắc chung là tách bạch hai vai trò: template thuộc về phía nhà phát triển, còn dữ liệu thuộc về người dùng. Template được viết sẵn và lưu trong kho mã hoặc kho cấu hình tin cậy; dữ liệu người dùng chỉ được truyền vào như giá trị của biến context, kèm thoát ký tự theo ngữ cảnh hiển thị (HTML, JavaScript, URL...).
+
+Trong Lab~01, điều này thể hiện qua một dòng thay đổi duy nhất nhưng triệt để:
+
+\begin{lstlisting}[style=academiccode,language=Python]
+# không an toàn: đầu vào người dùng trở thành template source
+render_template_string(user_input)
+# an toàn: đầu vào người dùng chỉ là dữ liệu, truyền qua biến context
+render_template("render.html", content=user_input)
+\end{lstlisting}
+
+Phiên bản không an toàn phân tích đầu vào lần thứ hai như mã template, nên mọi cú pháp Jinja2 trong đầu vào đều được thực thi. Phiên bản an toàn đưa chuỗi vào biến \texttt{content} của template cố định \texttt{render.html}, không có vòng phân tích nào nữa; dù người dùng gõ \texttt{\{\{7*7\}\}} thì kết quả hiển thị trên màn hình cũng chỉ là đúng chuỗi đó. Như vậy phòng thủ này xử lý trực tiếp nguyên nhân gốc: SSTI không thể xảy ra khi không có template source nào được tạo từ đầu vào không tin cậy.
+
+Các biện pháp khác như kiểm tra hợp lệ định dạng, giới hạn độ dài, hay danh sách chặn từ khóa và thuộc tính chỉ là lớp giảm thiểu bổ sung, không thay thế được việc loại bỏ nguyên nhân. Danh sách chặn đặc biệt dễ bị bỏ qua do kẻ tấn công có nhiều biến thể cú pháp tương đương (ví dụ cùng một nghĩa có thể viết theo nhiều cú pháp Jinja2 khác nhau).
 
 \subsubsection{Giảm khả năng quan sát và phạm vi ảnh hưởng}
 
-Máy khách chỉ nhận schema lỗi chung; exception và stack trace được ghi nội bộ kèm mã tương quan. Tuy nhiên, ẩn nội dung exception chỉ cắt kênh Error-Based trực tiếp. Nếu trạng thái, chuyển hướng hoặc định thời vẫn phụ thuộc vào nhánh lỗi, Boolean oracle có thể còn tồn tại.
+Khi nguyên nhân gốc chưa thể loại bỏ ngay, hướng thứ hai là cắt đứt các kênh truyền tin của oracle theo từng mức.
 
-Khi nghiệp vụ bắt buộc hỗ trợ template tùy biến, cần dùng sandbox, context tối thiểu, danh sách cho phép AST, giới hạn tài nguyên, worker quyền thấp, filesystem chỉ đọc và không có luồng ra mạng. Sandbox là lớp giảm thiểu, không phải bằng chứng rằng template động an toàn \cite{jinja-sandbox}.
+\textbf{Cắt kênh Error-Based trực tiếp.} Máy khách chỉ nên nhận một thông báo lỗi chung, không in nội dung exception hay stack trace; toàn bộ thông tin chi tiết được ghi vào nhật ký nội bộ kèm mã tương quan để đội vận hành tra cứu. Biện pháp này đóng ngay kênh truyền tin nhanh: kẻ tấn công không còn nhận được giá trị in kèm trong thông báo lỗi.
 
-Bảng~\ref{tab:se-mitigations} (Phụ lục~\ref{app:detail-tables}) tổng hợp bốn lớp biện pháp, vai trò và rủi ro còn lại.
+\textbf{Cắt kênh Boolean Error-Based.} Đây là điểm dễ bị bỏ sót. Ẩn nội dung exception chỉ chặn được kênh trực tiếp; nếu phản hồi vẫn khác nhau giữa hai nhánh lỗi (mã trạng thái khác, thông báo chung khác nhau, hướng chuyển khác nhau, hoặc thời gian phản hồi chênh lệch), oracle đúng-sai vẫn tồn tại. Phòng thủ đúng là làm cho hai nhánh trả về \emph{giống hệt nhau} từ góc nhìn bên ngoài: cùng mã trạng thái, cùng nội dung, cùng định thời. Nói cách khác, việc có lỗi hay không được quyết định bên trong, còn phản hồi gửi ra ngoài không được tiết lộ điều đó.
+
+\textbf{Thu hẹp phạm vi ảnh hưởng.} Khi nghiệp vụ bắt buộc phải hỗ trợ template do người dùng viết, cần giới hạn những gì template có thể làm: chạy trong sandbox của Jinja2, dùng context tối thiểu thay vì context mặc định, danh sách cho phép những gì template được truy cập, giới hạn tài nguyên tính toán, process chạy với quyền thấp, filesystem ở chế độ chỉ đọc và không có kết nối mạng ra ngoài. Mỗi lớp hạn chế này không ngăn được việc template được thực thi, nhưng làm cho việc khai thác trở nên khó khăn hoặc vô nghĩa (không đọc được tệp, không leo quyền, không gọi ra mạng ngoài). Cần nhớ rằng sandbox là lớp giảm thiểu, không phải bằng chứng rằng template động an toàn: sandbox của Jinja2 không được thiết kế để chịu đựng kẻ tấn công chủ đích và từng có các lỗi bỏ qua sandbox \cite{jinja-sandbox}.
+
+Bảng~\ref{tab:se-mitigations} (Phụ lục~\ref{app:detail-tables}) tổng hợp bốn lớp biện pháp nêu trên, vai trò của từng lớp và rủi ro còn lại nếu lớp đó bị bỏ qua.
 
 \subsection{Bài học cho thực tế}
 
