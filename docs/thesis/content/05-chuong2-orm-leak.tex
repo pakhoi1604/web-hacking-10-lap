@@ -8,9 +8,9 @@
 
 Kỹ thuật \textit{ORM Leaking More Than You Joined For} được xếp thứ hai trong danh sách các kỹ thuật tấn công web nổi bật năm 2025 của PortSwigger. Điểm đáng chú ý của nghiên cứu không nằm ở một ORM cụ thể, mà ở một lớp sai sót tổng quát: API cho phép phía gửi yêu cầu điều khiển trường, quan hệ hoặc toán tử lọc, trong khi ứng dụng chỉ kiểm soát dữ liệu được trả về mà không kiểm soát đầy đủ dữ liệu được phép dùng làm điều kiện truy vấn \cite{portswigger-top10-2025,brown-orm-leaking-2025}.
 
-Lab~02 mô phỏng chuỗi nghiên cứu theo hướng Harbor/Beego: một API tìm kiếm chuyển biểu thức lọc từ phía khách qua bộ phân tích cú pháp, lớp kiểm tra chính sách và Beego ORM. Chế độ không an toàn tạo oracle từ tập kết quả; hai bản vá từng phần tiếp tục để lộ khoảng hở giữa biểu thức được kiểm tra và biểu thức mà ORM thực thi. Chế độ phòng thủ thay thế cú pháp ORM mở bằng một hợp đồng lọc tường minh và được đánh giá bằng cùng bộ kiểm thử hồi quy.
+Lab~02 hiện thực chuỗi nghiên cứu trên nền Django REST Framework: một API tìm kiếm chuyển thẳng cặp \texttt{filter\_field}/\texttt{filter\_value} từ phía khách vào bộ lọc QuerySet. Chế độ không an toàn tạo oracle từ tập kết quả. Chế độ phòng thủ thay thế cú pháp ORM mở bằng một hợp đồng lọc tường minh: một whitelist tên lọc nghiệp vụ trả 403 cho mọi trường ngoài danh sách.
 
-\subsection{Mô tả vấn đề và mô hình đe dọa}
+\subsection{Mô tả vấn đề}
 
 \subsubsection{Bài toán phân quyền trên điều kiện lọc}
 
@@ -18,119 +18,79 @@ Một điểm cuối tìm kiếm có thể chỉ tuần tự hóa các thuộc t
 
 Đây không phải SQL injection theo nghĩa truyền thống. ORM vẫn có thể sinh câu SQL tham số hóa hợp lệ. Sai sót nằm ở \emph{quyền sử dụng trường làm điều kiện truy vấn}: ứng dụng cho phép người dùng đặt câu hỏi về một thuộc tính mà họ không được phép đọc. Vì vậy, kiểm soát danh sách trường trả về và kiểm soát danh sách trường được lọc là hai quyết định phân quyền độc lập.
 
-\subsubsection{Mô hình đe dọa}
-
-\begin{table}[htbp]
-    \centering
-    \small
-    \caption{Mô hình đe dọa của Lab~02}
-    \label{tab:orm-threat-model}
-    \begin{tabularx}{\textwidth}{|p{0.22\textwidth}|X|}
-        \hline
-        \textbf{Thành phần} & \textbf{Giả định} \\
-        \hline
-        Kẻ tấn công & Người dùng đã xác thực với quyền liệt kê tài khoản hoặc vai trò thử nghiệm tương đương; có thể gửi lặp yêu cầu HTTP nhưng không có quyền quản trị cơ sở dữ liệu. \\
-        \hline
-        Điểm vào & \texttt{GET /api/users?q=...} nhận biểu thức lọc và trả danh sách chỉ gồm thuộc tính công khai. \\
-        \hline
-        Tài sản & Dữ liệu giả lập \texttt{password\_hash}, \texttt{salt}, \texttt{reset\_token} và \texttt{mfa\_secret}. \\
-        \hline
-        Ranh giới tin cậy & Dữ liệu HTTP đi qua parser của API, lớp kiểm tra chính sách và parser biểu thức của ORM trước khi trở thành điều kiện truy vấn. \\
-        \hline
-        Năng lực không có & Không đọc nhật ký ứng dụng, SQL trace, volume cơ sở dữ liệu, biến môi trường hoặc mạng Docker nội bộ. \\
-        \hline
-        Điều kiện thành công & Suy luận đúng một tiền tố bí mật bằng dữ liệu quan sát từ phản hồi HTTP; không dùng nhật ký nội bộ làm oracle. \\
-        \hline
-    \end{tabularx}
-\end{table}
-
-Oracle chỉ hình thành khi đồng thời thỏa bốn điều kiện: máy khách ảnh hưởng đến biểu thức lọc; thuộc tính bí mật có thể được ORM tham chiếu; toán tử đủ mạnh để đặt mệnh đề phân biệt; và kết quả mệnh đề làm thay đổi tín hiệu HTTP. Nhật ký và SQL trace chỉ là \emph{dữ liệu nền chuẩn} cho giảng viên kiểm tra cơ chế, không phải bằng chứng phía người học dùng để suy luận.
-
-\subsection{Cơ chế kỹ thuật: oracle, kênh kề và khoảng hở logic}
+\subsection{Cơ chế kỹ thuật: khoảng hở logic và oracle}
 
 \subsubsection{Từ bộ lọc động đến oracle kết quả}
+\label{subsec:orm-oracle}
 
 Điểm nhận tra cứu động trong chế độ không an toàn có dạng rút gọn như sau:
 
 \begin{lstlisting}[
     style=academiccode,
-    caption={Sink nhận biểu thức lọc do máy khách kiểm soát},
-    label={lst:orm-insecure-sink}
+    language=Python,
+    caption={Sink nhận biểu thức lọc do máy khách kiểm soát\label{lst:orm-insecure-sink}}
 ]
-filterExpr, filterValue := parseQuery(request.URL.Query().Get("q"))
-query := orm.NewOrm().QueryTable(new(User))
-query = query.Filter(filterExpr, filterValue)
-users := selectPublicFields(query)
-returnJSON(users)
+filter_field = request.query_params.get("filter_field")
+filter_value = request.query_params.get("filter_value")
+queryset = Story.objects.select_related("author").filter(
+    **{filter_field: filter_value})
+return Response(StorySerializer(queryset, many=True).data)
 \end{lstlisting}
 
-Vấn đề không nằm ở \texttt{filterValue} vì giá trị vẫn có thể được tham số hóa. Biến \texttt{filterExpr} quyết định trường, đường quan hệ và toán tử. Khi máy khách kiểm soát biến này, API đã để lộ một phần ngôn ngữ truy vấn nội bộ.
+Vấn đề không nằm ở \texttt{filter\_value} vì giá trị vẫn có thể được tham số hóa. Biến \texttt{filter\_field} quyết định trường, đường quan hệ khóa ngoại và toán tử tra cứu. Khi máy khách kiểm soát biến này, API đã để lộ một phần ngôn ngữ truy vấn nội bộ của chính ứng dụng --- cú pháp tra cứu \texttt{\_\_} của Django ORM.
 
-Với tiền tố ứng viên $p$, gọi $R(p)$ là tập người dùng được trả về khi lọc \texttt{password\_hash} theo tiền tố $p$. Oracle kết quả được mô hình hóa bởi
+Điều đó tạo ra một oracle theo nghĩa sau. Giả sử phía kiểm thử đoán rằng \texttt{password\_hash} của tác giả mục tiêu bắt đầu bằng chuỗi \texttt{"\$2b\$12\$"}: họ gửi yêu cầu với \texttt{filter\_field=author\_\_password\_hash\_\_startswith} theo tiền tố đó và quan sát số bản ghi trả về. Nếu trả về ít nhất một bản ghi, tiền tố vừa thử là đúng; nếu trả về rỗng, tiền tố đó sai. Mỗi yêu cầu như vậy trả về một câu trả lời đúng/sai về bí mật. Lặp lại quá trình này ký tự này qua ký tự khác (thêm đúng ký tự rồi thử tiếp với các ký tự tiếp theo), phía kiểm thử dần khôi phục toàn bộ bí mật. Đây chính là kênh Boolean oracle ở Lab~02, với vai trò tương đương "có lỗi/không lỗi" ở Lab~01, chỉ khác ở chỗ tín hiệu đến từ \emph{tập kết quả truy vấn} thay vì đường xử lý lỗi.
 
-\[
-O(p)=
-\begin{cases}
-1, & |R(p)|>0,\\
-0, & |R(p)|=0.
-\end{cases}
-\]
+Hai đại lượng quyết định chi phí của cuộc tấn công này là độ dài bí mật và số ký tự phải thử ở mỗi vị trí. Nếu bảng ký tự có 64 ký tự thì ở mỗi vị trí, cách thử lần lượt tốn trung bình khoảng 32 yêu cầu (có khi tới 64 nếu ký tự đúng nằm cuối bảng). Để lấy một bí mật dài 60 ký tự, tổng số yêu cầu rơi vào khoảng hai nghìn --- tuyến tính theo độ dài bí mật và kích thước bảng ký tự.
 
-Nếu dữ liệu seed bảo đảm chỉ bản ghi mục tiêu khớp với tiền tố ban đầu, $O(p)=1$ cho biết $p$ vẫn phù hợp với bí mật. Một vòng suy luận tuyến tính có dạng:
+Con số tuyến tính này chỉ là cận trên. Chế độ không an toàn dựng bộ lọc từ cặp \texttt{filter\_field: value} với \texttt{filter\_field} do máy khách kiểm soát hoàn toàn, nên kẻ tấn công không chỉ chọn được trường mà còn chọn được cả \emph{toán tử}. Nếu bảng ký tự có thứ tự và API để lộ một toán tử so sánh theo thứ tự (ví dụ \texttt{\_\_gt}/\texttt{\_\_lt} kiểu Django), mỗi vị trí ký tự được suy ra bằng tìm kiếm nhị phân: mỗi yêu cầu loại đi một nửa số ký tự còn lại, và chi phí giảm từ hàng nghìn xuống còn khoảng 360 yêu cầu cho cùng bí mật dài 60 ký tự với bảng 64 ký tự. Ngược lại, nếu API chỉ phơi ra toán tử bằng hoặc chứa chuỗi (equality/substring) thì không áp dụng được tìm kiếm nhị phân, và chi phí vẫn ở mức tuyến tính. Nói cách khác, chi phí tấn công phụ thuộc trực tiếp vào lớp toán tử mà API vô tình để lộ: toán tử thứ tự cho phép nhị phân hóa, toán tử bằng/chứa thì không.
 
-
-Với bí mật dài $L$ và bảng ký tự $\Sigma$, số yêu cầu kỳ vọng khi thử tuyến tính xấp xỉ
-
-\[
-E[N] \approx L\frac{|\Sigma|+1}{2}.
-\]
-
-Con số tuyến tính này chỉ là cận trên. Vì chế độ không an toàn dựng bộ lọc bằng \texttt{\{filter\_field: value\}} với \texttt{filter\_field} do máy khách kiểm soát hoàn toàn, kẻ tấn công chọn được cả \emph{toán tử} --- đúng năng lực mà điều kiện T4 (Mục~\ref{tab:orm-threat-model}) mô tả. Khi dùng một toán tử so sánh có thứ tự trên trường bí mật (ví dụ tra cứu \texttt{\_\_gt}/\texttt{\_\_lt} của Django), mỗi vị trí ký tự được nhị phân hóa và chi phí giảm còn $\approx L\log_2|\Sigma|$. Ngược lại, nếu oracle chỉ phơi ra toán tử bằng hoặc chứa chuỗi (equality/substring) thì binary search không áp dụng và chi phí vẫn ở mức tuyến tính; do đó độ phức tạp phụ thuộc trực tiếp vào lớp toán tử mà API để lộ.
-
-Tín hiệu trực tiếp của lab là số bản ghi và độ dài phản hồi. Đây là side-channel ở mức ứng dụng: thuộc tính bí mật không xuất hiện trong payload, nhưng ảnh hưởng đến một đặc tính quan sát được của phản hồi. Lab không thêm độ trễ nhân tạo vì một tín hiệu được cài riêng cho mục đích minh họa có thể bị hiểu nhầm là hành vi tự nhiên của ORM.
+Tín hiệu trực tiếp của lab là số bản ghi và độ dài phản hồi. Đây là một side-channel ở mức ứng dụng: thuộc tính bí mật không xuất hiện trong payload, nhưng ảnh hưởng đến một đặc tính quan sát được của phản hồi. Lab không thêm độ trễ nhân tạo, vì một tín hiệu cài riêng cho mục đích minh họa có thể bị hiểu nhầm là hành vi tự nhiên của ORM.
 
 \subsubsection{Khoảng hở giữa kiểm tra và thực thi}
 
-Bản vá từng phần thứ nhất chỉ kiểm tra thành phần đầu của biểu thức.
+Lab chỉ triển khai một bản vá: whitelist tên lọc, trình bày ở phần Phòng thủ và giảm thiểu. Để thấy vì sao whitelist mới xử lý nguyên nhân gốc, cần xét hai cách vá yếu hơn thường bị nhầm là đủ. \emph{Lab không triển khai hai cách này}; chúng chỉ là phản ví dụ.
 
+Cách thứ nhất --- chặn theo danh sách đen tên cột bí mật --- chưa đủ vì phải liệt kê cho \emph{đủ} mọi cột nhạy cảm trên mọi quan hệ tới được. Chặn \texttt{password\_hash} nhưng bỏ sót \texttt{author\_\_secrets\_\_reset\_token} (chứa FLAG2), hay \texttt{api\_secret} và \texttt{session\_token}, thì các bí mật đó vẫn rò. Danh sách đen còn fail-open: mỗi cột hay quan hệ được thêm vào model sau này mặc định được phép cho tới khi có người nhớ bổ sung vào danh sách cấm.
 
-Lớp kiểm tra kết luận dựa trên \texttt{first}, còn Beego phân tích lại toàn bộ \texttt{filterExpr}. Khi một trường không phải quan hệ được dùng như thành phần trung gian, parser có thể ghi đè trường hiện tại bằng segment tiếp theo. Do đó, kết quả thực thi không còn tương ứng với thuộc tính đã được kiểm tra.
+Cách thứ hai --- chỉ kiểm tra \emph{segment đầu} của biểu thức lọc --- dính lỗi \emph{validate-before-transform}. Nếu lớp kiểm tra tách \texttt{filter\_field} theo \texttt{\_\_} rồi chỉ duyệt phần đầu, thì \texttt{author\_\_password\_hash} lọt vì \texttt{author} là quan hệ hợp lệ (đã dùng cho \texttt{author\_\_username}), nhưng ORM phân giải tiếp \texttt{\_\_password\_hash} tới cột bí mật. Chính sách đánh giá biểu diễn A (segment đầu), còn ORM thực thi biểu diễn B (đường traversal đầy đủ); điểm kiểm tra luôn nằm trước khi biểu thức đạt hình dạng cuối cùng, nên kẻ tấn công chỉ cần đẩy phần bí mật sang sau điểm kiểm tra.
 
-Bản vá từng phần thứ hai giới hạn số segment trước khi lớp ánh xạ kiểu giá trị chạy. Tuy nhiên, cú pháp fuzzy có thể biến cặp \texttt{field=\textasciitilde value} thành tra cứu \texttt{field\_\_icontains} sau bước kiểm tra. Đây là một trường hợp \emph{validate-before-transform}: chính sách đánh giá biểu diễn A, nhưng ORM nhận biểu diễn B.
-
-Ba lớp cần được phân biệt rõ:
-
-\begin{enumerate}[label=\alph*)]
-    \item \textbf{Oracle}: hàm phân loại đúng--sai dựa trên tín hiệu quan sát được
-    \item \textbf{Side-channel}: số bản ghi hoặc độ dài phản hồi mang thông tin về trường không được trả về
-    \item \textbf{Logic gap}: lớp kiểm tra và lớp thực thi không thống nhất về biểu thức cuối cùng
-\end{enumerate}
-
-Việc làm phản hồi đồng đều hơn có thể làm oracle khó đo nhưng không loại bỏ logic gap. Bản vá nguyên nhân gốc phải ngăn máy khách tạo điều kiện trên trường bí mật trước khi QuerySet được xây dựng.
-
+Ngoài ra, làm phản hồi đồng đều hơn (cùng mã trạng thái, nội dung, độ trễ) có thể khiến oracle khó đo nhưng không xóa khoảng hở logic: câu trả lời đúng/sai vẫn nằm trong tập kết quả. Vì vậy lab chọn whitelist --- công bố tập tên lọc nghiệp vụ và ánh xạ sang tra cứu cố định --- để chặn máy khách tạo điều kiện trên trường bí mật \emph{trước khi} QuerySet được xây dựng.
 \subsection{Thiết kế lab}
 
 \subsubsection{Kiến trúc và ranh giới quan sát}
 
-Kiến trúc Lab~02 theo mẫu micro-lab chung (Hình~\ref{fig:generic-lab-topology}): máy kiểm thử chỉ quan sát HTTP; tham số \texttt{q} đi qua parser và ánh xạ toán tử, lớp chính sách lọc rồi Beego ORM tới PostgreSQL; nhật ký và SQL trace là dữ liệu nền chuẩn của giảng viên, tách khỏi đường quan sát.
+\begin{figure}[H]
+    \centering
+    \setlength{\unitlength}{1mm}
+    \begin{picture}(150,80)
+        \put(48,70){\framebox(54,9){\shortstack{Attacker / Test Runner\\\texttt{orm\_oracle.py}}}}
 
-Lab dùng một API, một cơ sở dữ liệu và hai chính sách chạy trên cùng mã nguồn. Biến cấu hình chọn \texttt{FILTER\_POLICY=insecure} hoặc \texttt{FILTER\_POLICY=secure}; dữ liệu mồi và hợp đồng phản hồi không thay đổi giữa hai chế độ. Cổng API chỉ gắn vào \texttt{127.0.0.1:5002}; PostgreSQL không công khai cổng ra máy chủ. Nhật ký và SQL trace nằm trên mạng nội bộ, tách khỏi đường quan sát của máy kiểm thử.
+        \put(8,50){\framebox(60,14){\small\shortstack{victim --- insecure\\API REST \texttt{:5002}}}}
+        \put(82,50){\framebox(60,14){\small\shortstack{defense --- secure\\API REST \texttt{:5003}}}}
 
-\subsubsection{Tiêu chí xác nhận oracle và hồi quy}
+        \put(28,24){\framebox(94,16){\small\shortstack{PostgreSQL \texttt{lab02}\\\texttt{stories}.\,\texttt{author} $\to$ \texttt{users.password\_hash} $=$ FLAG1\\\texttt{users} $\to$ \texttt{user\_secrets.reset\_token} $=$ FLAG2}}}
 
-Một phản hồi đơn lẻ không đủ chứng minh oracle. CP2 phải có ít nhất một điều kiện dương, hai điều kiện âm và lặp lại phép thử sau khi đặt lại dữ liệu. Người học chỉ được dùng trạng thái, số phần tử và số byte từ phía HTTP. Dữ liệu nền chuẩn được giảng viên dùng để xác nhận rằng ORM đã tạo điều kiện dự kiến, nhưng không được đưa vào thuật toán suy luận.
+        \put(64,70){\vector(-3,-1){21}}
+        \put(86,70){\vector(3,-1){21}}
 
-Bộ hồi quy CP4 gồm năm nhóm:
+        \put(44,50){\vector(3,-2){15}}
+        \put(106,50){\vector(-3,-2){15}}
 
-\begin{enumerate}[label=\textbf{T\arabic*.}]
-    \item bộ lọc nghiệp vụ hợp lệ vẫn trả kết quả đúng
-    \item trường bí mật trực tiếp bị từ chối trước khi tạo truy vấn
-    \item biểu thức nhiều segment và parser-confusion bị từ chối
-    \item toán tử được bổ sung qua fuzzy/range không vượt được chính sách
-    \item trường hoặc quan hệ mới trong model vẫn bị từ chối mặc định
-\end{enumerate}
+        \put(4,20){\dashbox{1}(142,46){}}
+        \put(6,15){\makebox(0,0)[l]{\small Mạng Docker nội bộ (PostgreSQL không expose cổng; oracle chỉ quan sát status/count/byte)}}
+    \end{picture}
+    \caption{Kiến trúc và ranh giới quan sát của Lab~02}
+    \label{fig:orm-architecture}
+\end{figure}
 
-Bản vá chỉ đạt khi kiểm thử xác nhận máy khách không còn khả năng tạo điều kiện trên thuộc tính bí mật. Việc trả lỗi chung, giảm số bản ghi, thêm jitter hoặc rate limit không đủ để kết luận đã vá nguyên nhân gốc.
+\subsubsection{Dữ liệu và hành vi ứng dụng}
+
+Dữ liệu mồi nằm trực tiếp trong cơ sở dữ liệu, không phải tệp trên đĩa như Lab~01. Bảng \texttt{users} có các cột công khai (\texttt{id}, \texttt{username}, \texttt{email}, \texttt{role}) và một cột bí mật \texttt{password\_hash} chứa \texttt{FLAG\{1st\_flag\_orm\_user\_leak\}} ở bản ghi của tác giả \texttt{alice\_writer}. Bảng \texttt{user\_secrets} liên kết một--một với \texttt{users} qua khóa ngoại, giữ \texttt{reset\_token} chứa \texttt{FLAG\{2nd\_flag\_orm\_secret\_leak\}} cùng các bí mật khác (\texttt{api\_secret}, \texttt{mfa\_secret}, \texttt{session\_token}). Bảng \texttt{stories} tham chiếu tác giả qua khóa ngoại \texttt{author} và còn mang các cột ẩn (\texttt{view\_count}, \texttt{is\_published}, \texttt{internal\_note}) không hiển thị trên giao diện.
+
+Hợp đồng phản hồi cố ý thu hẹp: bộ tuần tự hóa chỉ trả về trường công khai của \texttt{stories} và một đối tượng tác giả rút gọn (\texttt{id}, \texttt{username}, \texttt{role}). Các cột bí mật và cột ẩn không bao giờ xuất hiện trong thân JSON. Vì vậy hai flag không thể đọc trực tiếp; chúng chỉ lộ ra qua oracle kết quả đã trình bày ở Mục~\ref{subsec:orm-oracle}, khi máy khách đi theo quan hệ khóa ngoại tới \texttt{author\_\_password\_hash} và \texttt{author\_\_secrets\_\_reset\_token}. Đây là điểm mấu chốt: giới hạn trường \emph{trả về} không đồng nghĩa với giới hạn trường có thể \emph{lọc}.
+
+Hai chế độ dùng chung mã nguồn và dữ liệu mồi; khác biệt duy nhất nằm ở lớp chính sách lọc. Chế độ không an toàn chuyển thẳng \texttt{filter\_field} vào QuerySet (Listing~\ref{lst:orm-insecure-sink}); chế độ an toàn áp whitelist tên lọc, trình bày ở phần Phòng thủ và giảm thiểu.
 
 \subsection{Phòng thủ và giảm thiểu}
 
