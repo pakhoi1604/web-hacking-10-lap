@@ -15,7 +15,7 @@ Kỹ thuật \textit{SOAPwn: Pwning .NET Framework Applications Through HTTP Cli
 
 Lab~05 là một \emph{tái dựng bảo toàn cơ chế}. Lab không tái hiện các chuỗi khai thác sản phẩm thương mại trong nghiên cứu gốc và dừng ở tệp đánh dấu trong thư mục riêng. Đường dẫn UNC, xác thực NTLM, webshell, thực thi mã lệnh và RCE nằm ngoài phạm vi.
 
-\subsection{Mô tả vấn đề và mô hình đe dọa}
+\subsection{Mô tả vấn đề}
 
 \subsubsection{Vấn đề bảo mật}
 
@@ -40,38 +40,6 @@ return request; // van tra request ban dau
 \end{lstlisting}
 
 Phép \texttt{as} trả về \texttt{null} khi cast thất bại. Nhánh cấu hình HTTP bị bỏ qua nhưng biến \texttt{request} ban đầu vẫn được trả về. \texttt{WebRequest.Create} chọn implementation theo URI scheme. Tài liệu Microsoft nêu rằng \texttt{file://} tạo \texttt{FileWebRequest}; method \texttt{GetRequest}\allowbreak\texttt{Stream} cung cấp stream để ghi dữ liệu vào tệp \cite{microsoft-webrequest-create,microsoft-filewebrequest}.
-
-\subsubsection{Mô hình đe dọa}
-
-\begin{table}[htbp]
-    \centering
-    \small
-    \caption{Mô hình đe dọa của Lab~05}
-    \label{tab:soapwn-threat-model}
-    \begin{tabularx}{\textwidth}{|p{0.23\textwidth}|X|}
-        \hline
-        \textbf{Thành phần} & \textbf{Giả định} \\
-        \hline
-        Kẻ tấn công & Có quyền gọi chức năng tích hợp SOAP, chọn WSDL do nguồn không tin cậy kiểm soát và cung cấp correlation ID; không có shell hoặc quyền quản trị \\
-        \hline
-        Điểm vào & \texttt{POST /lab/invoke}; phản hồi phía tấn công quan sát được chỉ gồm trạng thái HTTP, mã kết quả và lỗi đã chuẩn hóa \\
-        \hline
-        Nạn nhân & .NET Framework 4.8.1 nhập WSDL, sinh proxy kế thừa \texttt{SoapHttpClientProtocol} và gọi một operation cố định \\
-        \hline
-        Tài sản & Tính toàn vẹn filesystem thuộc quyền process; lab chỉ cấp quyền ghi vào \texttt{C:/SoapwnLab/out/} \\
-        \hline
-        Ranh giới tin cậy & WSDL fetch, parser, code generator, generated proxy, endpoint policy, request factory, request stream và response parser \\
-        \hline
-        Năng lực không có & Không truy cập Internet, SMB/UNC, web root, startup folder, executable path hoặc thông tin đăng nhập thật \\
-        \hline
-        Điều kiện thành công & Chế độ không an toàn tạo dấu mốc và oracle phân biệt được; chế độ an toàn chặn điểm cuối trước khi request stream được mở \\
-        \hline
-    \end{tabularx}
-\end{table}
-
-Chuỗi yêu cầu năm điều kiện: kẻ tấn công ảnh hưởng WSDL hoặc điểm cuối; WSDL tạo SOAP proxy; điểm cuối sau cùng không được đưa vào danh sách cho phép; ứng dụng gọi method; và process có quyền ghi. Đặc quyền tối thiểu chỉ làm giảm tác động của điều kiện cuối. Che lỗi có thể làm mất oracle nhưng không bảo đảm hiệu ứng phụ đã bị loại bỏ.
-
-Nghiên cứu gốc phân tích arbitrary file write, NTLM relay và các chuỗi RCE phụ thuộc sản phẩm. Lab chỉ chứng minh invariant ``generated SOAP proxy dùng transport ngoài HTTP và ghi request body vào filesystem''. File write không tự động đồng nghĩa với RCE nếu chưa có thêm quyền ghi vào sink thực thi, khả năng định hình nội dung và component tải hoặc diễn giải tệp.
 
 \subsection{Cơ chế kỹ thuật: oracle, kênh kề và khoảng hở logic}
 

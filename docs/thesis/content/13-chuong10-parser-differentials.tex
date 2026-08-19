@@ -20,74 +20,27 @@ Sai khác giữa các bộ phân tích cú pháp (\textit{parser differential}) 
 
 \subsection{Mô tả vấn đề}
 
-\subsubsection{Bản chất của vấn đề}
+Một sai khác diễn giải tự nó chưa phải lỗ hổng --- nó chỉ thành lỗ hổng ở đúng một điều kiện: \emph{quyết định cho phép} được tính trên biểu diễn mà bộ kiểm tra dựng lên, còn \emph{hành vi nhạy cảm} lại chạy trên biểu diễn mà bộ thực thi dựng lên. Hai thành phần nhận đúng cùng một chuỗi byte, nhưng thực chất đang nói về hai đối tượng khác nhau. Vì vậy một quy tắc kiểm tra hoàn toàn đúng vẫn có thể bị bỏ qua, và lỗi không nằm trong bản thân một parser nào mà nằm ở \emph{hợp đồng dữ liệu} giữa hai parser --- ở giả định ngầm rằng thứ được kiểm cũng chính là thứ được chạy.
 
-Gọi $x$ là tài liệu đầu vào, $P_A$ là parser tại lớp kiểm tra và $P_B$ là parser tại lớp thực thi. Hệ thống có parser differential khi:
+YAML đặc biệt dễ rơi vào tình huống này vì nó không đi thẳng từ văn bản sang cấu trúc dữ liệu. Một tài liệu YAML phải đi qua nhiều bước trung gian --- thẻ (tag), bí danh (alias), rồi mới từ dòng trình bày dựng thành cấu trúc --- và mỗi thư viện có quyền chọn xử lý những bước đó theo cách riêng \cite{yaml-spec-1-2-2}. Hai thư viện cùng ``đọc trót lọt'' một tài liệu không bảo đảm chúng dựng ra cùng một cấu trúc; đó chính là kẽ hở để cùng một tài liệu mang hai nghĩa.
 
-\begin{equation}
-P_A(x) \not\equiv P_B(x).
-\end{equation}
+Sự cố Devfile của GitLab là một minh chứng công khai \cite{gitlab-devfile-parser-differential-2024}. Devfile là một tài liệu YAML; một tầng kiểm tra khóa \texttt{parent} để chặn việc nhập kế thừa trái phép, sau đó tài liệu được một tầng khác đem đi xử lý. Kẻ tấn công vẫn khai báo khóa \texttt{parent}, nhưng bọc nó bằng một thẻ \texttt{!binary} sao cho tên khóa chỉ hiện nguyên hình \emph{sau khi} được giải mã. Mấu chốt là hai thư viện xử lý thẻ này khác nhau: thư viện ở tầng kiểm tra không giải mã \texttt{!binary} nên không thấy khóa \texttt{parent} và cho tài liệu đi qua; thư viện ở tầng xử lý lại giải mã, thấy \texttt{parent} và đi vào đúng nhánh nhập bị cấm. Cần nói rõ: việc thư viện nào ``mù'' trước thẻ này là do lựa chọn của từng thư viện và từng phiên bản, không phải một thuộc tính cố định của thẻ --- nên chiều của sai lệch hoàn toàn có thể đảo ngược trên một cặp thư viện khác.
 
-Khác biệt này chưa tự động tạo thành lỗ hổng. Điều kiện bảo mật xuất hiện khi quyết định cho phép được tính trên $P_A(x)$, trong khi hành vi nhạy cảm lại được tính trên $P_B(x)$:
+Bản thân khoảng lệch đó chưa ghi được tệp; nó chỉ mở được cửa vào nhánh bị cấm. Phải ghép thêm một lỗi path traversal ở bước giải nén archive thì chuỗi mới đi tới ghi tệp tùy ý. Nhưng phần cốt lõi đã đủ rõ: bộ kiểm tra và bộ thực thi nhận cùng một tài liệu mà thấy hai cấu trúc khác nhau, và chính khoảng cách đó vô hiệu hóa một quy tắc kiểm tra vốn đúng.
 
-\begin{equation}
-V(P_A(x)) = \texttt{allow}
-\quad\land\quad
-E(P_B(x)) = \texttt{sensitive\_action}.
-\end{equation}
+\subsection{Cơ chế kỹ thuật: khoảng hở logic và oracle}
 
-Nói cách khác, bộ xác thực và bộ thực thi đang nói về hai đối tượng khác nhau dù cùng nhận một đầu vào. Điểm yếu không nằm riêng trong parser A hoặc parser B, mà nằm trong \emph{hợp đồng dữ liệu} giữa hai thành phần.
+\subsubsection{Khoảng hở logic: kiểm trên một cấu trúc, thực thi trên cấu trúc khác}
 
-YAML phù hợp để minh họa vì đây là ngôn ngữ tuần tự hóa có mapping, sequence, scalar, tag, alias và nhiều bước chuyển từ presentation stream sang native data structure. Đặc tả YAML 1.2.2 quy định key trong mapping phải duy nhất, đồng thời cho phép tag cục bộ mang ngữ nghĩa phụ thuộc ứng dụng; việc construction và tag resolution vì thế có thể tạo khác biệt giữa các implementation nếu cấu hình hoặc mức hỗ trợ không đồng nhất \cite{yaml-spec-1-2-2}.
+Ở chế độ không an toàn, tài liệu đi qua \emph{hai} lần phân tích. Lần đầu, bộ xác thực đọc tài liệu, dựng cấu trúc của riêng nó, và áp quy tắc chính sách --- ở đây là ``không được có khóa \texttt{parent}''. Nếu đạt, lỗi cốt lõi xuất hiện: bộ xác thực chuyển tiếp \emph{nguyên chuỗi byte} sang bộ thực thi, thay vì chuyển cấu trúc mà nó vừa duyệt. Bộ thực thi phân tích lại từ đầu, dựng cấu trúc của \emph{riêng nó}, và nếu cấu trúc đó có khóa \texttt{parent} thì đi vào nhánh import bị cấm. Nói ngắn gọn: chính sách được kiểm trên một cấu trúc, còn hành vi lại chạy trên một cấu trúc khác.
 
-\subsubsection{Quan hệ với trường hợp GitLab Devfile}
+Khoảng hở nằm gọn trong một bất biến: khóa \texttt{parent} \emph{vắng mặt} ở cấu trúc mà bộ xác thực thấy, nhưng \emph{có mặt} ở cấu trúc mà bộ thực thi dựng. Payload cụ thể chỉ là một \emph{nhân chứng} cho bất biến đó --- nên chặn riêng chuỗi \texttt{!binary} là chưa đủ: nó chỉ bịt một nhân chứng, chưa bảo đảm mọi tài liệu được xác thực cho qua đều mang cùng ý nghĩa ở bộ thực thi.
 
-Trường hợp công khai của GitLab cho thấy một Devfile được parse bằng Ruby để kiểm tra trường \texttt{parent}, sau đó dữ liệu YAML lại được chuyển sang mã Go trong \texttt{devfile-gem}. Với đầu vào có key gắn tag cục bộ \texttt{!binary}, Ruby và Go tạo hai kết quả khác nhau: Ruby không còn nhìn thấy key chuỗi \texttt{parent}, trong khi Go vẫn dựng key \texttt{parent}. Kết quả này làm lớp kiểm tra hợp lệ cho phép tài liệu nhưng phần xử lý hạ nguồn lại đi vào nhánh import parent \cite{gitlab-devfile-parser-differential-2024}.
+Lab hiện thực quan hệ này bằng hai engine cụ thể để cơ chế tái lập được: bộ xác thực dùng Go \texttt{yaml.v3}, bộ thực thi dùng Ruby \texttt{Psych}. Nhân chứng là khóa \texttt{!binary "cGFyZW50"} (base64 của \texttt{parent}): Go để nguyên chuỗi \texttt{cGFyZW50} nên bộ xác thực mù, còn Ruby giải mã thành \texttt{parent} nên bộ thực thi vào nhánh import. Sự cố GitLab gốc có chiều engine ngược lại (Ruby mù, Go thấy \texttt{parent}), nhưng trên cặp phiên bản đã cố định của lab thì chính Go bỏ qua \texttt{!binary}; lab hoán vai để giữ đúng cơ chế, và chi tiết này cho thấy parser differential phụ thuộc mạnh vào phiên bản implementation. Hành vi nhạy cảm được thu về một sink an toàn --- nạp profile nội bộ và ghi một marker --- thay cho bước ghi tệp của chuỗi gốc.
 
-Chuỗi thực tế còn kết hợp thêm một lỗi path traversal trong xử lý archive để đạt arbitrary file write. Lab này dừng trước khả năng khai thác đó. Việc nạp profile nội bộ và ghi marker chỉ đóng vai trò sink an toàn nhằm chứng minh parser differential đã vượt qua policy.
+\subsubsection{Oracle: đọc kết quả từ phía kẻ tấn công}
 
-Cần lưu ý một khác biệt về hướng gán engine. Trường hợp GitLab có Ruby kiểm tra mù còn Go thực thi thấy \texttt{parent}; hướng này không tái hiện được trên cặp phiên bản thư viện đã cố định của lab. Lý do nằm ở cách hai thư viện xử lý tag \texttt{!binary} một-bang: Ruby Psych xử lý sẵn cả \texttt{!binary} lẫn \texttt{!!binary} như kiểu binary và giải mã base64 mà không cần custom constructor, trong khi Go \texttt{yaml.v3} coi \texttt{!binary} là tag cục bộ không xác định nên để nguyên chuỗi \texttt{cGFyZW50}. Một spike sơ bộ trên cặp \texttt{go.sum}/\texttt{Gemfile.lock} đã cố định phiên bản cho thấy chiều gán engine này, nhưng đó mới là quan sát trên một profile và cần được tái lập độc lập (PoC kèm AST dump theo đúng phiên bản đã cố định) trước khi khẳng định chắc chắn. Vì vậy lab tạm hoán vai --- Validator A dùng Go, Executor B dùng Ruby --- để bảo toàn đúng \emph{cơ chế} ``bộ xác thực mù, bộ thực thi thấy \texttt{parent}'' trên môi trường tái lập được, thay vì sao chép nguyên gán engine của sự cố gốc. Chi tiết này đồng thời cho thấy parser differential phụ thuộc mạnh vào phiên bản implementation, một điểm được bàn thêm ở phần đánh giá độ giá trị.
-
-\subsection{Cơ chế kỹ thuật: oracle, kênh kề và khoảng hở logic}
-
-\subsubsection{Khoảng hở logic là cơ chế trung tâm}
-
-Chuỗi xử lý ở chế độ không an toàn gồm bốn bước:
-
-\begin{enumerate}[label=\arabic*.]
-    \item kẻ tấn công gửi tài liệu YAML có cấu trúc hợp lệ nhưng chứa key được gắn tag
-    \item A dựng $P_A(x)$ và chỉ tìm key chuỗi chính xác \texttt{parent}
-    \item khi policy đạt, A chuyển nguyên chuỗi byte $x$ sang B thay vì chuyển cấu trúc đã kiểm tra
-    \item B dựng $P_B(x)$, nhận ra \texttt{parent} và gọi nhánh import
-\end{enumerate}
-
-Logic gap có thể biểu diễn bằng mệnh đề:
-
-\begin{equation}
-\texttt{"parent"} \notin keys(P_A(x))
-\quad\land\quad
-\texttt{"parent"} \in keys(P_B(x)).
-\end{equation}
-
-Điểm cần nhấn mạnh là payload cụ thể chỉ là một witness cho bất biến trên. Nếu chỉ chặn chuỗi \texttt{!binary}, hệ thống vẫn chưa chứng minh được rằng mọi biểu diễn được A cho phép sẽ có cùng ý nghĩa tại B.
-
-\subsubsection{Oracle quan sát từ vị trí kẻ tấn công}
-
-Oracle của lab không dựa trên nhật ký nội bộ. Kẻ tấn công chỉ được quan sát phản hồi của API và trạng thái job công khai. Với đầu vào $x$, oracle được định nghĩa:
-
-\begin{equation}
-O(x) = (s_{submit}, s_{job}, p_{job}),
-\end{equation}
-
-trong đó:
-
-\begin{itemize}[leftmargin=2em]
-    \item $s_{submit}$ là trạng thái HTTP của \texttt{POST /submit}
-    \item $s_{job}$ là trạng thái từ \texttt{GET /jobs/\{id\}}
-    \item $p_{job}$ là profile công khai của workspace mô phỏng
-\end{itemize}
-
-Ba lớp kết quả được chuẩn hóa:
+Kẻ tấn công không đọc được nhật ký, AST hay tệp đánh dấu nội bộ; họ chỉ thấy những gì API trả ra. Vì vậy oracle được dựng từ ba tín hiệu công khai: mã trạng thái khi nộp tài liệu (\texttt{POST /submit}), trạng thái của job xử lý (\texttt{GET /jobs/\{id\}}), và \emph{profile} mà workspace mô phỏng áp dụng sau cùng. Profile cuối là tín hiệu quyết định vì nó tiết lộ bộ thực thi đã đi vào nhánh nào. Ba kết cục được chuẩn hóa:
 
 \begin{center}
 \small
@@ -103,11 +56,38 @@ PARENT\_APPLIED & A cho phép, B nhận ra parent & HTTP 202; job hoàn tất v�
 \end{tabularx}
 \end{center}
 
-Sự khác biệt giữa \texttt{DEFAULT\_APPLIED} và \texttt{PARENT\_APPLIED} là oracle trực tiếp về chuyển trạng thái của ứng dụng. AST dump, concrete key type và tệp đánh dấu không được dùng làm oracle vì kẻ tấn công trong mô hình không có quyền đọc chúng.
+Điểm mấu chốt: \texttt{DEFAULT\_APPLIED} và \texttt{PARENT\_APPLIED} cùng trả HTTP 202, chỉ khác ở profile --- và chính sự khác nhau giữa hai kết cục ``thành công'' này là oracle chứng minh bộ thực thi đã thấy \texttt{parent} dù bộ xác thực đã cho qua. AST dump, kiểu khóa cụ thể và tệp đánh dấu chỉ là dữ liệu nền chuẩn để giảng viên đối chiếu, không được dùng làm oracle vì kẻ tấn công không đọc được chúng.
 
 \subsection{Thiết kế lab}
 
-Gateway chuyển raw YAML cùng trace ID cho Validator~A; ở chế độ không an toàn, raw bytes tiếp tục sang Executor~B. Tập ngữ liệu chỉ gồm \texttt{benign}, \texttt{explicit}, \texttt{tagged} và \texttt{invalid}; registry chỉ chấp nhận identifier giả lập. Chế độ an toàn tạo DTO schema cố định sau khi A kiểm tra hợp lệ, nên B không còn parser YAML trong request path. Job state/profile là oracle; mã băm và snapshot A/B là ground truth. Lab hiện được xếp M2: có đối chứng chế độ không an toàn/an toàn, đối chứng dương và hồi quy tự động (\texttt{./script.sh regression}) dựng cả hai chế độ, ghi \texttt{evidence/regression/summary.json} với \texttt{insecure.tagged=PARENT\_APPLIED}, \texttt{secure.tagged=DEFAULT\_APPLIED} và \texttt{validatorParse.hasParent=false}; môi trường cố định phiên bản bằng \texttt{go.sum} và \texttt{Gemfile.lock}. Do parser differential phụ thuộc mạnh vào phiên bản implementation, việc nâng lên M3 được đặt sau khi có kiểm chứng tái lập độc lập cho quan hệ differential; đây là hướng phát triển.
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        node distance=11mm and 22mm,
+        box/.style={draw, rounded corners, align=center, minimum height=9mm, text width=27mm},
+        data/.style={draw, cylinder, shape border rotate=90, aspect=0.25, align=center, minimum height=12mm, text width=26mm},
+        net/.style={draw, dashed, rounded corners, inner sep=5mm},
+        arrow/.style={-{Latex[length=2mm]}, thick},
+        dashedarrow/.style={-{Latex[length=2mm]}, dashed}
+    ]
+        \node[box] (harness) {Harness / curl\\\texttt{127.0.0.1:5010}};
+        \node[box, right=of harness] (va) {Validator A\\Go \texttt{yaml.v3}};
+        \node[box, right=of va] (vb) {Executor B\\Ruby \texttt{Psych}};
+        \node[data, below=15mm of vb] (reg) {Mock registry\\+ marker (sink)};
+        \node[box, below=15mm of va] (obs) {Observer\\snapshot A/B};
+
+        \draw[arrow] (harness) to[bend left=10] node[above, font=\scriptsize]{POST /submit} (va);
+        \draw[arrow] (va) to[bend left=10] node[below, font=\scriptsize]{status + profile} (harness);
+        \draw[arrow] (va) -- node[above, font=\scriptsize]{raw bytes} (vb);
+        \draw[arrow] (vb) -- node[right, font=\scriptsize]{import $\to$ marker} (reg);
+        \draw[dashedarrow] (va) -- (obs);
+        \draw[dashedarrow] (vb) -- (obs);
+
+        \node[net, fit=(vb)(reg), label={[font=\scriptsize]below:mạng nội bộ (no Internet)}] {};
+    \end{tikzpicture}
+    \caption{Kiến trúc cô lập của Lab~10 (parser differential)}
+    \label{fig:parser-differential-architecture}
+\end{figure}
 
 \subsection{Phòng thủ và giảm thiểu}
 
