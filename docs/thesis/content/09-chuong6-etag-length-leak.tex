@@ -7,111 +7,37 @@
 \section{Rò rỉ liên trang qua độ dài ETag (\textit{Cross-Site ETag Length Leak})}
 \label{sec:lab-etag-length-leak}
 
-\noindent\textbf{Tóm tắt.}
 \textit{Cross-Site ETag Length Leak} là một XS-Leak trong đó dữ liệu riêng tư làm thay đổi kích thước biểu diễn. Sai khác này được mã hóa gián tiếp vào độ dài \texttt{ETag}, được trình duyệt gửi lại qua \texttt{If-None-Match}, rồi được khuếch đại thành hai trạng thái điều hướng khác nhau tại giới hạn kích thước yêu cầu. Trang tấn công không đọc phản hồi liên nguồn nhưng vẫn suy ra một bit thông tin qua lịch sử điều hướng của Chromium. Kỹ thuật của Takeshi Kaneko được PortSwigger xếp thứ sáu trong mười kỹ thuật tấn công web nổi bật năm 2025 \cite{portswigger-top10-2025,kaneko-etag-length-leak}.
 
 Các khái niệm HTTP caching, validator, conditional request, same-origin policy và XS-Leak đã được trình bày ở chương nền tảng. Chương này chỉ tập trung vào chuỗi kỹ thuật, điều kiện tái hiện, thiết kế Lab~06 và tiêu chí đánh giá bản vá.
 
-\subsection{Mô tả vấn đề và mô hình đe dọa}
+\subsection{Mô tả vấn đề}
 \label{sec:etag-problem-threat}
 
 Nạn nhân là ứng dụng ghi chú theo phiên đăng nhập. Điểm cuối \texttt{GET /?query=...} nhận tham số tìm kiếm \texttt{query} và chỉ kết xuất các ghi chú phù hợp (\texttt{note.includes(query)}). Phiên nạn nhân có một ghi chú riêng tư, chẳng hạn \texttt{FLAG\{lumiose\_city\}}. Kẻ tấn công điều khiển \texttt{attacker.test} và muốn xác định ``\texttt{query} có khớp prefix bí mật hay không'' mà không đọc DOM, thân, ETag, độ dài nội dung hoặc mã trạng thái của nạn nhân.
 
 Kẻ tấn công có thể mở popup, thực hiện điều hướng top-level có thông tin đăng nhập và, trong chế độ không an toàn, gửi POST khác trang để tạo note padding. Kẻ tấn công không có XSS, không có CORS đọc dữ liệu, không biết cookie và không truy cập bộ quan sát, database hoặc Docker network.
 
-\begin{table}[H]
-\centering
-\caption{Tài sản và điều kiện vi phạm trong Lab~06}
-\label{tab:etag-threat-model}
-\small
-\begin{tabular}{
-    >{\raggedright\arraybackslash}p{0.20\textwidth}
-    >{\raggedright\arraybackslash}p{0.45\textwidth}
-    >{\raggedright\arraybackslash}p{0.24\textwidth}}
-\toprule
-\textbf{Tài sản} & \textbf{Invariant an toàn} & \textbf{Điều kiện vi phạm} \\
-\midrule
-Ghi chú riêng tư & Predicate theo phiên không tạo tín hiệu khác trang phân biệt được & Hit/miss làm validator có độ dài khác nhau. \\
-\addlinespace
-Ranh giới SOP & Site khác không suy ra trạng thái riêng tư từ điều hướng & History delta tiết lộ nhánh lỗi. \\
-\addlinespace
-Thay đổi trạng thái & Site ngoài không tạo dữ liệu trong phiên nạn nhân & POST tạo note thiếu CSRF protection. \\
-\addlinespace
-Tái lập & Kết luận gắn với browser/runtime/proxy đã cố định phiên bản & Phiên bản thay đổi nhưng không được ghi nhận. \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-ETag không tự tạo lỗ hổng. Chuỗi chỉ hình thành khi đồng thời tồn tại các điều kiện sau:
-\begin{enumerate}[label=\textbf{C\arabic*.},leftmargin=1.65cm,itemsep=0.15em]
-    \item Predicate phụ thuộc secret làm thay đổi kích thước biểu diễn.
-    \item Kẻ tấn công căn được nhánh miss sát ranh giới làm số chữ số của phần độ dài trong ETag tăng.
-    \item Cách sinh ETag có độ dài tương quan với kích thước thân.
-    \item Browser lưu validator và gửi lại khi cùng URL được revalidate.
-    \item Sai khác một byte làm yêu cầu thứ hai vượt hoặc không vượt giới hạn parser.
-    \item Browser để lộ điều hướng success/failure qua hiệu ứng phụ đo được.
-\end{enumerate}
-
-Nghiên cứu gốc xuất phát từ bài \texttt{impossible-leak} của SECCON CTF 14 Quals. Lab giữ nguyên các invariant trên nhưng không khẳng định mọi ETag, máy chủ hoặc browser đều khai thác được. Các giá trị \texttt{0xfff}, 16~KiB và history delta chỉ thuộc profile đã cố định phiên bản \cite{kaneko-etag-length-leak}.
-
-Lab được xem là thành công khi trang tấn công phân biệt prefix hit và miss bằng dữ liệu phía tấn công quan sát được tốt hơn đoán ngẫu nhiên. Nhật ký phần nền chỉ là dữ liệu nền chuẩn để giải thích, không được dùng thay oracle.
+ETag không tự tạo lỗ hổng. Chuỗi chỉ hình thành khi nhiều điều kiện đồng thời tồn tại: một predicate phụ thuộc bí mật làm đổi kích thước biểu diễn; kẻ tấn công căn được nhánh miss sát ranh giới để phần độ dài trong ETag tăng thêm một chữ số; trình duyệt lưu validator và gửi lại qua \texttt{If-None-Match} khi cùng URL được revalidate; sai khác một byte đẩy yêu cầu thứ hai vượt hoặc không vượt giới hạn parser; và trình duyệt để lộ điều hướng thành công hay thất bại qua một hiệu ứng phụ đo được. Kỹ thuật bắt nguồn từ bài \texttt{impossible-leak} của SECCON CTF~14 Quals; lab cố định một profile phiên bản cụ thể và không khẳng định mọi ETag, máy chủ hay trình duyệt đều khai thác được \cite{kaneko-etag-length-leak}.
 
 \subsection{Cơ chế kỹ thuật: kênh kề, khoảng hở logic và oracle}
 \label{sec:etag-mechanism}
 
-\subsubsection{Từ điều kiện bí mật tới ETag chênh một byte}
+Kỹ thuật này là một kênh kề: Same-Origin Policy vẫn chặn kẻ tấn công đọc phản hồi nạn nhân, nhưng một bit bí mật vẫn rò ra vì nó vô tình làm đổi kích thước phản hồi, và sai khác đó được khuếch đại qua bốn mắt xích cho tới khi thành một hiệu ứng phụ đo được (Hình~\ref{fig:etag-attack-chain}): kích thước thân $\to$ độ dài ETag $\to$ kết quả 431 $\to$ số đếm lịch sử duyệt.
 
-Gọi $S$ là secret và $q$ là prefix đang thử:
-\begin{equation}
-P(q,S)=
-\begin{cases}
-1, & q \text{ khớp điều kiện bí mật},\\
-0, & \text{ngược lại}.
-\end{cases}
-\end{equation}
+\subsubsection{Từ một bit bí mật đến ETag chênh một chữ số}
 
-Gọi $B$ là kích thước HTML ở nhánh miss sau khi chuẩn bị padding, còn $\Delta>0$ là số byte thêm khi ghi chú bí mật được kết xuất:
-\begin{equation}
-L(q)=B+P(q,S)\Delta.
-\end{equation}
+Trang nạn nhân kết xuất ghi chú khớp chuỗi tìm kiếm: khi chuỗi thử khớp phần đầu bí mật, ghi chú bí mật xuất hiện và thân dài thêm vài chục byte; khi không khớp, thân ngắn hơn. Khác biệt vài chục byte này lộ ra nhờ cách ETag mã hóa kích thước dưới dạng hex: số chữ số nhảy thêm một mỗi khi kích thước vượt một mốc lũy thừa của 16 (4095 byte $=$ \texttt{fff}, 4096 byte $=$ \texttt{1000}). Chèn sẵn các ghi chú độn (\textit{padding}) để nhánh không khớp nằm sát ngay dưới 4096 byte, thì chỉ cần bí mật xuất hiện là kích thước vượt mốc và ETag dài thêm đúng một ký tự --- trong PoC gốc: nhánh miss 4095 byte/ETag 35 byte, nhánh hit 4136 byte/ETag 36 byte \cite{kaneko-etag-length-leak}. Bí mật không nằm trong ETag; nó chỉ quyết định thân có vượt mốc hay không.
 
-Kẻ tấn công chọn $B=16^k-1$. Với $k=3$, miss có $L=4095=\texttt{0xfff}$; hit vượt sang vùng có bốn chữ số hex. Trong PoC gốc, miss dài 4095 byte với ETag 35 byte, còn hit dài 4136 byte (\texttt{0x1028}) với ETag 36 byte \cite{kaneko-etag-length-leak}.
+Việc chèn padding là nơi một khoảng hở logic tham gia: ở chế độ không an toàn, điểm cuối tạo ghi chú chấp nhận yêu cầu khác trang mà không chống CSRF, nên trang tấn công tự căn được kích thước nền về sát mốc ngay trong phiên nạn nhân. Đây là quyết định phân quyền độc lập với kênh kề: bảo vệ đúng thao tác đổi trạng thái này là cắt mắt xích đầu tiên của chuỗi.
 
-Nếu ETag gồm phần độ dài hexadecimal và một mã băm cố định, với $C$ là số ký tự cố định:
-\begin{equation}
-E(n)=C+\left(\left\lfloor\log_{16}n\right\rfloor+1\right),
-\qquad E(4096)-E(4095)=1.
-\end{equation}
+\subsubsection{Phản chiếu qua If-None-Match và khuếch đại tại ngưỡng}
 
-Vì vậy prefix sai có ETag dạng \texttt{W/"fff-..."} dài $e$, còn prefix đúng có dạng \texttt{W/"1000-..."} dài $e+1$. Secret không nằm trực tiếp trong ETag; nó chỉ quyết định note có được kết xuất, từ đó đổi số chữ số của validator.
+ETag là validator: khi xác thực lại cùng một URL, trình duyệt gửi ETag đã lưu trở lại trong \texttt{If-None-Match} \cite{rfc9110,rfc9111}, nên sai khác một byte ở phản hồi trước thành sai khác một byte ở kích thước yêu cầu sau. Kẻ tấn công độn thêm vào URL để đẩy yêu cầu lên sát giới hạn kích thước tiêu đề của máy chủ: nhánh không khớp (ngắn hơn một byte) vẫn lọt, nhánh khớp (dài hơn một byte) vượt giới hạn và bị từ chối bằng mã 431 \emph{Request Header Fields Too Large} \cite{rfc6585-status-codes}. Một byte --- quá nhỏ để đo trực tiếp --- trở thành hai kết cục rời rạc: phục vụ hoặc bị chặn.
 
-\subsubsection{Phản chiếu validator HTTP và khuếch đại tại bộ phân tích cú pháp}
+\subsubsection{Đọc kết quả qua lịch sử duyệt}
 
-ETag là validator của biểu diễn được chọn. Khi revalidation xảy ra, user agent có thể gửi validator trong \texttt{If-None-Match} \cite{rfc9110,rfc9111}. Vì vậy, sai khác một byte ở tiêu đề phản hồi xuất hiện trở lại trong yêu cầu thứ hai:
-\begin{align}
-R_{\mathrm{miss}}(p)&=R_0(p)+e,\\
-R_{\mathrm{hit}}(p)&=R_0(p)+e+1,
-\end{align}
-trong đó $R_0(p)$ là kích thước yêu cầu nền khi URL chứa padding dài $p$.
-
-Gọi $H$ là giới hạn tiêu đề yêu cầu. Kẻ tấn công hiệu chỉnh $p$ sao cho
-\begin{equation}
-R_{\mathrm{miss}}(p)\leq H<R_{\mathrm{hit}}(p).
-\end{equation}
-Yêu cầu miss được xử lý bình thường; yêu cầu hit vượt ngưỡng và bị từ chối với 431 \emph{Request Header Fields Too Large} \cite{rfc6585-status-codes}. Threshold chuyển sai khác một byte thành hai trạng thái rời rạc.
-
-\subsubsection{Oracle từ lịch sử duyệt web}
-
-Trang tấn công không đọc trực tiếp trạng thái của điều hướng khác nguồn. PoC gốc khai thác hành vi Chromium trên \texttt{history.length}: bộ chạy kiểm thử đo trực tiếp \texttt{history.length} (kể cả entry nền \texttt{about:blank}) trước và sau chuỗi hai điều hướng tới cùng URL. Khi cả hai điều hướng thành công, \texttt{history.length} tăng thêm 3; khi điều hướng thứ hai thất bại (bị từ chối 431), Chromium thay thế entry hiện tại thay vì thêm mới nên chỉ tăng thêm 2. Chính chênh lệch tuyệt đối này (3 ở nhánh miss so với 2 ở nhánh hit) là tín hiệu: sau khi popup quay về trang cùng nguồn, kẻ tấn công đọc được:
-\begin{equation}
-O(q)=
-\begin{cases}
-1, & \Delta\mathrm{history}=2 \quad (\text{failed navigation}),\\
-0, & \Delta\mathrm{history}=3 \quad (\text{normal navigation}).
-\end{cases}
-\end{equation}
-
-Trong profile đã hiệu chỉnh, $O(q)$ ánh xạ tới $P(q,S)$. Với prefix đã biết $K$ (khởi đầu \texttt{FLAG\{}) và alphabet $\Sigma=\texttt{[a-z\_]}$, lab chỉ yêu cầu suy ra một ký tự từ các candidate $K\Vert c$, thay vì tối ưu thành công cụ exfiltration tổng quát.
+Trang tấn công vẫn không đọc được phản hồi, kể cả mã 431; mắt xích cuối biến trạng thái ``phục vụ / bị chặn'' thành thứ đo được qua một hiệu ứng phụ của trình duyệt. Trong PoC gốc đó là số mục lịch sử duyệt (\texttt{history.length}): kẻ tấn công điều hướng hai lần tới cùng URL rồi đo số đếm trước và sau. Hai điều hướng thành công (nhánh miss) khiến Chromium thêm mục mới, số đếm tăng ba; lần thứ hai bị 431 (nhánh hit) khiến Chromium thay thế mục hiện tại, số đếm chỉ tăng hai. Chênh lệch ba so với hai chính là bit thông tin --- rò ra trong khi Same-Origin Policy vẫn nguyên vẹn, vì thứ lộ là hệ quả phụ đo được của bí mật chứ không phải bản thân bí mật.
 
 \begin{figure}[H]
 \centering
@@ -120,7 +46,7 @@ Trong profile đã hiệu chỉnh, $O(q)$ ánh xạ tới $P(q,S)$. Với prefix
     box/.style={draw, rounded corners, align=center, text width=2.55cm, minimum height=9mm, font=\small},
     arrow/.style={-{Latex[length=1.8mm]}, thick}
 ]
-\node[box] (p) {Predicate\\hit/miss};
+\node[box] (p) {Predicate\\miss/hit};
 \node[box, right=of p] (body) {Body\\{\ttfamily 0xfff} hoặc\\{\ttfamily 0x1000+}};
 \node[box, right=of body] (etag) {ETag\\$e$/$e+1$};
 \node[box, below=of etag] (inm) {{\ttfamily If-None-}\\{\ttfamily Match}: $r$/$r+1$};
@@ -136,41 +62,34 @@ Trong profile đã hiệu chỉnh, $O(q)$ ánh xạ tới $P(q,S)$. Với prefix
 \label{fig:etag-attack-chain}
 \end{figure}
 
-Bằng chứng được tách thành ba lớp: history delta và kết quả suy ra là \emph{bằng chứng phía tấn công quan sát được}; độ dài thân, ETag, \texttt{If-None-Match} và 431 là \emph{dữ liệu nền chuẩn}; phép thử trước/sau vá là \emph{bằng chứng hồi quy}. Một checkpoint chỉ đạt khi oracle phía kẻ tấn công khớp dữ liệu nền chuẩn nhưng không phụ thuộc quyền đọc dữ liệu nền chuẩn.
-
+Bằng chứng tách ba lớp để không nhầm quan sát của kẻ tấn công với dữ liệu nội bộ: chênh lệch lịch sử duyệt và ký tự suy ra là bằng chứng phía tấn công; độ dài thân, ETag, \texttt{If-None-Match} và mã 431 là dữ liệu nền chuẩn chỉ để giảng viên giải thích; phép thử trước và sau vá là bằng chứng hồi quy. Một checkpoint chỉ đạt khi oracle phía tấn công khớp dữ liệu nền chuẩn mà không cần quyền đọc dữ liệu đó.
 \subsection{Thiết kế lab}
 \label{sec:etag-lab-design}
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        node distance=13mm and 27mm,
+        box/.style={draw, rounded corners, align=center, minimum height=9mm, text width=26mm},
+        arrow/.style={-{Latex[length=2mm]}, thick},
+        dashedarrow/.style={-{Latex[length=2mm]}, dashed}
+    ]
+        \node[box] (attacker) {Attacker page\\\texttt{attacker.test}};
+        \node[box, right=of attacker] (browser) {Victim browser\\(phiên nạn nhân)};
+        \node[box, right=of browser] (victim) {Victim app\\\texttt{victim.test}};
+        \node[box, above=of browser] (bot) {Bot chấm điểm\\\texttt{bot.test:1337}};
+        \node[box, below=15mm of browser] (observer) {Log / evidence\\ground truth};
 
-\subsubsection{Kiến trúc, dữ liệu và chế độ}
-
-Lab dùng hai site nội bộ qua HTTP: \texttt{victim.test} và \texttt{attacker.test}. Toàn bộ dịch vụ chỉ gắn localhost hoặc Docker network.
-
-
-Dữ liệu tối thiểu gồm secret \texttt{FLAG\{lumiose\_city\}} (charset thân cờ \texttt{[a-z\_]}), một prefix hit, một prefix miss và các note padding. Các route chính:
-\begin{itemize}[itemsep=0.1em]
-    \item \texttt{GET /?query=...}: tìm kiếm note theo chuỗi con; tham số \texttt{pad} chỉ làm dài request target;
-    \item \texttt{POST /new}: chế độ không an toàn cho phép tạo note (thay đổi trạng thái) khác trang;
-    \item \texttt{GET /healthz}: healthcheck, không dùng phiên hoặc ETag phụ thuộc dữ liệu.
-\end{itemize}
-Trạng thái mẫu được khôi phục bằng mỗi \texttt{browserContext} mới của bot (và \texttt{docker compose} khi chạy hồi quy), không qua route ứng dụng riêng.
-
-Chế độ không an toàn dùng ETag biến thiên, buộc revalidation và cố ý thiếu CSRF protection. Chế độ an toàn giữ nguyên topology và dữ liệu nhưng dùng \texttt{private, no-store}, không phát ETag cho route riêng tư, bảo vệ route thay đổi trạng thái và áp dụng browsing-context isolation khi phù hợp.
-
-\subsubsection{Checkpoint và tiêu chí hoàn thành}
-
-Lab được chia thành bốn checkpoint theo thang nhận thức Bloom, đi cùng thang độ chín bằng chứng và ánh xạ trực tiếp tới bốn tài liệu hướng dẫn trong kho mã:
-\begin{itemize}[itemsep=0.12em]
-    \item \textbf{CP1 — Hiểu (Understand):} quan sát trực tiếp validator phụ thuộc kích thước (\texttt{ETag}/\texttt{If-None-Match}) trong DevTools; đạt khi giải thích được vì sao độ dài ETag phản chiếu kích thước thân (\texttt{docs/CP1-Understand.md}).
-    \item \textbf{CP2 — Vận dụng (Apply):} dựng oracle từ skeleton \texttt{attacker/public/index.html} và rò toàn bộ cờ của bot qua tín hiệu 431/history-delta, không đọc phản hồi nạn nhân (\texttt{docs/CP2-Apply.md}).
-    \item \textbf{CP3 — Phân tích (Analyze):} tách chuỗi thành từng mắt xích và chạy đối chứng bỏ từng điều kiện (cùng trang, thiếu CSRF, không validator) để chỉ ra mắt xích bắt buộc (\texttt{docs/CP3-Analyze.md}).
-    \item \textbf{CP4 — Đánh giá (Evaluate):} áp bản vá và chứng minh bằng đối chứng hồi quy rằng cùng exploit không còn rò (0 ký tự), ánh xạ mỗi lớp vá với mắt xích bị cắt (\texttt{docs/CP4-Evaluate.md}).
-\end{itemize}
-
-Bộ chạy kiểm thử của kẻ tấn công đo chênh lệch \texttt{history.length} trước và sau hai điều hướng cùng URL, sau đó quay về \texttt{about:blank}; mã bộ chạy kiểm thử và phép hiệu chuẩn đầy đủ nằm trong kho mã.
-
-Nếu không thấy \texttt{If-None-Match}, cần kiểm tra cache policy và định danh URL. Nếu cả hai nhánh đều 431 hoặc đều non-431, cần hiệu chỉnh URL padding. Nếu nhật ký ứng dụng không thấy yêu cầu lỗi, yêu cầu có thể bị loại ở gateway hoặc parser trước middleware.
-
-Kiểm thử hồi quy phải kiểm tra bốn invariant: validator riêng tư không còn tạo tín hiệu độ dài; site ngoài không tạo được padding trong phiên nạn nhân; hit/miss không còn tạo hai phân phối history tách biệt; và người dùng cùng site vẫn tạo, tìm kiếm, xem note bình thường.
+        \draw[arrow] (attacker) to[bend left=14] node[above, font=\scriptsize]{điều hướng} (browser);
+        \draw[arrow] (browser) to[bend left=14] node[below, font=\scriptsize]{history (oracle)} (attacker);
+        \draw[arrow] (browser) to[bend left=14] node[above, font=\scriptsize]{\texttt{?query\&pad}} (victim);
+        \draw[arrow] (victim) to[bend left=14] node[below, font=\scriptsize]{ETag $\to$ 431/200} (browser);
+        \draw[arrow] (bot) -- node[right, font=\scriptsize]{chấm điểm} (browser);
+        \draw[dashedarrow] (browser) -- (observer);
+        \draw[dashedarrow] (victim) -- (observer);
+    \end{tikzpicture}
+    \caption{Kiến trúc và ranh giới quan sát của Lab~06}
+    \label{fig:etag-lab-architecture}
+\end{figure}
 
 \subsection{Phòng thủ và giảm thiểu}
 \label{sec:etag-defense}
