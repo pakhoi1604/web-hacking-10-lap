@@ -33,6 +33,40 @@ Phụ lục này gom các bảng thứ cấp (ma trận kiểm soát, phân lớ
     \end{tabular}
 \end{table}
 
+\section*{Lab 03 --- SSRF qua vòng lặp chuyển hướng}
+\addcontentsline{toc}{section}{Lab 03 --- SSRF qua vòng lặp chuyển hướng}
+
+\begin{lstlisting}[
+    style=academiccode,
+    caption={Máy trạng thái rút gọn của chế độ không an toàn (Lab~03)},
+    label={lst:ssrf-insecure-state-machine}
+]
+MAPPED_3XX = {301, 302, 303, 304}
+
+validate_initial(start_url)          # only checked once
+current     = start_url
+error_state = null
+chain       = []
+
+for hop in 0 .. MAX_HOPS-1:
+    response = request_once(current)
+    chain.append(raw(response))      # keep each hop raw
+
+    if is_3xx(response.status) and response.location:
+        if response.status not in MAPPED_3XX and error_state is null:
+            error_state = { hop, reason: "undefined redirect transition" }
+        current = resolve(response.location, current)
+        # vulnerable: current is not validated again
+        continue
+
+    # non-redirect response reached -> leave the loop
+    if error_state is not null:
+        return diagnostic_report(chain)   # leak full raw chain
+    return validate_manifest(parse_json(response.body))
+
+return network_error()   # MAX_HOPS exceeded -> no leak
+\end{lstlisting}
+
 \section*{Lab 05 --- SOAPwn}
 \addcontentsline{toc}{section}{Lab 05 --- SOAPwn}
 \begin{table}[htbp]

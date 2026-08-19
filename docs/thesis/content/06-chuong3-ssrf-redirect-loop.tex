@@ -10,123 +10,39 @@ Kỹ thuật \textit{Novel SSRF Technique Involving HTTP Redirect Loops} đượ
 
 Các khái niệm SSRF, URL parsing, chuyển hướng và kiểm soát luồng ra mạng đã được trình bày tại Chương~\ref{chap:technical-foundations}. Phần này chỉ phân tích invariant riêng của kỹ thuật: URL do người dùng ảnh hưởng được fetch ở phía máy chủ; các chuyển hướng làm thay đổi trạng thái xử lý; parser từ chối thân cuối; và bộ định dạng lỗi vô tình tuần tự hóa chuỗi phản hồi thô. Lab~03 là một \emph{tái dựng bảo toàn cơ chế} trong Docker. Do mã nguồn của sản phẩm được nghiên cứu không công khai, lab không tuyên bố tái hiện nguyên xi implementation hoặc chứng minh mã trạng thái 305 là nguyên nhân phổ quát.
 
-\subsection{Mô tả vấn đề và mô hình đe dọa}
+\subsection{Mô tả vấn đề}
 
 \subsubsection{Từ SSRF mù đến rò rỉ phản hồi}
 
-Dịch vụ nạn nhân cung cấp điểm cuối \nolinkurl{/api/import?url=} để tải một bản kê khai JSON từ URL bên ngoài. Ứng dụng kiểm tra URL ban đầu, gửi yêu cầu, tự động theo chuyển hướng và kiểm tra thân cuối theo schema nghiệp vụ. Nếu thân không có các trường bắt buộc, máy khách chỉ nhận lỗi phân tích chung. Trong trạng thái này, yêu cầu phía máy chủ có thể đã tới một tài nguyên nội bộ nhưng thân phản hồi chưa xuất hiện ở phía kẻ tấn công; đây là blind SSRF theo ranh giới quan sát của lab.
+Xét một điểm cuối nghiệp vụ phổ biến: \nolinkurl{/api/import?url=} cho phép tải một tệp bản kê khai JSON từ URL do máy khách cung cấp. Ứng dụng kiểm tra URL ban đầu, gửi yêu cầu, tự động chuyển hướng, rồi kiểm tra phần thân phản hồi cuối theo lược đồ nghiệp vụ. Nếu phần thân cuối không khớp với lược đồ, máy khách chỉ nhận được một thông báo lỗi chung. Tính năng này mang theo một rủi ro cố hữu của mọi cơ chế tải dữ liệu từ URL ở phía máy chủ: nếu URL trỏ tới một tài nguyên nội bộ, máy chủ đã thay người dùng gửi yêu cầu vào mạng nội bộ. Trường hợp này gọi là SSRF (\textit{Server-Side Request Forgery} - Giả mạo yêu cầu từ phía máy chủ): kẻ tấn công điều khiển \emph{đích đến} của một yêu cầu do chính máy chủ nạn nhân phát ra.
 
-Blind SSRF và disclosure là hai tính chất khác nhau:
+Mức độ nghiêm trọng của SSRF phụ thuộc vào lượng thông tin mà kẻ tấn công quan sát được. Khi ứng dụng chỉ trả về trạng thái ``thành công'' hoặc ``lỗi chung'', yêu cầu phía máy chủ có thể đã chạm tới tài nguyên nội bộ nhưng thân phản hồi vẫn chưa lộ ra phía kẻ tấn công; đây là \textit{blind SSRF} (SSRF mù). Từ góc độ của kẻ tấn công, SSRF mù chưa đạt mục tiêu khai thác triệt để nếu chỉ dừng lại ở việc chạm đích. Mục tiêu này có thể chia tách thành hai tính chất độc lập: \emph{khả năng tiếp cận} (\textit{reachability}) --- khả năng buộc nạn nhân gửi yêu cầu tới một đích mà kẻ tấn công không thể truy cập trực tiếp --- và \emph{khả năng làm lộ lọt} (\textit{disclosure}) --- khả năng thu nhận tiêu đề hoặc thân của phản hồi nội bộ đó thông qua phản hồi từ nạn nhân. Một lỗ hổng SSRF có thể thỏa mãn tính tiếp cận nhưng vẫn ở trạng thái mù; kỹ thuật được nghiên cứu trong bài thực hành này chính là một phương án chuyển SSRF mù sang trạng thái làm lộ lọt dữ liệu: kẻ tấn công thu nhận được toàn bộ chuỗi phản hồi thô, bao gồm cả thân của phản hồi HTTP~200 cuối cùng.
 
-\begin{itemize}
-    \item \textbf{SSRF reachability:} kẻ tấn công khiến nạn nhân gửi yêu cầu tới đích mà kẻ tấn công không truy cập trực tiếp được
-    \item \textbf{Response disclosure:} kẻ tấn công nhận được tiêu đề hoặc thân của phản hồi nội bộ qua phản hồi của nạn nhân
-\end{itemize}
+\subsection{Cơ chế kỹ thuật: khoảng hở logic}
 
-Vòng lặp chuyển hướng không tự tạo quyền truy cập mạng. Nó tác động lên máy trạng thái của máy khách HTTP và ứng dụng. Khi một trạng thái lỗi được bật nhưng tiến trình fetch vẫn tiếp tục, chuỗi chuyển hướng thô có thể được giữ lại và đưa vào lỗi trả cho máy khách. Vì vậy chuỗi cần phân tích đồng thời ba ranh giới: chính sách URL, xử lý chuyển hướng và tuần tự hóa lỗi.
+\subsubsection{Chuyển hướng, chế độ chẩn đoán và tuần tự hóa lỗi}
 
-\subsubsection{Mô hình đe dọa}
+Cơ chế chuyển hướng đóng vai trò trung tâm trong tiến trình chuyển đổi này, song cần làm rõ giới hạn của nó ngay từ đầu: vòng lặp chuyển hướng không tự sinh ra quyền truy cập mạng mới. Máy chủ chỉ có thể đi tới những đích mà nó vốn đã được phép; chuyển hướng làm thay đổi \emph{trạng thái xử lý} của ứng dụng chứ không mở rộng phạm vi định tuyến mạng. Một số ứng dụng tự động chuyển sang chế độ chẩn đoán (\textit{diagnostic} --- ghi nhật ký chi tiết phục vụ gỡ lỗi) khi gặp một trạng thái chuyển hướng bất thường, chẳng hạn một mã 3xx nằm ngoài tập trạng thái mà bộ nạp biết cách xử lý. Nếu quá trình nạp dữ liệu vẫn tiếp tục sau khi chế độ chẩn đoán được kích hoạt, chuỗi phản hồi thô tích lũy trong nhật ký có thể bị gắn vào thông báo lỗi trả về cho máy khách --- và nếu chuỗi đó chứa thân phản hồi của một tài nguyên nội bộ, quá trình làm lộ lọt dữ liệu đã hoàn tất mà không cần thêm bất kỳ lỗ hổng nào khác.
 
-\begin{table}[htbp]
-    \centering
-    \small
-    \caption{Mô hình đe dọa của Lab~03}
-    \label{tab:ssrf-threat-model}
-    \begin{tabularx}{\textwidth}{|p{0.22\textwidth}|X|}
-        \hline
-        \textbf{Thành phần} & \textbf{Giả định} \\
-        \hline
-        Kẻ tấn công & Người dùng có quyền gọi chức năng import bản kê khai, kiểm soát URL đầu vào và gửi lặp yêu cầu; không có shell hoặc quyền truy cập mạng Docker nội bộ \\
-        \hline
-        Điểm vào & \texttt{GET /api/import?url=...}; phản hồi phía máy khách gồm trạng thái, mã lỗi và JSON do nạn nhân trả về \\
-        \hline
-        Nạn nhân & Có quyền kết nối Redirector và Metadata Mock; không có luồng ra mạng tới Internet \\
-        \hline
-        Tài sản & Role name, access key, token và flag giả lập; không có thông tin đăng nhập thật \\
-        \hline
-        Ranh giới tin cậy & URL đi qua bộ xác thực ban đầu, resolver, redirect handler, parser manifest và error formatter \\
-        \hline
-        Năng lực không có & Kẻ tấn công không đọc nhật ký, packet capture, container volume hoặc phản hồi trực tiếp từ Metadata Mock \\
-        \hline
-        Điều kiện thành công & Chứng minh yêu cầu nội bộ và sau đó làm lộ phản hồi cuối chỉ bằng dữ liệu phía tấn công quan sát được; nhật ký nội bộ chỉ dùng làm dữ liệu nền chuẩn cho giảng viên \\
-        \hline
-    \end{tabularx}
-\end{table}
-
-Ranh giới local-only, dữ liệu giả lập và việc tách bằng chứng phía tấn công quan sát được khỏi dữ liệu nền chuẩn tuân theo Mục~\ref{sec:lab-safety}. Điều này ngăn việc dùng nhật ký truy cập như một oracle thay thế cho cơ chế mà lab cần kiểm chứng.
-
-\subsection{Cơ chế kỹ thuật: oracle, kênh kề và khoảng hở logic}
-
-\subsubsection{Các lớp oracle}
-
-Gọi $R(x)$ là phản hồi của nạn nhân khi fetch chuỗi chuyển hướng $x$. Lab phân loại phản hồi thành bốn lớp:
-
-
-Oracle có thể biểu diễn bởi
-
-\[
-O(x) \in \{O_{ok}, O_{parse}, O_{network}, O_{trace}\}.
-\]
-
-Trong đó, $O_{ok}$ là bản kê khai hợp lệ, $O_{parse}$ là lỗi parse hoặc schema, $O_{network}$ là lỗi transport hoặc chuyển hướng, còn $O_{trace}$ là lỗi có chứa chuỗi phản hồi thô.
-
-Mã trạng thái, mã lỗi và cấu trúc JSON là side-channel về trạng thái nội bộ. Khi $O_{trace}$ chứa thân cuối, tín hiệu không còn chỉ là inference mà đã chuyển thành disclosure trực tiếp. Định thời không phải tín hiệu bắt buộc của lab và không được thêm độ trễ nhân tạo.
-
+Như vậy, chuỗi khai thác không dựa trên một lỗ hổng đơn lẻ mà xuất phát từ sự thiếu đồng bộ của ba thành phần cùng lúc: \emph{chính sách URL} (ứng dụng chỉ kiểm tra URL ban đầu, không xác thực lại URL trong tiêu đề \texttt{Location} sau mỗi chặng chuyển tiếp), \emph{xử lý chuyển hướng} (ứng dụng đã chuyển sang trạng thái lỗi nhưng bộ nạp dữ liệu vẫn tiếp tục thực hiện I/O thay vì dừng lại), và \emph{tuần tự hóa lỗi} (\textit{error serialization} --- bộ định dạng lỗi gắn toàn bộ chuỗi phản hồi thô vào thông báo lỗi trả về). Phần tiếp theo sẽ phân tích từng thành phần và chỉ ra các điểm khiếm khuyết tương ứng.
 \subsubsection{Hai khoảng hở logic độc lập}
 
 Chuỗi chỉ hoàn chỉnh khi tồn tại đồng thời hai khoảng hở:
 
 \begin{enumerate}[label=\textbf{G\arabic*.}]
     \item \textbf{Khoảng hở điều hướng:} bộ xác thực chỉ đánh giá URL ban đầu; URL lấy từ mỗi tiêu đề \texttt{Location} không được kiểm tra lại sau resolve và DNS
-    \item \textbf{Khoảng hở trạng thái lỗi:} ứng dụng bật trạng thái diagnostic sau một số chuyển hướng hoặc trạng thái bất thường nhưng fetcher vẫn tiếp tục I/O; parser sau đó thất bại và error formatter tuần tự hóa chuỗi thô
+    \item \textbf{Khoảng hở trạng thái lỗi:} khi một chặng trả về mã 3xx nằm ngoài tập được ánh xạ (\texttt{301}, \texttt{302}, \texttt{303}, \texttt{304}), ứng dụng đánh dấu trạng thái chẩn đoán nhưng fetcher vẫn tiếp tục follow các chặng sau; một khi trạng thái này đã bật, bộ định dạng lỗi tuần tự hóa toàn bộ chuỗi phản hồi thô --- kèm thân mỗi chặng --- vào phản hồi 502, độc lập với việc bước phân tích lược đồ có thất bại hay không
 \end{enumerate}
 
 G1 tạo khả năng tiếp cận đích nội bộ. G2 biến khả năng tiếp cận đó thành response disclosure. Chỉ che thân diagnostic có thể loại G2 nhưng vẫn để SSRF xảy ra; chỉ chặn một địa chỉ nội bộ cụ thể có thể làm exploit hiện tại thất bại nhưng chưa sửa hợp đồng URL hoặc các hop chuyển hướng khác.
 
-Luồng không an toàn được mô hình hóa như sau:
-
-\begin{lstlisting}[
-    style=academiccode,
-    caption={Máy trạng thái rút gọn của chế độ không an toàn},
-    label={lst:ssrf-insecure-state-machine}
-]
-validate_initial(start_url)
-current = start_url
-redirect_count = 0
-diagnostic = false
-trace = []
-
-while true:
-    response = request_once(current)
-
-    if is_any_3xx(response.status) and response.location:
-        redirect_count += 1
-        if redirect_count > MAX_REDIRECTS:
-            return network_error()
-        if redirect_count > DIAGNOSTIC_THRESHOLD:
-            diagnostic = true
-        if diagnostic:
-            trace.append(raw(response))
-        current = resolve(response.location, current)
-        # vulnerable: current is not validated again
-        continue
-
-    if diagnostic:
-        trace.append(raw(response))
-
-    try:
-        return validate_manifest(parse_json(response.body))
-    except ParseOrSchemaError:
-        if diagnostic:
-            return verbose_error(trace)
-        return schema_error()
-\end{lstlisting}
+Luồng không an toàn được mô hình hóa bằng máy trạng thái rút gọn ở Listing~\ref{lst:ssrf-insecure-state-machine} (Phụ lục~\ref{app:detail-tables}): bộ xác thực chỉ chạy cho URL ban đầu, còn vòng lặp tiếp tục resolve tiêu đề \texttt{Location} mà không xác thực lại; một mã 3xx ngoài tập được ánh xạ bật trạng thái chẩn đoán, sau đó toàn bộ chuỗi phản hồi thô được trả về. Ngược lại, việc vượt ngưỡng số chặng chỉ dừng vòng lặp bằng một lỗi chung và không làm lộ chuỗi.
 
 \subsection{Thiết kế lab}
 
 \subsubsection{Kiến trúc và ranh giới bằng chứng}
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \begin{tikzpicture}[
         node distance=13mm and 17mm,
@@ -154,35 +70,21 @@ while true:
     \label{fig:ssrf-lab-architecture}
 \end{figure}
 
-Docker Compose tạo hai mạng \texttt{internal: true}. Mạng \texttt{edge\_net} nối nạn nhân với Redirector; mạng \texttt{metadata\_net} nối nạn nhân với Metadata Mock. Chỉ nạn nhân được gắn vào \nolinkurl{127.0.0.1:5003}. Metadata Mock không publish cổng và dùng tên máy chủ nội bộ \nolinkurl{metadata.lab}. Đích giả lập giữ nguyên chênh lệch quyền truy cập mà không tạo kết nối ngoài phạm vi lab.
-
-
-\subsubsection{Bộ kiểm thử hồi quy}
-
-Bộ hồi quy dùng cùng dữ liệu và điểm cuối cho hai chế độ:
-
-\begin{enumerate}[label=\textbf{T\arabic*.}]
-    \item bản kê khai hợp lệ qua đích được phép vẫn trả HTTP~200
-    \item URL trực tiếp tới Metadata Mock bị từ chối trước yêu cầu
-    \item Redirector chuyển tới Metadata Mock bị từ chối tại hop tương ứng; bộ quan sát không ghi hit mới
-    \item vòng lặp vượt giới hạn trả lỗi chung, không chứa tiêu đề thô, thân hoặc đích nội bộ
-    \item HTTP~500 không làm phản hồi thượng nguồn xuất hiện ở máy khách
-    \item một 305, nhiều 302 và sweep mã trạng thái đều không tạo \texttt{trace}
-    \item tên máy chủ có A/AAAA trỏ vào private, loopback hoặc link-local bị từ chối theo cùng chính sách
-\end{enumerate}
-
-Bản vá chỉ đạt khi vừa ngăn yêu cầu trái chính sách, vừa ngăn disclosure. Việc đổi trạng thái, xóa một trường trong JSON, thêm jitter hoặc cắt riêng route tới \texttt{metadata.lab} chỉ che một triệu chứng và không đủ vượt CP4.
 
 \subsection{Phòng thủ và giảm thiểu}
 
-OWASP ưu tiên danh sách cho phép khi tập đích nghiệp vụ có thể xác định, khuyến nghị không theo chuyển hướng nếu không cần và kết hợp kiểm soát ở ứng dụng với kiểm soát mạng \cite{ref59}.
+OWASP khuyến nghị ưu tiên danh sách cho phép khi tập đích nghiệp vụ xác định được, không theo chuyển hướng nếu không cần, và kết hợp kiểm soát ở tầng ứng dụng với kiểm soát luồng ra ở tầng mạng \cite{ref59}. Những khuyến nghị này đúng nhưng còn ở mức nguyên tắc. Đặc trưng của kỹ thuật này là chuỗi khai thác cần cả ba thành phần lệch pha cùng lúc --- chính sách URL, xử lý chuyển hướng và tuần tự hóa lỗi --- nên một bản vá chỉ đụng vào một thành phần sẽ để nguyên đường khai thác qua hai thành phần còn lại. Vì vậy phần này trình bày phòng thủ dưới dạng các bất biến (\textit{invariant}) mà chế độ an toàn phải ép, mỗi bất biến neo vào đúng khoảng hở đã nêu ở phần Cơ chế, kèm lý do vì sao một bản vá rẻ hơn thất bại.
 
+\subsubsection{Ba bất biến ứng với ba thành phần}
 
-Chế độ an toàn áp dụng một hợp đồng đích tường minh:
+\emph{Bất biến thứ nhất --- đóng khả năng tiếp cận (G1).} Không hop nào được phát yêu cầu tới một đích chưa qua trọn vẹn bước kiểm. Chế độ an toàn gọi \texttt{assertUrlAllowedEveryHop} cho URL ban đầu và lặp lại đúng lời gọi đó cho URL sau mỗi lần resolve tiêu đề \texttt{Location}; mỗi lần kiểm gồm scheme, máy chủ, cổng và toàn bộ kết quả \texttt{dns.lookup} đối chiếu denylist dải nội bộ, và mã chuyển hướng phải nằm trong tập cho phép \texttt{\{301,302,303,307,308\}}, ngược lại yêu cầu bị chặn bằng lỗi \texttt{502}. Điểm cốt yếu nằm ở chữ ``mỗi hop'': vì mỗi \texttt{Location} là một đầu vào mạng mới, một bản vá chỉ kiểm URL đầu --- đúng thứ mà exploit gốc khai thác --- hoặc chỉ chặn một dải IP nội bộ cụ thể đều để lọt, vì hop kế trỏ tới một host nội bộ khác sẽ đi thẳng qua.
 
-Với mỗi \texttt{Location}, nạn nhân resolve URL tương đối theo URL hiện tại, kiểm tra scheme, máy chủ, cổng và toàn bộ kết quả DNS, rồi mới gọi \texttt{request\_once}.
+\emph{Bất biến thứ hai --- fail-closed tại ranh giới giữa các tầng.} Đây chính là thành phần mà cách phòng thủ hời hợt hay bỏ quên. Trong cơ chế gốc, ứng dụng đã bước vào trạng thái bất thường nhưng bộ nạp vẫn tiếp tục I/O để ``ghi chẩn đoán'', và đó là chỗ chuỗi phản hồi thô được tích lũy. Chế độ an toàn không giữ nhánh chẩn đoán đó: ngay khi bất kỳ tầng nào phát tín hiệu bất thường --- lỗi transport, mã chuyển hướng lạ, hay vượt \texttt{MAX\_HOPS} --- toàn bộ tiến trình nạp bị ném lỗi và dừng, không còn đường nào chạy tiếp để thu thêm dữ liệu. Một bản vá rẻ hơn --- giữ chế độ chẩn đoán nhưng ``ẩn'' thân phản hồi khỏi máy khách --- không đạt bất biến này: dữ liệu nhạy cảm vẫn được thu, chỉ chờ một đường rò khác như nhật ký hoặc một lần tuần tự hóa về sau.
 
-Chỉ ẩn thân diagnostic làm giảm khả năng quan sát nhưng vẫn để yêu cầu nội bộ xảy ra. Chỉ cô lập mạng có thể giảm tác động trong topology hiện tại nhưng chưa sửa logic ứng dụng. Bản vá nguyên nhân gốc cần kiểm soát đích ở từng hop và bảo đảm error path không thể công bố dữ liệu thượng nguồn.
+\emph{Bất biến thứ ba --- không thu và không tuần tự hóa dữ liệu thượng nguồn (G2).} Trình bày trung thực theo mã nguồn: chế độ an toàn không dựng một ``hàm làm sạch error path'' riêng, mà đạt mục tiêu bằng hai quyết định ở tầng thiết kế. Thứ nhất, chuỗi hành trình chỉ lưu \texttt{\{hop, url, statusCode\}} --- không tiêu đề, không thân --- nên dù có bị tuần tự hóa cũng không tồn tại byte phản hồi nội bộ nào để lộ. Thứ hai, mọi lỗi trả về một thông báo cố định (``upstream manifest is invalid''); thông báo này được ép ngay tại điểm ném lỗi và được khẳng định lại ở catch handler dành cho chế độ an toàn, vốn nuốt \texttt{err.message} thay vì chèn nó vào phản hồi. Cần nhấn mạnh khác biệt bản chất: đây là ``không bao giờ thu'' chứ không phải ``thu rồi lọc''. Không thu là bất biến mạnh hơn vì nó không phụ thuộc vào việc bộ lọc có bỏ sót trường hợp nào hay không --- và cũng là lý do vì sao, kể cả khi khả năng tiếp cận bị vượt qua theo một cách khác, vẫn không có thân phản hồi nào để công bố.
+
+Vì hai khoảng hở G1 và G2 độc lập, một bộ kiểm thử hồi quy lý tưởng phải khẳng định được từng khoảng hở một cách tách bạch: reachability bị chặn ở mọi hop, và error path không công bố dữ liệu ngay cả khi một yêu cầu nội bộ thành công. Chế độ an toàn hiện tại ưu tiên đóng chặt G1, kéo theo một hệ quả về khả năng kiểm thử được bàn ngay dưới đây.
+
 
 \subsection{Bài học cho thực tế}
 
