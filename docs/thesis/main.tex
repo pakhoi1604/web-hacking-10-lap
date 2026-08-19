@@ -40,6 +40,7 @@
 \usepackage{tocloft}
 \usepackage{booktabs}
 \usepackage{listings}
+\usepackage{pdfpages}
 \usepackage[backend=biber,style=ieee,sorting=none]{biblatex}
 % Tài liệu dùng polyglossia tiếng Việt, nhưng biblatex không có gói chuỗi
 % (.lbx) cho tiếng Việt -> các chuỗi như "jourvol", "url", tên tháng bị bỏ dịch.
@@ -105,6 +106,20 @@
 \lhead{\small\itshape Khóa luận tốt nghiệp}
 \rhead{\scriptsize\itshape Trường Đại học Khoa học Tự nhiên -- Đại học Quốc gia TP.HCM}
 
+% Lời cảm ơn (không đánh số trang riêng, dùng chung mạch số trang phần đầu).
+\input{content/loicamon.tex}
+
+\newpage
+
+% Đề cương chi tiết (KHÔNG CẦN chữ ký) — nhúng nguyên bản PDF đã nộp.
+% Dùng bản sao tên không dấu ngoặc vuông (de-cuong-chi-tiet.pdf) vì pdfpages
+% không đọc được tên tệp chứa ký tự `[`, `]`.
+\phantomsection
+\addcontentsline{toc}{chapter}{Đề cương chi tiết}
+\includepdf[pages=-,pagecommand={\thispagestyle{fancy}}]{de-cuong-chi-tiet.pdf}
+
+\newpage
+
 \tableofcontents
 
 \newpage
@@ -122,6 +137,10 @@
 \newpage
 
 \input{content/danhmucthuatngu.tex}
+
+\newpage
+
+\input{content/tomtat.tex}
 
 \newpage
 

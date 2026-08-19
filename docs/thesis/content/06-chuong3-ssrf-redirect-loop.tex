@@ -36,7 +36,7 @@ Chuỗi chỉ hoàn chỉnh khi tồn tại đồng thời hai khoảng hở:
 
 G1 tạo khả năng tiếp cận đích nội bộ. G2 biến khả năng tiếp cận đó thành response disclosure. Chỉ che thân diagnostic có thể loại G2 nhưng vẫn để SSRF xảy ra; chỉ chặn một địa chỉ nội bộ cụ thể có thể làm exploit hiện tại thất bại nhưng chưa sửa hợp đồng URL hoặc các hop chuyển hướng khác.
 
-Luồng không an toàn được mô hình hóa bằng máy trạng thái rút gọn ở Listing~\ref{lst:ssrf-insecure-state-machine} (Phụ lục~\ref{app:detail-tables}): bộ xác thực chỉ chạy cho URL ban đầu, còn vòng lặp tiếp tục resolve tiêu đề \texttt{Location} mà không xác thực lại; một mã 3xx ngoài tập được ánh xạ bật trạng thái chẩn đoán, sau đó toàn bộ chuỗi phản hồi thô được trả về. Ngược lại, việc vượt ngưỡng số chặng chỉ dừng vòng lặp bằng một lỗi chung và không làm lộ chuỗi.
+Luồng không an toàn được mô hình hóa bằng máy trạng thái rút gọn ở Phụ lục~\ref{app:detail-tables} (mục Lab~03): bộ xác thực chỉ chạy cho URL ban đầu, còn vòng lặp tiếp tục resolve tiêu đề \texttt{Location} mà không xác thực lại; một mã 3xx ngoài tập được ánh xạ bật trạng thái chẩn đoán, sau đó toàn bộ chuỗi phản hồi thô được trả về. Ngược lại, việc vượt ngưỡng số chặng chỉ dừng vòng lặp bằng một lỗi chung và không làm lộ chuỗi.
 
 \subsection{Thiết kế lab}
 

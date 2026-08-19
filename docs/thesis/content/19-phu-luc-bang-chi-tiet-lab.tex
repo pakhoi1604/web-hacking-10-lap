@@ -28,7 +28,7 @@ filter_value = request.query_params.get("filter_value", "").strip()
 queryset = Story.objects.select_related("author").filter(**{filter_field: filter_value})
 \end{lstlisting}
 
-\textbf{Lab 03 --- SSRF redirect loop.} Vòng lặp không xác thực lại \texttt{Location} và tiếp tục I/O sau khi vào trạng thái chẩn đoán --- xem máy trạng thái ở Listing~\ref{lst:ssrf-insecure-state-machine} bên dưới.
+\textbf{Lab 03 --- SSRF redirect loop.} Vòng lặp không xác thực lại \texttt{Location} và tiếp tục I/O sau khi vào trạng thái chẩn đoán --- xem máy trạng thái rút gọn ở mục Lab 03 bên dưới.
 
 \textbf{Lab 04 --- Unicode Normalization.} Bản không an toàn giải mã rồi chuẩn hóa NFKC/NFC nhưng bỏ kiểm ranh giới \texttt{/}, \texttt{\textbackslash}, \texttt{..} và allowlist (khác với \texttt{canonicalRouteSlug}), nên full-width solidus gập về \texttt{/} và tách ra route mới.
 \begin{lstlisting}[style=academiccode, caption={Lab 04 --- sink chuẩn hóa (\texttt{victim/src/security.js})}]
@@ -131,8 +131,7 @@ resp, err := httpClient.Post(executorURL()+"/apply", "application/x-yaml", bytes
 
 \begin{lstlisting}[
     style=academiccode,
-    caption={Máy trạng thái rút gọn của chế độ không an toàn (Lab~03)},
-    label={lst:ssrf-insecure-state-machine}
+    caption={Máy trạng thái rút gọn của chế độ không an toàn (Lab~03)}
 ]
 MAPPED_3XX = {301, 302, 303, 304}
 

@@ -1,0 +1,172 @@
+=============================================================
+HƯỚNG DẪN CÀI ĐẶT MÔI TRƯỜNG
+Đề tài: Xây dựng bộ lab thực hành tấn công và phòng thủ
+ứng dụng web (Web Hacking Lab Suite - 10 lab)
+=============================================================
+
+CẢNH BÁO AN TOÀN
+-------------------------------------------------------------
+Bộ lab chứa các dịch vụ web CỐ Ý CÀI CẮM LỖ HỔNG phục vụ mục
+đích học tập. Chỉ chạy trong môi trường cục bộ, cô lập
+(localhost hoặc mạng Docker riêng). KHÔNG triển khai các dịch
+vụ này ra Internet công cộng.
+
+1. YÊU CẦU PHẦN CỨNG
+-------------------------------------------------------------
+- CPU:  Bộ xử lý x86-64 hỗ trợ ảo hóa (VT-x/AMD-V) để chạy
+        Docker. Không yêu cầu GPU.
+- RAM:  Tối thiểu 4GB (khuyến nghị 8GB trở lên vì nhiều lab
+        chạy đồng thời 2-3 container victim/attacker/defense)
+- Ổ cứng: Tối thiểu 10GB dung lượng trống cho Docker image
+          và volume của 10 lab
+
+2. YÊU CẦU HỆ ĐIỀU HÀNH
+-------------------------------------------------------------
+- Windows 10/11 (đã kiểm thử, dùng Docker Desktop + WSL2)
+- Linux Ubuntu 20.04+ / Arch (đã kiểm thử, dùng Docker Engine)
+- macOS (tương thích, dùng Docker Desktop)
+
+3. CÀI ĐẶT DOCKER (BẮT BUỘC)
+-------------------------------------------------------------
+Đây là thành phần cốt lõi. Mỗi lab đóng gói toàn bộ dịch vụ
+victim/attacker/defense trong container nên KHÔNG cần cài
+Python, Nginx, hay web server thủ công trên máy chủ.
+
+Phiên bản đã kiểm thử:
+  Docker Engine        29.6.1
+  Docker Compose       (plugin) 5.3.1
+Yêu cầu tối thiểu: Docker Engine 20.10+ và Docker Compose v2+
+(hỗ trợ cú pháp "docker compose").
+
+- Windows / macOS: cài Docker Desktop
+  https://www.docker.com/products/docker-desktop/
+  (Windows cần bật WSL2 backend)
+
+- Linux Ubuntu:
+  https://docs.docker.com/engine/install/ubuntu/
+  Sau khi cài, thêm user vào group docker để chạy không cần sudo:
+    sudo usermod -aG docker $USER
+    (đăng xuất/đăng nhập lại để áp dụng)
+
+Kiểm tra sau cài đặt:
+  docker --version
+  docker compose version
+
+4. CÀI ĐẶT TRÌNH CHẠY SCRIPT (LAUNCHER)
+-------------------------------------------------------------
+Mỗi lab (src/lab01 ... src/lab10) đi kèm cặp launcher cùng một
+bộ lệnh vòng đời docker-compose:
+
+- Linux / macOS / WSL:  ./script.sh <lệnh>
+  (dùng bash - có sẵn trên mọi hệ Unix, không cần cài thêm)
+
+- Windows:  pwsh -ExecutionPolicy Bypass -File .\script.ps1 <lệnh>
+  Windows PowerShell 5.1 có sẵn trong Windows nên chạy được ngay.
+  (Tùy chọn) Cài PowerShell 7 để đồng nhất với Linux:
+    https://github.com/PowerShell/PowerShell/releases
+  Phiên bản đã kiểm thử: PowerShell 7.6.4
+  Nếu tải/giải nén script từ mạng, chạy một lần:
+    Unblock-File .\script.ps1
+
+Các lệnh dùng chung (chạy TỪ TRONG thư mục của lab):
+  up             build + khởi động stack có lỗ hổng (chạy nền)
+  down           dừng và xóa stack
+  reset          xóa volume và build lại từ đầu
+  logs           theo dõi log container
+  config         kiểm tra file compose đã resolve
+  secure         khởi động stack đã vá lỗi (defense)
+  secure-strict  chỉ lab09 - chế độ phòng thủ nghiêm ngặt hơn
+
+5. CÀI ĐẶT NODE.JS (TÙY CHỌN - CHO KIỂM THỬ/CHẤM ĐIỂM)
+-------------------------------------------------------------
+Chỉ cần khi chạy bộ test/regression trên MÁY CHỦ của các lab:
+lab06, lab08, lab09, lab10 (dùng test runner tích hợp sẵn của
+Node - KHÔNG cần "npm install" vì không có phụ thuộc ngoài).
+
+Phiên bản đã kiểm thử: Node.js v25.9.0
+Yêu cầu tối thiểu: Node.js 18+ (cần lệnh "node --test")
+Tải về tại: https://nodejs.org/
+
+Chạy test (ví dụ trong src/lab06-etag-length-leak):
+  node --test tests/*.test.js
+  node tests/regression.mjs
+
+Các lệnh khai thác/chấm điểm khác (cp1/cp2/cp3, run, regression,
+test ...) là riêng theo từng lab và nằm trong script.sh - chạy
+dưới bash/WSL. Xem guide.md và docs/ của từng lab.
+
+6. LƯU Ý VỀ PYTHON
+-------------------------------------------------------------
+KHÔNG cần cài Python trên máy chủ. Toàn bộ dịch vụ victim/
+defense viết bằng Python (Flask/FastAPI) đã được đóng gói và
+cài requirements.txt bên trong Docker image khi chạy lệnh "up".
+
+7. TẢI MÃ NGUỒN
+-------------------------------------------------------------
+  git clone <đường-dẫn-repo> web-hacking-10-lap
+  cd web-hacking-10-lap
+
+Cấu trúc thư mục:
+  src/
+    lab01-successful-errors/
+    lab02-orm-leak/
+    lab03-redirect-loop/
+    lab04-unicode-normalization/
+    lab05-soapwn/
+    lab06-etag-length-leak/
+    lab07-nextjs-cache-chain/
+    lab08-xss-leak-redireacts/
+    lab09-http2-connect/
+    lab10-parser-differentials/
+  docs/            (tài liệu chung của bộ lab)
+  README.md        (tổng quan và cách chạy)
+
+Mỗi lab thường có:
+  docker-compose.yml          stack có lỗ hổng
+  docker-compose.secure.yml   stack đã vá (defense)
+  script.sh / script.ps1      launcher
+  victim/  defense/  infra/   mã nguồn dịch vụ
+  tests/                       bộ kiểm thử
+  guide.md  docs/              hướng dẫn khai thác chi tiết
+
+8. KIỂM TRA NHANH (SMOKE TEST)
+-------------------------------------------------------------
+Chạy thử một lab để xác nhận môi trường đã sẵn sàng:
+
+  Linux:
+    cd src/lab03-redirect-loop
+    ./script.sh config      # kiểm tra file compose hợp lệ
+    ./script.sh up          # khởi động stack có lỗ hổng
+    ./script.sh logs        # xem log (Ctrl+C để thoát)
+    ./script.sh secure      # khởi động stack đã vá
+    ./script.sh down        # dừng và dọn dẹp
+
+  Windows (PowerShell):
+    cd src\lab03-redirect-loop
+    pwsh -ExecutionPolicy Bypass -File .\script.ps1 up
+    pwsh -ExecutionPolicy Bypass -File .\script.ps1 secure
+    pwsh -ExecutionPolicy Bypass -File .\script.ps1 down
+
+Sau khi "up" thành công, truy cập dịch vụ qua cổng được in ra
+trong log hoặc khai báo trong docker-compose.yml của lab đó
+(ví dụ http://localhost:5000).
+
+9. CÔNG CỤ HỖ TRỢ (KHUYẾN NGHỊ)
+-------------------------------------------------------------
+- Trình duyệt web (Chrome/Firefox) để tương tác với dịch vụ
+- curl / Postman để gửi HTTP request thủ công
+- Visual Studio Code để đọc mã nguồn và tài liệu
+- Git để tải và cập nhật mã nguồn
+
+10. GỠ LỖI THƯỜNG GẶP
+-------------------------------------------------------------
+- "permission denied" khi chạy docker (Linux): chưa thêm user
+  vào group docker (xem mục 3) hoặc dùng "sudo".
+- "port is already allocated": một cổng đang bị dịch vụ khác
+  chiếm. Dừng dịch vụ đó hoặc "down" các lab khác trước.
+- Script .ps1 bị chặn trên Windows: chạy "Unblock-File .\script.ps1"
+  và dùng tham số "-ExecutionPolicy Bypass".
+- Container lỗi trạng thái cũ: chạy "./script.sh reset" để xóa
+  volume và build lại từ đầu.
+
+=============================================================

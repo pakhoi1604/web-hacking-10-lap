@@ -1,0 +1,283 @@
+=============================================================
+HƯỚNG DẪN SỬ DỤNG VÀ CHẠY CHƯƠNG TRÌNH
+Đề tài: Bộ 10 lab thực hành khai thác & phòng thủ lỗ hổng
+        ứng dụng web (Web Hacking Lab Suite)
+=============================================================
+
+CẢNH BÁO:
+Repo chứa các dịch vụ CỐ TÌNH dễ bị tấn công phục vụ đào tạo.
+Chỉ chạy trong môi trường cô lập, cục bộ (localhost / Docker
+network nội bộ). Tất cả lab bind vào 127.0.0.1. KHÔNG deploy ra
+Internet, KHÔNG áp dụng kỹ thuật lên hệ thống thật khi chưa được
+cho phép bằng văn bản. Mọi credential/flag trong lab là dữ liệu
+giả lập.
+
+=============================================================
+A. DANH SÁCH CÁC LAB VÀ MỤC ĐÍCH
+-------------------------------------------------------------
+Mỗi lab nằm trong src/labNN-*/, có guide.md (lời giải theo
+checkpoint), docs/ (chi tiết từng checkpoint), stack victim (dễ
+tấn công) và defense (bản vá).
+
+01. Successful Errors          — Blind SSTI qua trang lỗi
+    src/lab01-successful-errors
+02. ORM Leak                   — Rò rỉ dữ liệu qua quan hệ ORM
+    src/lab02-orm-leak
+03. Redirect-Loop SSRF         — SSRF qua redirect chain → IMDS/MinIO
+    src/lab03-redirect-loop
+04. Unicode Normalization      — Bypass kiểm tra do chuẩn hoá Unicode
+    src/lab04-unicode-normalization
+05. SOAPwn                     — Transport confusion .NET HTTP Client + WSDL
+    src/lab05-soapwn            (CHỈ TÀI LIỆU, chưa có stack chạy)
+06. ETag Length Leak           — XS-Leak độ dài qua ETag/If-None-Match
+    src/lab06-etag-length-leak
+07. Next.js Cache Chain        — Native cache replay của Next.js
+    src/lab07-nextjs-cache-chain
+08. XS-Leak via Redirect Host  — Rò rỉ trạng thái xuyên site qua redirect
+    src/lab08-xss-leak-redireacts
+09. HTTP/2 CONNECT             — Tunnel nội bộ qua HTTP/2 CONNECT
+    src/lab09-http2-connect
+10. Parser Differentials       — Bypass chính sách do 2 parser hiểu khác nhau
+    src/lab10-parser-differentials
+
+=============================================================
+B. YÊU CẦU HỆ THỐNG
+-------------------------------------------------------------
+- Docker Desktop (Windows/macOS) hoặc Docker Engine (Linux)
+  kèm Compose v2.
+- Node.js >= 18 cho các lệnh test / regression viết bằng Node
+  (lab01, 02, 03, 06, 07, 08, 09, 10).
+- Đủ RAM cho các lab dùng Chromium trong container
+  (shm_size: 2gb ở lab06, lab08).
+- Trình duyệt bất kỳ để mở GUI noVNC / web-terminal (lab06, 08, 09).
+- KHÔNG cần chỉnh /etc/hosts hay DNS host: các tên .test được phân
+  giải bằng CoreDNS bên trong Docker network.
+
+=============================================================
+C. CÁCH CHẠY CHUNG (BỘ LỆNH THỐNG NHẤT)
+-------------------------------------------------------------
+Mỗi lab có cặp launcher cùng bề mặt lệnh docker-compose:
+
+  Linux / macOS / WSL:  ./script.sh <lệnh>
+  Windows (PowerShell): pwsh -ExecutionPolicy Bypass -File .\script.ps1 <lệnh>
+      (nếu file tải/giải nén về, chạy Unblock-File .\script.ps1 một lần đầu)
+
+Chạy TỪ TRONG thư mục lab, ví dụ: cd src/lab03-redirect-loop
+
+  up      — build + start stack DỄ TẤN CÔNG (chạy nền)
+  down    — dừng và xoá stack
+  reset   — xoá volume + rebuild lại từ đầu
+  logs    — theo dõi log container
+  config  — kiểm tra cú pháp compose
+  secure  — bật stack ĐÃ VÁ (defense)
+
+Ví dụ (Linux):
+  cd src/lab03-redirect-loop
+  ./script.sh up          # stack dễ tấn công (victim :5003)
+  ./script.sh secure      # stack đã vá
+  ./script.sh down        # dọn dẹp
+
+Ví dụ (Windows):
+  cd src\lab03-redirect-loop
+  pwsh -ExecutionPolicy Bypass -File .\script.ps1 up
+  pwsh -ExecutionPolicy Bypass -File .\script.ps1 secure
+
+LƯU Ý: Các lệnh khai thác & chấm điểm riêng (cp1..cp4, run,
+run-xss, regression, test, shell, term...) CHỈ có trong
+script.sh — chạy dưới bash/WSL, không có trong script.ps1.
+
+-------------------------------------------------------------
+C.1 RIÊNG CHO WINDOWS
+-------------------------------------------------------------
+BƯỚC 0 — BẬT DOCKER TRƯỚC (bắt buộc):
+  Mở Docker Desktop, đợi báo "Engine running" (icon whale xanh).
+  Kiểm tra daemon đã lên:
+      docker ps
+  -> Phải trả bảng (có thể rỗng), KHÔNG báo lỗi
+     "...pipe/docker_engine ... cannot find the file".
+  Nếu Docker Desktop đòi WSL2: chạy  wsl --update  rồi mở lại
+  Docker Desktop.
+
+BƯỚC 1 — CHẠY SCRIPT.PS1:
+  Cách khuyến nghị (không đổi policy hệ thống):
+      pwsh -ExecutionPolicy Bypass -File .\script.ps1 up
+
+  Nếu báo lỗi "script.ps1 cannot be loaded ... not digitally
+  signed" hoặc "running scripts is disabled" => đó là Execution
+  Policy chặn, KHÔNG phải lỗi lab. Chọn 1 trong 2:
+
+    (a) Cho phép ở phạm vi user (một lần, dùng mãi):
+        Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+        Unblock-File .\script.ps1
+        .\script.ps1 up
+
+    (b) Bỏ chặn từng lần bằng Bypass:
+        powershell -ExecutionPolicy Bypass -File .\script.ps1 up
+
+BƯỚC 2 — NẾU VẪN KHÔNG CHẠY ĐƯỢC SCRIPT:
+  script.ps1 chỉ là lớp bọc mỏng của docker compose. Bỏ qua nó,
+  gõ lệnh docker trực tiếp trong thư mục lab:
+
+      docker compose up -d --build      # = ./script.ps1 up
+      docker compose down               # = ./script.ps1 down
+      docker compose -f docker-compose.yml -f docker-compose.secure.yml up -d --build   # = secure
+      docker compose logs -f            # = logs
+      docker compose config             # = config
+
+  LƯU Ý: dùng "docker compose" (CÓ khoảng trắng, plugin v2 đi kèm
+  Docker Desktop), KHÔNG dùng "docker-compose" (bản cũ gạch nối).
+
+  Các lệnh cp*/run/regression KHÔNG có bản Windows — mở Ubuntu qua
+  WSL, cd vào cùng thư mục lab và chạy ./script.sh <lệnh>.
+
+=============================================================
+D. QUY TRÌNH LÀM MỘT LAB (VÒNG BLOOM)
+-------------------------------------------------------------
+1. Understand — đọc guide.md của lab để nắm mục tiêu + bản đồ
+   checkpoint.
+2. Up         — ./script.sh up, mở victim theo port ở mục E.
+3. Khai thác  — làm theo docs/CP*.md; chạy helper cp1..cpN hoặc
+   run nếu có.
+4. Defense    — ./script.sh secure (một số lab: secure = alias
+   của checkpoint cuối).
+5. Regression — ./script.sh regression để chứng minh trước/sau:
+   lỗ hổng còn ở victim nhưng HẾT ở bản vá; kết quả ghi
+   evidence/regression/summary.json.
+6. Down       — ./script.sh down dọn dẹp.
+
+=============================================================
+E. PORT VÀ LỆNH RIÊNG THEO TỪNG LAB
+-------------------------------------------------------------
+LAB 01 — Successful Errors
+  Truy cập: victim http://127.0.0.1:5000 · defense :5001
+  Lệnh riêng: run, run-secure, regress, check
+
+LAB 02 — ORM Leak
+  Truy cập: victim http://127.0.0.1:5002 · defense :5003
+  Lệnh riêng: run, run-secure, regress, test/check, shell
+
+LAB 03 — Redirect-Loop SSRF
+  Truy cập: victim http://127.0.0.1:5003
+            MinIO Console http://127.0.0.1:9001
+  Lệnh riêng: test, regression, smoke
+
+LAB 04 — Unicode Normalization
+  Truy cập: app http://127.0.0.1:5004/ · health /health
+  Lệnh riêng: test, regression, smoke
+
+LAB 05 — SOAPwn
+  Chỉ tài liệu (không có stack chạy).
+
+LAB 06 — ETag Length Leak
+  Truy cập: GUI noVNC
+    http://127.0.0.1:3001/vnc.html?autoconnect=true&resize=remote
+  Trong GUI mở: bot.test:1337, web.victim.test:3000, attacker.test
+  Lệnh riêng: cp1..cp4, secure (=cp4), regression, smoke
+
+LAB 07 — Next.js Cache Chain
+  Truy cập: victim http://127.0.0.1:3000
+  Lệnh riêng: up [14.2.6|14.2.10], run, run-xss,
+              run-xss-browser, run-dos-browser, regress, check
+
+LAB 08 — XS-Leak via Redirect Host
+  Truy cập: GUI Chromium https://127.0.0.1:3001/
+            (chấp nhận cảnh báo cert cục bộ)
+  Lệnh riêng: test, smoke
+
+LAB 09 — HTTP/2 CONNECT
+  Truy cập: web terminal http://127.0.0.1:7681
+            (proxy 10000 nội bộ)
+  Lệnh riêng: cp1, cp2, cp2b, cp3, secure (=cp3),
+              secure-strict, term, regression
+
+LAB 10 — Parser Differentials
+  Truy cập: validator-a http://127.0.0.1:5010
+  Lệnh riêng: cp1, cp2, cp3, secure (=cp3), regression, smoke
+
+GHI CHÚ RIÊNG:
+- Lab06/Lab08: khai thác chạy TRONG Chromium bên trong container
+  (xem qua noVNC/GUI trên trình duyệt host); không cài gì thêm
+  trên máy host. Trang exploit http://attacker.test/ là KHUNG SƯỜN
+  (skeleton) cho sinh viên tự điền; bản tham chiếu ở .../solution.
+- Lab06 & Lab08 đều dùng host port 3001 => chỉ chạy MỘT lab tại
+  một thời điểm.
+- Lab07: up nhận tham số phiên bản Next.js (14.2.6 dễ tấn công /
+  14.2.10 đã vá). Test native-replay: npm test.
+- Lab09: client (attacker/attack.go) là skeleton có 6 khối TODO
+  phải hoàn thiện (đáp án trong docs/CP*.md); bản dựng sẵn là
+  client-solution (LAB09_CLIENT=client-solution ./script.sh cp1).
+  Chấm điểm: LAB09_RUNTIME=1 npm test. Capture lưu ở
+  capture/capture.pcap (đọc bằng tshark trong web terminal hoặc
+  Wireshark).
+
+=============================================================
+F. KIỂM CHỨNG / CHẤM ĐIỂM
+-------------------------------------------------------------
+Trong thư mục lab, sau khi ./script.sh up:
+
+  ./script.sh test         # test hợp đồng tĩnh / checkpoint
+  ./script.sh regression   # cổng M3: before/after tự động
+                           #   -> evidence/regression/summary.json
+  npm test                 # test Node (lab06/07/08/09/10)
+
+- Cổng regression là bằng chứng cốt lõi: cùng một exploit THÀNH
+  CÔNG trên victim và THẤT BẠI trên defense.
+- Nộp bài: ảnh chụp toàn bộ chuỗi khai thác (mỗi checkpoint) +
+  summary.json.
+
+=============================================================
+G. CÁC LỖI THƯỜNG GẶP VÀ CÁCH XỬ LÝ
+-------------------------------------------------------------
+Lỗi: "port is already allocated" / port bận
+  -> Dừng tiến trình đang giữ port, hoặc đổi host port trong
+     docker-compose.yml.
+  -> Nhớ Lab06 và Lab08 cùng dùng 3001; chỉ chạy một lab.
+
+Lỗi: "permission denied" khi chạy ./script.sh
+  -> chmod +x script.sh  hoặc chạy  bash script.sh <lệnh>
+
+Windows: "script.ps1 cannot be loaded ... not digitally signed"
+         / "running scripts is disabled" (Execution Policy)
+  -> Dùng pwsh -ExecutionPolicy Bypass -File .\script.ps1 <lệnh>
+  -> Hoặc một lần: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+     rồi Unblock-File .\script.ps1
+  -> Xem thêm mục C.1 (Windows).
+
+Windows: "failed to connect to the docker API at
+         npipe:////./pipe/docker_engine ... cannot find the file"
+  -> Docker daemon CHƯA chạy. Mở Docker Desktop, đợi "Engine
+     running", kiểm tra bằng  docker ps  rồi thử lại.
+  -> KHÔNG liên quan tới script; kể cả gõ docker compose trực
+     tiếp cũng fail cho tới khi daemon lên.
+
+Windows: nhầm "docker-compose" với "docker compose"
+  -> Dùng "docker compose" (có khoảng trắng). Bản "docker-compose"
+     gạch nối là công cụ cũ, có thể lệch phiên bản/hành vi.
+
+noVNC (lab06) báo "Failed to connect" / màn hình trống
+  -> Bấm Connect/reload, hoặc docker compose restart browser.
+
+Tên .test không phân giải trong browser của lab (06/08)
+  -> docker compose ps, xác nhận container DNS (lab06-dns/
+     lab08-dns) healthy.
+
+Lab08: Chromium hiện tab trắng cũ
+  -> Restart container browser (profile tạm ở
+     /tmp/lab08-chromium-profile).
+
+Lab09: client panic ngay khi chạy cp1/cp2
+  -> Chưa hoàn thiện attacker/attack.go. Dùng bản tham chiếu:
+     LAB09_CLIENT=client-solution ./script.sh cp2
+
+Lệnh cp*/run/regression không có trên Windows
+  -> Chỉ nằm trong script.sh — chạy bằng WSL/bash.
+
+Muốn về trạng thái sạch
+  -> ./script.sh reset (xoá volume + rebuild). Nhiều lab lưu state
+     in-memory nên restart là reset.
+
+=============================================================
+GHI CHÚ: README và docs/setup-lab-env.md vẫn tham chiếu đường dẫn
+cũ lab/; thư mục thực tế hiện là src/. File này dùng src/. Cần
+đồng bộ lại README/setup nếu đổi tên lab/ -> src/ là chính thức.
+=============================================================

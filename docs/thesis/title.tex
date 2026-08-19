@@ -1,31 +1,41 @@
 \begin{titlepage}
 
+% Bìa chính: nền xanh, chữ vàng theo mẫu.
+\definecolor{coverblue}{RGB}{22,22,140}
+\definecolor{coveryellow}{RGB}{255,221,0}
+
+% Nền xanh phủ toàn trang + khung viền vàng (vẽ trước nên nằm dưới chữ).
+\begin{tikzpicture}[remember picture, overlay]
+  \fill[coverblue] (current page.north west) rectangle (current page.south east);
+  \draw[coveryellow, line width = 2pt]
+    ($(current page.north west) + (2cm,-2cm)$) rectangle ($(current page.south east) + (-1.5cm,2cm)$);
+\end{tikzpicture}
+
 \begin{center}
+\color{coveryellow}
 %ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH\\
 \textbf{TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN}\\
-\textbf{KHOA CÔNG NGHỆ THÔNG TIN}\\[2cm]
+\textbf{KHOA CÔNG NGHỆ THÔNG TIN}\\[1cm]
 
 
-{ \Large \bfseries PHẠM ANH KHÔI\\[2cm] }
+{ \Large \bfseries PHẠM ANH KHÔI\\[1cm] }
 
-%Tên đề tài Khóa luận tốt nghiệp/Đồ án tốt nghiệp
+%Tên đề tài Khóa luận tốt nghiệp/Đồ án tốt nghiệp (tiếng Việt)
+{ \Large \bfseries XÂY DỰNG BỘ LAB THỰC HÀNH VỀ CÁC KỸ THUẬT WEB HACKING CHUYÊN SÂU\\[0.6cm]}
 
-{ \Large \bfseries XÂY DỰNG BỘ LAB THỰC HÀNH VỀ CÁC KỸ THUẬT WEB HACKING CHUYÊN SÂU \\[3cm]}
+%Tên đề tài bằng tiếng Anh
+{ \large \bfseries\itshape BUILDING A HANDS-ON LAB SUITE FOR ADVANCED WEB HACKING TECHNIQUES\\[1cm]}
 
+\colorbox{white}{\includegraphics[width=5cm]{images/logo_KHTN.png}}\\[1cm]
 
 %Chọn trong các dòng sau
-\large \textbf{KHÓA LUẬN TỐT NGHIỆP CỬ NHÂN}\\
+\large \textbf{KHÓA LUẬN TỐT NGHIỆP CỬ NHÂN CNTT}\\
 %\large ĐỒ ÁN TỐT NGHIỆP CỬ NHÂN\\
 %\large THỰC TẬP TỐT NGHIỆP CỬ NHÂN\\
 %Đưa vào dòng này nếu thuộc chương trình Chất lượng cao, hoặc lớp Cử nhân tài năng
 % \large CHƯƠNG TRÌNH CHUẨN\\
-\large \textbf{CHƯƠNG TRÌNH CHẤT LƯỢNG CAO}\\[2cm]
+\large \textbf{CHƯƠNG TRÌNH CHẤT LƯỢNG CAO}\\[1cm]
 %\large CHƯƠNG TRÌNH CỬ NHÂN TÀI NĂNG\\[2cm]
-
-
-\begin{tikzpicture}[remember picture, overlay]
-  \draw[line width = 2pt] ($(current page.north west) + (2cm,-2cm)$) rectangle ($(current page.south east) + (-1.5cm,2cm)$);
-\end{tikzpicture}
 
 \vfill
 \textbf{Tp. Hồ Chí Minh, tháng 07 năm 2026}
@@ -59,7 +69,7 @@
 
 \textbf{GIẢNG VIÊN HƯỚNG DẪN}\\
 % PGS.TS. Hoàng Văn C\\
-\textbf{Đỗ Hoàng Cường -- Huỳnh Thị Bảo Trân}
+\textbf{ThS. Đỗ Hoàng Cường -- ThS. Huỳnh Thị Bảo Trân}
 
 \begin{tikzpicture}[remember picture, overlay]
   \draw[line width = 2pt] ($(current page.north west) + (2cm,-2cm)$) rectangle ($(current page.south east) + (-1.5cm,2cm)$);
