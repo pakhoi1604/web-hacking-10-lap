@@ -1,7 +1,100 @@
 \chapter{BẢNG CHI TIẾT THEO LAB}
 \label{app:detail-tables}
 
-Phụ lục này gom các bảng thứ cấp (ma trận kiểm soát, phân lớp oracle, logic gap, phân loại phòng thủ, tên máy chủ và checkpoint) được dẫn chiếu từ các chương lab. Nội dung không thay đổi; việc tách khỏi thân bài chỉ nhằm giữ mạch đọc của từng lab gọn hơn. Mỗi bảng vẫn được tham chiếu tại đúng vị trí lập luận trong Chương~\ref{chap:lab-implementation}.
+Phụ lục này gom các bảng thứ cấp (ma trận kiểm soát, phân lớp oracle, logic gap, phân loại phòng thủ, tên máy chủ và checkpoint) được dẫn chiếu từ các chương lab, cùng đoạn mã (hoặc cấu hình dịch vụ) tạo ra lỗ hổng ở chế độ không an toàn của từng lab. Nội dung không thay đổi; việc tách khỏi thân bài chỉ nhằm giữ mạch đọc của từng lab gọn hơn. Mỗi bảng vẫn được tham chiếu tại đúng vị trí lập luận trong Chương~\ref{chap:lab-implementation}.
+
+\section*{Đoạn mã gây lỗ hổng theo lab}
+\addcontentsline{toc}{section}{Đoạn mã gây lỗ hổng theo lab}
+
+Mỗi đoạn dưới đây trích phần cốt lõi ở chế độ \emph{không an toàn} (victim) tạo ra lỗ hổng; chú thích trong mã giữ nguyên tiếng Anh theo mã nguồn gốc.
+
+\textbf{Lab 01 --- Successful Errors (SSTI).} Đầu vào của máy khách bị truyền thẳng làm \emph{template source}; khi thực thi lỗi, chuỗi exception phản chiếu ra ngoài và trở thành oracle.
+\begin{lstlisting}[style=academiccode, language=Python, caption={Lab 01 --- sink SSTI (\texttt{victim/app.py})}]
+@app.route('/render')
+def render_page():
+    content = request.args.get('content', '')
+    try:
+        result = render_template_string(content)   # user input parsed as template source
+        return '<pre>Update ...</pre>'
+    except Exception as e:
+        return f'<pre>Error: {str(e)}</pre>', 500   # runtime error becomes the oracle
+\end{lstlisting}
+
+\textbf{Lab 02 --- ORM Leak.} Tên trường lọc do máy khách kiểm soát đi thẳng vào \texttt{**kwargs} của QuerySet, cho phép chọn cả quan hệ khóa ngoại lẫn toán tử tra cứu.
+\begin{lstlisting}[style=academiccode, language=Python, caption={Lab 02 --- sink ORM (\texttt{victim/userapi/views.py})}]
+filter_field = request.query_params.get("filter_field", "").strip()
+filter_value = request.query_params.get("filter_value", "").strip()
+# client-controlled field -> arbitrary ORM lookup (author__password_hash, __startswith)
+queryset = Story.objects.select_related("author").filter(**{filter_field: filter_value})
+\end{lstlisting}
+
+\textbf{Lab 03 --- SSRF redirect loop.} Vòng lặp không xác thực lại \texttt{Location} và tiếp tục I/O sau khi vào trạng thái chẩn đoán --- xem máy trạng thái ở Listing~\ref{lst:ssrf-insecure-state-machine} bên dưới.
+
+\textbf{Lab 04 --- Unicode Normalization.} Bản không an toàn giải mã rồi chuẩn hóa NFKC/NFC nhưng bỏ kiểm ranh giới \texttt{/}, \texttt{\textbackslash}, \texttt{..} và allowlist (khác với \texttt{canonicalRouteSlug}), nên full-width solidus gập về \texttt{/} và tách ra route mới.
+\begin{lstlisting}[style=academiccode, caption={Lab 04 --- sink chuẩn hóa (\texttt{victim/src/security.js})}]
+function insecureRouteSlug(rawSegment) {
+  const decoded = decodePercentOnce(rawSegment);
+  if (!decoded.ok) return decoded;
+  const canonical = decoded.decoded.normalize(COMPATIBILITY_FORM).normalize(STORAGE_FORM);
+  // NFKC folds full-width solidus to '/', but NO boundary/allowlist check here
+  return { ok: true, decoded: decoded.decoded, canonical };
+}
+\end{lstlisting}
+
+\textbf{Lab 06 --- Cross-Site ETag Length Leak.} Kích thước thân đổi theo việc ghi chú bí mật có khớp \texttt{query} hay không (làm độ dài weak ETag đổi), và \texttt{POST /new} không có chống CSRF nên site ngoài tự tạo được note padding.
+\begin{lstlisting}[style=academiccode, caption={Lab 06 --- sink độ dài ETag + thiếu CSRF (\texttt{victim/index.js})}]
+app.get("/", (req, res) => {
+  const { query = "" } = req.query;
+  const notes = getNotes(req.session.id).filter((n) => n.includes(query));
+  res.render("index", { notes });   // body size depends on secret -> weak ETag length changes
+});
+app.post("/new", (req, res) => {    // no CSRF protection -> cross-site can create padding notes
+  getNotes(req.session.id).push(String(req.body.note).slice(0, 1024));
+  res.redirect("/");
+});
+\end{lstlisting}
+
+\textbf{Lab 07 --- Next.js cache poisoning.} Mã ứng dụng chỉ là một route SSR bình thường; nguyên nhân gốc nằm ở \emph{phiên bản framework} dính lỗi phân loại lại route khi có tiêu đề nội bộ.
+\begin{lstlisting}[style=academiccode, caption={Lab 07 --- route SSR bị phân loại nhầm (\texttt{victim/pages/dos.js})}]
+export async function getServerSideProps({ req }) {   // SSR route: must always be no-store
+  return { props: { renderId: randomUUID() } };
+}
+// Root cause is the framework: next@14.2.6 misclassifies this SSR route as cacheable
+// when the client sends the internal x-now-route-matches header (CVE-2024-46982).
+\end{lstlisting}
+
+\textbf{Lab 08 --- XS-Leak redirect.} Trạng thái bí mật (role) bị mã hóa vào \emph{hostname đích} của chuyển hướng sau đăng nhập.
+\begin{lstlisting}[style=academiccode, caption={Lab 08 --- role mã hóa vào hostname chuyển hướng (\texttt{victim/server.js})}]
+const REDIRECT_TARGETS = Object.freeze({   // secret state (role) encoded into redirect hostname
+  admin: `http://admin.victim.test/dashboard`,
+  user:  `http://app.victim.test/dashboard`
+});
+// POST /login -> res.writeHead(302, { Location: REDIRECT_TARGETS[role] })
+\end{lstlisting}
+
+\textbf{Lab 09 --- HTTP/2 CONNECT.} Đây là \emph{cấu hình dịch vụ} (Envoy) tạo lỗ hổng: bật CONNECT và khớp mọi \texttt{:authority} không danh sách cho phép, chuyển thẳng tới dynamic forward proxy.
+\begin{lstlisting}[style=academiccode, caption={Lab 09 --- Envoy chấp nhận CONNECT tùy đích (\texttt{victim/envoy.insecure.yaml})}]
+http2_protocol_options: { allow_connect: true }   # cond #2: accept CONNECT
+routes:
+- match: { connect_matcher: {} }                  # cond #3: ANY CONNECT, ANY :authority, NO allowlist
+  route:
+    cluster: dynamic_forward_proxy
+    upgrade_configs:
+    - upgrade_type: CONNECT
+\end{lstlisting}
+
+\textbf{Lab 10 --- Parser differentials.} Sau khi kiểm chính sách trên cấu trúc của mình, Validator~A chuyển \emph{nguyên chuỗi byte} xuống Executor~B thay vì cấu trúc đã kiểm --- để B tự phân tích lại và thấy \texttt{parent}.
+\begin{lstlisting}[style=academiccode, caption={Lab 10 --- validator chuyển raw bytes xuống executor (\texttt{victim/validator-a/main.go})}]
+_, hasParent, _ := topLevelKeys(raw)   // A (Go yaml.v3) only sees the literal string key "parent"
+if hasParent {
+    writeJSON(w, http.StatusForbidden, map[string]string{"result": "POLICY_DENIED"})
+    return
+}
+// INSECURE: forward the raw bytes downstream instead of A's checked structure.
+resp, err := httpClient.Post(executorURL()+"/apply", "application/x-yaml", bytes.NewReader(raw))
+\end{lstlisting}
+
+\textbf{Lab 05 --- SOAPwn.} Lab ở mức độ hoàn thiện M0 (mới ở thiết kế, chưa hiện thực dịch vụ victim chạy được), nên không có đoạn mã sink để trích; cơ chế được mô tả trong thân chương.
 
 \section*{Lab 01 --- Successful Errors}
 \addcontentsline{toc}{section}{Lab 01 --- Successful Errors}

@@ -7,6 +7,47 @@ Running these labs without proper isolation may expose your machine to security 
 Use only in local, isolated environments (localhost or private Docker network).
 Do not deploy these vulnerable services to the public Internet.
 
+## Running the labs (Windows & Linux)
+
+Each lab (`lab/lab01`…`lab/lab10`, except the empty `lab05`) ships a matching pair
+of launchers with the **same docker-compose lifecycle command surface**:
+
+- **Linux / macOS / WSL:** `./script.sh <command>`
+- **Windows:** `pwsh -ExecutionPolicy Bypass -File .\script.ps1 <command>`
+  (if the script was downloaded/zipped, run `Unblock-File .\script.ps1` once first)
+
+Unified commands (run from inside a lab directory, e.g. `lab/lab03-redirect-loop`):
+
+| Command | Action |
+|---------|--------|
+| `up`      | build + start the insecure stack (detached) |
+| `down`    | stop and remove the stack |
+| `reset`   | wipe volumes and rebuild from scratch |
+| `logs`    | follow container logs |
+| `config`  | validate the resolved compose file |
+| `secure`  | bring up the patched/defense stack |
+| `secure-strict` | lab09 only — stricter defense posture |
+
+Examples:
+
+```sh
+# Linux
+cd lab/lab03-redirect-loop && ./script.sh up        # vulnerable stack
+./script.sh secure                                  # patched stack
+
+# Windows (PowerShell)
+cd lab\lab03-redirect-loop
+pwsh -ExecutionPolicy Bypass -File .\script.ps1 up
+pwsh -ExecutionPolicy Bypass -File .\script.ps1 secure
+```
+
+**Requirements:** Docker Desktop (Windows) or Docker Engine (Linux). Nothing else —
+bash and Windows PowerShell 5.1 are built in.
+
+**Exploit & grading commands** (`cp1`/`cp2`/`cp3`, `run`, `regression`, `test`, …)
+are lab-specific and remain in `script.sh` only — run them under bash/WSL. See each
+lab's `guide.md` and `docs/`.
+
 ## Copyright
 Copyright (c) 2026 Khoi.
 

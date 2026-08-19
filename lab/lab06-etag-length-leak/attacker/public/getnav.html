@@ -160,6 +160,16 @@
         // ref. https://source.chromium.org/chromium/chromium/src/+/df9f2fd80f9b8697c877c2c7e7f19d9f389291b8:third_party/blink/public/common/history/session_history_constants.h;l=11
         win.close();
         win = open("about:blank");
+        // In the GUI, window.open() without a fresh user gesture is popup-blocked
+        // and returns null. Fail loudly with resume guidance instead of crashing
+        // with "reading 'history' of null" on the next call. The bot has no gesture
+        // limit, so it leaks the whole flag in one visit (Report).
+        if (!win) {
+          throw new Error(
+            "popup blocked on window reset — reload with ?known=" + known +
+            " and click Start to resume, or submit this page to the bot (Report) for a full one-shot leak"
+          );
+        }
         await sleep(STEP);
       }
 
