@@ -1,194 +1,66 @@
 \section{Đầu độc bộ nhớ đệm nội bộ trong Next.js (\textit{Next.js, Cache, and Chains: The Stale Elixir})}
 \label{sec:lab-nextjs-cache}
 
-\subsection{Mô tả vấn đề và mô hình đe dọa}
+Kỹ thuật \emph{Next.js, Cache, and Chains: The Stale Elixir} của Rachid Allam được PortSwigger xếp thứ bảy trong mười kỹ thuật tấn công web nổi bật năm 2025; phần cốt lõi của chuỗi tương ứng với CVE-2024-46982 và advisory GHSA-gp8f-8m3g-qvj9 của Next.js \cite{portswigger-top10-2025,allam-stale-elixir-2025,nextjs-ghsa-gp8f-8m3g-qvj9}. Một yêu cầu HTTP được chế tạo có thể khiến một route SSR trong Pages Router bị phân loại nhầm thành nội dung có thể cache; biểu diễn JSON của route bị lưu vào cache nội bộ rồi phát lại cho các yêu cầu HTML thông thường, gây từ chối dịch vụ ở mức route.
 
-\subsubsection{Phát biểu vấn đề}
+Các khái niệm HTTP caching, cache-control directive, mô hình SSR/SSG/ISR và cache poisoning đã được trình bày ở chương nền tảng. Chương này chỉ tập trung vào chuỗi phân loại--đầu độc--phát lại, thiết kế Lab~07 và tiêu chí đánh giá bản vá.
 
-Chương này nghiên cứu chuỗi kỹ thuật trong bài viết
-\emph{Next.js, cache, and chains: the stale elixir} của Rachid Allam, được
-PortSwigger xếp ở vị trí thứ bảy trong các kỹ thuật tấn công web nổi bật của năm
-2025 \cite{portswigger-top10-2025,allam-stale-elixir-2025}. Phần cốt lõi của
-chuỗi liên quan đến CVE-2024-46982 và advisory GHSA-gp8f-8m3g-qvj9 của Next.js
-\cite{nextjs-ghsa-gp8f-8m3g-qvj9}.
+\subsection{Mô tả vấn đề}
 
-Theo advisory, yêu cầu HTTP được chế tạo có thể khiến một route SSR không dùng
-dynamic route segment trong Pages Router bị xem là nội dung có thể cache. Phạm vi ảnh hưởng gồm
-Next.js từ 13.5.1 đến trước 13.5.7 hoặc từ 14.0.0 đến trước 14.2.10, ứng dụng tự
-host, sử dụng Pages Router và có route SSR không dùng dynamic route segment. App Router-only và triển
-khai trên Vercel không nằm trong phạm vi advisory công bố
-\cite{nextjs-ghsa-gp8f-8m3g-qvj9}.
+Nạn nhân là ứng dụng Next.js tự host (Pages Router) với một route SSR sinh nội dung động bằng \texttt{getServerSideProps}, phụ thuộc phiên/cookie. Kẻ tấn công gửi được yêu cầu HTTP tùy ý nhưng không đọc được phiên nạn nhân, không có XSS và không truy cập cache nội bộ hay nhật ký. Bất biến an toàn: một route SSR luôn phải mang chính sách không lưu trữ (\texttt{private, no-cache, no-store, max-age=0, must-revalidate}) bất kể máy khách thêm tiêu đề gì; chỉ SSG hoặc ISR mới được dùng chỉ thị cache dùng chung như \texttt{s-maxage} \cite{nextjs-self-hosting-pages}. Lỗ hổng phá đúng bất biến này: trên các phiên bản dính lỗi (Next.js 13.5.1--13.5.7 và 14.0.0--14.2.10), tiêu đề nội bộ \texttt{x-now-route-matches} do máy khách gửi làm route SSR bị phân loại như SSG và nhận \texttt{s-maxage=1, stale-while-revalidate}; App Router thuần và bản trên Vercel không thuộc phạm vi advisory \cite{nextjs-ghsa-gp8f-8m3g-qvj9}.
 
-Route dùng \texttt{getServerSideProps} có thể phụ thuộc cookie, header, tham số
-URL hoặc trạng thái phiên. Theo tài liệu Next.js, phản hồi động phải dùng:
+Ghép với cơ chế data request, JSON \texttt{pageProps} bị lưu rồi phát lại cho yêu cầu HTML thông thường --- từ chối dịch vụ ở mức route; nếu ứng dụng còn phản chiếu dữ liệu chưa mã hóa đúng, khả năng này thành điều kiện cho stored XSS, một tác động \emph{có điều kiện} chứ không phải kết quả mặc định của CVE \cite{allam-stale-elixir-2025}. Vì vậy chương tách rõ \emph{lỗi phân loại cache} (phần CVE-2024-46982 sửa) với \emph{gadget khuếch đại} \texttt{\_\_nextDataReq}, vốn chỉ đổi dạng phản hồi.
 
-\begin{equation}
-C_{\mathrm{SSR}}
-=
-\texttt{private, no-cache, no-store, max-age=0, must-revalidate}.
-\label{eq:nextjs-ssr-policy}
-\end{equation}
+\subsection{Cơ chế kỹ thuật: khoảng hở logic và oracle}
 
-Ngược lại, SSG hoặc ISR có thể dùng \texttt{s-maxage} và
-\texttt{stale-while-revalidate} để cho phép cache dùng chung
-\cite{nextjs-self-hosting-pages}. Bất biến an toàn là route SSR không được đổi
-sang chính sách shared cache chỉ vì máy khách thêm một tiêu đề:
+Next.js phân loại mỗi yêu cầu thành SSR (động), SSG (tĩnh) hoặc DATA (JSON của trang), và chính phân loại này quyết định chính sách cache: nhánh động phải \texttt{no-store}, chỉ nhánh tĩnh mới được cache dùng chung. Khoảng hở cốt lõi: việc phân loại có thể bị máy khách lái thay vì là thuộc tính cố định của route; kênh truyền tín hiệu là trạng thái cache dùng chung tồn tại qua nhiều yêu cầu, không phải định thời.
 
-\begin{equation}
-\rho\in\mathrm{SSR}
-\Longrightarrow
-C(\rho,q)=C_{\mathrm{SSR}}
-\quad \forall q.
-\label{eq:nextjs-cache-invariant}
-\end{equation}
+\subsubsection{Chuỗi nhân quả ba bước}
 
-Trên phiên bản có lỗ hổng, header nội bộ \texttt{x-now-route-matches} có thể làm
-yêu cầu SSR bị phân loại như SSG và nhận:
+Chuỗi gồm ba bước nối tiếp. \emph{(1) Đổi phân loại:} tiêu đề nội bộ \texttt{x-now-route-matches} do máy khách gửi khiến một route SSR bị xử lý như SSG trên phiên bản dính lỗi, nên route động lẽ ra \texttt{no-store} lại nhận \texttt{s-maxage=1, stale-while-revalidate} --- đây là phần CVE sửa. \emph{(2) Đổi dạng phản hồi:} cơ chế data-request (\texttt{\_\_nextDataReq}) chuyển phản hồi từ HTML sang JSON \texttt{pageProps}; bản thân là tính năng bình thường, nhưng quyết định dạng nội dung sẽ bị lưu. \emph{(3) Phát lại:} vì route đã được coi là cacheable, cache nội bộ lưu biểu diễn JSON theo khóa route, nên một yêu cầu bình thường sau đó nhận thân đã lưu thay cho HTML.
 
-\begin{equation}
-C_{\mathrm{poison}}
-=
-\texttt{s-maxage=1, stale-while-revalidate}.
-\label{eq:nextjs-poison-policy}
-\end{equation}
+Đầu độc chỉ thành công khi yêu cầu tấn công mang \emph{đồng thời} tiêu đề đổi phân loại và tham số đổi dạng; thiếu một thì cache không bị ghi đè. Ngược lại, yêu cầu nạn nhân không cần thành phần độc hại nào --- nó chỉ trúng entry cache đã bị đầu độc --- nên tác động lan sang người dùng khác chứ không giới hạn ở kẻ tấn công.
 
-Khi nối với cơ chế data request, JSON \texttt{pageProps} có thể được lưu rồi
-phát lại cho yêu cầu HTML thông thường, gây từ chối dịch vụ ở mức route. Nếu ứng
-dụng còn phản chiếu dữ liệu do kẻ tấn công kiểm soát vào phản hồi mà không mã hóa đúng,
-khả năng khai thác cơ bản này có thể trở thành điều kiện cho stored XSS. Stored XSS là tác động
-có điều kiện, không phải kết quả mặc định của CVE
-\cite{allam-stale-elixir-2025}.
+\subsubsection{Trạng thái cache dùng chung, không phải kênh kề định thời}
 
-Bài viết gốc cũng lưu ý rằng \texttt{\_\_nextDataReq} là gadget làm thay đổi dạng
-phản hồi, không phải phần được sửa trực tiếp bởi CVE-2024-46982. Vì vậy chương
-tách rõ \emph{lỗi phân loại cache} với \emph{gadget khuếch đại tác động}.
-
-\subsubsection{Mô hình đe dọa}
-
-\begin{table}[H]
-\centering
-\small
-\caption{Mô hình đe dọa của lab}
-\label{tab:nextjs-threat-model}
-\begin{tabular}{|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}p{10.0cm}|}
-\hline
-\textbf{Thành phần} & \textbf{Giả định và giới hạn} \\
-\hline
-Kẻ tấn công & Gửi được yêu cầu HTTP tùy biến đến route công khai nhưng không đọc
-nhật ký, filesystem hoặc Docker socket. \\
-\hline
-Nạn nhân & Gửi yêu cầu thông thường tới cùng route sau yêu cầu đầu độc. \\
-\hline
-Ứng dụng & Next.js tự host, production build, Pages Router, có route SSR dùng
-\texttt{getServerSideProps} và không sử dụng dynamic route segment. \\
-\hline
-Hạ tầng & Gateway kết thúc TLS nhưng không cache trong profile cốt lõi. \\
-\hline
-Tài sản & Tính khả dụng, tính đúng đắn của biểu diễn và dữ liệu phụ thuộc
-yêu cầu. \\
-\hline
-Ngoài phạm vi & Mục tiêu Internet, triển khai Vercel-hosted, App Router-only và
-thực thi payload XSS trên hệ thống thật. \\
-\hline
-\end{tabular}
-\end{table}
-
-Cache bên ngoài được tắt để tách lỗi framework khỏi sai cấu hình CDN hoặc reverse
-proxy. Cache phải được đặt lại giữa các test case; nếu không, entry từ lần chạy
-trước có thể làm sai lệch oracle.
-
-\subsection{Cơ chế kỹ thuật: sai lệch phân loại, đầu độc cache và phát lại representation}
-
-\subsubsection{Chuỗi nhân quả}
-
-Gọi \(\Gamma(\rho,q)\) là phân loại request của framework:
-
-\begin{equation}
-\Gamma(\rho,q)\in\{\mathrm{SSR},\mathrm{SSG},\mathrm{DATA}\}.
-\end{equation}
-
-Chuỗi được mô hình hóa bằng ba bước:
-
-\begin{enumerate}[leftmargin=1.7em]
-  \item \textbf{Đổi phân loại:} header \texttt{x-now-route-matches} làm route
-  SSR bị xem như SSG trên phiên bản có lỗ hổng.
-  \item \textbf{Đổi dạng response:} data-request gadget làm response chuyển từ
-  HTML sang JSON \texttt{pageProps}.
-  \item \textbf{Phát lại:} cache nội bộ liên kết biểu diễn này với route;
-  yêu cầu bình thường sau đó nhận thân đã lưu.
-\end{enumerate}
-
-Với \(h(q)\) biểu thị tiêu đề trigger và \(d(q)\) biểu thị data request:
-
-\begin{equation}
-\begin{split}
-h(q)=1 &\Longrightarrow \Gamma(\rho,q)=\mathrm{SSG},\\
-d(q)=1 &\Longrightarrow R(q)=\mathrm{JSON}(\mathrm{pageProps}),\\
-h(q)=1\land d(q)=1
-&\Longrightarrow \mathrm{Cache}[\rho]\leftarrow R(q).
-\end{split}
-\label{eq:nextjs-chain}
-\end{equation}
-
-Yêu cầu nạn nhân \(q_v\) không chứa trigger nhưng có thể nhận:
-
-\begin{equation}
-R(q_v)=\mathrm{Cache}[\rho]
-\neq \mathrm{HTML}_{\mathrm{expected}}(q_v).
-\end{equation}
+Tín hiệu nằm ở trạng thái được chia sẻ qua nhiều yêu cầu, không ở thời gian: yêu cầu thứ nhất ghi biểu diễn JSON vào cache, các yêu cầu sau đọc lại qua thân và tiêu đề nếu dùng chung khóa route. Vì thế việc quan sát không cần đo định thời độ phân giải cao; thời gian chỉ chi phối cửa sổ \texttt{s-maxage}/stale-while-revalidate. Lab không thêm độ trễ nhân tạo và không suy luận từ một phép đo định thời đơn lẻ.
 
 \subsubsection{Oracle}
 
-Oracle phải dựa trên phản hồi mà kẻ tấn công nhìn thấy:
-
-\begin{equation}
-O(q)=
-\big(
-\mathrm{status},
-\mathrm{CacheControl},
-\mathrm{ContentType},
-\mathrm{BodyDigest},
-\mathrm{RenderId}
-\big).
-\label{eq:nextjs-oracle}
-\end{equation}
-
-\texttt{Cache-Control} chứng minh sai lệch phân loại; \texttt{Content-Type} và
-thân cho biết dạng biểu diễn; \texttt{RenderId} phân biệt kết xuất mới với
-cache hit. Một lần thử chỉ được kết luận là chuỗi đầy đủ khi có đủ ba phản hồi:
-mốc cơ sở, đầu độc và nạn nhân. Yêu cầu nạn nhân không chứa trigger nhưng phải nhận
-mã băm thân hoặc dấu mốc trùng với phản hồi đầu độc. Nếu chỉ thấy
-\texttt{s-maxage=1}, kết luận phù hợp là ``đã quan sát khoảng hở phân loại'', chưa
-phải ``đã chứng minh phát lại cache''.
-
-Nhật ký máy chủ, cache trace và filesystem chỉ là dữ liệu nền chuẩn cho giảng viên. Chúng
-không được dùng thay thế oracle phía tấn công quan sát được.
-
-\subsubsection{Trạng thái cache dùng chung}
-
-Cơ chế chính không phải kênh kề định thời. Đây là trạng thái cache dùng chung
-tồn tại qua nhiều yêu cầu: yêu cầu thứ nhất ghi trạng thái vào cache
-và yêu cầu thứ hai quan sát trạng thái đó qua thân cùng tiêu đề. Tín hiệu tồn tại
-qua nhiều yêu cầu, được chia sẻ giữa các máy khách dùng cùng route/cache key và
-không cần đo độ trễ độ phân giải cao. Thời gian chỉ ảnh hưởng cửa sổ
-\texttt{s-maxage} và cơ chế stale-while-revalidate; lab không thêm độ trễ nhân tạo
-và không suy luận lỗi từ định thời đơn lẻ.
+Oracle phải đứng từ vị trí kẻ tấn công --- chỉ dựa trên phản hồi trả về cho họ, không mượn nhật ký hay cache trace của máy chủ. Ba dấu hiệu đủ để lần theo chuỗi: \texttt{Cache-Control} cho thấy sai lệch phân loại (route động lại mang chỉ thị cache dùng chung); \texttt{Content-Type} và thân cho thấy JSON xuất hiện thay cho HTML; và một dấu hiệu phân biệt kết xuất mới với cache hit cho thấy đã phát lại. Cần tách hai mức kết luận: thấy route động trả chỉ thị cache dùng chung mới chứng minh \emph{đổi phân loại}, chưa phải \emph{đã phát lại}; kết luận phát lại chỉ vững khi phản hồi nạn nhân trùng biểu diễn với phản hồi đầu độc. Nhật ký, cache trace và hệ tệp chỉ là dữ liệu nền chuẩn, không thay oracle mà kẻ tấn công tự quan sát.
 
 \subsubsection{Khoảng hở logic}
 
-Bảng~\ref{tab:nextjs-logic-gaps} (Phụ lục~\ref{app:detail-tables}) tóm tắt ba logic gap trong chuỗi.
-
-Stored XSS chỉ xuất hiện nếu chuỗi trên được nối thêm với reflection sink không
-an toàn và phản hồi được phục vụ dưới \texttt{text/html}. Lab cốt lõi dùng dấu mốc
-vô hại, không yêu cầu thực thi JavaScript.
+Khoảng hở trung tâm: quyết định ``nội dung có được cache hay không'' bị đầu vào máy khách điều khiển thay vì là thuộc tính cố định của route. Kèm theo là khoảng hở ở khóa cache: cùng một khóa route ứng với hai biểu diễn (HTML và JSON), nên biểu diễn này chiếm chỗ biểu diễn kia. Bảng~\ref{tab:nextjs-logic-gaps} (Phụ lục~\ref{app:detail-tables}) tóm tắt đầy đủ. Tác động mặc định là từ chối dịch vụ mức route (nạn nhân nhận JSON thay HTML); stored XSS chỉ xuất hiện khi chuỗi được nối thêm điểm phản chiếu chưa mã hóa đúng và phản hồi phục vụ dưới \texttt{text/html}, nên lab cốt lõi dừng ở dấu mốc vô hại.
 
 \subsection{Thiết kế lab}
 
-Lab chạy cùng mã nguồn trong hai nạn nhân tự host dùng \texttt{next@14.2.9} và \texttt{next@14.2.10}; gateway kết thúc TLS nhưng không có \texttt{proxy\_cache}. Transcript tối thiểu gồm mốc cơ sở, yêu cầu đầu độc có tiêu đề nội bộ và data-request gadget, rồi yêu cầu nạn nhân không có trigger. \texttt{Cache-Control}, kiểu nội dung, mã băm thân và \texttt{renderId} tạo bằng chứng phía tấn công quan sát được; cache trace chỉ dùng để đối chiếu. Đây là sai lệch phân loại và phát lại trạng thái dùng chung, không phải kênh kề định thời.
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        node distance=13mm and 25mm,
+        box/.style={draw, rounded corners, align=center, minimum height=9mm, text width=28mm},
+        data/.style={draw, cylinder, shape border rotate=90, aspect=0.25, align=center, minimum height=12mm, text width=26mm},
+        arrow/.style={-{Latex[length=2mm]}, thick},
+        dashedarrow/.style={-{Latex[length=2mm]}, dashed}
+    ]
+        \node[box] (runner) {Test runner\\Playwright/Chromium};
+        \node[box, right=of runner] (victim) {Next.js victim\\Pages Router \texttt{:3007}};
+        \node[data, right=of victim] (cache) {Cache nội bộ\\(shared state)};
+        \node[box, below=14mm of victim] (observer) {Cache trace / evidence\\ground truth};
+
+        \draw[arrow] (runner) to[bend left=14] node[above, font=\scriptsize]{đầu độc / nạn nhân} (victim);
+        \draw[arrow] (victim) to[bend left=14] node[below, font=\scriptsize]{phản hồi + oracle} (runner);
+        \draw[arrow] (victim) to[bend left=14] node[above, font=\scriptsize]{ghi pageProps} (cache);
+        \draw[arrow] (cache) to[bend left=14] node[below, font=\scriptsize]{phát lại} (victim);
+        \draw[dashedarrow] (victim) -- (observer);
+        \draw[dashedarrow] (cache) -- (observer);
+    \end{tikzpicture}
+    \caption{Kiến trúc và ranh giới quan sát của Lab~07}
+    \label{fig:nextjs-lab-architecture}
+\end{figure}
 
 \subsection{Phòng thủ và giảm thiểu}
-
-Đường kiểm chứng Lab~07 theo mẫu chung (Hình~\ref{fig:generic-lab-topology}): bộ khung chạy gửi yêu cầu đầu độc; gateway kết thúc TLS nhưng không cache; cache nội bộ của Next.js Pages Router lưu biểu diễn; yêu cầu nạn nhân sau đó nhận bản phát lại.
 
 \subsubsection{Bản vá nguyên nhân gốc}
 
