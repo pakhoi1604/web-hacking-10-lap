@@ -6,141 +6,60 @@
 \section{Sai lệch do chuẩn hóa Unicode (\textit{Lost in Translation: Exploiting Unicode Normalization})}
 \label{sec:lab-unicode-normalization}
 
-\subsection{Mô tả vấn đề và mô hình đe dọa}
+\subsection{Mô tả vấn đề}
 
 Các khái niệm NFC, NFD, NFKC, NFKD, mã hóa phần trăm (\textit{percent-encoding}) và chuẩn hóa chính tắc (\textit{canonicalization}) đã được trình bày ở chương nền tảng. Chương này chỉ xét hệ quả bảo mật khi các tầng của ứng dụng ra quyết định trên những biểu diễn khác nhau của cùng dữ liệu.
 
 ``Lost in Translation: Exploiting Unicode Normalization'' được PortSwigger xếp thứ tư trong danh sách mười kỹ thuật tấn công web nổi bật năm 2025. Nghiên cứu gốc tại Black Hat USA 2025 khảo sát lỗi giải mã, cắt cụt byte, ký tự gây nhầm lẫn hoặc ánh xạ tương thích, biến đổi hoa--thường và dấu kết hợp. Nhiều trường hợp trong các nhóm này chia sẻ một mẫu: quyết định bảo mật được thực hiện trên một biểu diễn, sau đó dữ liệu còn tiếp tục được giải mã, chuẩn hóa, ánh xạ hoặc chuyển mã trước khi được sử dụng \cite{portswigger-top10-2025,barnett-blackhat-2025}. Lab chỉ tái dựng hai cơ chế khai thác cốt lõi đại diện: va chạm định danh sau chuẩn hóa và dấu phân cách xuất hiện sau NFKC; chúng không đại diện cho toàn bộ các lớp lỗi của nghiên cứu gốc.
 
-Gọi $x$ là đầu vào ban đầu, $T$ là chuỗi biến đổi và $P$ là policy bảo mật. Khoảng lệch xuất hiện khi
-\begin{equation}
-    P(x)=\mathrm{allow},
-    \qquad
-    \mathrm{use}\bigl(T(x)\bigr)
-    \neq
-    \text{đối tượng mà }P\text{ đã kiểm tra}.
-    \label{eq:unicode-security-gap}
-\end{equation}
-Nguyên nhân vì vậy không phải Unicode tự thân, mà là \textbf{kiểm tra hợp lệ một biểu diễn nhưng sử dụng biểu diễn khác}. Đây là sai khác biểu diễn, tương ứng với lỗi chuẩn hóa chính tắc sau quyết định bảo mật.
+\subsection{Cơ chế kỹ thuật: khoảng hở logic và oracle}
 
-\subsubsection{Mô hình đe dọa}
+\subsubsection{Giải mã, chuẩn hóa và điểm lệch biểu diễn}
 
-Kẻ tấn công là người dùng chưa xác thực hoặc tài khoản sinh viên thông thường. Kẻ tấn công có thể đăng ký, đăng nhập, yêu cầu hồ sơ và gửi yêu cầu HTTP thô qua proxy bằng trình duyệt hoặc Burp Repeater. Kẻ tấn công không có quyền sửa proxy, đọc Docker socket, truy cập database trực tiếp hoặc xem nhật ký nội bộ trong giai đoạn kiểm chứng.
+Mọi đầu vào đều đi qua cùng một chuỗi bốn bước trước khi ứng dụng thực sự dùng đến nó. Trước hết là giải mã: chuỗi byte thô --- chẳng hạn các octet percent-encoded --- được chuyển thành văn bản. Kế đến là chuẩn hóa: văn bản được đưa về một dạng chính tắc, chọn theo loại dữ liệu. Sau đó là quyết định bảo mật: kiểm tra trùng lặp, phân quyền hoặc so khớp chính sách. Cuối cùng là sử dụng: tra cứu trong cơ sở dữ liệu hoặc điều phối tới một route.
 
-\begin{table}[H]
-\centering
-\caption{Tài sản và điều kiện vi phạm trong Lab~04}
-\label{tab:unicode-threat-model}
-\begin{tabular}{
-    >{\raggedright\arraybackslash}p{0.20\textwidth}
-    >{\raggedright\arraybackslash}p{0.41\textwidth}
-    >{\raggedright\arraybackslash}p{0.27\textwidth}}
-\toprule
-\textbf{Tài sản} & \textbf{Invariant an toàn} & \textbf{Điều kiện vi phạm} \\
-\midrule
-Định danh và hồ sơ &
-Thông tin đăng nhập, phiên, ACL và tra cứu cùng tham chiếu một account ID hoặc canonical key &
-ACL dùng giá trị thô nhưng tra cứu dùng giá trị canonical. \\
-\addlinespace
-Route đặc quyền &
-Phân quyền và điều phối dùng cùng canonical route &
-Proxy kiểm tra URI thô, phần nền điều phối sau giải mã hoặc normalize. \\
-\addlinespace
-Khả dụng Unicode &
-Username và slug hợp lệ tiếp tục hoạt động sau bản vá &
-Danh sách chặn quá rộng hoặc loại bỏ toàn bộ non-ASCII. \\
-\addlinespace
-Ranh giới lab &
-Chỉ publish trên localhost; account và flag đều là dữ liệu giả lập &
-Phần nền hoặc dịch vụ nội bộ bị publish ra Internet. \\
-\bottomrule
-\end{tabular}
-\end{table}
+Toàn bộ nhóm kỹ thuật này gói trong một câu: quyết định bảo mật được ra trên một biểu diễn của dữ liệu, còn thao tác sử dụng lại chạy trên một biểu diễn khác. Có thể hình dung như một người gác cửa kiểm tra giấy tờ theo bản gốc, nhưng bên trong lại phục vụ theo một bản đã được dịch lại bằng quy tắc khác. Nếu bước dịch có thể đổi tên, đổi ranh giới hay đổi ý nghĩa, thì việc bản gốc đã được duyệt không còn bảo đảm gì cho bản thực sự được dùng.
 
-Tác động chính của CP1 và CP2 thuộc bí mật và toàn vẹn; tác động khả dụng xuất hiện nếu biện pháp phòng thủ chặn quá mức dữ liệu Unicode hợp lệ.
+Vì vậy bất biến cần giữ rất dễ phát biểu: biểu diễn mà ứng dụng kiểm tra phải đúng là biểu diễn mà ứng dụng dùng. Nếu còn bất kỳ phép giải mã, chuẩn hóa hay ánh xạ nào chen vào \emph{sau} bước kiểm tra, quyết định bảo mật đã lỗi thời trước khi tới điểm sử dụng. Chuẩn Unicode UAX~\#15 còn nêu một tính chất khiến chỗ này dễ sai: chuẩn hóa không ``đóng'' dưới phép nối chuỗi --- nối hai đoạn đã chuẩn hóa rồi chuẩn hóa lại có thể cho kết quả khác với chuẩn hóa từng đoạn. Do đó dạng chuẩn hóa phải chọn theo ngữ nghĩa của từng trường; không có một phép chuẩn hóa dùng chung cho mọi đầu vào \cite{unicode-tr15}.
 
-\subsection{Cơ chế kỹ thuật: oracle, kênh kề và khoảng hở logic}
+\subsubsection{Khoảng hở logic}
 
-\subsubsection{Chuỗi xử lý chuẩn hóa chính tắc}
+Cùng một điểm lệch biểu diễn gây hại theo hai cách, tùy phép biến đổi làm gì với dữ liệu.
 
-Hai checkpoint cùng được mô tả bằng pipeline:
-\begin{equation}
-\begin{aligned}
-\text{raw bytes}
-&\xrightarrow{D}
-\text{decoded text}
-\xrightarrow{N}
-\text{canonical text}\\
-&\xrightarrow{V}
-\text{security decision}
-\xrightarrow{L}
-\text{lookup hoặc dispatch}.
-\end{aligned}
-\label{eq:unicode-processing-pipeline}
-\end{equation}
+\textbf{Va chạm định danh.} Nhiều chuỗi code point khác nhau quy về cùng một dạng sau chuẩn hóa --- ví dụ ``é'' dựng sẵn và ``e'' kèm dấu sắc tổ hợp trùng nhau sau NFC. Khi đăng ký và phân quyền so theo dạng thô, còn xác thực và tra cứu so sau chuẩn hóa, hai định danh ``khác nhau'' lúc đăng ký lại rơi vào cùng một ô khi truy vấn: một phiên hợp lệ với định danh của chính nó vẫn chạm được dữ liệu của chủ thể khác. Oracle là chủ thể trả về khác chủ thể vừa được phân quyền.
 
-$D$ là giải mã được xác định rõ, $N$ là normalization theo loại dữ liệu, $V$ là kiểm tra hợp lệ hoặc phân quyền và $L$ là thao tác sử dụng. UAX~\#15 phân biệt canonical equivalence với compatibility equivalence, đồng thời chỉ ra rằng normalization không đóng dưới phép nối chuỗi. Vì vậy, form chuẩn hóa phải được chọn theo ngữ nghĩa của trường; không có một phép normalize phù hợp cho mọi đầu vào \cite{unicode-tr15}.
+\textbf{Dấu phân cách sinh sau chuẩn hóa.} Một ký tự giống dấu phân cách nhưng khác code point --- như full-width solidus --- vô hại trong segment thô cho tới khi NFKC gập nó về dấu gạch chéo ASCII. Proxy áp chính sách trên đường dẫn thô chỉ thấy một segment hợp lệ; nhưng nếu tầng sau giải mã rồi chuẩn hóa trước khi điều phối, ranh giới mới tách đường dẫn thành một route mà proxy chưa từng xét. Oracle là nội dung của route đặc quyền được trả về dù chính sách đường dẫn thô lẽ ra đã chặn.
 
-Invariant cần giữ là $V(C(x))$ và $L(C(x))$ cùng sử dụng một biểu diễn canonical $C(x)$. Nếu còn phép biến đổi có thể làm đổi chủ thể, route boundary hoặc cú pháp sau $V$, quyết định bảo mật chưa nằm tại điểm sử dụng cuối cùng.
-
-\subsubsection{Phân loại cơ chế và bằng chứng}
-
-Lab này mô hình hóa \textbf{logic gap}, không dựa vào side-channel định thời. Oracle là hành vi mà kẻ tấn công quan sát trực tiếp qua HTTP:
-\begin{itemize}
-    \item CP1 trả hồ sơ gắn với chủ thể khác chủ thể vừa được ACL kiểm tra;
-    \item CP2 trả nội dung của route đặc quyền sau khi yêu cầu vượt qua policy đường dẫn thô của proxy.
-\end{itemize}
-
-Nhật ký proxy, nhật ký ứng dụng và \texttt{/api/inspect} chỉ là \emph{bằng chứng nền chuẩn} để giải thích chuỗi biến đổi. Chúng không thay thế oracle phía kẻ tấn công. Kiểm thử hồi quy trên cùng topology là lớp bằng chứng thứ ba, dùng để phân biệt vá nguyên nhân gốc với che dấu tín hiệu.
-
-\subsubsection{CP1: va chạm chuẩn hóa chính tắc trong định danh}
-
-Cặp dữ liệu mặc định là
-\begin{align}
-    u_1 &= \texttt{U+0063 U+0061 U+0066 U+00E9},\\
-    u_2 &= \texttt{U+0063 U+0061 U+0066 U+0065 U+0301}.
-\end{align}
-Hai chuỗi thường cùng hiển thị thành ``café'', nhưng khác code point:
-\begin{equation}
-    u_1\neq u_2,
-    \qquad
-    \mathrm{NFC}(u_1)=\mathrm{NFC}(u_2).
-\end{equation}
-
-Trong chế độ không an toàn, duplicate check và ACL dùng \texttt{rawUsername}, còn login hoặc profile lookup dùng \texttt{canonicalUsername}. Hai account thô vì thế có thể cùng rơi vào một canonical lookup bucket. CP1 chỉ đạt khi phản hồi chứng minh:
-\begin{equation}
-\begin{aligned}
-\texttt{session.raw} &= \texttt{requested.raw},\\
-\texttt{returned.accountId} &\neq \texttt{session.accountId},\\
-\texttt{bypassedCanonicalProfile} &= \texttt{true}.
-\end{aligned}
-\end{equation}
-
-Oracle không phải việc hai tên ``trông giống nhau'', mà là chủ thể được trả về khác chủ thể mà ACL vừa cho phép. Uniqueness, xác thực, session binding, phân quyền và tra cứu vì vậy không được dùng xen kẽ raw equality với canonical equality.
-
-\subsubsection{CP2: dấu phân cách tuyến xuất hiện sau kiểm tra chính sách}
-
-Request kiểm chứng được gửi qua proxy:
-\begin{lstlisting}[style=academiccode]
-GET /docs/%EF%BC%8Fadmin/scholarship-review HTTP/1.1
-Host: 127.0.0.1:5004
-\end{lstlisting}
-
-Proxy đánh giá raw request target và cho phép vì URI bắt đầu bằng \texttt{/docs/}. Backend sau đó thực hiện:
-\begin{equation}
-\texttt{\%EF\%BC\%8F}
-\xrightarrow{\text{percent-decode}}
-\texttt{U+FF0F}
-\xrightarrow{\text{NFKC}}
-\texttt{U+002F}.
-\end{equation}
-Nếu phần nền loại bỏ prefix tài liệu rồi điều phối trên canonical output, dấu solidus mới có thể tạo route \texttt{/admin/scholarship-review}. WHATWG URL Standard mô tả percent-encoding và parsing URL, nhưng triển khai vẫn phải quy định tầng nào giải mã, giải mã bao nhiêu lần và biểu diễn nào được chuyển tiếp \cite{whatwg-url}.
-
-CP2 đạt khi phản hồi phía kẻ tấn công cho thấy route huấn luyện đặc quyền đã được điều phối, còn dữ liệu nền chuẩn chứng minh chuỗi raw request target $\rightarrow$ \texttt{U+FF0F} $\rightarrow$ \texttt{U+002F} $\rightarrow$ admin route key. Flag chỉ là dấu mốc; bằng chứng kỹ thuật là route proxy cho phép khác route canonical phần nền sử dụng.
+Cả hai là khoảng hở logic quan sát trực tiếp qua HTTP, không phải kênh kề định thời: kẻ tấn công đọc thẳng khác biệt trong phản hồi. Nguyên nhân gốc chung đã nêu --- kiểm tra và sử dụng không cùng một biểu diễn.
 
 \subsection{Thiết kế lab}
 
-Lab giữ nguyên proxy, dữ liệu mẫu cố định và topology trong hai chế độ. CP1 dùng hai account có raw username khác nhưng cùng canonical form; CP2 gửi yêu cầu qua proxy với solidus full-width. Chế độ không an toàn xen kẽ raw equality với canonical lookup/decode; chế độ an toàn chuẩn hóa chính tắc một lần, gán \texttt{accountId} bất biến và điều phối theo route key đã kiểm tra. Tập ngữ liệu Unicode, kiểm thử thuộc tính và transcript nằm trong \texttt{lab/lab04-unicode-normalization/}; hình kiến trúc bên dưới chỉ ra nơi biểu diễn đổi nghĩa.
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        node distance=11mm and 15mm,
+        box/.style={draw, rounded corners, align=center, minimum height=9mm, text width=30mm},
+        data/.style={draw, cylinder, shape border rotate=90, aspect=0.25, align=center, minimum height=11mm, text width=28mm},
+        arrow/.style={-{Latex[length=2mm]}, thick},
+        dashedarrow/.style={-{Latex[length=2mm]}, dashed}
+    ]
+        \node[box] (tester) {Browser / Burp\\đầu vào thô};
+        \node[box, right=of tester] (proxy) {Proxy nginx \texttt{:5004}\\policy trên path thô};
+        \node[box, right=of proxy] (app) {Victim App\\decode \& NFKC};
+        \node[data, below=of app] (dispatch) {Định danh \& điều phối\\theo canonical key};
+        \node[box, below=of proxy] (observer) {Log / transcript\\ground truth giảng viên};
+
+        \draw[arrow] (tester) -- node[above, font=\scriptsize]{path thô} (proxy);
+        \draw[arrow] (proxy) -- node[above, font=\scriptsize]{forward + policy} (app);
+        \draw[arrow] (app) -- node[right, font=\scriptsize, align=left]{canonical slug\\(\emph{biểu diễn đổi nghĩa})} (dispatch);
+        \draw[arrow] (app) to[bend right=22] node[above, font=\scriptsize]{phản hồi: route, flag} (tester);
+        \draw[dashedarrow] (proxy) -- (observer);
+        \draw[dashedarrow] (app) -- (observer);
+        \draw[dashedarrow] (dispatch) -- (observer);
+    \end{tikzpicture}
+    \caption{Kiến trúc và ranh giới quan sát của Lab~04}
+    \label{fig:unicode-lab-architecture}
+\end{figure}
 
 \subsection{Phòng thủ và giảm thiểu}
 
