@@ -40,14 +40,12 @@ Luồng không an toàn được mô hình hóa bằng máy trạng thái rút g
 
 \subsection{Thiết kế lab}
 
-\subsubsection{Kiến trúc và ranh giới bằng chứng}
-
 \begin{figure}[H]
     \centering
     \begin{tikzpicture}[
-        node distance=13mm and 17mm,
-        box/.style={draw, rounded corners, align=center, minimum height=10mm, text width=31mm},
-        data/.style={draw, cylinder, shape border rotate=90, aspect=0.25, align=center, minimum height=13mm, text width=27mm},
+        node distance=9mm and 17mm,
+        box/.style={draw, rounded corners, align=center, minimum height=8mm, text width=31mm},
+        data/.style={draw, cylinder, shape border rotate=90, aspect=0.25, align=center, minimum height=11mm, text width=27mm},
         arrow/.style={-{Latex[length=2mm]}, thick},
         dashedarrow/.style={-{Latex[length=2mm]}, dashed}
     ]
@@ -55,7 +53,7 @@ Luồng không an toàn được mô hình hóa bằng máy trạng thái rút g
         \node[box, right=of tester] (victim) {Victim Service\\\texttt{/api/import}};
         \node[box, above right=of victim] (redirector) {Redirector Service\\status/depth controls};
         \node[data, below right=of victim] (metadata) {Metadata Mock\\\texttt{metadata.lab}};
-        \node[box, below=20mm of victim] (observer) {Log và request trace\\ground truth giảng viên};
+        \node[box, below=13mm of victim] (observer) {Log và request trace\\ground truth giảng viên};
 
         \draw[arrow] (tester) -- node[above, font=\scriptsize]{URL đầu} (victim);
         \draw[arrow] (victim) -- node[above, sloped, font=\scriptsize]{request từng hop} (redirector);
