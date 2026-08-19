@@ -16,10 +16,9 @@
 \section{Sai khác diễn giải giữa các bộ phân tích cú pháp (\textit{Parser Differentials: When Interpretation Becomes a Vulnerability})}
 \label{sec:lab-parser-differentials}
 
-\noindent\textbf{Phạm vi chương.}
 Sai khác giữa các bộ phân tích cú pháp (\textit{parser differential}) xuất hiện khi nhiều thành phần cùng tiếp nhận một chuỗi byte nhưng tạo ra các biểu diễn dữ liệu khác nhau. Bài trình bày tại OffensiveCon 2025 sử dụng YAML làm trường hợp nghiên cứu để chỉ ra rằng khác biệt về cách xử lý đặc tả, trường hợp biên và lỗi phân tích có thể trở thành lỗ hổng khi các bộ phân tích cú pháp nằm ở các ranh giới bảo mật khác nhau \cite{offensivecon-parser-differentials-2025}. PortSwigger xếp nghiên cứu này ở vị trí thứ mười trong danh sách các kỹ thuật tấn công web nổi bật của năm 2025, đồng thời lưu ý rằng công trình không có báo cáo kỹ thuật đi kèm \cite{portswigger-top10-2025}. Vì vậy, lab trong chương này được xác định là một \emph{tái dựng bảo toàn cơ chế}: tái hiện quan hệ ``kiểm tra bằng biểu diễn A nhưng thực thi bằng biểu diễn B'', không tuyên bố sao chép đầy đủ một sản phẩm hoặc chuỗi khai thác thực tế.
 
-\subsection{Mô tả vấn đề và mô hình đe dọa}
+\subsection{Mô tả vấn đề}
 
 \subsubsection{Bản chất của vấn đề}
 
@@ -40,20 +39,6 @@ E(P_B(x)) = \texttt{sensitive\_action}.
 Nói cách khác, bộ xác thực và bộ thực thi đang nói về hai đối tượng khác nhau dù cùng nhận một đầu vào. Điểm yếu không nằm riêng trong parser A hoặc parser B, mà nằm trong \emph{hợp đồng dữ liệu} giữa hai thành phần.
 
 YAML phù hợp để minh họa vì đây là ngôn ngữ tuần tự hóa có mapping, sequence, scalar, tag, alias và nhiều bước chuyển từ presentation stream sang native data structure. Đặc tả YAML 1.2.2 quy định key trong mapping phải duy nhất, đồng thời cho phép tag cục bộ mang ngữ nghĩa phụ thuộc ứng dụng; việc construction và tag resolution vì thế có thể tạo khác biệt giữa các implementation nếu cấu hình hoặc mức hỗ trợ không đồng nhất \cite{yaml-spec-1-2-2}.
-
-\subsubsection{Mô hình đe dọa}
-
-Lab sử dụng mô hình đe dọa tối giản sau:
-
-\begin{itemize}[leftmargin=2em]
-    \item kẻ tấn công là người dùng hợp lệ, có quyền gửi một tài liệu YAML tới điểm cuối tạo workspace mô phỏng
-    \item \textbf{Validator A} kiểm tra chính sách ``không cho phép thuộc tính \texttt{parent}'' bằng Go \texttt{yaml.v3}, vốn không giải mã tag cục bộ \texttt{!binary} nên không dựng được key chuỗi \texttt{parent}
-    \item nếu A không thấy trường bị cấm, A chuyển tiếp \emph{thân thô} sang \textbf{Executor B}
-    \item B parse lại thân thô bằng Ruby Psych, vốn giải mã sẵn tag \texttt{!binary} một-bang (base64) mà không cần custom constructor; nếu thấy \texttt{parent}, B nạp một cấu hình cha từ registry nội bộ
-    \item registry chỉ chứa dữ liệu mẫu cố định an toàn; hành vi nhạy cảm được thay bằng việc áp dụng profile \texttt{import-demo} và ghi dấu mốc trong volume của lab
-\end{itemize}
-
-Tài sản cần bảo vệ gồm: tính đúng đắn của quyết định policy, tính toàn vẹn của cấu hình workspace và ranh giới giữa dữ liệu người dùng với chức năng import. Kẻ tấn công không có quyền truy cập Docker socket, filesystem host hoặc Internet. Toàn bộ điểm cuối và registry chỉ tồn tại trong mạng cục bộ của lab.
 
 \subsubsection{Quan hệ với trường hợp GitLab Devfile}
 

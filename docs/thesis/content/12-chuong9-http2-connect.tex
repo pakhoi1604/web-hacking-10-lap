@@ -6,7 +6,7 @@
 
 Chương nền tảng đã trình bày mô hình proxy, ghép kênh luồng, phương thức CONNECT, oracle và nguyên tắc cô lập mạng của bộ lab. Vì vậy, chương này không lặp lại các khái niệm nhập môn đó mà tập trung vào vấn đề riêng của nghiên cứu \textit{Playing with HTTP/2 CONNECT}: một proxy chuyển tiếp cấp quyền mở kết nối TCP tới đích do phía khách lựa chọn, trong khi HTTP/2 cho phép thực hiện nhiều yêu cầu CONNECT độc lập trên cùng một kết nối. Trọng tâm của chương là chuỗi tấn công được chứng minh trong bài gốc, oracle dùng để suy luận trạng thái cổng, thiết kế lab có thể tái lập và các biện pháp loại bỏ nguyên nhân gốc.
 
-\subsection{Mô tả vấn đề và mô hình đe dọa}
+\subsection{Mô tả vấn đề}
 
 \subsubsection{Vấn đề bảo mật}
 
@@ -61,44 +61,13 @@ Chuỗi tấn công đầy đủ vì vậy là:
     \item sử dụng kết quả trinh sát hoặc đường hầm để tiếp cận một dịch vụ nội bộ, nếu dịch vụ đó tồn tại và cho phép tương tác.
 \end{enumerate}
 
-\subsubsection{Logic gap, oracle và kênh quan sát}
+\subsubsection{Khoảng hở logic: nhầm ``vận chuyển'' với ``quyền truy cập''}
 
-\paragraph{Logic gap: nhầm tính năng vận chuyển với quyền truy cập}
+Khoảng hở logic là khoảng cách giữa \emph{cách người vận hành hiểu} CONNECT và \emph{điều nó thực sự làm}. \textbf{Trên lý thuyết}, quản trị viên xem CONNECT là tiện ích vận chuyển HTTPS, nên chỉ kiểm ``yêu cầu có phải CONNECT hợp lệ không'' và giao việc bảo vệ mạng cho tường lửa. \textbf{Trên thực tế}, mỗi lần proxy đồng ý một CONNECT là nó tự mở một socket TCP thật tới \texttt{host:port} máy khách nêu, từ vị trí mạng của chính nó --- chạm tới được những dịch vụ nội bộ mà kẻ tấn công không chạm trực tiếp. CONNECT vì thế là một \emph{quyết định phân quyền}, không phải chi tiết vận chuyển.
 
-Logic gap cốt lõi là sự không tương xứng giữa ý định vận hành và capability thực tế. Quản trị viên có thể xem CONNECT như một phương thức hỗ trợ HTTPS hoặc một tùy chọn tăng hiệu năng. Tuy nhiên, từ góc nhìn phân quyền, CONNECT cho phép máy khách yêu cầu proxy mở kết nối TCP tới một đích do máy khách chỉ định. Nếu route, định danh, hostname, IP và port không được ràng buộc, proxy đã cấp một quyền mạng tổng quát.
-
-Có thể biểu diễn quyết định an toàn mong muốn như sau:
-
-\[
-D_{\mathrm{safe}}=\operatorname{authenticated}(c)
-\land\operatorname{routeAllowed}(c,r)
-\land\operatorname{destinationAllowed}(c,d,p).
-\]
-
-Cấu hình lỗi thường rút gọn quyết định này thành ``yêu cầu có phải CONNECT hợp lệ hay không''. Kiểm tra cú pháp không thể thay thế kiểm tra quyền đích đến.
-
-\paragraph{Oracle theo stream}
-
-Oracle của kỹ thuật là ánh xạ từ phản hồi của proxy sang kết luận về thao tác TCP phía sau:
-
-\begin{equation}
-O(s)=
-\begin{cases}
-\text{reachable}, & \text{nếu stream }s\text{ nhận phản hồi 2xx và đường hầm được mở},\\
-\text{failed}, & \text{nếu stream }s\text{ nhận 503, lỗi proxy hoặc RST\_STREAM},\\
-\text{indeterminate}, & \text{nếu timeout hoặc phản hồi không đủ phân biệt}.
-\end{cases}
-\end{equation}
-
-Oracle này không phải kênh kề định thời thuần túy. Nó dựa chủ yếu trên semantics và lỗi giao thức quan sát được. Định thời chỉ nên được dùng như tín hiệu phụ trong lab, vì timeout có thể trộn lẫn nhiều nguyên nhân: packet loss, DNS failure, firewall drop, rate limit hoặc service chậm.
-
-Để oracle đáng tin, máy khách phải duy trì bảng trạng thái theo stream, xử lý HEADERS, DATA, RST\_STREAM và timeout, đồng thời không kết luận ``open'' chỉ từ việc không nhận lỗi ngay lập tức. Mỗi kết quả cần có lớp \texttt{indeterminate} thay vì ép mọi phản hồi thành nhị phân.
+Điểm dễ nhầm: tường lửa vẫn chạy đúng (chặn kẻ tấn công, cho phép proxy); kẻ tấn công không tự vượt tường lửa mà \emph{nhờ proxy làm hộ} --- mẫu \emph{confused deputy}. Lỗi không ở tường lửa mà ở chỗ proxy nhận quyền từ máy khách rồi hành động thay mà không kiểm đích. Một quyết định đúng phải đồng thời hỏi ba điều: máy khách là \emph{ai} (đã xác thực chưa), đi \emph{qua route/virtual host nào} được phép CONNECT, và tới \emph{đích \texttt{host:port} nào sau khi phân giải} có nằm trong danh sách cho phép. Cấu hình lỗi rút cả ba câu hỏi về đúng một --- ``CONNECT có hợp lệ cú pháp không'' --- và chính khoảng cách giữa \emph{phép kiểm đang làm} với \emph{phép kiểm đáng lẽ phải làm} là logic gap. Về oracle (cơ chế đã mô tả ở phần suy luận trạng thái cổng), mỗi stream chỉ nên được phân vào ba lớp \emph{reachable} (2xx, đường hầm mở), \emph{failed} (503, lỗi proxy hoặc RST\_STREAM) hoặc \emph{indeterminate} (timeout, phản hồi không đủ phân biệt); định thời chỉ là tín hiệu phụ vì timeout trộn lẫn nhiều nguyên nhân, và không được kết luận ``open'' chỉ vì chưa thấy lỗi.
 
 \subsection{Thiết kế lab}
-
-\subsubsection{Kiến trúc}
-
-Lab sử dụng hai Docker network tách biệt:
 
 \begin{figure}[H]
 \centering
@@ -140,7 +109,6 @@ Các ràng buộc bắt buộc:
     \item máy khách chỉ nhận một danh sách đích cố định thuộc subnet lab, không nhận CIDR hoặc range tùy ý từ dòng lệnh.
 \end{itemize}
 
-Envoy phù hợp với lab vì bài gốc đã cung cấp cấu hình thử nghiệm và hỗ trợ HTTP/2 CONNECT rõ ràng. Tuy nhiên, cấu hình phải được cố định phiên bản theo mã băm ảnh hoặc ít nhất phiên bản cố định. Tài liệu Envoy cho biết CONNECT upgrade bị tắt mặc định và cảnh báo cấu hình sai có thể tạo lỗ hổng nghiêm trọng; điều này cũng hỗ trợ checkpoint so sánh chế độ không an toàn/an toàn \cite{envoy-connect-docs}.
 
 \subsection{Phòng thủ và giảm thiểu}
 
