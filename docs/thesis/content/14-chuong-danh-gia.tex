@@ -22,24 +22,34 @@ Các điểm trong Bảng~\ref{tab:technique-comparison} chỉ so sánh khả n�
 Mức độ hoàn thiện biểu diễn độ mạnh của bằng chứng, không biểu diễn mức độ nguy hiểm hoặc giá trị học thuật. Một bài thực hành mở rộng ở M2 vẫn có thể minh họa đúng cơ chế; ngược lại, M3 không chứng minh hệ thống vận hành bên ngoài lab an toàn.
 
 \clearpage
+% Tighter margins for this landscape page so the 10-row matrix fits on one page
+\newgeometry{top=1.8cm,bottom=1.8cm,left=1.5cm,right=1.5cm}
 \begin{landscape}
 \pagestyle{plain}
-\begin{table}[p]
-\centering
-\caption{Ma trận độ hoàn thiện của mười micro-lab}
-\label{tab:lab-maturity}
-\small
-\begin{tabularx}{\linewidth}{|p{0.20\linewidth}|p{0.09\linewidth}|p{0.08\linewidth}|X|p{0.22\linewidth}|}
+{\footnotesize\linespread{0.98}\selectfont\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.0}%
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.14\linewidth}|>{\raggedright\arraybackslash}p{0.095\linewidth}|p{0.05\linewidth}|>{\raggedright\arraybackslash}p{0.49\linewidth}|>{\raggedright\arraybackslash}p{0.175\linewidth}|}
+\caption{Ma trận độ hoàn thiện của mười micro-lab}\label{tab:lab-maturity}\\
 \hline
 \textbf{Lab} & \textbf{Loại triển khai} & \textbf{Mức} & \textbf{Bằng chứng hiện có} & \textbf{Phụ thuộc chính} \\
 \hline
+\endfirsthead
+\multicolumn{5}{@{}l}{\small\itshape (\tablename~\thetable{} -- tiếp theo)}\\
+\hline
+\textbf{Lab} & \textbf{Loại triển khai} & \textbf{Mức} & \textbf{Bằng chứng hiện có} & \textbf{Phụ thuộc chính} \\
+\hline
+\endhead
+\hline
+\multicolumn{5}{r@{}}{\small\itshape (tiếp trang sau)}\\
+\endfoot
+\hline
+\endlastfoot
 Successful Errors / SSTI & Cốt lõi & M3 & Oracle lỗi; hồi quy tự động không an toàn/an toàn (\texttt{tests/regression.mjs}), bằng chứng tách biệt và bản kê khai tái lập (\texttt{reproducibility.md}). & Bộ máy mẫu và môi trường chạy. \\
 \hline
 ORM leak & Cốt lõi & M3 & Oracle kết quả và danh sách cho phép; hồi quy pytest không an toàn/an toàn, bằng chứng trường--toán tử và bản kê khai tái lập. & Bộ phân tích ORM/bộ lọc và dữ liệu mẫu. \\
 \hline
 SSRF redirect loop & Cốt lõi & M3 & Đối chứng chuyển hướng và oracle phản hồi; hồi quy tự động, mã băm ảnh đã cố định và bản kê khai tái lập. & Máy khách HTTP và hành vi chuyển hướng. \\
 \hline
-Unicode normalization & Cốt lõi & M3 & CP1/CP2 không an toàn/an toàn trên cùng cổng; hồi quy tự động (\texttt{evidence/regression/summary.json}), đối chứng âm và bản kê khai tái lập. & Thư viện Unicode và dạng chuẩn hóa. \\
+Unicode normalization & Cốt lõi & M3 & CP1/CP2 không an toàn/an toàn trên cùng cổng; hồi quy tự động (\texttt{evidence/\allowbreak regression/\allowbreak summary.json}), đối chứng âm và bản kê khai tái lập. & Thư viện Unicode và dạng chuẩn hóa. \\
 \hline
 SOAPwn & Mở rộng & M0 & Thiết kế dữ liệu mẫu cố định, Windows profile, oracle và policy điểm cuối; chưa có bằng chứng chạy được công bố. & .NET Framework, Windows và lớp proxy SOAP sinh từ WSDL. \\
 \hline
@@ -53,10 +63,10 @@ HTTP/2 CONNECT & Mở rộng & M3 & Oracle cấp stream và dấu mốc đườn
 \hline
 Parser differentials & Cốt lõi & M2 & Differential hai parser (Go \texttt{yaml.v3} / Ruby Psych) với tập ngữ liệu witness, đối chứng không an toàn/an toàn và hồi quy tự động (\texttt{go.sum}+\texttt{Gemfile.lock} đã cố định). Nâng M3 cần kiểm chứng tái lập độc lập cho quan hệ differential. & Hai bộ phân tích cú pháp và khóa phụ thuộc. \\
 \hline
-\end{tabularx}
-\end{table}
+\end{longtable}
+}
 \end{landscape}
-\pagestyle{fancy}
+\restoregeometry
 
 Bảng~\ref{tab:lab-maturity} chủ động công bố sự không đồng đều giữa các sản phẩm. Các lab phụ thuộc browser, Windows hoặc giao thức proxy được xếp mở rộng vì chi phí môi trường và độ nhạy phiên bản cao hơn; cách phân loại này tránh làm suy yếu tuyên bố tái lập của nhóm cốt lõi. Mỗi lab được xếp M3 đều truy được tới một vật chứng chạy cụ thể: Bảng~\ref{tab:m3-evidence-pointer} (Phụ lục~\ref{sec:m3-evidence-pointer}) liệt kê đường dẫn \texttt{evidence/regression/summary.json}, kết luận đạt và giá trị băm SHA-256 cho cả bảy lab, để tuyên bố M3 không dừng ở khẳng định mà gắn với tệp có thể mở và kiểm tra băm.
 
@@ -202,6 +212,6 @@ Mục~\ref{sec:validity} đã chỉ ra rằng đại lượng ``oracle phân bi�
 
 \textbf{Bộ công cụ.} Bốn thành phần: (i) ma trận bản thiết kế khung ánh xạ bốn mức nhận thức CP1--CP4 (Hiểu, Vận dụng, Phân tích, Đánh giá) sang từng câu hỏi (Phụ lục~\ref{app:eval-blueprint}); (ii) ngân hàng đề kiểm tra trước--sau \emph{đẳng cấu} (isomorphic: cùng cấu trúc, khác bề mặt để đo được độ lợi), đầy đủ cho L1, L6, L8 và template cho các lab còn lại (Phụ lục~\ref{app:eval-tests}); (iii) bảng tiêu chí chấm CP1--CP4 dùng chung, mở rộng từ bảng tiêu chí chấm mẫu tại Phụ lục~\ref{app:lab-guide} (Phụ lục~\ref{app:eval-rubric}); (iv) phiếu tự đánh giá năng lực và tải nhận thức (Phụ lục~\ref{app:eval-survey}).
 
-\textbf{Giao thức thí điểm.} Thiết kế đề xuất là một-nhóm trước--sau (one-group pretest--posttest) trên sinh viên học phần An Ninh Mạng Máy Tính; khi có nhóm chứng, thiết kế có thể nâng thành bán thực nghiệm. Quy trình: làm kiểm tra trước, thực hành các lab theo chuỗi checkpoint, làm kiểm tra sau dạng đẳng cấu, rồi điền phiếu tự đánh giá. Biến đo gồm điểm trước/sau, độ lợi chuẩn hóa, tỉ lệ đạt từng CP, thời gian hoàn thành và điểm tự đánh giá. Kế hoạch phân tích và ngưỡng thành công đề xuất được nêu tại Phụ lục~\ref{app:eval-analysis}, dùng độ lợi chuẩn hóa $\langle g\rangle$, cỡ hiệu ứng Cohen's~$d$ và kiểm định bắt cặp Wilcoxon/t. Các giá trị này là \emph{chỉ tiêu thiết kế}, không phải kết quả đã đo.
+\textbf{Giao thức thí điểm.} Thiết kế đề xuất là một-nhóm trước--sau (one-group pretest--posttest) trên sinh viên học phần Bảo mật web và thiết bị di động; khi có nhóm chứng, thiết kế có thể nâng thành bán thực nghiệm. Quy trình: làm kiểm tra trước, thực hành các lab theo chuỗi checkpoint, làm kiểm tra sau dạng đẳng cấu, rồi điền phiếu tự đánh giá. Biến đo gồm điểm trước/sau, độ lợi chuẩn hóa, tỉ lệ đạt từng CP, thời gian hoàn thành và điểm tự đánh giá. Kế hoạch phân tích và ngưỡng thành công đề xuất được nêu tại Phụ lục~\ref{app:eval-analysis}, dùng độ lợi chuẩn hóa $\langle g\rangle$, cỡ hiệu ứng Cohen's~$d$ và kiểm định bắt cặp Wilcoxon/t. Các giá trị này là \emph{chỉ tiêu thiết kế}, không phải kết quả đã đo.
 
 \textbf{Giới hạn giá trị của chính thí điểm.} Thiết kế thí điểm cũng có nguy cơ về độ giá trị, nhất quán với Mục~\ref{sec:validity}. Nội tại: thiết kế một-nhóm chịu nhiễu lặp lại phép đo và trưởng thành, được giảm thiểu bằng đề đẳng cấu và, nếu điều kiện cho phép, đảo thứ tự (counterbalancing). Ngoại tại: một lớp trong một khóa không tổng quát cho mọi bối cảnh đào tạo. Cấu trúc khái niệm: đề phải đo được năng lực suy luận cơ chế (dự đoán oracle, phân loại biện pháp vá gốc so với che triệu chứng) thay vì ghi nhớ payload; ma trận bản thiết kế khung (Phụ lục~\ref{app:eval-blueprint}) được dùng để kiểm soát điều này. Vì các lý do trên, việc thực thi pilot và diễn giải kết quả được đặt là bước kế tiếp trong hướng phát triển; mọi kết luận về hiệu quả học tập chỉ được đưa ra sau khi có dữ liệu.

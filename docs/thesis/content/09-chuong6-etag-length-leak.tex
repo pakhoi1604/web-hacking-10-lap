@@ -23,7 +23,11 @@ ETag không tự tạo lỗ hổng. Chuỗi chỉ hình thành khi nhiều đi�
 \subsection{Cơ chế kỹ thuật: kênh kề, khoảng hở logic và oracle}
 \label{sec:etag-mechanism}
 
-Kỹ thuật này là một kênh kề: Same-Origin Policy vẫn chặn kẻ tấn công đọc phản hồi nạn nhân, nhưng một bit bí mật vẫn rò ra vì nó vô tình làm đổi kích thước phản hồi, và sai khác đó được khuếch đại qua bốn mắt xích cho tới khi thành một hiệu ứng phụ đo được (Hình~\ref{fig:etag-attack-chain}): kích thước thân $\to$ độ dài ETag $\to$ kết quả 431 $\to$ số đếm lịch sử duyệt.
+Kỹ thuật này là một kênh kề: Same-Origin Policy vẫn chặn kẻ tấn công đọc phản hồi nạn nhân, nhưng một bit bí mật vẫn rò ra vì nó vô tình làm đổi kích thước phản hồi, và sai khác đó --- nhờ một tiền đề bộ nhớ đệm --- được khuếch đại qua bốn mắt xích cho tới khi thành một hiệu ứng phụ đo được (Hình~\ref{fig:etag-attack-chain}): tiền đề là phản hồi được heuristic-cache nên ETag được lưu và phản chiếu lại; rồi kích thước thân $\to$ độ dài ETag $\to$ kết quả 431 $\to$ số đếm lịch sử duyệt.
+
+\subsubsection{Tiền đề: bộ nhớ đệm heuristic khiến ETag được phản chiếu}
+
+Trước khi chuỗi bốn mắt xích khởi động phải có một tiền đề: phản hồi riêng tư của nạn nhân không đặt \texttt{Cache-Control}. Thiếu chỉ thị này, trình duyệt áp dụng heuristic freshness và lưu phản hồi cùng ETag của nó \cite{rfc9111}. Chính việc lưu đó biến lần điều hướng thứ hai tới cùng URL thành một conditional request mang \texttt{If-None-Match}; không có bước lưu cache thì ETag không bao giờ quay lại máy chủ và chênh lệch một byte không thể vào được yêu cầu. Bộ nhớ đệm vì thế là \emph{nguồn gốc} của chuỗi chứ không phải một khâu khuếch đại: nó là lý do lab phải điều hướng hai lần --- lần đầu nạp cache và ETag, lần sau kích hoạt revalidation --- và cũng là mắt xích mà bản vá D1 nhắm vào đầu tiên.
 
 \subsubsection{Từ một bit bí mật đến ETag chênh một chữ số}
 
@@ -54,11 +58,11 @@ Trang tấn công vẫn không đọc được phản hồi, kể cả mã 431; 
 \node[box, left=of parser] (history) {History delta\\3/2};
 \draw[arrow] (p)--(body);
 \draw[arrow] (body)--(etag);
-\draw[arrow] (etag)--(inm);
+\draw[arrow] (etag)--(inm) node[midway, right, font=\scriptsize, align=left] {cache lưu\\+ revalidate};
 \draw[arrow] (inm)--(parser);
 \draw[arrow] (parser)--(history);
 \end{tikzpicture}
-\caption{Chuỗi truyền và khuếch đại tín hiệu}
+\caption{Chuỗi truyền và khuếch đại tín hiệu (tiền đề: bộ nhớ đệm làm ETag được phản chiếu)}
 \label{fig:etag-attack-chain}
 \end{figure}
 
@@ -97,7 +101,7 @@ Bằng chứng tách ba lớp để không nhầm quan sát của kẻ tấn cô
 Phòng thủ nên phá nhiều mắt xích độc lập, ưu tiên xóa quan hệ secret--signal thay vì chỉ làm phép đo nhiễu hơn.
 
 \begin{enumerate}[label=\textbf{D\arabic*.},leftmargin=1.65cm,itemsep=0.22em]
-    \item \textbf{Không lưu validator nhạy cảm.} Dùng \texttt{Cache-Control} với hai directive \texttt{private} và \texttt{no-store}; đồng thời không phát ETag cho phản hồi riêng tư. Directive \texttt{no-cache} vẫn cho phép lưu và yêu cầu revalidation, nên không thay thế \texttt{no-store} trong mục tiêu này \cite{rfc9111}.
+    \item \textbf{Không lưu validator nhạy cảm.} Dùng \texttt{Cache-Control} với hai directive \texttt{private} và \texttt{no-store}; đồng thời không phát ETag cho phản hồi riêng tư. Đây là mắt xích gốc của chuỗi: ngăn lưu thì không còn ETag để phản chiếu qua \texttt{If-None-Match}, nên toàn bộ oracle sập trước khi hình thành. Directive \texttt{no-cache} vẫn cho phép lưu và yêu cầu revalidation, nên không thay thế \texttt{no-store} trong mục tiêu này \cite{rfc9111}.
     \item \textbf{Dùng validator không mang tín hiệu.} Nếu bắt buộc revalidation, ETag phải opaque, luôn hiện diện và có độ dài cố định ở mọi nhánh. Cần tiếp tục kiểm tra các metadata khác như sự hiện diện của tiêu đề hoặc trạng thái cache.
     \item \textbf{Chặn thay đổi trạng thái khác trang.} Route tạo note cần CSRF token, kiểm tra \texttt{Origin}/Fetch Metadata và cookie \texttt{SameSite} phù hợp. Đây là lớp độc lập, không thay thế việc loại bỏ validator leak.
     \item \textbf{Giảm oracle và tăng khả năng phát hiện.} Có thể dùng Cross-Origin-Opener-Policy (COOP) với giá trị \texttt{same-origin} khi phù hợp; đồng thời giám sát URL rất dài, revalidation lặp và 431 bất thường.

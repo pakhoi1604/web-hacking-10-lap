@@ -1,0 +1,77 @@
+# =============================================================================
+#  LAB MANIFEST — khai báo duy nhất cho một micro-lab
+#  Mọi công cụ (runner, tests, observer, báo cáo) đọc từ file này.
+#  SV chỉ cần điền file này + viết logic victim/secure là dựng xong một lab.
+# =============================================================================
+
+id: LAB00-template                      # mã lab, dùng làm tên network/volume
+title: "Tên kỹ thuật (ví dụ: Successful Errors / SSTI)"
+source:                                 # neo về nghiên cứu gốc (bắt buộc)
+  portswigger_top10_2025: true
+  primary_ref: "Tác giả, tiêu đề, URL (RD: ...)"   # nguồn gốc của kỹ thuật
+
+# --- Phân loại theo taxonomy 4 nhóm invariant của khóa luận -------------------
+invariant_group: >-
+  oracle-indirect-leak | representation-gap | network-capability | cache-framework-state
+#  ^ chọn ĐÚNG MỘT; nếu ở ranh giới, ghi chú lý do ở threat_model.notes
+
+# --- Mô hình đe dọa (điền ngắn gọn, đây là nguồn sự thật cho báo cáo) ----------
+threat_model:
+  assets: "Tài sản cần bảo vệ (dữ liệu GIẢ LẬP)."
+  attacker_capability: "Attacker quan sát/đo được gì, KHÔNG có quyền gì."
+  preconditions: "Điều kiện tiền đề để exploit xảy ra."
+  notes: ""
+
+# --- Ranh giới an toàn (kế thừa nguyên tắc của khóa luận) ---------------------
+safety:
+  bind: "127.0.0.1"                     # local-only by default — KHÔNG 0.0.0.0
+  fake_targets: true                    # mọi tài nguyên nhạy cảm là giả lập
+  controlled_capability: true           # script chỉ chạy checkpoint đã định nghĩa
+  public_by_default: false
+
+# --- Điều kiện tái lập (Reproducibility appendix — khuyến nghị C10) -----------
+#  Pin CHẶT phiên bản; oracle có thể biến mất khi đổi implementation.
+pinned:
+  runtime: "python:3.12-slim"           # hoặc node:20-alpine, mcr.microsoft.com/dotnet/...
+  framework: "flask==3.0.x / jinja2==3.1.x"
+  gateway: "nginx:1.27-alpine"
+  browser: "n/a"                        # ghi phiên bản nếu lab phụ thuộc trình duyệt
+  extra: ""
+
+# --- Checkpoint: nhiệm vụ + bằng chứng cần nộp + thang Bloom + CLO ------------
+#  (Bloom & CLO là hai khuyến nghị A3, A4 từ phiếu nhận xét — nhúng sẵn vào khuôn)
+checkpoints:
+  - id: CP1
+    task: "Quan sát — xác định request/response/state và tầng xử lý liên quan."
+    evidence: "request/response fixture, log correlation ID (ground truth)."
+    bloom: "Understand"
+    clo: "CLO_x"                         # ánh xạ chuẩn đầu ra học phần
+    wstg: "WSTG-xxxx-nn"                 # ánh xạ hạng mục OWASP WSTG
+  - id: CP2
+    task: "Tái hiện — tạo bằng chứng oracle/logic gap ĐÚNG mô hình đe dọa."
+    evidence: "bảng feature/probe, kết luận phân tách trạng thái."
+    bloom: "Apply"
+    clo: "CLO_x"
+    wstg: "WSTG-xxxx-nn"
+  - id: CP3
+    task: "Giải thích & phòng thủ — chỉ root cause, vá vào nguyên nhân gốc."
+    evidence: "diff mã/cấu hình; giải thích biện pháp nào xử gốc, nào chỉ giảm tác động."
+    bloom: "Analyze"
+    clo: "CLO_x"
+    wstg: "WSTG-xxxx-nn"
+  - id: CP4
+    task: "Hồi quy — chạy lại phép đo trên secure mode, oracle không còn phân tách."
+    evidence: "kết quả test + bảng đối chiếu trước–sau cùng bộ input."
+    bloom: "Evaluate"
+    clo: "CLO_x"
+    wstg: "WSTG-xxxx-nn"
+
+# --- Định tuyến gateway (khớp với gateway/nginx.conf) -------------------------
+routes:
+  insecure: "/insecure"                 # tới victim-insecure
+  secure:   "/secure"                   # tới victim-secure (defense)
+  gateway_port: 8080                    # publish 127.0.0.1:8080 duy nhất
+
+# --- Phân loại độ hoàn thiện (ma trận maturity — khuyến nghị B8) --------------
+maturity: "core | extension"            # core = phải hoàn thiện; extension = mở rộng
+optional_platform: false                # true nếu cần Windows/.NET (vd SOAPwn) — B9
