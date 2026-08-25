@@ -9,14 +9,15 @@ Do not deploy these vulnerable services to the public Internet.
 
 ## Running the labs (Windows & Linux)
 
-Each lab (`lab/lab01`…`lab/lab10`, except the empty `lab05`) ships a matching pair
-of launchers with the **same docker-compose lifecycle command surface**:
+Each implemented lab under `src/lab01-*`…`src/lab10-*` ships a matching pair of
+launchers with the **same docker-compose lifecycle command surface**. Lab 05 is
+an extension-profile design and does not yet provide a complete victim runtime.
 
 - **Linux / macOS / WSL:** `./script.sh <command>`
 - **Windows:** `pwsh -ExecutionPolicy Bypass -File .\script.ps1 <command>`
   (if the script was downloaded/zipped, run `Unblock-File .\script.ps1` once first)
 
-Unified commands (run from inside a lab directory, e.g. `lab/lab03-redirect-loop`):
+Unified commands (run from inside a lab directory, e.g. `src/lab03-redirect-loop`):
 
 | Command | Action |
 |---------|--------|
@@ -32,11 +33,11 @@ Examples:
 
 ```sh
 # Linux
-cd lab/lab03-redirect-loop && ./script.sh up        # vulnerable stack
+cd src/lab03-redirect-loop && ./script.sh up        # vulnerable stack
 ./script.sh secure                                  # patched stack
 
 # Windows (PowerShell)
-cd lab\lab03-redirect-loop
+cd src\lab03-redirect-loop
 pwsh -ExecutionPolicy Bypass -File .\script.ps1 up
 pwsh -ExecutionPolicy Bypass -File .\script.ps1 secure
 ```
@@ -47,6 +48,12 @@ bash and Windows PowerShell 5.1 are built in.
 **Exploit & grading commands** (`cp1`/`cp2`/`cp3`, `run`, `regression`, `test`, …)
 are lab-specific and remain in `script.sh` only — run them under bash/WSL. See each
 lab's `guide.md` and `docs/`.
+
+## Creating a student lab
+
+Use [`src/lab-template`](src/lab-template/README.md). The template standardizes
+the safety, command, paired-regression, evidence and documentation contracts while
+allowing application, browser, proxy, multi-parser and external-platform topologies.
 
 ## Copyright
 Copyright (c) 2026 Khoi.

@@ -1,0 +1,6 @@
+services:
+  # Overlay strategy: preserve the service/network/port contract, swap the build.
+  victim:
+    build: ./defense
+    environment:
+      MODE: secure

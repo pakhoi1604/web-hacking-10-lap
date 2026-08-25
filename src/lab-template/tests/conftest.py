@@ -1,22 +1,14 @@
-import os, sys, pathlib
+from pathlib import Path
+
 import pytest
+import yaml
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "attacker"))
-
-try:
-    import yaml
-    MANIFEST = yaml.safe_load((ROOT / "lab.yaml").read_text())
-except Exception:
-    MANIFEST = {}
-
-
-@pytest.fixture(scope="session")
-def base_url():
-    port = os.environ.get("GATEWAY_PORT", "8080")
-    return f"http://127.0.0.1:{port}"
+ROOT = Path(__file__).resolve().parent.parent
 
 
 @pytest.fixture(scope="session")
 def manifest():
-    return MANIFEST
+    data = yaml.safe_load((ROOT / "lab.yaml").read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError("lab.yaml must contain a mapping")
+    return data

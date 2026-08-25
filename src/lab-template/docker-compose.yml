@@ -1,53 +1,35 @@
-# =============================================================================
-#  Bộ khung docker-compose cho MỘT micro-lab.
-#  Nguyên tắc: chỉ publish loopback; observer KHÔNG publish ra host.
-#  SV thường chỉ cần sửa build context + biến môi trường, ít khi sửa file này.
-# =============================================================================
-name: ${LAB_ID:-lab00}
+name: ${LAB_ID:-lab00-template}
 
 services:
-
-  # ---- helper/infra: gateway định tuyến insecure/secure, gắn X-Request-ID ----
-  gateway:
-    image: ${GATEWAY_IMAGE:-nginx:1.27-alpine}
-    volumes:
-      - ./gateway/nginx.conf:/etc/nginx/nginx.conf:ro
+  # Base profile: the intentionally vulnerable implementation.
+  victim:
+    build: ./victim
+    environment:
+      MODE: insecure
     ports:
-      - "127.0.0.1:${GATEWAY_PORT:-8080}:8080"   # <-- loopback-only, KHÔNG 0.0.0.0
-    depends_on: [victim-insecure, victim-secure]
-    networks: [labnet]
-
-  # ---- victim: cấu hình/logic KHÔNG an toàn cần nghiên cứu -------------------
-  victim-insecure:
-    build: ./victim-insecure
-    environment:
-      - MODE=insecure
+      - "127.0.0.1:${LAB_PORT:-8080}:5000"
     volumes:
-      - logs:/var/log/lab            # ghi JSONL log ra volume dùng chung
-    networks: [labnet]               # KHÔNG expose port ra host
+      - lab-logs:/var/log/lab
+    networks:
+      - labnet
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/healthz')"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
 
-  # ---- defense: cùng chức năng nhưng đã vá NGUYÊN NHÂN GỐC -------------------
-  victim-secure:
-    build: ./victim-secure
-    environment:
-      - MODE=secure
-    volumes:
-      - logs:/var/log/lab
-    networks: [labnet]
-
-  # ---- observer: đọc log, dựng timeline theo request-id (chỉ cho giảng viên) --
-  #  Đây là GROUND TRUTH, KHÔNG phải oracle của attacker. Không publish ra host.
+  # Optional ground truth. It is never exposed to the host or attacker probe.
   observer:
     build: ./observer
     volumes:
-      - logs:/var/log/lab:ro
-    networks: [labnet]
-    profiles: ["debug"]              # chỉ chạy khi cần: docker compose --profile debug up
+      - lab-logs:/var/log/lab:ro
+    networks:
+      - labnet
+    profiles: ["debug"]
 
 volumes:
-  logs:
+  lab-logs:
 
 networks:
   labnet:
     driver: bridge
-    internal: false                  # đặt true nếu lab không cần ra ngoài chút nào

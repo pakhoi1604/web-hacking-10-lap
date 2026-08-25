@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "timestamp": "2026-08-24T07:56:44.602273Z",
+  "runId": "7ce373fd-141c-4b9d-bab8-c261cc06898c",
+  "lab": "lab00-template",
+  "environment": {
+    "python": "3.14.6",
+    "targets": [
+      {
+        "mode": "insecure",
+        "images": [
+          {
+            "id": "sha256:cd0f65b596805b8a04dc1c57e3c8f536994984921c80852f84e21e37bcc2f32c",
+            "repository": "lab00-template-victim",
+            "tag": "latest",
+            "platform": "linux/amd64"
+          }
+        ]
+      },
+      {
+        "mode": "secure",
+        "images": [
+          {
+            "id": "sha256:fa5e99f779b6fcf196c6c24d5b9b0986a8d0357d83250287039ab8f6eeb62aac",
+            "repository": "lab00-template-victim",
+            "tag": "latest",
+            "platform": "linux/amd64"
+          }
+        ]
+      }
+    ]
+  },
+  "matrix": [
+    {
+      "target": "insecure",
+      "expected": {
+        "separated": true,
+        "attackSemantics": true,
+        "positiveControl": true,
+        "negativeControl": true,
+        "groundTruth": true
+      },
+      "observed": {
+        "separated": true,
+        "attackSemantics": true,
+        "positiveControl": true,
+        "negativeControl": true,
+        "groundTruth": true
+      },
+      "pass": true
+    },
+    {
+      "target": "secure",
+      "expected": {
+        "separated": false,
+        "attackSemantics": true,
+        "positiveControl": true,
+        "negativeControl": true,
+        "groundTruth": true
+      },
+      "observed": {
+        "separated": false,
+        "attackSemantics": true,
+        "positiveControl": true,
+        "negativeControl": true,
+        "groundTruth": true
+      },
+      "pass": true
+    }
+  ],
+  "controls": {
+    "positive": [
+      {
+        "requestId": "d8425396-4dd6-4f7f-92f0-6f7edc85bffe",
+        "payload": "hello-student",
+        "status": 200,
+        "length": 25,
+        "ms": 0.9
+      },
+      {
+        "requestId": "912d893e-b433-46b1-995e-8dd3ed4a3619",
+        "payload": "hello-student",
+        "status": 200,
+        "length": 25,
+        "ms": 1.9
+      }
+    ],
+    "negative": [
+      [
+        {
+          "requestId": "c759492c-bf70-4e84-a788-534cc6b3757d",
+          "payload": "baseline",
+          "status": 200,
+          "length": 24,
+          "ms": 1.1
+        },
+        {
+          "requestId": "f2e0c8c5-7520-47d8-8100-4dc070173394",
+          "payload": "baseline",
+          "status": 200,
+          "length": 24,
+          "ms": 1.1
+        }
+      ],
+      [
+        {
+          "requestId": "b33c51ff-5dcd-4d2f-bde8-b79345531ddb",
+          "payload": "baseline",
+          "status": 200,
+          "length": 24,
+          "ms": 2.6
+        },
+        {
+          "requestId": "135c822c-0e47-4034-ac45-a7b2e0266203",
+          "payload": "baseline",
+          "status": 200,
+          "length": 24,
+          "ms": 1.5
+        }
+      ]
+    ]
+  },
+  "pass": true
+}

@@ -1,6 +1,19 @@
 .env
-evidence/*
-!evidence/.gitkeep
+tests/.venv/
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Raw runs stay local; keep only directory placeholders and the M3 gate verdict.
+evidence/*
+!evidence/README.md
+!evidence/insecure/
+evidence/insecure/*
+!evidence/insecure/.gitkeep
+!evidence/secure/
+evidence/secure/*
+!evidence/secure/.gitkeep
+!evidence/regression/
+evidence/regression/*
+!evidence/regression/.gitkeep
+!evidence/regression/summary.json

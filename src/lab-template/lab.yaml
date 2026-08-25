@@ -1,77 +1,100 @@
-# =============================================================================
-#  LAB MANIFEST — khai báo duy nhất cho một micro-lab
-#  Mọi công cụ (runner, tests, observer, báo cáo) đọc từ file này.
-#  SV chỉ cần điền file này + viết logic victim/secure là dựng xong một lab.
-# =============================================================================
+# Metadata contract for one student micro-lab. Runtime code and Compose remain
+# the implementation source of truth; tests validate that this manifest agrees.
 
-id: LAB00-template                      # mã lab, dùng làm tên network/volume
-title: "Tên kỹ thuật (ví dụ: Successful Errors / SSTI)"
-source:                                 # neo về nghiên cứu gốc (bắt buộc)
-  portswigger_top10_2025: true
-  primary_ref: "Tác giả, tiêu đề, URL (RD: ...)"   # nguồn gốc của kỹ thuật
+schema_version: 1
+id: lab00-template
+title: "Tên kỹ thuật"
 
-# --- Phân loại theo taxonomy 4 nhóm invariant của khóa luận -------------------
-invariant_group: >-
-  oracle-indirect-leak | representation-gap | network-capability | cache-framework-state
-#  ^ chọn ĐÚNG MỘT; nếu ở ranh giới, ghi chú lý do ở threat_model.notes
+source:
+  primary_ref: "Tác giả, tiêu đề, URL"
+  research_family: "PortSwigger Top 10 Web Hacking Techniques 2025"
 
-# --- Mô hình đe dọa (điền ngắn gọn, đây là nguồn sự thật cho báo cáo) ----------
+classification:
+  # Deployment cost and evidence strength are independent axes.
+  deployment: core                 # core | extension
+  maturity_target: M3              # M0 | M1 | M2 | M3; achieved level is audited
+  invariant_group: secret-state-enters-observable
+  # Allowed invariant groups:
+  # - untrusted-input-becomes-execution-semantics
+  # - capability-broader-than-intended
+  # - security-layers-use-different-representations
+  # - secret-state-enters-observable
+
+implementation:
+  topology: application            # application | browser | proxy | multi-parser | external-platform
+  secure_strategy: overlay         # overlay | separate-stack | version-pair | external-profile
+  entrypoint: "http://127.0.0.1:8080"
+
+roles:
+  required: [victim, defense, tests]
+  optional: [attacker, infrastructure, observer, fixtures]
+
 threat_model:
-  assets: "Tài sản cần bảo vệ (dữ liệu GIẢ LẬP)."
-  attacker_capability: "Attacker quan sát/đo được gì, KHÔNG có quyền gì."
-  preconditions: "Điều kiện tiền đề để exploit xảy ra."
-  notes: ""
+  assets: "Dữ liệu bí mật giả lập trong phạm vi lab."
+  attacker_capability: "Gửi checkpoint cố định và quan sát HTTP status/length."
+  attacker_limitations: "Không đọc log, shell, database hoặc observer."
+  preconditions: "Lab chạy local-only với profile phiên bản đã công bố."
+  invariant: "Trạng thái bí mật không được quyết định tín hiệu attacker quan sát được."
 
-# --- Ranh giới an toàn (kế thừa nguyên tắc của khóa luận) ---------------------
 safety:
-  bind: "127.0.0.1"                     # local-only by default — KHÔNG 0.0.0.0
-  fake_targets: true                    # mọi tài nguyên nhạy cảm là giả lập
-  controlled_capability: true           # script chỉ chạy checkpoint đã định nghĩa
+  bind: "127.0.0.1"
+  fake_targets: true
+  controlled_capability: true
   public_by_default: false
+  observer_attacker_accessible: false
 
-# --- Điều kiện tái lập (Reproducibility appendix — khuyến nghị C10) -----------
-#  Pin CHẶT phiên bản; oracle có thể biến mất khi đổi implementation.
-pinned:
-  runtime: "python:3.12-slim"           # hoặc node:20-alpine, mcr.microsoft.com/dotnet/...
-  framework: "flask==3.0.x / jinja2==3.1.x"
-  gateway: "nginx:1.27-alpine"
-  browser: "n/a"                        # ghi phiên bản nếu lab phụ thuộc trình duyệt
-  extra: ""
+environment:
+  # Replace mutable tags with immutable digests before claiming achieved M3.
+  runtime: "python:3.12-slim"
+  framework: "flask==3.0.3"
+  browser: "n/a"
+  os_profile: "Docker Linux"
+  lock_files: ["victim/Dockerfile", "defense/Dockerfile", "tests/requirements.txt"]
 
-# --- Checkpoint: nhiệm vụ + bằng chứng cần nộp + thang Bloom + CLO ------------
-#  (Bloom & CLO là hai khuyến nghị A3, A4 từ phiếu nhận xét — nhúng sẵn vào khuôn)
+oracle:
+  attacker_visible_features: [status, length, timing]
+  ground_truth: ["JSONL audit log"]
+  attack_inputs: ["probe:F", "probe:X"]
+  positive_controls: ["hello-student"]
+  negative_controls: ["baseline"]
+
+commands:
+  up: "./script.sh up"
+  down: "./script.sh down"
+  reset: "./script.sh reset"
+  logs: "./script.sh logs"
+  config: "./script.sh config"
+  secure: "./script.sh secure"
+  test: "./script.sh test"
+  regression: "./script.sh regression"
+
+evidence:
+  insecure: "evidence/insecure/summary.json"
+  secure: "evidence/secure/summary.json"
+  regression: "evidence/regression/summary.json"
+
 checkpoints:
   - id: CP1
-    task: "Quan sát — xác định request/response/state và tầng xử lý liên quan."
-    evidence: "request/response fixture, log correlation ID (ground truth)."
-    bloom: "Understand"
-    clo: "CLO_x"                         # ánh xạ chuẩn đầu ra học phần
-    wstg: "WSTG-xxxx-nn"                 # ánh xạ hạng mục OWASP WSTG
+    task: "Hiểu mô hình đe dọa, invariant và điều kiện tiền đề."
+    evidence: "Sơ đồ hoặc bảng điều kiện; phân biệt oracle với ground truth."
+    bloom: Understand
+    clo: CLO1
+    wstg: "Điền hạng mục phù hợp"
   - id: CP2
-    task: "Tái hiện — tạo bằng chứng oracle/logic gap ĐÚNG mô hình đe dọa."
-    evidence: "bảng feature/probe, kết luận phân tách trạng thái."
-    bloom: "Apply"
-    clo: "CLO_x"
-    wstg: "WSTG-xxxx-nn"
+    task: "Tái hiện oracle hoặc hiệu ứng phụ từ đúng vị trí attacker."
+    evidence: "Request/response hoặc feature table phía attacker."
+    bloom: Apply
+    clo: CLO6
+    wstg: "Điền hạng mục phù hợp"
   - id: CP3
-    task: "Giải thích & phòng thủ — chỉ root cause, vá vào nguyên nhân gốc."
-    evidence: "diff mã/cấu hình; giải thích biện pháp nào xử gốc, nào chỉ giảm tác động."
-    bloom: "Analyze"
-    clo: "CLO_x"
-    wstg: "WSTG-xxxx-nn"
+    task: "Phân tích nguyên nhân gốc bằng ground truth và đối chứng âm."
+    evidence: "Đối chiếu attacker evidence với log/trace/marker nội bộ."
+    bloom: Analyze
+    clo: CLO7
+    wstg: "Điền hạng mục phù hợp"
   - id: CP4
-    task: "Hồi quy — chạy lại phép đo trên secure mode, oracle không còn phân tách."
-    evidence: "kết quả test + bảng đối chiếu trước–sau cùng bộ input."
-    bloom: "Evaluate"
-    clo: "CLO_x"
-    wstg: "WSTG-xxxx-nn"
-
-# --- Định tuyến gateway (khớp với gateway/nginx.conf) -------------------------
-routes:
-  insecure: "/insecure"                 # tới victim-insecure
-  secure:   "/secure"                   # tới victim-secure (defense)
-  gateway_port: 8080                    # publish 127.0.0.1:8080 duy nhất
-
-# --- Phân loại độ hoàn thiện (ma trận maturity — khuyến nghị B8) --------------
-maturity: "core | extension"            # core = phải hoàn thiện; extension = mở rộng
-optional_platform: false                # true nếu cần Windows/.NET (vd SOAPwn) — B9
+    task: "Đánh giá phòng thủ bằng hồi quy ghép cặp và đối chứng dương."
+    evidence: "evidence/regression/summary.json và lập luận vá gốc."
+    bloom: Evaluate
+    clo: CLO4
+    wstg: "Điền hạng mục phù hợp"

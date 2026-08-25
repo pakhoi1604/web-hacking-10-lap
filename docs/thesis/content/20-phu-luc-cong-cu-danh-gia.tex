@@ -130,7 +130,7 @@ L8-Q1 & CP1 / MCQ &
 Pre: \textbf{B}. Post: \textbf{A}. \\
 \hline
 L8-Q2 & CP2 / Dự đoán oracle &
-\textbf{Pre:} Thứ tự \texttt{admin.victim.test < ajj.attacker.test < app.victim.test}. Nếu chuyển hướng là \texttt{admin}, dự đoán mẫu thử \texttt{ajj} nhanh hay chậm?\newline
+\textbf{Pre:} Thứ tự \texttt{admin.victim.test < ajjjjjjj.attacker.test < app.victim.test}. Nếu chuyển hướng là \texttt{admin}, dự đoán mẫu thử \texttt{ajjjjjjj} nhanh hay chậm?\newline
 \textbf{Post:} Cùng thứ tự. Nếu chuyển hướng là \texttt{app}, dự đoán mẫu thử \texttt{ajj} nhanh hay chậm? Giải thích theo comparator port/scheme/host. &
 Pre: chuyển hướng \texttt{admin} thắng đua \texttt{$\rightarrow$} mẫu thử \texttt{ajj} bị trễ (chậm). Post: chuyển hướng \texttt{app} đứng sau \texttt{$\rightarrow$} mẫu thử được cấp socket sớm (nhanh). Nêu comparator so máy chủ khi cổng/scheme cố định. \\
 \hline
@@ -141,7 +141,7 @@ $\text{threshold}=(P95_{fast}+P05_{delay})/2$. Nêu: 1 mẫu nhiễu, cần trun
 \hline
 L8-Q4 & CP4 / Phân loại biện pháp &
 \textbf{Pre:} Thêm \texttt{X-Frame-Options}/COOP. Có xóa được tên máy chủ oracle không? Vì sao?\newline
-\textbf{Post:} Đổi mọi chuyển hướng role về \texttt{portal.victim.test}. Vá gốc hay che triệu chứng? Vì sao? &
+\textbf{Post:} Đổi mọi chuyển hướng role về \texttt{auth.victim.test/dashboard}. Vá gốc hay che triệu chứng? Vì sao? &
 Pre: \textbf{không đủ} --- chỉ phòng thủ nhiều lớp, vẫn còn ánh xạ role\texttt{$\rightarrow$}hostname. Post: \textbf{vá gốc} --- collapse redirect topology xóa quan hệ secret--hostname. \\
 \hline
 \end{longtable}
