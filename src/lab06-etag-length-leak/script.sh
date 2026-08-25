@@ -52,7 +52,8 @@ case "${1:-help}" in
     # CP4 — Evaluate (defense): rebuild web from defense/ and re-run the exploit (now harmless).
     docker compose down --remove-orphans >/dev/null 2>&1 || true
     AUTO_REPORT=1 REPORT_COUNT=2 EXPLOIT_PATH=/solution FLAG="${FLAG:-FLAG{a}}" \
-      docker compose "${SECURE[@]}" up -d --build dns web attacker bot
+      docker compose "${SECURE[@]}" up -d --build dns web attacker bot browser
+    echo "GUI browser: http://127.0.0.1:3001  (in it, open http://bot.test:1337/)"
     echo "# patched: expect 0 /leak beacons and flag: 'FLAG{}'"
     echo "watch: docker compose ${SECURE[*]} logs -f attacker    (see docs/CP4-Evaluate.md)"
     echo "# return to the insecure lab with: ./script.sh down && ./script.sh up"

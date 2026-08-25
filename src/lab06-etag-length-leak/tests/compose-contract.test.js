@@ -6,6 +6,7 @@ import { dirname, join } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const compose = readFileSync(join(root, "docker-compose.yml"), "utf8");
+const script = readFileSync(join(root, "script.sh"), "utf8");
 
 test("all five services are defined", () => {
   for (const svc of ["dns:", "web:", "attacker:", "bot:", "browser:"]) {
@@ -42,4 +43,12 @@ test("attacker and bot point at the CoreDNS resolver", () => {
   const dnsRefs = compose.match(/172\.29\.240\.53/g) || [];
   // one for the dns service IP, plus at least attacker+bot+browser resolver refs
   assert.ok(dnsRefs.length >= 4, `expected >=4 refs to CoreDNS IP, got ${dnsRefs.length}`);
+});
+
+test("secure launcher starts the GUI browser and prints access guidance", () => {
+  const secureCase = script.match(/  cp4\|secure\)\n([\s\S]*?)\n    ;;/)?.[1];
+  assert.ok(secureCase, "missing cp4|secure launcher case");
+  assert.match(secureCase, /docker compose "\$\{SECURE\[@\]\}" up -d --build dns web attacker bot browser/);
+  assert.ok(secureCase.includes("http://127.0.0.1:3001"));
+  assert.ok(secureCase.includes("http://bot.test:1337/"));
 });
