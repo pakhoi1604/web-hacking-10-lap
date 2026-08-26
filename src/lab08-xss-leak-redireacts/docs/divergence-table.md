@@ -10,4 +10,4 @@
 | Clock | Lexicographically lowest fixed wait route | `00000000000000000000.attacker.test/ssleep/500` | Preserve the upstream 500 ms timing boundary |
 | Classifier | Fixed threshold branch | `result > 500` unchanged | No post-hoc tuning |
 | GUI | User controls a browser | Host opens `https://127.0.0.1:3001/` Selkies GUI | Keep lab usable without host browser setup |
-| Defense | Not part of this fixture | Not implemented | Insecure-only plan |
+| Defense | Not part of this fixture | Shipped `defense/` reference overlay with common `auth.victim.test/dashboard` destination | Evaluate topology-collapse defense while keeping Lab08 at M2 |

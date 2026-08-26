@@ -32,8 +32,16 @@ the toy session and return to the login page.
 
 ## Checkpoints
 
-Đọc [guide.md](guide.md) trước. Guide nêu yêu cầu nộp bài cho CP1–CP3; các
-file `docs/CP*.md` hướng dẫn chi tiết cách phân tích, dựng attacker và vá lab.
+Đọc [guide.md](guide.md) trước. Lab08 dùng bốn checkpoint theo Bloom:
+
+- [CP1 — Hiểu](docs/CP1-Understand.md): nhận diện SOP boundary và redirect
+  topology tạo timing hypothesis.
+- [CP2 — Áp dụng](docs/CP2-Apply.md): tự dựng attacker choreography với
+  classifier cố định `result > 500`.
+- [CP3 — Phân tích](docs/CP3-Analyze.md): phân tích nhiều mẫu timing, lỗi suy
+  diễn và giới hạn M2.
+- [CP4 — Đánh giá](docs/CP4-Evaluate.md): đánh giá reference defense đã ship
+  trong `defense/`.
 
 ## Stop and reset
 
@@ -52,7 +60,7 @@ startup. Removing containers resets the session.
 - No manual architecture selection.
 - Only `127.0.0.1:3001` is published to the host.
 
-## Defense overlay (CP3)
+## Defense overlay (CP4)
 
 Keep the attacker choreography unchanged, then run the defense copy of the
 victim service:
@@ -61,10 +69,10 @@ victim service:
 docker compose -f docker-compose.yml -f docker-compose.secure.yml up --build
 ```
 
-The overlay builds `defense/` in place of the `victim` service. It does not
-modify `victim/`, add a service, or publish another port. Defense routes every
-valid role to the common `auth.victim.test/dashboard` destination and authorizes
-the role server-side from an opaque session.
+The overlay builds the shipped `defense/` reference in place of the `victim`
+service. It does not modify `victim/`, add a service, or publish another port.
+Defense routes every valid role to the common `auth.victim.test/dashboard`
+destination and authorizes the role server-side from an opaque session.
 
 ## Test
 
@@ -73,8 +81,10 @@ npm test
 docker compose config
 ```
 
-Fixture startup is not the same as exploit reproduction. A fixed-threshold PoC
-can complete and still fail to reproduce the upstream behavioral signal.
+Fixture startup and static contract tests are not the same as exploit
+reproduction. Lab08 remains M2: the docs/source contracts are checked
+automatically, while the Chromium timing oracle is version-sensitive manual
+evidence.
 
 ## Browser version
 
