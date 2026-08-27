@@ -20,18 +20,19 @@ test('student workflow needs only Docker Compose and loopback GUI URL', () => {
   const docs = learnerDocs();
 
   assert.match(docs, /docker compose up --build/);
-  assert.match(docs, /https:\/\/127\.0\.0\.1:3001\//);
+  assert.match(docs, /http:\/\/127\.0\.0\.1:3001\/vnc\.html\?autoconnect=true&resize=remote/);
   assert.doesNotMatch(docs, /\bsudo\s+.*\/etc\/hosts|echo .*>>\s*\/etc\/hosts/i);
   assert.doesNotMatch(docs, /\bapt\s+install\s+.*vnc|\bbrew\s+install\s+.*vnc/i);
 });
 
-test('docs do not make obsolete noVNC claims and document the approved defense overlay', () => {
+test('docs use HTTP noVNC and document the approved defense overlay', () => {
   const docs = learnerDocs();
 
-  assert.doesNotMatch(docs, /open .*noVNC|http:\/\/127\.0\.0\.1:6080|vnc\.html/i);
+  assert.match(docs, /noVNC/i);
+  assert.doesNotMatch(docs, /https:\/\/127\.0\.0\.1:3001|certificate warning|Selkies/i);
+  assert.doesNotMatch(docs, /http:\/\/127\.0\.0\.1:6080/i);
   assert.match(docs, /docker-compose\.secure\.yml/);
   assert.match(docs, /defense\//);
-  assert.match(docs, /Selkies/);
 });
 
 test('documentation distinguishes fixture success from oracle success', () => {

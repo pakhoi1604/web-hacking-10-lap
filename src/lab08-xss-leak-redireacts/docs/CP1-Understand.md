@@ -35,7 +35,7 @@ docker compose up --build
 Mở GUI browser tại:
 
 ```text
-https://127.0.0.1:3001/
+http://127.0.0.1:3001/vnc.html?autoconnect=true&resize=remote
 ```
 
 Trong browser container, control plane là:
@@ -43,6 +43,9 @@ Trong browser container, control plane là:
 ```text
 http://auth.victim.test/lab
 ```
+
+Host browser chỉ hiển thị noVNC viewer qua HTTP loopback. Các hostname `.test`
+được truy cập bởi Chromium M138 bên trong container, không phải browser host.
 
 Đăng nhập bằng hai account mô phỏng: `user / user` và `admin / admin`. Sau mỗi
 lượt, dùng nút **Đăng xuất** để clear session đào tạo trước khi đổi account.

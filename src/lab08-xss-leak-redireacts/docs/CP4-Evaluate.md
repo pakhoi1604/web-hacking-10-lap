@@ -27,7 +27,7 @@ docker compose -f docker-compose.yml -f docker-compose.secure.yml up --build
 ```
 
 Overlay build `defense/` thay cho service `victim`. Nó không thêm service mới,
-không public thêm port và không yêu cầu sửa `victim/` hoặc `defense/` trong lúc
+không public thêm port. Không yêu cầu sửa `victim/` hoặc `defense/` trong lúc
 làm checkpoint.
 
 Quan sát login của hai role hợp lệ:

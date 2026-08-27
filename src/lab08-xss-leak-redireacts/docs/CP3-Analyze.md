@@ -110,8 +110,8 @@ Nộp một bản phân tích ngắn gồm:
 - Không viết hoặc đề xuất runtime fix ở CP3.
 - Không chọn, retune hoặc “tối ưu” threshold, holder count, hostname ordering
   hoặc waits.
-- Không dùng cookie/body/header/DOM/`Location`, server log, DNS log, debug
-  endpoint, observer log hoặc server-side verdict làm oracle.
+- Không dùng cookie/body/header/DOM/`Location`, server log, DNS log,
+  debug endpoint, observer log hoặc server-side verdict làm oracle.
 - Có nhận diện type I/type II, outlier và inconclusive.
 - Kết luận thống kê không vượt quá dữ liệu đã thu.
 

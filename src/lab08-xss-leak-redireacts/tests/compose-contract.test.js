@@ -37,10 +37,12 @@ test('fixed internal subnet and service IP contract are configured', () => {
 
 test('only browser publishes loopback GUI port 3001', () => {
   const browser = serviceBlock('browser');
-  assert.match(browser, /target:\s*3001/);
+  assert.match(browser, /build:\s*\.\/infra\/novnc/);
+  assert.match(browser, /target:\s*6080/);
   assert.match(browser, /published:\s*"3001"/);
   assert.match(browser, /host_ip:\s*127\.0\.0\.1/);
   assert.match(browser, /lab08-gui:\s*\{\}/);
+  assert.doesNotMatch(browser, /target:\s*5900/);
   for (const service of ['victim', 'attacker', 'dns']) {
     assert.doesNotMatch(serviceBlock(service), /\n    ports:/, service);
     assert.doesNotMatch(serviceBlock(service), /lab08-gui/);
@@ -50,9 +52,8 @@ test('only browser publishes loopback GUI port 3001', () => {
 test('browser waits for healthy internal dependencies and uses internal DNS', () => {
   const browser = serviceBlock('browser');
   assert.match(browser, /dns:\n      - 172\.28\.240\.53/);
-  assert.match(compose, /--user-data-dir=\/tmp\/lab08-chromium-profile/);
-  assert.match(compose, /--disable-session-crashed-bubble/);
-  assert.match(compose, /--new-window/);
+  assert.match(compose, /START_URL:\s*http:\/\/auth\.victim\.test\/lab/);
+  assert.match(compose, /GEOMETRY:\s*1600x900/);
   assert.match(browser, /dns:\n        condition:\s*service_healthy/);
   assert.match(browser, /victim:\n        condition:\s*service_healthy/);
   assert.match(browser, /attacker:\n        condition:\s*service_healthy/);
@@ -64,6 +65,6 @@ test('prohibited compose infrastructure keys are absent', () => {
   assert.doesNotMatch(compose, /privileged:\s*true/);
   assert.doesNotMatch(compose, /devices:/);
   assert.doesNotMatch(compose, /docker-compose\.secure/);
-  assert.doesNotMatch(serviceBlock('browser'), /build:/);
+  assert.doesNotMatch(serviceBlock('browser'), /image:/);
   assert.doesNotMatch(serviceBlock('browser'), /volumes:/);
 });

@@ -34,6 +34,12 @@ const checkpoints = Object.fromEntries(
   checkpointNames.map((fileName) => [fileName, readCheckpoint(fileName)])
 );
 const navigationCorpus = [read('README.md'), read('guide.md')].join('\n');
+const learnerCorpus = [
+  read('README.md'),
+  read('guide.md'),
+  read('docs/divergence-table.md'),
+  ...checkpointNames.map((fileName) => read(path.join('docs', fileName)))
+].join('\n');
 
 test('Lab08 exposes exactly the four Bloom checkpoint documents', () => {
   const actual = fs.readdirSync(docsDir)
@@ -188,6 +194,12 @@ test('navigation links all four checkpoint files and removes stale CP1-CP3 links
 
   assert.doesNotMatch(navigationCorpus, /docs\/CP[123]\.md/);
   assert.doesNotMatch(navigationCorpus, /CP1–CP3|CP1-CP3/);
+});
+
+test('learner docs describe the HTTP noVNC GUI and reject stale Selkies HTTPS guidance', () => {
+  assert.match(learnerCorpus, /http:\/\/127\.0\.0\.1:3001\/vnc\.html\?autoconnect=true&resize=remote/);
+  assert.match(learnerCorpus, /Chromium M138/);
+  assert.doesNotMatch(learnerCorpus, /https:\/\/127\.0\.0\.1:3001|Selkies|certificate warning/i);
 });
 
 test('relative markdown links in Lab08 learner docs resolve locally', () => {

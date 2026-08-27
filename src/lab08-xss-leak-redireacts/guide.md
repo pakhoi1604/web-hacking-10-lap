@@ -25,7 +25,7 @@ docker compose up --build
 Mở GUI browser:
 
 ```text
-https://127.0.0.1:3001/
+http://127.0.0.1:3001/vnc.html?autoconnect=true&resize=remote
 ```
 
 Trong browser container, control plane là:
@@ -42,6 +42,11 @@ trong Docker network của lab: `admin.victim.test/dashboard` hoặc
 Docker Compose, DNS, Chromium M138 và browser GUI là hạ tầng do lab cung cấp.
 Không thay image browser, network, DNS hoặc Docker configuration trong lúc làm
 checkpoint.
+
+GUI host chỉ là noVNC HTTP viewer trên loopback. Bên trong viewer vẫn là
+Chromium M138 của lab đang mở `http://auth.victim.test/lab`; không dùng browser
+host để truy cập trực tiếp các hostname `.test`. Nếu canvas trắng, reload URL
+viewer một lần hoặc chạy `docker compose restart browser`.
 
 ## Checkpoint 1 — Hiểu: nhận diện điều kiện leak
 

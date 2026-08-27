@@ -1,16 +1,8 @@
 name: lab08-xss-leak-redireacts
 
-x-browser-cli: &browser-cli
-  CHROME_CLI: >-
-    --user-data-dir=/tmp/lab08-chromium-profile
-    --no-first-run
-    --no-default-browser-check
-    --disable-session-crashed-bubble
-    --disable-quic
-    --disable-background-networking
-    --disable-component-update
-    --new-window
-    http://auth.victim.test/lab
+x-browser-env: &browser-env
+  START_URL: http://auth.victim.test/lab
+  GEOMETRY: 1600x900
 
 services:
   victim:
@@ -46,13 +38,13 @@ services:
       retries: 3
 
   browser:
-    image: linuxserver/chromium:version-cfb96b07@sha256:1de241edc4de970d4f0698e3407eedea65628d7222c291a098178f7185081207
+    build: ./infra/novnc
     container_name: lab08-browser
     shm_size: 2gb
     environment:
-      <<: *browser-cli
+      <<: *browser-env
     ports:
-      - target: 3001
+      - target: 6080
         published: "3001"
         host_ip: 127.0.0.1
         protocol: tcp

@@ -14,11 +14,11 @@ docker compose up --build
 Open the browser GUI from the host:
 
 ```text
-https://127.0.0.1:3001/
+http://127.0.0.1:3001/vnc.html?autoconnect=true&resize=remote
 ```
 
-Accept the local certificate warning. This is the LinuxServer Chromium Selkies
-web GUI, not a host-installed browser and not a custom noVNC stack.
+This is a plain HTTP noVNC viewer on loopback. The browser inside that desktop
+is the pinned Chromium M138 container, not a host-installed browser.
 
 The victim opens on its local-only login page. Use either toy account:
 
@@ -58,7 +58,8 @@ startup. Removing containers resets the session.
 - No host DNS setup.
 - No VNC client installation.
 - No manual architecture selection.
-- Only `127.0.0.1:3001` is published to the host.
+- Only the noVNC HTTP viewer at `127.0.0.1:3001` is published to the host.
+- Raw VNC stays inside the browser container.
 
 ## Defense overlay (CP4)
 
@@ -95,4 +96,11 @@ rerunning the experiment. Confirm the running version with:
 
 ```bash
 docker exec lab08-browser chromium --version
+```
+
+If the noVNC canvas is blank after startup, reload the viewer URL once. If it
+stays blank, restart only the browser service:
+
+```bash
+docker compose restart browser
 ```

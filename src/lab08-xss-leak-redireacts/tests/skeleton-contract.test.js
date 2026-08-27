@@ -21,9 +21,11 @@ test('active lab source and learner documentation exist', () => {
   }
 });
 
-test('active tree includes the approved defense overlay but no custom browser Dockerfile', () => {
+test('active tree includes the approved defense overlay and noVNC browser wrapper', () => {
   for (const entry of ['defense', 'docker-compose.secure.yml']) {
     assert.equal(fs.existsSync(path.join(root, entry)), true, entry);
   }
+  assert.equal(fs.existsSync(path.join(root, 'infra/novnc/Dockerfile')), true);
+  assert.equal(fs.existsSync(path.join(root, 'infra/novnc/start.sh')), true);
   assert.equal(fs.existsSync(path.join(root, 'infra/browser/Dockerfile')), false);
 });
