@@ -4,7 +4,7 @@
 \section{HTTP/2 CONNECT qua proxy chuyển tiếp (\textit{Playing with HTTP/2 CONNECT})}
 \label{sec:lab-http2-connect}
 
-Chương nền tảng đã trình bày mô hình proxy, ghép kênh stream, phương thức CONNECT, oracle và nguyên tắc cô lập mạng của bộ lab. Vì vậy, chương này không lặp lại các khái niệm nhập môn đó mà tập trung vào vấn đề riêng của nghiên cứu \textit{Playing with HTTP/2 CONNECT}: một proxy chuyển tiếp cấp quyền mở kết nối TCP tới đích do phía khách lựa chọn, trong khi HTTP/2 cho phép thực hiện nhiều yêu cầu CONNECT độc lập trên cùng một kết nối. Trọng tâm của chương là chuỗi tấn công được chứng minh trong bài gốc, oracle dùng để suy luận trạng thái cổng, thiết kế lab có thể tái lập và các biện pháp loại bỏ nguyên nhân gốc.
+Chương nền tảng đã trình bày mô hình proxy, ghép kênh stream, phương thức CONNECT, oracle và nguyên tắc cô lập mạng của bộ lab. Vì vậy, chương này không lặp lại các khái niệm nhập môn đó mà tập trung vào vấn đề riêng của nghiên cứu \textit{Playing with HTTP/2 CONNECT}: một proxy chuyển tiếp cấp quyền mở kết nối TCP tới đích do máy khách (client) lựa chọn, trong khi HTTP/2 cho phép thực hiện nhiều yêu cầu CONNECT độc lập trên cùng một kết nối. Trọng tâm của chương là chuỗi tấn công được chứng minh trong bài gốc, oracle dùng để suy luận trạng thái cổng, thiết kế lab có thể tái lập và các biện pháp loại bỏ nguyên nhân gốc.
 
 \subsection{Mô tả vấn đề}
 
@@ -18,23 +18,23 @@ Không nên diễn đạt kỹ thuật này như một lỗ hổng nội tại c
     \item máy khách không tin cậy có thể truy cập proxy và gửi CONNECT;
     \item proxy không xác thực máy khách hoặc cấp quyền quá rộng;
     \item địa chỉ và cổng đích trong \texttt{:authority} không được kiểm soát bằng danh sách cho phép phù hợp;
-    \item proxy có đường mạng tới các dịch vụ mà máy khách không thể truy cập trực tiếp;
+    \item proxy có khả năng định tuyến tới các dịch vụ mà máy khách không thể truy cập trực tiếp;
     \item hệ thống giám sát chỉ tổng hợp ở mức kết nối, không quan sát đầy đủ các stream và đích.
 \end{enumerate}
 
-Trong cấu hình này, proxy không còn chỉ chuyển tiếp lưu lượng hợp lệ. Nó trở thành một \textit{capability}: máy khách có thể yêu cầu một tiến trình nằm trong vùng mạng tin cậy mở socket TCP thay cho mình. HTTP/2 không tạo capability đó, nhưng làm nó hiệu quả hơn vì mỗi CONNECT chỉ chiếm một stream, thay vì chiếm toàn bộ kết nối như cách sử dụng CONNECT thông thường trên HTTP/1.1 \cite{flomb-http2-connect,rfc9113}.
+Trong cấu hình này, proxy không còn chỉ chuyển tiếp lưu lượng hợp lệ. Nó trở thành một đặc quyền ủy thác (\textit{capability}): máy khách có thể yêu cầu một tiến trình nằm trong vùng mạng tin cậy mở socket TCP thay cho mình. HTTP/2 không tạo capability đó, nhưng làm nó hiệu quả hơn vì mỗi CONNECT chỉ chiếm một stream, thay vì chiếm toàn bộ kết nối như cách sử dụng CONNECT thông thường trên HTTP/1.1 \cite{flomb-http2-connect,rfc9113}.
 
 \subsection{Cơ chế kỹ thuật: khoảng hở logic, oracle và kênh quan sát}
 
 \subsubsection{Proxy mở socket từ ngữ cảnh mạng của nó}
 
-Khi nhận CONNECT hợp lệ, proxy phân giải và kết nối tới đích trong \texttt{:authority}. Kết nối này xuất phát từ proxy, nên chịu network policy và routing của proxy chứ không phải của kẻ tấn công. Nếu proxy đứng giữa vùng công khai và network backend, yêu cầu CONNECT đã chuyển quyền mở socket qua ranh giới mạng.
+Khi nhận CONNECT hợp lệ, proxy phân giải và kết nối tới đích trong \texttt{:authority}. Kết nối này xuất phát từ proxy, nên chịu sự chi phối của chính sách mạng và bảng định tuyến của proxy chứ không phải của kẻ tấn công. Nếu proxy đứng giữa vùng mạng công khai và vùng mạng nội bộ phía sau (backend network), yêu cầu CONNECT đã chuyển quyền mở socket qua ranh giới mạng.
 
-Đây là bước tạo \textit{pivot}. Kẻ tấn công không gửi packet trực tiếp tới service nội bộ; kẻ tấn công gửi một yêu cầu hợp lệ về mặt giao thức cho proxy, rồi proxy thực hiện thao tác mạng nhạy cảm. Vì vậy, gọi đây là lỗi ``vượt tường lửa bằng multiplexing'' là chưa chính xác. Tường lửa có thể đang hoạt động đúng khi chặn kẻ tấn công và cho phép proxy. Sai sót nằm ở việc proxy nhận quyền từ máy khách mà không kiểm tra đích tương xứng.
+Đây là kỹ thuật thiết lập bàn đạp tấn công (\textit{pivoting}). Kẻ tấn công không gửi gói tin trực tiếp tới dịch vụ nội bộ; kẻ tấn công gửi một yêu cầu hợp lệ về mặt giao thức cho proxy, rồi proxy thực hiện thao tác mạng nhạy cảm. Vì vậy, gọi đây là lỗi ``vượt tường lửa bằng multiplexing'' là chưa chính xác. Tường lửa có thể đang hoạt động đúng khi chặn kẻ tấn công và cho phép proxy. Sai sót nằm ở việc proxy nhận quyền từ máy khách mà không kiểm tra đích tương xứng.
 
 \subsubsection{Suy luận trạng thái cổng từ phản hồi stream}
 
-Bài gốc cho thấy máy khách chưa cần gửi DATA frame để quét cổng. Chỉ cần quan sát kết quả thiết lập đường hầm:
+Nghiên cứu gốc cho thấy máy khách chưa cần gửi DATA frame để quét cổng. Chỉ cần quan sát kết quả thiết lập đường hầm:
 
 \begin{itemize}
     \item kết nối thành công thường tạo HEADERS frame có \texttt{:status 200};
@@ -47,7 +47,7 @@ Trong thử nghiệm của tác giả với Envoy và Apache httpd, RST\_STREAM 
 
 \subsubsection{Chuyển stream thành đường hầm TCP thực thụ}
 
-Khi nhận phản hồi 2xx, stream không chỉ là một oracle ``open/closed''. Theo semantics của HTTP/2 CONNECT, DATA frame gửi trên stream được chuyển thành dữ liệu TCP tới service đích, và dữ liệu từ service được trả lại bằng DATA frame trên cùng stream \cite{rfc9113}. Bài gốc bọc stream thành một đối tượng tương thích \texttt{net.Conn}, sau đó đặt TLS và HTTP/1.1 lên trên đường hầm để chứng minh khả năng sử dụng như một socket thông thường \cite{flomb-http2-connect}.
+Khi nhận phản hồi 2xx, stream không chỉ là một oracle ``open/closed''. Theo ngữ nghĩa chuẩn (semantics) của HTTP/2 CONNECT, DATA frame gửi trên stream được chuyển thành dữ liệu TCP tới service đích, và dữ liệu từ service được trả lại bằng DATA frame trên cùng stream \cite{rfc9113}. Nghiên cứu gốc bọc stream thành một đối tượng tương thích \texttt{net.Conn}, sau đó đặt TLS và HTTP/1.1 lên trên đường hầm để chứng minh khả năng sử dụng như một socket thông thường \cite{flomb-http2-connect}.
 
 Chuỗi tấn công đầy đủ vì vậy là:
 
@@ -55,7 +55,7 @@ Chuỗi tấn công đầy đủ vì vậy là:
     \item tìm một proxy chuyển tiếp có thể truy cập và hỗ trợ HTTP/2 CONNECT;
     \item thiết lập một phiên HTTP/2 duy nhất với proxy;
     \item gửi nhiều yêu cầu CONNECT, mỗi yêu cầu nằm trên một stream và trỏ tới một \texttt{host:port};
-    \item để proxy thử mở socket từ vùng mạng của nó;
+    \item ủy thác cho proxy thực hiện kết nối socket từ phạm vi mạng của chính nó;
     \item phân loại phản hồi theo stream để suy ra cổng mở hoặc thất bại;
     \item giữ lại stream thành công và truyền dữ liệu ứng dụng qua đường hầm;
     \item sử dụng kết quả trinh sát hoặc đường hầm để tiếp cận một dịch vụ nội bộ, nếu dịch vụ đó tồn tại và cho phép tương tác.
@@ -65,7 +65,7 @@ Chuỗi tấn công đầy đủ vì vậy là:
 
 Khoảng hở logic là khoảng cách giữa \emph{cách người vận hành hiểu} CONNECT và \emph{điều nó thực sự làm}. \textbf{Trên lý thuyết}, quản trị viên xem CONNECT là tiện ích vận chuyển HTTPS, nên chỉ kiểm ``yêu cầu có phải CONNECT hợp lệ không'' và giao việc bảo vệ mạng cho tường lửa. \textbf{Trên thực tế}, mỗi lần proxy đồng ý một CONNECT là nó tự mở một socket TCP thật tới \texttt{host:port} máy khách nêu, từ vị trí mạng của chính nó --- chạm tới được những dịch vụ nội bộ mà kẻ tấn công không chạm trực tiếp. CONNECT vì thế là một \emph{quyết định phân quyền}, không phải chi tiết vận chuyển.
 
-Điểm dễ nhầm: tường lửa vẫn chạy đúng (chặn kẻ tấn công, cho phép proxy); kẻ tấn công không tự vượt tường lửa mà \emph{nhờ proxy làm hộ} --- mẫu \emph{confused deputy}. Lỗi không ở tường lửa mà ở chỗ proxy nhận quyền từ máy khách rồi hành động thay mà không kiểm đích. Một quyết định đúng phải đồng thời hỏi ba điều: máy khách là \emph{ai} (đã xác thực chưa), đi \emph{qua route/virtual host nào} được phép CONNECT, và tới \emph{đích \texttt{host:port} nào sau khi phân giải} có nằm trong danh sách cho phép. Cấu hình lỗi rút cả ba câu hỏi về đúng một --- ``CONNECT có hợp lệ cú pháp không'' --- và chính khoảng cách giữa \emph{phép kiểm đang làm} với \emph{phép kiểm đáng lẽ phải làm} là logic gap. Về oracle (cơ chế đã mô tả ở phần suy luận trạng thái cổng), mỗi stream chỉ nên được phân vào ba lớp \emph{reachable} (2xx, đường hầm mở), \emph{failed} (503, lỗi proxy hoặc RST\_STREAM) hoặc \emph{indeterminate} (timeout, phản hồi không đủ phân biệt); định thời chỉ là tín hiệu phụ vì timeout trộn lẫn nhiều nguyên nhân, và không được kết luận ``open'' chỉ vì chưa thấy lỗi.
+Một hiểu lầm phổ biến trong thiết kế kiến trúc là ngộ nhận tường lửa bị vô hiệu hóa; trên thực tế, kẻ tấn công đã lợi dụng proxy như một thực thể ủy thác bị nhầm lẫn (\emph{confused deputy}). Lỗi không ở tường lửa mà ở chỗ proxy nhận quyền từ máy khách rồi hành động thay mà không kiểm đích. Một quy trình kiểm soát ủy quyền an toàn đòi hỏi phải đồng thời thẩm định ba yếu tố: danh tính máy khách (đã xác thực chưa), tuyến đường định tuyến được phép CONNECT, và địa chỉ đích sau phân giải có nằm trong danh sách cho phép. Cấu hình lỗi rút cả ba câu hỏi về đúng một --- ``CONNECT có hợp lệ cú pháp không'' --- và chính \emph{sự sai lệch giữa cơ chế kiểm tra cú pháp hiện hành và quy trình xác thực quyền hạn bắt buộc} là logic gap. Về oracle (cơ chế đã mô tả ở phần suy luận trạng thái cổng), mỗi stream chỉ nên được phân vào ba lớp \emph{reachable} (2xx, đường hầm mở), \emph{failed} (503, lỗi proxy hoặc RST\_STREAM) hoặc \emph{indeterminate} (timeout, phản hồi không đủ phân biệt); định thời chỉ là tín hiệu phụ vì timeout trộn lẫn nhiều nguyên nhân, và không được kết luận ``open'' chỉ vì chưa thấy lỗi.
 
 \subsection{Thiết kế lab}
 
@@ -101,12 +101,12 @@ Khoảng hở logic là khoảng cách giữa \emph{cách người vận hành h
 Các ràng buộc bắt buộc:
 
 \begin{itemize}
-    \item chỉ proxy tham gia cả hai network;
+    \item chỉ proxy được kết nối vào cả hai phân vùng mạng (Docker network);
     \item kẻ tấn công không được nối trực tiếp vào network \texttt{internal};
     \item network nội bộ đặt \texttt{internal: true} để ngăn chặn kết nối ra Internet;
     \item listener proxy chỉ gắn vào loopback của host hoặc chỉ được truy cập trong Compose;
     \item không mount Docker socket và không dùng \texttt{network\_mode: host};
-    \item máy khách chỉ nhận một danh sách đích cố định thuộc subnet lab, không nhận CIDR hoặc range tùy ý từ dòng lệnh.
+    \item máy khách chỉ nhận một danh sách đích cố định thuộc subnet lab, không nhận dải mạng CIDR hoặc khoảng IP tùy ý từ dòng lệnh.
 \end{itemize}
 
 
@@ -114,7 +114,7 @@ Các ràng buộc bắt buộc:
 
 \subsubsection{Tắt CONNECT khi không có nhu cầu}
 
-Biện pháp mạnh và đơn giản nhất là không bật CONNECT trên listener hoặc route không cần chức năng này. Việc proxy hỗ trợ HTTP/2 không đồng nghĩa phải hỗ trợ CONNECT. Secure default cần được giữ nguyên thay vì bật upgrade toàn cục vì lý do thử nghiệm hoặc tương thích \cite{envoy-connect-docs}.
+Biện pháp mạnh và đơn giản nhất là không bật CONNECT trên listener hoặc route không cần chức năng này. Việc proxy hỗ trợ HTTP/2 không đồng nghĩa phải hỗ trợ CONNECT. Thiết lập mặc định an toàn (secure by default) cần được duy trì thay vì kích hoạt nâng cấp giao thức (protocol upgrade) trên phạm vi toàn cục vì lý do thử nghiệm hoặc tương thích \cite{envoy-connect-docs}.
 
 \subsubsection{Phân quyền đích đến theo nhiều chiều}
 
@@ -134,8 +134,8 @@ Chỉ giới hạn port 443 là chưa đủ vì dịch vụ nội bộ cũng có
 
 \subsubsection{Phân đoạn mạng và kiểm soát lưu lượng ra}
 
-Proxy chỉ nên có network reachability cần thiết cho nhiệm vụ. Một proxy chuyển tiếp phục vụ luồng ra Internet không nên mặc nhiên truy cập giao diện quản trị, database, container control plane hoặc điểm cuối metadata. Tường lửa và network policy cần chặn các vùng không liên quan ngay cả khi application policy của proxy thất bại. Đây là phòng thủ nhiều lớp, không thay thế phân quyền đích.
+Proxy chỉ nên có phạm vi tiếp cận mạng (network reachability) tối thiểu cho nhiệm vụ. Một proxy chuyển tiếp phục vụ luồng ra Internet không nên mặc nhiên truy cập giao diện quản trị, database, container control plane hoặc điểm cuối metadata. Tường lửa và network policy cần chặn các vùng không liên quan ngay cả khi application policy của proxy thất bại. Đây là phòng thủ nhiều lớp, không thay thế phân quyền đích.
 
 \subsection{Bài học cho thực tế}
 
-CONNECT hợp lệ theo RFC vẫn là capability nguy hiểm nếu proxy ủy quyền đích quá rộng. Multiplexing chỉ tăng hiệu quả; stream mới là đơn vị phù hợp cho nhật ký, quota và oracle. Một phản hồi 403 chỉ là bằng chứng bản vá khi bộ quan sát xác nhận proxy không mở kết nối TCP thượng nguồn trái chính sách. DNS resolution, nếu cần để đánh giá địa chỉ sau phân giải, không được dẫn đến kết nối tới đích bị từ chối. Lab giới hạn ở bản kê khai nội bộ, không là công cụ quét hay bằng chứng về RCE.
+CONNECT hợp lệ theo RFC vẫn là capability nguy hiểm nếu proxy ủy quyền đích quá rộng. Multiplexing chỉ tăng hiệu quả; stream mới là đơn vị phù hợp cho nhật ký giám sát, hạn ngạch (quota) và oracle. Một phản hồi 403 chỉ là bằng chứng bản vá khi bộ quan sát xác nhận proxy không mở kết nối TCP thượng nguồn trái chính sách. DNS resolution, nếu cần để đánh giá địa chỉ sau phân giải, không được dẫn đến kết nối tới đích bị từ chối. Lab giới hạn ở bản kê khai nội bộ, không đóng vai trò là một công cụ quét mạng hay minh chứng cho việc thực thi mã từ xa (RCE).

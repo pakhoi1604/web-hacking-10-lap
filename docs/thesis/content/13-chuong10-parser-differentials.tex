@@ -22,25 +22,25 @@ Sai khác giữa các parser (\textit{parser differential}) xuất hiện khi nh
 
 Một sai khác diễn giải tự nó chưa phải lỗ hổng --- nó chỉ thành lỗ hổng ở đúng một điều kiện: \emph{quyết định cho phép} được tính trên biểu diễn mà bộ kiểm tra dựng lên, còn \emph{hành vi nhạy cảm} lại chạy trên biểu diễn mà bộ thực thi dựng lên. Hai thành phần nhận đúng cùng một chuỗi byte, nhưng thực chất đang nói về hai đối tượng khác nhau. Vì vậy một quy tắc kiểm tra hoàn toàn đúng vẫn có thể bị bỏ qua, và lỗi không nằm trong bản thân một parser nào mà nằm ở \emph{hợp đồng dữ liệu} giữa hai parser --- ở giả định ngầm rằng thứ được kiểm cũng chính là thứ được chạy.
 
-YAML đặc biệt dễ rơi vào tình huống này vì nó không đi thẳng từ văn bản sang cấu trúc dữ liệu. Một tài liệu YAML phải đi qua nhiều bước trung gian --- thẻ (tag), bí danh (alias), rồi mới từ dòng trình bày dựng thành cấu trúc --- và mỗi thư viện có quyền chọn xử lý những bước đó theo cách riêng \cite{yaml-spec-1-2-2}. Hai thư viện cùng ``đọc trót lọt'' một tài liệu không bảo đảm chúng dựng ra cùng một cấu trúc; đó chính là kẽ hở để cùng một tài liệu mang hai nghĩa.
+YAML đặc biệt dễ rơi vào tình huống này vì nó không đi thẳng từ văn bản sang cấu trúc dữ liệu. Một tài liệu YAML phải đi qua nhiều bước trung gian --- thẻ (tag), bí danh (alias), rồi mới từ dòng trình bày dựng thành cấu trúc --- và mỗi thư viện có quyền chọn xử lý những bước đó theo cách riêng \cite{yaml-spec-1-2-2}. Hai thư viện cùng phân tích thành công (\textit{parse successfully}) một tài liệu không bảo đảm chúng dựng ra cùng một cấu trúc; đó chính là kẽ hở để cùng một tài liệu mang hai nghĩa.
 
-Sự cố Devfile của GitLab là một minh chứng công khai \cite{gitlab-devfile-parser-differential-2024}. Devfile là một tài liệu YAML; một tầng kiểm tra khóa \texttt{parent} để chặn việc nhập kế thừa trái phép, sau đó tài liệu được một tầng khác đem đi xử lý. Kẻ tấn công vẫn khai báo khóa \texttt{parent}, nhưng bọc nó bằng một thẻ \texttt{!binary} sao cho tên khóa chỉ hiện nguyên hình \emph{sau khi} được giải mã. Mấu chốt là hai thư viện xử lý thẻ này khác nhau: thư viện ở tầng kiểm tra không giải mã \texttt{!binary} nên không thấy khóa \texttt{parent} và cho tài liệu đi qua; thư viện ở tầng xử lý lại giải mã, thấy \texttt{parent} và đi vào đúng nhánh nhập bị cấm. Cần nói rõ: việc thư viện nào ``mù'' trước thẻ này là do lựa chọn của từng thư viện và từng phiên bản, không phải một thuộc tính cố định của thẻ --- nên chiều của sai lệch hoàn toàn có thể đảo ngược trên một cặp thư viện khác.
+Sự cố Devfile của GitLab là một minh chứng công khai \cite{gitlab-devfile-parser-differential-2024}. Devfile là một tài liệu YAML; một tầng kiểm tra khóa \texttt{parent} để chặn việc nhập kế thừa trái phép, sau đó tài liệu được một tầng khác đem đi xử lý. Kẻ tấn công vẫn khai báo khóa \texttt{parent}, nhưng bọc nó bằng một thẻ \texttt{!binary} sao cho tên khóa chỉ hiện nguyên hình \emph{sau khi} được giải mã. Mấu chốt là hai thư viện xử lý thẻ này khác nhau: thư viện ở tầng kiểm tra không giải mã \texttt{!binary} nên không thấy khóa \texttt{parent} và cho tài liệu đi qua; thư viện ở tầng xử lý lại giải mã, thấy \texttt{parent} và đi vào đúng nhánh nhập bị cấm. Cần nói rõ: việc thư viện nào bỏ qua hoặc không phân giải thẻ này là do lựa chọn của từng thư viện và từng phiên bản, không phải một thuộc tính cố định của thẻ --- nên chiều của sai lệch hoàn toàn có thể đảo ngược trên một cặp thư viện khác.
 
-Bản thân khoảng lệch đó chưa ghi được tệp; nó chỉ mở được cửa vào nhánh bị cấm. Phải ghép thêm một lỗi path traversal ở bước giải nén archive thì chuỗi mới đi tới ghi tệp tùy ý. Nhưng phần cốt lõi đã đủ rõ: bộ kiểm tra và bộ thực thi nhận cùng một tài liệu mà thấy hai cấu trúc khác nhau, và chính khoảng cách đó vô hiệu hóa một quy tắc kiểm tra vốn đúng.
+Bản thân khoảng lệch đó chưa ghi được tệp; nó chỉ kích hoạt nhánh xử lý nhập khẩu (import) vốn bị hạn chế. Phải ghép thêm một lỗi path traversal ở bước giải nén archive thì chuỗi mới đi tới ghi tệp tùy ý. Nhưng phần cốt lõi đã đủ rõ: bộ kiểm tra và bộ thực thi nhận cùng một tài liệu mà thấy hai cấu trúc khác nhau, và chính khoảng cách đó vô hiệu hóa một quy tắc kiểm tra vốn đúng.
 
 \subsection{Cơ chế kỹ thuật: khoảng hở logic và oracle}
 
 \subsubsection{Khoảng hở logic: kiểm trên một cấu trúc, thực thi trên cấu trúc khác}
 
-Ở chế độ không an toàn, tài liệu đi qua \emph{hai} lần phân tích. Lần đầu, bộ xác thực đọc tài liệu, dựng cấu trúc của riêng nó, và áp quy tắc chính sách --- ở đây là ``không được có khóa \texttt{parent}''. Nếu đạt, lỗi cốt lõi xuất hiện: bộ xác thực chuyển tiếp \emph{nguyên chuỗi byte} sang bộ thực thi, thay vì chuyển cấu trúc mà nó vừa duyệt. Bộ thực thi phân tích lại từ đầu, dựng cấu trúc của \emph{riêng nó}, và nếu cấu trúc đó có khóa \texttt{parent} thì đi vào nhánh import bị cấm. Nói ngắn gọn: chính sách được kiểm trên một cấu trúc, còn hành vi lại chạy trên một cấu trúc khác.
+Ở chế độ không an toàn, tài liệu đi qua \emph{hai} lần phân tích. Lần đầu, bộ xác thực đọc tài liệu, xây dựng biểu diễn dữ liệu của riêng nó, và áp quy tắc chính sách --- ở đây là ``không được có khóa \texttt{parent}''. Nếu đạt, điểm khiếm khuyết xuất hiện khi bộ xác thực chuyển tiếp \emph{chuỗi byte thô} sang bộ thực thi, thay vì chuyển cấu trúc mà nó vừa duyệt. Bộ thực thi phân tích lại từ đầu, tạo cấu trúc của \emph{riêng nó}, và nếu cấu trúc đó có khóa \texttt{parent} thì đi vào nhánh import bị cấm. Nói ngắn gọn: chính sách được kiểm trên một cấu trúc, còn hành vi lại chạy trên một cấu trúc khác.
 
-Khoảng hở nằm gọn trong một bất biến: khóa \texttt{parent} \emph{vắng mặt} ở cấu trúc mà bộ xác thực thấy, nhưng \emph{có mặt} ở cấu trúc mà bộ thực thi dựng. Payload cụ thể chỉ là một \emph{nhân chứng} cho bất biến đó --- nên chặn riêng chuỗi \texttt{!binary} là chưa đủ: nó chỉ bịt một nhân chứng, chưa bảo đảm mọi tài liệu được xác thực cho qua đều mang cùng ý nghĩa ở bộ thực thi.
+Khoảng hở nằm gọn trong một bất biến: khóa \texttt{parent} \emph{vắng mặt} ở cấu trúc mà bộ xác thực thấy, nhưng \emph{có mặt} ở cấu trúc mà bộ thực thi dựng. Payload cụ thể chỉ đóng vai trò là một vector minh chứng (\textit{witness}) cho bất biến đó --- do vậy việc chỉ chặn chuỗi \texttt{!binary} đơn thuần là cách vá cục bộ theo mẫu (\textit{pattern-based patch}), chưa thể đảm bảo mọi tài liệu được xác thực cho qua đều mang cùng ý nghĩa ở bộ thực thi.
 
-Lab hiện thực quan hệ này bằng hai engine cụ thể để cơ chế tái lập được: bộ xác thực dùng Go \texttt{yaml.v3}, bộ thực thi dùng Ruby \texttt{Psych}. Nhân chứng là khóa \texttt{!binary "cGFyZW50"} (base64 của \texttt{parent}): Go để nguyên chuỗi \texttt{cGFyZW50} nên bộ xác thực mù, còn Ruby giải mã thành \texttt{parent} nên bộ thực thi vào nhánh import. Sự cố GitLab gốc có chiều engine ngược lại (Ruby mù, Go thấy \texttt{parent}), nhưng trên cặp phiên bản đã cố định của lab thì chính Go bỏ qua \texttt{!binary}; lab hoán vai để giữ đúng cơ chế, và chi tiết này cho thấy parser differential phụ thuộc mạnh vào phiên bản implementation. Hành vi nhạy cảm được thu về một sink an toàn --- nạp profile nội bộ và ghi một marker --- thay cho bước ghi tệp của chuỗi gốc.
+Lab hiện thực quan hệ này bằng hai engine cụ thể để cơ chế tái lập được: bộ xác thực dùng Go \texttt{yaml.v3}, bộ thực thi dùng Ruby \texttt{Psych}. Vector minh chứng là khóa \texttt{!binary "cGFyZW50"} (base64 của \texttt{parent}): Go để nguyên chuỗi \texttt{cGFyZW50} nên bộ xác thực bỏ qua thẻ \texttt{!binary}, còn Ruby giải mã thành \texttt{parent} nên bộ thực thi vào nhánh import. Sự cố GitLab gốc có chiều engine ngược lại (Ruby bỏ qua \texttt{!binary}, Go thấy \texttt{parent}), nhưng trên cặp phiên bản đã cố định của lab thì chính Go bỏ qua \texttt{!binary}; lab hoán vai để giữ đúng cơ chế, và chi tiết này cho thấy parser differential phụ thuộc mạnh vào phiên bản implementation. Hành vi nhạy cảm được thu về một sink an toàn --- nạp profile nội bộ và ghi một marker --- thay cho bước ghi tệp của chuỗi gốc.
 
 \subsubsection{Oracle: đọc kết quả từ phía kẻ tấn công}
 
-Kẻ tấn công không đọc được nhật ký, AST hay tệp đánh dấu nội bộ; họ chỉ thấy những gì API trả ra. Vì vậy oracle được dựng từ ba tín hiệu công khai: mã trạng thái khi nộp tài liệu (\texttt{POST /submit}), trạng thái của job xử lý (\texttt{GET /jobs/\{id\}}), và \emph{profile} mà workspace mô phỏng áp dụng sau cùng. Profile cuối là tín hiệu quyết định vì nó tiết lộ bộ thực thi đã đi vào nhánh nào. Ba kết cục được chuẩn hóa:
+Kẻ tấn công không đọc được nhật ký, AST hay tệp đánh dấu nội bộ; họ chỉ thấy những gì API trả ra. Vì vậy oracle được dựng từ ba tín hiệu công khai: mã trạng thái khi nộp tài liệu (\texttt{POST /submit}), trạng thái của tác vụ (\texttt{job}) xử lý (\texttt{GET /jobs/\{id\}}), và \emph{profile} mà workspace mô phỏng áp dụng sau cùng. Profile cuối là tín hiệu quyết định vì nó tiết lộ bộ thực thi đã đi vào nhánh nào. Ba kết cục được chuẩn hóa:
 
 \begin{center}
 \small
@@ -78,7 +78,7 @@ PARENT\_APPLIED & A cho phép, B nhận ra parent & HTTP 202; job hoàn tất v�
 
         \draw[arrow] (harness) to[bend left=10] node[above, font=\scriptsize]{POST /submit} (va);
         \draw[arrow] (va) to[bend left=10] node[below, font=\scriptsize]{status + profile} (harness);
-        \draw[arrow] (va) -- node[above, font=\scriptsize]{raw bytes} (vb);
+        \draw[arrow] (va) -- node[above, font=\scriptsize]{chuỗi byte thô} (vb);
         \draw[arrow] (vb) -- node[right, font=\scriptsize]{import $\to$ marker} (reg);
         \draw[dashedarrow] (va) -- (obs);
         \draw[dashedarrow] (vb) -- (obs);
@@ -91,13 +91,13 @@ PARENT\_APPLIED & A cho phép, B nhận ra parent & HTTP 202; job hoàn tất v�
 
 \subsection{Phòng thủ và giảm thiểu}
 
-Kiến trúc validate--reparse--execute của Lab~10 theo mẫu chung (Hình~\ref{fig:generic-lab-topology}): máy khách gửi raw YAML; Validator~A (Go \texttt{yaml.v3}) kiểm tra; ở chế độ không an toàn raw bytes tiếp tục sang Executor~B (Ruby Psych); mock registry ghi dấu mốc; bộ quan sát chụp snapshot A/B.
+Kiến trúc validate--reparse--execute của Lab~10 theo mẫu chung (Hình~\ref{fig:generic-lab-topology}): máy khách gửi tài liệu YAML gốc; Validator~A (Go \texttt{yaml.v3}) kiểm tra; ở chế độ không an toàn chuỗi byte thô tiếp tục sang Executor~B (Ruby Psych); mock registry ghi dấu mốc; bộ quan sát chụp snapshot A/B.
 
 \subsubsection{Phân tích cú pháp một lần và truyền biểu diễn đã kiểm tra}
 
-Biện pháp mạnh nhất là tạo một nguồn sự thật duy nhất. Thành phần đã thực hiện security decision phải chuyển tiếp đúng cấu trúc đã được kiểm tra, hoặc một DTO được sinh từ cấu trúc đó. Hạ nguồn không được quay lại raw bytes và tự diễn giải lần nữa.
+Biện pháp mạnh nhất là tạo một nguồn dữ liệu chuẩn duy nhất (\textit{single source of truth}). Thành phần đã thực hiện quyết định an ninh phải chuyển tiếp đúng cấu trúc đã được kiểm tra, hoặc một DTO được sinh từ cấu trúc đó. Hạ nguồn không được quay lại chuỗi byte thô và tự diễn giải lần nữa.
 
-Với kiến trúc bắt buộc dùng nhiều ngôn ngữ, DTO nên có schema nhỏ, kiểu dữ liệu rõ và tuần tự hóa đơn nghĩa. Việc chuyển YAML sang JSON không tự động an toàn nếu hạ nguồn vẫn giữ một bản raw YAML khác để xử lý song song.
+Với kiến trúc bắt buộc dùng nhiều ngôn ngữ, DTO nên có schema nhỏ, kiểu dữ liệu rõ và tuần tự hóa đơn nghĩa. Việc chuyển YAML sang JSON không tự động an toàn nếu hạ nguồn vẫn giữ một bản tài liệu YAML gốc khác để xử lý song song.
 
 \subsubsection{Phân loại hiệu quả biện pháp}
 
@@ -110,7 +110,7 @@ Bảng~\ref{tab:parser-differential-defense-classification} (Phụ lục~\ref{ap
 Parser là một phần của ranh giới tin cậy. Một quy tắc kiểm tra hợp lệ không thể được đánh giá độc lập với cách dữ liệu được xây dựng và sử dụng ở hạ nguồn. Khi rà soát hệ thống, cần truy dấu cả chuỗi byte lẫn chuỗi biểu diễn:
 
 \begin{quote}
-Đầu vào nào được parse ở đâu, security decision dùng AST nào, và sink cuối cùng dùng chính AST đó hay một lần parse khác?
+Đầu vào nào được phân tích cú pháp ở đâu, quyết định an ninh dùng AST nào, và sink cuối cùng dùng chính AST đó hay một lần phân tích cú pháp khác?
 \end{quote}
 
-Trường hợp GitLab minh họa rằng parser differential thường là khả năng khai thác cơ bản mở đường cho một sink khác, chứ không nhất thiết tự tạo RCE hoặc file write \cite{gitlab-devfile-parser-differential-2024}. Vì vậy, đánh giá tác động phải tách rõ cơ chế vượt qua và capability hạ nguồn.
+Trường hợp GitLab minh họa rằng parser differential thường là khả năng khai thác cơ bản mở đường cho một sink khác, chứ không nhất thiết tự tạo RCE hoặc thao tác ghi tệp tùy ý \cite{gitlab-devfile-parser-differential-2024}. Vì vậy, đánh giá tác động phải tách rõ cơ chế vượt qua và capability hạ nguồn.
