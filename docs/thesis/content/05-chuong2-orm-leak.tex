@@ -8,7 +8,7 @@
 
 Kỹ thuật \textit{ORM Leaking More Than You Joined For} được xếp thứ hai trong danh sách các kỹ thuật tấn công web nổi bật năm 2025 của PortSwigger. Điểm đáng chú ý của nghiên cứu không nằm ở một ORM cụ thể, mà ở một lớp sai sót tổng quát: API cho phép phía gửi yêu cầu điều khiển trường, quan hệ hoặc toán tử lọc, trong khi ứng dụng chỉ kiểm soát dữ liệu được trả về mà không kiểm soát đầy đủ dữ liệu được phép dùng làm điều kiện truy vấn \cite{portswigger-top10-2025,brown-orm-leaking-2025}.
 
-Lab~02 hiện thực chuỗi nghiên cứu trên nền Django REST Framework: một API tìm kiếm chuyển thẳng cặp \texttt{filter\_field}/\texttt{filter\_value} từ phía khách vào bộ lọc QuerySet. Chế độ không an toàn tạo oracle từ tập kết quả. Chế độ phòng thủ thay thế cú pháp ORM mở bằng một hợp đồng lọc tường minh: một whitelist tên lọc nghiệp vụ trả 403 cho mọi trường ngoài danh sách.
+Lab~02 hiện thực chuỗi nghiên cứu trên nền Django REST Framework: một API tìm kiếm chuyển thẳng cặp \texttt{filter\_field}/\texttt{filter\_value} từ phía khách vào bộ lọc QuerySet. Chế độ không an toàn tạo oracle từ tập kết quả. Chế độ phòng thủ thay thế cú pháp ORM mở bằng một hợp đồng lọc tường minh: một danh sách cho phép tên lọc nghiệp vụ trả 403 cho mọi trường ngoài danh sách.
 
 \subsection{Mô tả vấn đề}
 
@@ -49,13 +49,13 @@ Tín hiệu trực tiếp của lab là số bản ghi và độ dài phản h�
 
 \subsubsection{Khoảng hở giữa kiểm tra và thực thi}
 
-Lab chỉ triển khai một bản vá: whitelist tên lọc, trình bày ở phần Phòng thủ và giảm thiểu. Để thấy vì sao whitelist mới xử lý nguyên nhân gốc, cần xét hai cách vá yếu hơn thường bị nhầm là đủ. \emph{Lab không triển khai hai cách này}; chúng chỉ là phản ví dụ.
+Lab chỉ triển khai một bản vá: danh sách cho phép tên lọc, trình bày ở phần Phòng thủ và giảm thiểu. Để thấy vì sao danh sách cho phép mới xử lý nguyên nhân gốc, cần xét hai cách vá yếu hơn thường bị nhầm là đủ. \emph{Lab không triển khai hai cách này}; chúng chỉ là phản ví dụ.
 
-Cách thứ nhất --- chặn theo danh sách đen tên cột bí mật --- chưa đủ vì phải liệt kê cho \emph{đủ} mọi cột nhạy cảm trên mọi quan hệ tới được. Chặn \texttt{password\_hash} nhưng bỏ sót \texttt{author\_\_secrets\_\_reset\_token} (chứa FLAG2), hay \texttt{api\_secret} và \texttt{session\_token}, thì các bí mật đó vẫn rò. Danh sách đen còn fail-open: mỗi cột hay quan hệ được thêm vào model sau này mặc định được phép cho tới khi có người nhớ bổ sung vào danh sách cấm.
+Cách thứ nhất --- chặn theo danh sách chặn tên cột bí mật --- chưa đủ vì phải liệt kê cho \emph{đủ} mọi cột nhạy cảm trên mọi quan hệ tới được. Chặn \texttt{password\_hash} nhưng bỏ sót \texttt{author\_\_secrets\_\_reset\_token} (chứa FLAG2), hay \texttt{api\_secret} và \texttt{session\_token}, thì các bí mật đó vẫn rò. Danh sách đen còn fail-open: mỗi cột hay quan hệ được thêm vào model sau này mặc định được phép cho tới khi có người nhớ bổ sung vào danh sách cấm.
 
 Cách thứ hai --- chỉ kiểm tra \emph{segment đầu} của biểu thức lọc --- dính lỗi \emph{validate-before-transform}. Nếu lớp kiểm tra tách \texttt{filter\_field} theo \texttt{\_\_} rồi chỉ duyệt phần đầu, thì \texttt{author\_\_password\_hash} lọt vì \texttt{author} là quan hệ hợp lệ (đã dùng cho \texttt{author\_\_username}), nhưng ORM phân giải tiếp \texttt{\_\_password\_hash} tới cột bí mật. Chính sách đánh giá biểu diễn A (segment đầu), còn ORM thực thi biểu diễn B (đường traversal đầy đủ); điểm kiểm tra luôn nằm trước khi biểu thức đạt hình dạng cuối cùng, nên kẻ tấn công chỉ cần đẩy phần bí mật sang sau điểm kiểm tra.
 
-Ngoài ra, làm phản hồi đồng đều hơn (cùng mã trạng thái, nội dung, độ trễ) có thể khiến oracle khó đo nhưng không xóa khoảng hở logic: câu trả lời đúng/sai vẫn nằm trong tập kết quả. Vì vậy lab chọn whitelist --- công bố tập tên lọc nghiệp vụ và ánh xạ sang tra cứu cố định --- để chặn máy khách tạo điều kiện trên trường bí mật \emph{trước khi} QuerySet được xây dựng.
+Ngoài ra, làm phản hồi đồng đều hơn (cùng mã trạng thái, nội dung, độ trễ) có thể khiến oracle khó đo nhưng không xóa khoảng hở logic: câu trả lời đúng/sai vẫn nằm trong tập kết quả. Vì vậy lab chọn danh sách cho phép --- công bố tập tên lọc nghiệp vụ và ánh xạ sang tra cứu cố định --- để chặn máy khách tạo điều kiện trên trường bí mật \emph{trước khi} QuerySet được xây dựng.
 \subsection{Thiết kế lab}
 
 \subsubsection{Kiến trúc và ranh giới quan sát}
@@ -90,7 +90,7 @@ Dữ liệu mồi nằm trực tiếp trong cơ sở dữ liệu, không phải 
 
 Hợp đồng phản hồi cố ý thu hẹp: bộ tuần tự hóa chỉ trả về trường công khai của \texttt{stories} và một đối tượng tác giả rút gọn (\texttt{id}, \texttt{username}, \texttt{role}). Các cột bí mật và cột ẩn không bao giờ xuất hiện trong thân JSON. Vì vậy hai flag không thể đọc trực tiếp; chúng chỉ lộ ra qua oracle kết quả đã trình bày ở Mục~\ref{subsec:orm-oracle}, khi máy khách đi theo quan hệ khóa ngoại tới \texttt{author\_\_password\_hash} và \texttt{author\_\_secrets\_\_reset\_token}. Đây là điểm mấu chốt: giới hạn trường \emph{trả về} không đồng nghĩa với giới hạn trường có thể \emph{lọc}.
 
-Hai chế độ dùng chung mã nguồn và dữ liệu mồi; khác biệt duy nhất nằm ở lớp chính sách lọc. Chế độ không an toàn chuyển thẳng \texttt{filter\_field} vào QuerySet (Listing~\ref{lst:orm-insecure-sink}); chế độ an toàn áp whitelist tên lọc, trình bày ở phần Phòng thủ và giảm thiểu.
+Hai chế độ dùng chung mã nguồn và dữ liệu mồi; khác biệt duy nhất nằm ở lớp chính sách lọc. Chế độ không an toàn chuyển thẳng \texttt{filter\_field} vào QuerySet (Listing~\ref{lst:orm-insecure-sink}); chế độ an toàn áp danh sách cho phép tên lọc, trình bày ở phần Phòng thủ và giảm thiểu.
 
 \subsection{Phòng thủ và giảm thiểu}
 

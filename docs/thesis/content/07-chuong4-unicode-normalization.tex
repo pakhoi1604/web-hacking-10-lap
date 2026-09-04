@@ -43,16 +43,16 @@ Cả hai là khoảng hở logic quan sát trực tiếp qua HTTP, không phải
         arrow/.style={-{Latex[length=2mm]}, thick},
         dashedarrow/.style={-{Latex[length=2mm]}, dashed}
     ]
-        \node[box] (tester) {Browser / Burp\\đầu vào thô};
-        \node[box, right=of tester] (proxy) {Proxy nginx \texttt{:5004}\\policy trên path thô};
+        \node[box] (tester) {Browser / Burp\\Raw input};
+        \node[box, right=of tester] (proxy) {Nginx proxy \texttt{:5004}\\Policy on raw path};
         \node[box, right=of proxy] (app) {Victim App\\decode \& NFKC};
-        \node[data, below=of app] (dispatch) {Định danh \& điều phối\\theo canonical key};
-        \node[box, below=of proxy] (observer) {Log / transcript\\ground truth giảng viên};
+        \node[data, below=of app] (dispatch) {Identity \& routing\\by canonical key};
+        \node[box, below=of proxy] (observer) {Logs / transcript\\Ground Truth};
 
-        \draw[arrow] (tester) -- node[above, font=\scriptsize]{path thô} (proxy);
+        \draw[arrow] (tester) -- node[above, font=\scriptsize]{raw path} (proxy);
         \draw[arrow] (proxy) -- node[above, font=\scriptsize]{forward + policy} (app);
-        \draw[arrow] (app) -- node[right, font=\scriptsize, align=left]{canonical slug\\(\emph{biểu diễn đổi nghĩa})} (dispatch);
-        \draw[arrow] (app) to[bend right=22] node[above, font=\scriptsize]{phản hồi: route, flag} (tester);
+        \draw[arrow] (app) -- node[right, font=\scriptsize, align=left]{canonical slug\\(\emph{changed meaning})} (dispatch);
+        \draw[arrow] (app) to[bend right=22] node[above, font=\scriptsize]{response: route, flag} (tester);
         \draw[dashedarrow] (proxy) -- (observer);
         \draw[dashedarrow] (app) -- (observer);
         \draw[dashedarrow] (dispatch) -- (observer);
@@ -69,7 +69,7 @@ Các ranh giới biểu diễn của Lab~04 theo mẫu chung (Hình~\ref{fig:gen
 
 Mỗi loại dữ liệu cần quy định encoding được chấp nhận, tầng chịu trách nhiệm giải mã, số lần giải mã, normalization form, policy ký tự sau chuẩn hóa chính tắc và key bất biến dùng cho tra cứu hoặc điều phối. Không được có phép biến đổi làm thay đổi security-relevant meaning sau phân quyền.
 
-Không nên áp dụng NFKC mặc định cho mọi nội dung. Compatibility normalization có thể phù hợp với identifier có alphabet hạn chế, nhưng có thể làm mất phân biệt có ý nghĩa trong văn bản tự do. Quyết định phải theo trường và có positive tests.
+Không nên áp dụng NFKC mặc định cho mọi nội dung. Compatibility normalization có thể phù hợp với identifier có alphabet hạn chế, nhưng có thể làm mất phân biệt có ý nghĩa trong văn bản tự do. Quyết định phải theo trường và có đối chứng dương.
 
 \subsubsection{Định danh canonical-first}
 

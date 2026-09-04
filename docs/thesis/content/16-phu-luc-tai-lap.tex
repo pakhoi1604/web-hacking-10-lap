@@ -5,7 +5,7 @@
 \chapter{TÁI LẬP}
 \label{app:reproducibility}
 
-Phụ lục này là bản kê khai ở mức kho mã. Mỗi dòng dẫn tới tệp cấu hình, lệnh và bằng chứng có trong hiện vật thực nghiệm. Bảy lab (L1--L4, L6, L7, L9) đã có hồi quy tự động không an toàn/an toàn, môi trường cố định phiên bản và bản kê khai tái lập (\texttt{reproducibility.md}), tương ứng mức M3. L8 và L10 dừng ở M2: L8 có đối chứng không an toàn/an toàn và kiểm thử hợp đồng cho oracle lẫn phòng thủ nhưng chưa có hồi quy định thời tự động và phân phối được công bố; L10 (Parser differentials) có hồi quy tự động và môi trường cố định phiên bản nhưng được xếp M2, chờ kiểm chứng tái lập độc lập cho quan hệ differential. L5 (SOAPwn) còn ở M0 do phụ thuộc Windows/.NET ngoài phạm vi đợt này; với L5 phụ lục chỉ ghi hợp đồng thiết kế, không suy diễn đã có lần chạy bằng chứng.
+Phụ lục này là bản kê khai ở mức kho mã. Mỗi dòng dẫn tới tệp cấu hình, lệnh và bằng chứng có trong sản phẩm thực nghiệm. Bảy lab (L1--L4, L6, L7, L9) đã có hồi quy tự động không an toàn/an toàn, môi trường cố định phiên bản và bản kê khai tái lập (\texttt{reproducibility.md}), tương ứng mức M3. L8 và L10 dừng ở M2: L8 có đối chứng không an toàn/an toàn và kiểm thử hợp đồng cho oracle lẫn phòng thủ nhưng chưa có hồi quy định thời tự động và phân phối được công bố; L10 (Parser differentials) có hồi quy tự động và môi trường cố định phiên bản nhưng được xếp M2, chờ kiểm chứng tái lập độc lập cho quan hệ differential. L5 (SOAPwn) còn ở M0 do phụ thuộc Windows/.NET ngoài phạm vi đợt này; với L5 phụ lục chỉ ghi hợp đồng thiết kế, không suy diễn đã có lần chạy bằng chứng.
 
 \clearpage
 \begin{landscape}
@@ -28,19 +28,19 @@ Phụ lục này là bản kê khai ở mức kho mã. Mỗi dòng dẫn tới t
 \hline
 \textbf{L2 ORM leak} & Docker Compose; Dockerfile nạn nhân/phòng thủ & \texttt{requirements.txt}; phiên bản ORM theo tệp khóa/sản phẩm phụ thuộc & \texttt{./script.sh reset}; \texttt{./script.sh test} \\
 \hline
-\textbf{L3 SSRF redirect loop} & Docker Compose; Node nạn nhân/phòng thủ & \texttt{package.json}; mã băm ảnh đã cố định (xem \texttt{reproducibility.md}) & Compose thường hoặc lớp phủ an toàn; hồi quy \texttt{tests/regression.mjs} \\
+\textbf{L3 SSRF redirect loop} & Docker Compose; Node nạn nhân/phòng thủ & \texttt{package.json}; giá trị băm ảnh đã cố định (xem \texttt{reproducibility.md}) & Compose thường hoặc lớp phủ an toàn; hồi quy \texttt{tests/regression.mjs} \\
 \hline
 \textbf{L4 Unicode} & Docker Compose; Node nạn nhân/phòng thủ & \texttt{package.json}; Dockerfile cho proxy/nạn nhân/phòng thủ & \texttt{docker compose up --build}; lớp phủ an toàn; \texttt{./tests/test\_secure.sh} \\
 \hline
-\textbf{L5 SOAPwn} & nạn nhân Windows/.NET Framework; dịch vụ hỗ trợ Docker & Windows profile là extension; version/mã băm phải ghi trong lần chạy bằng chứng & \texttt{setup-lab-env.md}; dịch vụ hỗ trợ Compose \\
+\textbf{L5 SOAPwn} & nạn nhân Windows/.NET Framework; dịch vụ hỗ trợ Docker & Windows profile là mở rộng; version/giá trị băm phải ghi trong lần chạy bằng chứng & \texttt{setup-lab-env.md}; dịch vụ hỗ trợ Compose \\
 \hline
 \textbf{L6 ETag} & Docker Compose; Node và bộ chạy trình duyệt & \texttt{package.json}; ảnh/profile trình duyệt theo sản phẩm & \texttt{./script.sh}; kiểm thử profile bộ chạy trình duyệt; lớp phủ an toàn \\
 \hline
 \textbf{L7 Next.js} & Docker Compose; ứng dụng Next.js & \texttt{package.json}; cặp phiên bản 14.2.6/14.2.10 theo tệp khóa phiên bản (xem \texttt{reproducibility.md}) & \texttt{reproducibility.md} và Compose \\
 \hline
-\textbf{L8 XS-Leak redirect} & Docker Compose; bộ chạy Chromium/Playwright & \texttt{package.json} của bộ chạy trình duyệt; mã băm ảnh cần ghi cùng kết quả & \texttt{./script.sh}; Compose thường hoặc lớp phủ an toàn \\
+\textbf{L8 XS-Leak redirect} & Docker Compose; bộ chạy Chromium/Playwright & \texttt{package.json} của bộ chạy trình duyệt; giá trị băm ảnh cần ghi cùng kết quả & \texttt{./script.sh}; Compose thường hoặc lớp phủ an toàn \\
 \hline
-\textbf{L9 HTTP/2 CONNECT} & Docker Compose; Envoy proxy và máy khách H2 & mã băm ảnh Envoy đã cố định; máy khách Go theo \texttt{go.sum} (xem \texttt{reproducibility.md}) & Compose + lớp phủ an toàn/an toàn nghiêm ngặt; hồi quy \texttt{tests/regression.mjs} \\
+\textbf{L9 HTTP/2 CONNECT} & Docker Compose; Envoy proxy và máy khách H2 & giá trị băm ảnh Envoy đã cố định; máy khách Go theo \texttt{go.sum} (xem \texttt{reproducibility.md}) & Compose + lớp phủ an toàn/an toàn nghiêm ngặt; hồi quy \texttt{tests/regression.mjs} \\
 \hline
 \textbf{L10 Parser differentials} & Docker Compose; dịch vụ Go \texttt{yaml.v3} và Ruby Psych & \texttt{go.sum} + \texttt{Gemfile.lock} đã cố định (xem \texttt{reproducibility.md}) & Compose + lớp phủ an toàn; hồi quy \texttt{tests/regression.mjs} \\
 \hline
@@ -71,7 +71,7 @@ Phụ lục này là bản kê khai ở mức kho mã. Mỗi dòng dẫn tới t
 \hline
 \textbf{L4 Unicode} & Differential chủ thể/route xuất hiện & Chính sách canonical-first giữ đối chứng dương Unicode & \texttt{script.sh}, Compose, kiểm thử Node và kiểm thử an toàn \\
 \hline
-\textbf{L5 SOAPwn} & Mục tiêu: trace đã ghi hoặc Windows profile quan sát hiệu ứng phụ transport & Mục tiêu: chính sách điểm cuối chặn trước luồng yêu cầu & Hợp đồng trong \texttt{guide.md} và \texttt{setup-lab-env.md}; chưa có lần chạy bằng chứng công bố \\
+\textbf{L5 SOAPwn} & Mục tiêu: trace đã ghi hoặc Windows profile quan sát hiệu ứng phụ transport & Mục tiêu: chính sách điểm cuối chặn trước request stream & Hợp đồng trong \texttt{guide.md} và \texttt{setup-lab-env.md}; chưa có lần chạy bằng chứng công bố \\
 \hline
 \textbf{L6 ETag} & Oracle lịch sử phân biệt trúng/trượt & \texttt{no-store} và phòng thủ CSRF làm oracle mất phân lớp & \texttt{script.sh}, Compose, đầu ra trình duyệt và kiểm thử an toàn \\
 \hline
@@ -79,7 +79,7 @@ Phụ lục này là bản kê khai ở mức kho mã. Mỗi dòng dẫn tới t
 \hline
 \textbf{L8 XS-Leak redirect} & Topology chuyển hướng tạo tín hiệu định thời quan sát được ở trình duyệt (\texttt{result>500}) & Máy chủ chuyển hướng chung đưa bộ phân loại về mốc cơ sở & Kiểm thử hợp đồng kẻ tấn công/phòng thủ trong \texttt{tests/}, Compose + lớp phủ an toàn; hồi quy định thời tự động và phân phối là hướng phát triển \\
 \hline
-\textbf{L9 HTTP/2 CONNECT} & Oracle 2xx/error cấp luồng và dấu mốc đường hầm & Đích ngoài danh sách cho phép bị chặn trước kết nối thượng nguồn (RBAC) & \texttt{tests/regression.mjs}, Compose, \texttt{evidence/regression/summary.json} và \texttt{reproducibility.md} \\
+\textbf{L9 HTTP/2 CONNECT} & Oracle 2xx/error cấp stream và dấu mốc đường hầm & Đích ngoài danh sách cho phép bị chặn trước kết nối thượng nguồn (RBAC) & \texttt{tests/regression.mjs}, Compose, \texttt{evidence/regression/summary.json} và \texttt{reproducibility.md} \\
 \hline
 \textbf{L10 Parser differentials} & Cùng YAML thô tạo vượt chính sách và profile import (Go \texttt{yaml.v3} mù / Ruby Psych giải mã \texttt{!binary}) & DTO parse-once loại phân tích lại thô và dấu mốc & \texttt{tests/regression.mjs}, witness tập ngữ liệu, \texttt{evidence/regression/summary.json} và \texttt{reproducibility.md} \\
 \hline
@@ -87,12 +87,12 @@ Phụ lục này là bản kê khai ở mức kho mã. Mỗi dòng dẫn tới t
 \end{landscape}
 \pagestyle{fancy}
 
-Lệnh đặt lại có tính phá hủy volume chỉ được dùng trong mạng cục bộ của từng lab và phải được thực hiện từ đúng thư mục lab. Một lần tái lập hợp lệ lưu bản kê khai môi trường, bằng chứng thô phía tấn công quan sát được và dữ liệu nền chuẩn tách riêng. Với L5 (M0), phụ lục chỉ ghi hợp đồng thiết kế và đường dựng dự kiến; không suy diễn rằng đã có lần chạy bằng chứng hoặc hồi quy an toàn. Với L8 (M2), phụ lục ghi kiểm thử hợp đồng và chế độ đối chứng; hồi quy định thời tự động là hướng phát triển.
+Lệnh đặt lại có tính phá hủy volume chỉ được dùng trong mạng cục bộ của từng lab và phải được thực hiện từ đúng thư mục lab. Một lần tái lập hợp lệ lưu bản kê khai môi trường, bằng chứng thô kẻ tấn công quan sát được và dữ liệu nền chuẩn tách riêng. Với L5 (M0), phụ lục chỉ ghi hợp đồng thiết kế và đường dựng dự kiến; không suy diễn rằng đã có lần chạy bằng chứng hoặc hồi quy an toàn. Với L8 (M2), phụ lục ghi kiểm thử hợp đồng và chế độ đối chứng; hồi quy định thời tự động là hướng phát triển.
 
 \section{Con trỏ bằng chứng chạy cho các lab M3}
 \label{sec:m3-evidence-pointer}
 
-Mỗi lab được xếp M3 trong Bảng~\ref{tab:lab-maturity} phải truy được tới một vật chứng chạy cụ thể, không chỉ là khẳng định. Bảng~\ref{tab:m3-evidence-pointer} liệt kê, cho từng lab M3, tệp kết quả hồi quy do cổng \texttt{./script.sh regression} (hoặc \texttt{regress}) sinh ra, kết luận đạt/không đạt và giá trị băm SHA-256 của tệp tại thời điểm chốt bản thảo. Tệp được commit cùng mã nguồn; giám khảo có thể mở trực tiếp hoặc kiểm tra lại băm bằng \texttt{sha256sum <đường dẫn>}. L5 (M0), L8 (M2) và L10 (M2) không nằm trong bảng: L5 phụ thuộc Windows/.NET và L8 chưa có hồi quy timing tự động, còn L10 tuy có hồi quy tự động nhưng được xếp M2 vì đang chờ kiểm chứng tái lập độc lập cho quan hệ differential; trạng thái của chúng đã nêu ở đoạn trên.
+Mỗi lab được xếp M3 trong Bảng~\ref{tab:lab-maturity} phải truy được tới một minh chứng chạy cụ thể, không chỉ là khẳng định. Bảng~\ref{tab:m3-evidence-pointer} liệt kê, cho từng lab M3, tệp kết quả hồi quy do cổng \texttt{./script.sh regression} (hoặc \texttt{regress}) sinh ra, kết luận đạt/không đạt và giá trị băm SHA-256 của tệp tại thời điểm chốt bản thảo. Tệp được commit cùng mã nguồn; giám khảo có thể mở trực tiếp hoặc kiểm tra lại giá trị băm bằng \texttt{sha256sum <đường dẫn>}. L5 (M0), L8 (M2) và L10 (M2) không nằm trong bảng: L5 phụ thuộc Windows/.NET và L8 chưa có hồi quy timing tự động, còn L10 tuy có hồi quy tự động nhưng được xếp M2 vì đang chờ kiểm chứng tái lập độc lập cho quan hệ differential; trạng thái của chúng đã nêu ở đoạn trên.
 
 \begin{table}[htbp]
 \centering

@@ -9,7 +9,7 @@
 \chapter{BỘ CÔNG CỤ ĐÁNH GIÁ SƯ PHẠM}
 \label{app:eval-tools}
 
-Phụ lục này tập hợp một bộ công cụ đánh giá được \textbf{thiết kế sẵn nhưng chưa thực thi}: mọi bảng dưới đây là đề mục, khóa chấm, bảng tiêu chí chấm và lược đồ dữ liệu ở dạng khuôn mẫu, không chứa bất kỳ kết quả thu thập hay con số thực nghiệm nào. Bộ công cụ nhằm phục vụ nghiên cứu thử nghiệm (thí điểm) mô tả tại Mục~\ref{sec:eval-design}; bản song sinh dạng Markdown được giữ đồng bộ trong thư mục \texttt{docs/evaluation/} của kho mã để có thể chỉnh sửa, phiên bản hóa và in phiếu khi triển khai thực tế.
+Phụ lục này tập hợp một bộ công cụ đánh giá được \textbf{thiết kế sẵn nhưng chưa thực thi}: mọi bảng dưới đây là đề mục, khóa chấm, bảng tiêu chí đánh giá và lược đồ dữ liệu ở dạng khuôn mẫu, không chứa bất kỳ kết quả thu thập hay con số thực nghiệm nào. Bộ công cụ nhằm phục vụ nghiên cứu thử nghiệm (thí điểm) mô tả tại Mục~\ref{sec:eval-design}; bản song sinh dạng Markdown được giữ đồng bộ trong thư mục \texttt{docs/evaluation/} của kho mã để có thể chỉnh sửa, phiên bản hóa và in phiếu khi triển khai thực tế.
 
 \section{Ma trận thiết kế khung: chuẩn đầu ra -- checkpoint -- câu hỏi}
 \label{app:eval-blueprint}
@@ -30,7 +30,7 @@ CP1 & Hiểu & MCQ, câu hỏi khái niệm & L1-Q1, L6-Q1, L8-Q1 \\
 \hline
 CP2 & Vận dụng & Dự đoán oracle/kết quả, câu trả lời ngắn & L1-Q2, L6-Q2, L8-Q2 \\
 \hline
-CP3 & Phân tích & Phân tích payload/kênh kề, tách phía tấn công quan sát được và dữ liệu nền chuẩn & L1-Q3, L6-Q3, L8-Q3 \\
+CP3 & Phân tích & Phân tích payload/kênh kề, tách kẻ tấn công quan sát được và dữ liệu nền chuẩn & L1-Q3, L6-Q3, L8-Q3 \\
 \hline
 CP4 & Đánh giá & Phân loại biện pháp vá gốc vs che triệu chứng & L1-Q4, L6-Q4, L8-Q4 \\
 \hline
@@ -67,9 +67,9 @@ L1-Q2 & CP2 / Dự đoán kết quả &
 Payload nhân chuỗi \texttt{$\rightarrow$} 200 (Python cho phép); payload chia lỗi \texttt{$\rightarrow$} 500 (\texttt{TypeError}/\texttt{ZeroDivisionError}); kết luận Jinja2/Python. \\
 \hline
 L1-Q3 & CP3 / Phân tích payload &
-\textbf{Pre:} Cho payload \texttt{[].index(...os.popen("cat flag").read())}. Giải thích vì sao flag lộ ra và chỉ rõ đâu là phía tấn công quan sát được, đâu là dữ liệu nền chuẩn.\newline
-\textbf{Post:} Cho payload dùng \texttt{lipsum|attr("\textbackslash x5f\textbackslash x5fgl\textbackslash x6fbals\textbackslash x5f\textbackslash x5f")} vượt lọc. Giải thích từng thành phần và tách phía tấn công quan sát được và dữ liệu nền chuẩn. &
-Chỉ đúng: \texttt{ValueError ``... is not in list''} ép giá trị vào chuỗi lỗi (phía tấn công quan sát được = phản hồi HTTP); vị trí flag/nhật ký máy chủ = dữ liệu nền chuẩn. Post: giải thích hex/\texttt{attr} lách danh sách chặn. \\
+\textbf{Pre:} Cho payload \texttt{[].index(...os.popen("cat flag").read())}. Giải thích vì sao flag lộ ra và chỉ rõ đâu là kẻ tấn công quan sát được, đâu là dữ liệu nền chuẩn.\newline
+\textbf{Post:} Cho payload dùng \texttt{lipsum|attr("\textbackslash x5f\textbackslash x5fgl\textbackslash x6fbals\textbackslash x5f\textbackslash x5f")} vượt lọc. Giải thích từng thành phần và tách kẻ tấn công quan sát được và dữ liệu nền chuẩn. &
+Chỉ đúng: \texttt{ValueError ``... is not in list''} ép giá trị vào chuỗi lỗi (kẻ tấn công quan sát được = phản hồi HTTP); vị trí flag/nhật ký máy chủ = dữ liệu nền chuẩn. Post: giải thích hex/\texttt{attr} lách danh sách chặn. \\
 \hline
 L1-Q4 & CP4 / Phân loại biện pháp &
 \textbf{Pre:} Đổi \texttt{str(e)} thành thông báo lỗi rút gọn. Đây là vá gốc hay che triệu chứng? Vì sao?\newline
@@ -101,9 +101,9 @@ L6-Q2 & CP2 / Dự đoán oracle &
 Pre: hit \texttt{$\rightarrow$} 4 chữ số hex (\texttt{0x1000}), tăng 1 ký tự, ETag 36 byte. Post: từ 2 chữ số (\texttt{ff}) sang 3 chữ số (\texttt{100}), tăng 1. \\
 \hline
 L6-Q3 & CP3 / Phân tích kênh kề &
-\textbf{Pre:} Giải thích chuỗi: sai khác 1 byte ETag \texttt{$\rightarrow$} \texttt{If-None-Match} \texttt{$\rightarrow$} 431 \texttt{$\rightarrow$} history delta. Đâu là phía tấn công quan sát được, đâu là dữ liệu nền chuẩn?\newline
-\textbf{Post:} Cho $R_{miss}(p)\le H<R_{hit}(p)$. Giải thích vì sao chỉ nhánh hit bị 431 và kẻ tấn công suy ra bit ra sao. Tách phía tấn công quan sát được và dữ liệu nền chuẩn. &
-Phía tấn công quan sát được = history delta (2 vs 3) và bit suy ra; dữ liệu nền chuẩn = độ dài thân, ETag, \texttt{If-None-Match}, 431. Nêu đúng vai trò threshold $H$ khuếch đại 1 byte thành 2 trạng thái. \\
+\textbf{Pre:} Giải thích chuỗi: sai khác 1 byte ETag \texttt{$\rightarrow$} \texttt{If-None-Match} \texttt{$\rightarrow$} 431 \texttt{$\rightarrow$} history delta. Đâu là kẻ tấn công quan sát được, đâu là dữ liệu nền chuẩn?\newline
+\textbf{Post:} Cho $R_{miss}(p)\le H<R_{hit}(p)$. Giải thích vì sao chỉ nhánh hit bị 431 và kẻ tấn công suy ra bit ra sao. Tách kẻ tấn công quan sát được và dữ liệu nền chuẩn. &
+Bằng chứng kẻ tấn công quan sát được = history delta (2 vs 3) và bit suy ra; dữ liệu nền chuẩn = độ dài thân, ETag, \texttt{If-None-Match}, 431. Nêu đúng vai trò threshold $H$ khuếch đại 1 byte thành 2 trạng thái. \\
 \hline
 L6-Q4 & CP4 / Phân loại biện pháp &
 \textbf{Pre:} Tăng \texttt{maxHeaderSize} để tránh 431. Vá gốc hay che triệu chứng?\newline
@@ -136,8 +136,8 @@ Pre: chuyển hướng \texttt{admin} thắng đua \texttt{$\rightarrow$} mẫu 
 \hline
 L8-Q3 & CP3 / Phân tích + thống kê &
 \textbf{Pre:} Cho $P95_{fast}$, $P05_{delay}$. Viết công thức ngưỡng và giải thích vì sao cần \texttt{$\ge$}20 mẫu/role thay vì 1 mẫu.\newline
-\textbf{Post:} Cho một ma trận nhầm lẫn rỗng (khuôn). Giải thích cách tính độ chính xác và vì sao cần đối chứng âm/mốc cơ sở. Tách phía tấn công quan sát được và dữ liệu nền chuẩn. &
-$\text{threshold}=(P95_{fast}+P05_{delay})/2$. Nêu: 1 mẫu nhiễu, cần trung vị + phân vị. Phía tấn công quan sát được = mẫu thử định thời; dữ liệu nền chuẩn = máy chủ chuyển hướng ở bộ quan sát. \\
+\textbf{Post:} Cho một ma trận nhầm lẫn rỗng (khuôn). Giải thích cách tính độ chính xác và vì sao cần đối chứng âm/mốc cơ sở. Tách kẻ tấn công quan sát được và dữ liệu nền chuẩn. &
+$\text{threshold}=(P95_{fast}+P05_{delay})/2$. Nêu: 1 mẫu nhiễu, cần trung vị + phân vị. Bằng chứng kẻ tấn công quan sát được = mẫu thử định thời; dữ liệu nền chuẩn = máy chủ chuyển hướng ở bộ quan sát. \\
 \hline
 L8-Q4 & CP4 / Phân loại biện pháp &
 \textbf{Pre:} Thêm \texttt{X-Frame-Options}/COOP. Có xóa được tên máy chủ oracle không? Vì sao?\newline
@@ -165,7 +165,7 @@ CP1 & MCQ / khái niệm & ``Trong \texttt{$\langle$lab$\rangle$}, kênh tín hi
 \hline
 CP2 & Dự đoán oracle/kết quả & ``Cho đầu vào \texttt{$\langle$payload/cấu hình$\rangle$}, dự đoán \texttt{$\langle$đầu ra quan sát: status/timing/độ dài$\rangle$} và kết luận \texttt{$\langle$trạng thái/engine/nhánh$\rangle$}.'' \\
 \hline
-CP3 & Phân tích + tách bằng chứng & ``Giải thích chuỗi \texttt{$\langle$secret $\rightarrow$ signal $\rightarrow$ oracle$\rangle$}; chỉ rõ đâu là phía tấn công quan sát được, đâu là dữ liệu nền chuẩn.'' \\
+CP3 & Phân tích + tách bằng chứng & ``Giải thích chuỗi \texttt{$\langle$secret $\rightarrow$ signal $\rightarrow$ oracle$\rangle$}; chỉ rõ đâu là kẻ tấn công quan sát được, đâu là dữ liệu nền chuẩn.'' \\
 \hline
 CP4 & Phân loại biện pháp & ``Biện pháp \texttt{$\langle$mitigation đề xuất$\rangle$} là vá nguyên nhân gốc hay che triệu chứng? Nêu invariant bị phá và bằng chứng hồi quy cần có.'' \\
 \hline
@@ -185,10 +185,10 @@ Mỗi nhóm gồm mười câu theo cùng một tiến trình nhận thức: Q1-
 \item \textbf{CP1 -- Hiểu.} Phát biểu invariant phân tách mã và dữ liệu mà Lab~01 cần bảo vệ. Vì sao đưa input vào template source phá invariant này, còn truyền input như một biến context thì không?
 \item \textbf{CP1 -- Hiểu.} Phân biệt parse error với runtime error trong blind SSTI. Mỗi loại lỗi giúp người kiểm thử kết luận được điều gì và không kết luận được điều gì?
 \item \textbf{CP2 -- Vận dụng.} Với cùng chuỗi chứa cú pháp Jinja2, dự đoán đường xử lý ở \texttt{render\_template\_string(user\_input)} và ở template cố định nhận biến \texttt{content}. Giải thích vì sao việc giao diện không in kết quả không chứng minh biểu thức chưa chạy.
-\item \textbf{CP2 -- Vận dụng.} Chọn những đặc trưng HTTP nào phía người kiểm thử có thể dùng làm error oracle. Bằng chứng nội bộ nào chỉ nên dùng để xác nhận ground truth?
+\item \textbf{CP2 -- Vận dụng.} Chọn những đặc trưng HTTP nào phía người kiểm thử có thể dùng làm error oracle. Bằng chứng nội bộ nào chỉ nên dùng để xác nhận dữ liệu nền chuẩn?
 \item \textbf{CP3 -- Phân tích.} Mô tả chuỗi nhân quả từ input không tin cậy, quá trình đánh giá template, lỗi runtime đến giá trị xuất hiện trong phản hồi lỗi. Mắt xích nào biến một exception thành kênh truyền dữ liệu?
 \item \textbf{CP3 -- Phân tích.} So sánh error-based oracle trực tiếp với Boolean error-based oracle về lượng thông tin trên mỗi request và điều kiện để mỗi oracle còn hoạt động.
-\item \textbf{CP3 -- Phân tích.} Vì sao blacklist từ khóa, sandbox hoặc việc chỉ ẩn stack trace không tự chứng minh SSTI đã biến mất? Nêu rủi ro còn lại của từng lớp.
+\item \textbf{CP3 -- Phân tích.} Vì sao danh sách chặn từ khóa, sandbox hoặc việc chỉ ẩn stack trace không tự chứng minh SSTI đã biến mất? Nêu rủi ro còn lại của từng lớp.
 \item \textbf{CP4 -- Đánh giá.} Phân loại biện pháp chỉ thay exception bằng thông báo chung là vá nguyên nhân gốc hay che triệu chứng. Bản vá này còn để lại oracle nào nếu status hoặc timing vẫn khác nhau?
 \item \textbf{CP4 -- Đánh giá.} Thiết kế cổng hồi quy ghép cặp để chứng minh đồng thời: chế độ không an toàn tái hiện cơ chế, chế độ an toàn loại bỏ oracle và chức năng kết xuất hợp lệ vẫn hoạt động.
 \item \textbf{CP4 -- Đánh giá.} Nếu nghiệp vụ bắt buộc cho người dùng soạn template động, hãy đề xuất thứ tự ưu tiên giữa giới hạn ngôn ngữ, context tối thiểu, sandbox, quyền process và cô lập mạng; chỉ rõ biện pháp nào thay thế hoặc không thay thế được invariant gốc.
@@ -202,25 +202,25 @@ Mỗi nhóm gồm mười câu theo cùng một tiến trình nhận thức: Q1-
 \item \textbf{CP2 -- Vận dụng.} Dự đoán khác biệt giữa một bộ lọc nghiệp vụ công khai và một biểu thức traversal tới trường bí mật khi gửi vào hai chế độ. Kết quả nào chứng minh secure mode đang fail-closed?
 \item \textbf{CP2 -- Vận dụng.} Trình bày cách tập kết quả rỗng/không rỗng hoặc số bản ghi có thể trở thành Boolean oracle để kiểm tra từng tiền tố của một bí mật không xuất hiện trong JSON.
 \item \textbf{CP3 -- Phân tích.} Phân tích vì sao chỉ kiểm segment đầu của \texttt{filter\_field} không kiểm soát được ngữ nghĩa cuối mà Django ORM thực thi sau khi phân giải toàn bộ chuỗi \texttt{\_\_}.
-\item \textbf{CP3 -- Phân tích.} Trong Lab~02, đâu là bằng chứng phía người kiểm thử quan sát được và đâu là ground truth? Vì sao SQL trace hoặc dữ liệu seed không được dùng thay cho oracle công khai?
+\item \textbf{CP3 -- Phân tích.} Trong Lab~02, đâu là bằng chứng kẻ tấn công quan sát được và đâu là dữ liệu nền chuẩn? Vì sao SQL trace hoặc dữ liệu seed không được dùng thay cho oracle công khai?
 \item \textbf{CP3 -- Phân tích.} So sánh chi phí trích xuất khi API chỉ lộ toán tử bằng/prefix với khi còn lộ toán tử thứ tự. Khả năng chọn toán tử làm thay đổi chiến lược suy luận như thế nào?
-\item \textbf{CP4 -- Đánh giá.} So sánh blacklist tên cột bí mật với allowlist tên bộ lọc nghiệp vụ ánh xạ sang lookup cố định. Biện pháp nào bảo vệ được trường hoặc quan hệ mới thêm trong tương lai?
-\item \textbf{CP4 -- Đánh giá.} Đề xuất hồi quy cho một model vừa thêm trường nhạy cảm: request nào phải bị chặn, positive control nào phải còn chạy và bằng chứng nào cho thấy QuerySet không nhận lookup tùy ý?
+\item \textbf{CP4 -- Đánh giá.} So sánh danh sách chặn tên cột bí mật với danh sách cho phép tên bộ lọc nghiệp vụ ánh xạ sang lookup cố định. Biện pháp nào bảo vệ được trường hoặc quan hệ mới thêm trong tương lai?
+\item \textbf{CP4 -- Đánh giá.} Đề xuất hồi quy cho một model vừa thêm trường nhạy cảm: request nào phải bị chặn, đối chứng dương nào phải còn chạy và bằng chứng nào cho thấy QuerySet không nhận lookup tùy ý?
 \item \textbf{CP4 -- Đánh giá.} Chuyển bài học của lab sang một API tìm kiếm hoặc GraphQL resolver khác: tại đâu cần đặt hợp đồng field--operator--relationship để không biến khả năng lọc thành quyền đọc gián tiếp?
 \end{enumerate}
 
 \subsection{Lab 03 --- SSRF qua vòng lặp chuyển hướng}
 
 \begin{enumerate}[label=\textbf{L3-Q\arabic*:},leftmargin=1.8cm,itemsep=0.35em]
-\item \textbf{CP1 -- Hiểu.} Phân biệt hai thuộc tính \emph{reachability} và \emph{disclosure} trong SSRF. Vì sao một SSRF mù có thể đạt thuộc tính thứ nhất nhưng chưa đạt thuộc tính thứ hai?
-\item \textbf{CP1 -- Hiểu.} Phát biểu invariant ``kiểm tra mọi hop''. Vì sao mỗi giá trị \texttt{Location} phải được xem như một URL mới cần kiểm tra đầy đủ?
-\item \textbf{CP2 -- Vận dụng.} Nếu URL đầu thuộc allowlist nhưng hop tiếp theo trỏ tới metadata mock, dự đoán hành vi của bản chỉ kiểm URL đầu và bản kiểm scheme/host/port/IP sau mỗi redirect.
-\item \textbf{CP2 -- Vận dụng.} Hãy thay đổi độc lập status redirect và số hop trong môi trường lab. Những khác biệt phản hồi nào giúp suy ra trạng thái diagnostic mà không cần đọc log nội bộ?
+\item \textbf{CP1 -- Hiểu.} Phân biệt hai thuộc tính \emph{reachability} và \emph{disclosure} trong SSRF. Vì sao một Blind SSRF có thể đạt thuộc tính thứ nhất nhưng chưa đạt thuộc tính thứ hai?
+\item \textbf{CP1 -- Hiểu.} Phát biểu invariant ``kiểm tra mọi chặng''. Vì sao mỗi giá trị \texttt{Location} phải được xem như một URL mới cần kiểm tra đầy đủ?
+\item \textbf{CP2 -- Vận dụng.} Nếu URL đầu thuộc danh sách cho phép nhưng chặng tiếp theo trỏ tới metadata mock, dự đoán hành vi của bản chỉ kiểm URL đầu và bản kiểm scheme/host/port/IP sau mỗi redirect.
+\item \textbf{CP2 -- Vận dụng.} Hãy thay đổi độc lập status redirect và số chặng trong môi trường lab. Những khác biệt phản hồi nào giúp suy ra trạng thái diagnostic mà không cần đọc log nội bộ?
 \item \textbf{CP3 -- Phân tích.} Truy vết chuỗi từ redirect bất thường, việc tiếp tục I/O, thu thập response chain đến error formatter công bố dữ liệu thượng nguồn. Những khoảng hở nào phải đồng thời tồn tại?
-\item \textbf{CP3 -- Phân tích.} Tách bằng chứng attacker-visible khỏi ground truth trong phép thử redirect loop. Request trace tới metadata mock chứng minh điều gì mà phản hồi bên ngoài chưa tự chứng minh được?
+\item \textbf{CP3 -- Phân tích.} Tách bằng chứng kẻ tấn công quan sát được khỏi dữ liệu nền chuẩn trong phép thử redirect loop. Request trace tới metadata mock chứng minh điều gì mà phản hồi bên ngoài chưa tự chứng minh được?
 \item \textbf{CP3 -- Phân tích.} Vì sao một mã 3xx bất thường trong lab không đủ để kết luận chính mã đó là nguyên nhân phổ quát của kỹ thuật trên mọi HTTP client hoặc framework?
-\item \textbf{CP4 -- Đánh giá.} Việc chỉ xóa body khỏi diagnostic response xử lý disclosure nhưng còn để lại rủi ro nào? So sánh với fail-closed và chính sách URL áp dụng ở từng hop.
-\item \textbf{CP4 -- Đánh giá.} Thiết kế hồi quy tách riêng G1 và G2: một phép thử chứng minh không còn kết nối trái policy, một phép thử chứng minh không còn thu/tuần tự hóa dữ liệu thượng nguồn, cùng một positive control hợp lệ.
+\item \textbf{CP4 -- Đánh giá.} Việc chỉ xóa body khỏi diagnostic response xử lý disclosure nhưng còn để lại rủi ro nào? So sánh với fail-closed và chính sách URL áp dụng ở từng chặng.
+\item \textbf{CP4 -- Đánh giá.} Thiết kế hồi quy tách riêng G1 và G2: một phép thử chứng minh không còn kết nối trái policy, một phép thử chứng minh không còn thu/tuần tự hóa dữ liệu thượng nguồn, cùng một đối chứng dương hợp lệ.
 \item \textbf{CP4 -- Đánh giá.} Áp dụng bài học này cho webhook, trình tải avatar hoặc PDF renderer. Hãy xác định enforcement point ở từng redirect và lớp egress nào cần bổ sung nếu application policy thất bại.
 \end{enumerate}
 
@@ -232,10 +232,10 @@ Mỗi nhóm gồm mười câu theo cùng một tiến trình nhận thức: Q1-
 \item \textbf{CP2 -- Vận dụng.} Dự đoán kết quả khi ACL kiểm username dạng thô nhưng profile lookup dùng canonical key đối với hai cách biểu diễn dựng sẵn và tổ hợp của cùng một tên.
 \item \textbf{CP2 -- Vận dụng.} Một segment chứa full-width solidus được proxy cho qua rồi ứng dụng NFKC-normalize. Hãy dự đoán route sau cùng và giải thích vì sao ranh giới đường dẫn có thể thay đổi.
 \item \textbf{CP3 -- Phân tích.} Sắp xếp pipeline decode, normalize, validate, authorize và use cho identity hoặc route. Vì sao không được còn bước đổi nghĩa sau authorization?
-\item \textbf{CP3 -- Phân tích.} Trong hai checkpoint identity và route, đâu là oracle HTTP phía người kiểm thử và đâu là log/canonical key dùng làm ground truth?
+\item \textbf{CP3 -- Phân tích.} Trong hai checkpoint identity và route, đâu là oracle HTTP phía người kiểm thử và đâu là log/canonical key dùng làm dữ liệu nền chuẩn?
 \item \textbf{CP3 -- Phân tích.} Vì sao không nên áp NFKC mặc định cho mọi trường? Phân biệt normalization với confusable hoặc mixed-script detection và nêu nguy cơ dương tính giả.
 \item \textbf{CP4 -- Đánh giá.} Đánh giá thiết kế canonical-first cho username: canonicalize, validate, unique constraint rồi gắn account ID. Thành phần nào ngăn va chạm và thành phần nào giữ giá trị hiển thị?
-\item \textbf{CP4 -- Đánh giá.} Thiết kế bộ hồi quy gồm canonical-equivalent input, delimiter sinh sau normalization, encoding sai và positive control cho định danh quốc tế hợp lệ.
+\item \textbf{CP4 -- Đánh giá.} Thiết kế bộ hồi quy gồm canonical-equivalent input, delimiter sinh sau normalization, encoding sai và đối chứng dương cho định danh quốc tế hợp lệ.
 \item \textbf{CP4 -- Đánh giá.} Chọn một hệ thống khác có nhiều tầng parser, chẳng hạn gateway và backend. Hãy xác định một trường dữ liệu cần hợp đồng canonicalization riêng và enforcement point cuối cùng.
 \end{enumerate}
 
@@ -247,9 +247,9 @@ Mỗi nhóm gồm mười câu theo cùng một tiến trình nhận thức: Q1-
 \item \textbf{CP2 -- Vận dụng.} Với bốn fixture \texttt{benign.wsdl}, \texttt{file-marker.wsdl}, \texttt{blocked-http.wsdl} và \texttt{malformed.wsdl}, hãy dự đoán lớp oracle tương ứng trên recorded trace và mục đích đối chứng của từng fixture.
 \item \textbf{CP2 -- Vận dụng.} Khi phía gọi nhận lỗi content-type sau invocation, có thể kết luận marker chưa đổi hay không? Nêu dữ liệu cần kiểm tra trước khi kết luận về hiệu ứng phụ.
 \item \textbf{CP3 -- Phân tích.} Truy vết thứ tự tạo \texttt{WebRequest}, mở request stream, ghi SOAP envelope và phát sinh exception. Vì sao exception ở response phase không hoàn tác side effect ở request-stream phase?
-\item \textbf{CP3 -- Phân tích.} Phân biệt oracle attacker-visible với marker hash và concrete request type của observer. Trường hợp oracle và ground truth không khớp phải được diễn giải như thế nào?
+\item \textbf{CP3 -- Phân tích.} Phân biệt bằng chứng kẻ tấn công quan sát được với giá trị băm marker và concrete request type của observer. Trường hợp oracle và dữ liệu nền chuẩn không khớp phải được diễn giải như thế nào?
 \item \textbf{CP3 -- Phân tích.} Lab hiện ở M0 và chưa có live Windows/.NET reproduction. Loại kết luận nào có thể rút ra từ trace, và bằng chứng bổ sung nào cần có trước khi nâng mức trưởng thành?
-\item \textbf{CP4 -- Đánh giá.} Vì sao chỉ kiểm URL dùng để tải WSDL chưa đủ? Hãy đặt positive allowlist cho final endpoint ở vị trí nào so với bước tạo proxy, invocation và \texttt{GetRequestStream}?
+\item \textbf{CP4 -- Đánh giá.} Vì sao chỉ kiểm URL dùng để tải WSDL chưa đủ? Hãy đặt danh sách cho phép cho final endpoint ở vị trí nào so với bước tạo proxy, invocation và \texttt{GetRequestStream}?
 \item \textbf{CP4 -- Đánh giá.} Phân loại việc trả lỗi chung, chạy process quyền thấp và không import WSDL không tin cậy trong request path thành che oracle, giảm tác động hoặc xử lý nguyên nhân.
 \item \textbf{CP4 -- Đánh giá.} Thiết kế regression cho secure profile dự kiến: marker phải không đổi, request ngoài policy không được mở stream, fixture HTTP hợp lệ vẫn chạy và verdict không chỉ dựa vào việc exception biến mất.
 \end{enumerate}
@@ -257,16 +257,16 @@ Mỗi nhóm gồm mười câu theo cùng một tiến trình nhận thức: Q1-
 \subsection{Lab 06 --- Cross-Site ETag Length Leak}
 
 \begin{enumerate}[label=\textbf{L6-Q\arabic*:},leftmargin=1.8cm,itemsep=0.35em]
-\item \textbf{CP1 -- Hiểu.} ETag có vai trò gì trong HTTP caching? Vì sao bí mật không nằm trực tiếp trong ETag nhưng vẫn có thể quyết định độ dài của validator?
+\item \textbf{CP1 -- Hiểu.} ETag có vai trò gì trong HTTP caching? Vì sao bí mật không nằm trực tiếp trong ETag nhưng vẫn có thể quyết định độ dài của bộ xác thực?
 \item \textbf{CP1 -- Hiểu.} Liệt kê các tiền đề cần đồng thời tồn tại để predicate riêng tư trở thành history oracle; chỉ ra vai trò riêng của cache, threshold và hành vi navigation.
 \item \textbf{CP2 -- Vận dụng.} Nếu nhánh miss có body 4095 byte và nhánh hit vượt 4096 byte, hãy dự đoán thay đổi số chữ số hex của ETag và kết cục tại giới hạn parser khi ETag được phản chiếu qua \texttt{If-None-Match}.
-\item \textbf{CP2 -- Vận dụng.} Vì sao phép đo cần nhiều navigation tới cùng URL? Mỗi navigation tạo baseline, lưu validator, revalidate hoặc làm lộ history delta ở bước nào?
+\item \textbf{CP2 -- Vận dụng.} Vì sao phép đo cần nhiều navigation tới cùng URL? Mỗi navigation tạo baseline, lưu bộ xác thực, revalidate hoặc làm lộ history delta ở bước nào?
 \item \textbf{CP3 -- Phân tích.} Truy vết đầy đủ chuỗi predicate $\rightarrow$ body length $\rightarrow$ ETag length $\rightarrow$ \texttt{If-None-Match} $\rightarrow$ 431/non-431 $\rightarrow$ history delta.
-\item \textbf{CP3 -- Phân tích.} Trong chuỗi trên, dữ liệu nào attacker page thực sự quan sát được và dữ liệu nào chỉ là ground truth của giảng viên? Vì sao không được dùng mã 431 nội bộ thay cho history oracle?
+\item \textbf{CP3 -- Phân tích.} Trong chuỗi trên, dữ liệu nào attacker page thực sự quan sát được và dữ liệu nào chỉ là dữ liệu nền chuẩn của giảng viên? Vì sao không được dùng mã 431 nội bộ thay cho history oracle?
 \item \textbf{CP3 -- Phân tích.} Kết quả âm trên một phiên bản browser có chứng minh quan hệ secret--response size đã biến mất không? Nêu metadata và baseline cần giữ để phân biệt bản vá với thay đổi môi trường.
 \item \textbf{CP4 -- Đánh giá.} So sánh \texttt{private, no-store} và việc không phát ETag với tăng \texttt{maxHeaderSize}, đổi trang lỗi hoặc thêm jitter. Biện pháp nào cắt mắt xích gốc?
-\item \textbf{CP4 -- Đánh giá.} Thiết kế hồi quy ghép cặp kiểm tra validator, CSRF/state change, history oracle và positive flow. Điều kiện nào ngăn secure mode pass chỉ vì toàn bộ route bị vô hiệu hóa?
-\item \textbf{CP4 -- Đánh giá.} Từ Lab~06, hãy nêu một loại metadata hoặc validator khác có thể mang tín hiệu về biểu diễn riêng tư và mô tả cách kiểm tra quan hệ secret--signal mà không dựa vào nội dung bí mật thật.
+\item \textbf{CP4 -- Đánh giá.} Thiết kế hồi quy ghép cặp kiểm tra bộ xác thực, CSRF/state change, history oracle và đối chứng dương. Điều kiện nào ngăn secure mode pass chỉ vì toàn bộ route bị vô hiệu hóa?
+\item \textbf{CP4 -- Đánh giá.} Từ Lab~06, hãy nêu một loại metadata hoặc bộ xác thực khác có thể mang tín hiệu về biểu diễn riêng tư và mô tả cách kiểm tra quan hệ secret--signal mà không dựa vào nội dung bí mật thật.
 \end{enumerate}
 
 \subsection{Lab 07 --- Next.js Cache Poisoning}
@@ -277,7 +277,7 @@ Mỗi nhóm gồm mười câu theo cùng một tiến trình nhận thức: Q1-
 \item \textbf{CP2 -- Vận dụng.} Dự đoán phản hồi của request sạch sau khi một biểu diễn JSON đã được ghi vào cache key dùng chung với HTML. Dấu hiệu nào cho thấy đây là replay thay vì render mới?
 \item \textbf{CP2 -- Vận dụng.} Chọn tập bằng chứng công khai tối thiểu từ \texttt{Cache-Control}, \texttt{Content-Type}, body và dấu hiệu cache hit để chứng minh lần lượt misclassification và replay.
 \item \textbf{CP3 -- Phân tích.} Truy vết chuỗi crafted request $\rightarrow$ SSR bị coi là SSG $\rightarrow$ JSON được cache $\rightarrow$ request sạch nhận representation sai. Trạng thái chia sẻ nằm ở đâu?
-\item \textbf{CP3 -- Phân tích.} Phân biệt attacker-visible response với cache trace và filesystem nội bộ. Vì sao thấy shared-cache directive chưa đủ để kết luận một victim request đã nhận replay?
+\item \textbf{CP3 -- Phân tích.} Phân biệt response kẻ tấn công quan sát được với cache trace và filesystem nội bộ. Vì sao thấy shared-cache directive chưa đủ để kết luận một victim request đã nhận replay?
 \item \textbf{CP3 -- Phân tích.} Nêu phạm vi phiên bản, router và deployment của advisory. Vì sao một lần thử trên App Router hoặc nền tảng ngoài profile không thể bác bỏ cơ chế của lab?
 \item \textbf{CP4 -- Đánh giá.} So sánh nâng cấp framework, gateway xóa internal header và output encoding. Biện pháp nào sửa misclassification, biện pháp nào giảm reachability và biện pháp nào chỉ giảm tác động XSS?
 \item \textbf{CP4 -- Đánh giá.} Thiết kế paired regression dùng cùng poison request trên version dễ tổn thương và version đã vá, sau đó dùng clean request và positive SSR flow để xác nhận cache invariant.
@@ -292,7 +292,7 @@ Mỗi nhóm gồm mười câu theo cùng một tiến trình nhận thức: Q1-
 \item \textbf{CP2 -- Vận dụng.} Với thứ tự \nolinkurl{admin.victim.test} $<$ \nolinkurl{ajjjjjjj.attacker.test} $<$ \nolinkurl{app.victim.test}, dự đoán probe nhanh hay chậm cho từng redirect và giải thích request nào nhận socket trước.
 \item \textbf{CP2 -- Vận dụng.} Giải thích vai trò của các holder và amplifier trong phép đo. Khi nào một trial phải được ghi là inconclusive thay vì ép thành admin hoặc user?
 \item \textbf{CP3 -- Phân tích.} Truy vết chuỗi mở popup, tạo redirect phụ thuộc role, giải phóng socket, cho redirect cạnh tranh với probe và đo thời gian của tài nguyên attacker.
-\item \textbf{CP3 -- Phân tích.} Phân biệt timing mà attacker đo được với header \texttt{Location} hoặc hostname đích trong observer. Ground truth được dùng để hiệu chuẩn hay để thay thế classifier?
+\item \textbf{CP3 -- Phân tích.} Phân biệt timing mà attacker đo được với header \texttt{Location} hoặc hostname đích trong observer. Dữ liệu nền chuẩn được dùng để hiệu chuẩn hay để thay thế classifier?
 \item \textbf{CP3 -- Phân tích.} Vì sao contract tests hiện có chỉ hỗ trợ mức M2? Hãy nêu dữ liệu nhiều mẫu, confusion matrix và metadata Chromium còn cần trước khi tuyên bố hồi quy timing M3.
 \item \textbf{CP4 -- Đánh giá.} So sánh việc đưa mọi role về \nolinkurl{auth.victim.test/dashboard} với X-Frame-Options, COOP, SameSite hoặc cache header. Biện pháp nào xóa quan hệ secret--hostname?
 \item \textbf{CP4 -- Đánh giá.} Thiết kế cổng hồi quy hiện khả thi ở M2 cho secure mode, gồm contract về \texttt{Location}, positive login flow và đối chứng role. Phần timing nào phải ghi rõ là chưa tự động hóa?
@@ -308,9 +308,9 @@ Mỗi nhóm gồm mười câu theo cùng một tiến trình nhận thức: Q1-
 \item \textbf{CP2 -- Vận dụng.} Nếu attacker không kết nối trực tiếp được tới service nội bộ nhưng CONNECT qua proxy nhận phản hồi ứng dụng, hai phép thử này chứng minh điều gì về vị trí và quyền mạng của proxy?
 \item \textbf{CP3 -- Phân tích.} Truy vết chuỗi target \texttt{host:port} do client chọn, proxy mở TCP socket từ network của nó, tunnel được thiết lập và dữ liệu ứng dụng đi qua stream.
 \item \textbf{CP3 -- Phân tích.} Phân biệt status/stream result phía attacker với upstream connection record của observer. Vì sao phản hồi 403 chỉ chứng minh bản vá khi không có socket trái policy được mở?
-\item \textbf{CP3 -- Phân tích.} Vì sao allowlist hostname hoặc chỉ cho port 443 vẫn chưa đủ? Giải thích vai trò của canonicalization, DNS resolution và kiểm IP private/loopback/link-local.
+\item \textbf{CP3 -- Phân tích.} Vì sao danh sách cho phép hostname hoặc chỉ cho port 443 vẫn chưa đủ? Giải thích vai trò của canonicalization, DNS resolution và kiểm IP private/loopback/link-local.
 \item \textbf{CP4 -- Đánh giá.} So sánh tắt CONNECT, RBAC đích đến và network segmentation. Biện pháp nào loại capability, biện pháp nào phân quyền capability và biện pháp nào giới hạn hậu quả?
-\item \textbf{CP4 -- Đánh giá.} Thiết kế hồi quy gồm direct-fail, insecure-via-proxy success, secure denial, allowed-target positive control và ground truth ``không mở upstream socket''.
+\item \textbf{CP4 -- Đánh giá.} Thiết kế hồi quy gồm direct-fail, insecure-via-proxy success, secure denial, allowed-target đối chứng dương và dữ liệu nền chuẩn ``không mở upstream socket''.
 \item \textbf{CP4 -- Đánh giá.} Áp dụng bài học cho một forward proxy hoặc service mesh thực tế: policy cần ràng buộc đồng thời identity, route, hostname, IP sau phân giải, port và rate như thế nào?
 \end{enumerate}
 
@@ -322,17 +322,17 @@ Mỗi nhóm gồm mười câu theo cùng một tiến trình nhận thức: Q1-
 \item \textbf{CP2 -- Vận dụng.} Dự đoán ba kết cục \texttt{POLICY\_DENIED}, \texttt{DEFAULT\_APPLIED} và \texttt{PARENT\_APPLIED} cho corpus explicit, benign và tagged; chỉ ra dữ liệu attacker quan sát để phân biệt chúng.
 \item \textbf{CP2 -- Vận dụng.} Vì sao HTTP 202 sau \texttt{POST /submit} chưa đủ kết luận bypass thành công? Cần theo dõi job và profile cuối như thế nào?
 \item \textbf{CP3 -- Phân tích.} Truy vết raw YAML qua Validator A, security decision, việc chuyển tiếp raw bytes, lần parse thứ hai ở Executor B và nhánh import profile.
-\item \textbf{CP3 -- Phân tích.} Phân biệt status/job/profile attacker-visible với AST snapshot và marker nội bộ. Dữ liệu nào chứng minh parser differential, dữ liệu nào chứng minh sink đã chạy?
+\item \textbf{CP3 -- Phân tích.} Phân biệt bằng chứng kẻ tấn công quan sát được (status/job/profile) với AST snapshot và marker nội bộ. Dữ liệu nào chứng minh parser differential, dữ liệu nào chứng minh sink đã chạy?
 \item \textbf{CP3 -- Phân tích.} Vì sao Lab~10 vẫn công bố M2 dù có corpus và hồi quy tự động? Nêu vai trò của phiên bản parser và kiểm chứng tái lập độc lập.
 \item \textbf{CP4 -- Đánh giá.} So sánh chặn chuỗi \texttt{!binary} với parse một lần rồi truyền DTO đã kiểm tra. Biện pháp nào bảo vệ invariant trước các nhân chứng differential mới?
 \item \textbf{CP4 -- Đánh giá.} Thiết kế corpus hồi quy gồm explicit forbidden key, tagged witness, benign document và invalid document. Mỗi mẫu cần khẳng định policy, semantic control và forbidden side effect nào?
 \item \textbf{CP4 -- Đánh giá.} Chuyển bài học sang kiến trúc gateway--worker hoặc validator--executor khác: hãy xác định raw bytes, biểu diễn được duyệt, DTO truyền đi và sink không được phép reparse.
 \end{enumerate}
 
-\section{Bảng tiêu chí chấm CP1--CP4 dùng chung}
+\section{Bảng tiêu chí đánh giá CP1--CP4 dùng chung}
 \label{app:eval-rubric}
 
-Bảng tiêu chí chấm dưới đây tổng quát hóa bảng tiêu chí mẫu ở Phụ lục~\ref{app:lab-guide} (Mục C.6) thành thang chấm dùng chung cho cả mười lab. Mỗi checkpoint được chấm theo bốn mức 0/1/2/3 kèm \emph{bằng chứng mong đợi}, trong đó luôn phân biệt \emph{phía tấn công quan sát được} với \emph{dữ liệu nền chuẩn} (dữ liệu đối chiếu nội bộ). Tổng điểm bốn checkpoint là 12; có thể quy đổi về thang 10 khi cần.
+Bảng tiêu chí đánh giá dưới đây tổng quát hóa bảng tiêu chí mẫu ở Phụ lục~\ref{app:lab-guide} (Mục C.6) thành thang chấm dùng chung cho cả mười lab. Mỗi checkpoint được chấm theo bốn mức 0/1/2/3 kèm \emph{bằng chứng mong đợi}, trong đó luôn phân biệt \emph{bằng chứng kẻ tấn công quan sát được} với \emph{dữ liệu nền chuẩn}. Tổng điểm bốn checkpoint là 12; có thể quy đổi về thang 10 khi cần.
 
 \begin{longtable}{|p{0.10\linewidth}|c|p{0.30\linewidth}|p{0.40\linewidth}|}
 \hline
@@ -347,7 +347,7 @@ CP1 Hiểu & 0 & Không nêu được kênh tín hiệu & --- \\
 \cline{2-4}
 & 1 & Nêu sai hoặc lẫn lộn cơ chế & Chỉ mô tả bề mặt \\
 \cline{2-4}
-& 2 & Nêu đúng kênh tín hiệu nhưng chưa liên hệ invariant & Xác định đúng phía tấn công quan sát được \\
+& 2 & Nêu đúng kênh tín hiệu nhưng chưa liên hệ invariant & Xác định đúng kẻ tấn công quan sát được \\
 \cline{2-4}
 & 3 & Giải thích đúng vì sao metadata/lỗi trở thành kênh và invariant bị vi phạm & Phân biệt rõ tín hiệu vs secret \\
 \hline
@@ -357,15 +357,15 @@ CP2 Vận dụng & 0 & Không tái hiện được oracle & --- \\
 \cline{2-4}
 & 2 & Tái hiện oracle đúng một phần, thiếu bằng chứng lưu lại & Có response nhưng chưa xác nhận \\
 \cline{2-4}
-& 3 & Tái hiện oracle chính xác, lưu bằng chứng phía tấn công quan sát được & Nhật ký/phản hồi/định thời đủ để phân loại \\
+& 3 & Tái hiện oracle chính xác, lưu bằng chứng kẻ tấn công quan sát được & Nhật ký/phản hồi/định thời đủ để phân loại \\
 \hline
 CP3 Phân tích & 0 & Không phân tích được thành phần & --- \\
 \cline{2-4}
 & 1 & Mô tả rời rạc, không tách được lớp bằng chứng & Nhầm dữ liệu nền chuẩn thành oracle \\
 \cline{2-4}
-& 2 & Phân tích đúng payload/kênh, tách bằng chứng chưa đầy đủ & Tách được phần lớn phía tấn công quan sát được \\
+& 2 & Phân tích đúng payload/kênh, tách bằng chứng chưa đầy đủ & Tách được phần lớn kẻ tấn công quan sát được \\
 \cline{2-4}
-& 3 & Phân tích đầy đủ và tách rạch ròi phía tấn công quan sát được với dữ liệu nền chuẩn & Chỉ dùng tín hiệu phía tấn công làm oracle \\
+& 3 & Phân tích đầy đủ và tách rạch ròi bằng chứng kẻ tấn công quan sát được với dữ liệu nền chuẩn & Chỉ dùng bằng chứng kẻ tấn công quan sát được làm oracle \\
 \hline
 CP4 Đánh giá & 0 & Không phân loại được biện pháp & --- \\
 \cline{2-4}
@@ -383,7 +383,7 @@ CP4 Đánh giá & 0 & Không phân loại được biện pháp & --- \\
 \centering
 \small
 \renewcommand{\arraystretch}{1.4}
-\caption{Bố cục phiếu chấm trống theo checkpoint}
+\caption{Bố cục Bảng tiêu chí đánh giá trống theo checkpoint}
 \label{tab:eval-scoring-sheet}
 \begin{tabularx}{\linewidth}{|X|c|c|X|}
 \hline
@@ -405,7 +405,7 @@ CP4 --- Đánh giá & \phantom{00} & \phantom{00} & \\
 \section{Phiếu tự đánh giá và tải nhận thức}
 \label{app:eval-survey}
 
-Phần này gồm hai thang \textbf{tự báo cáo} (self-report), \emph{không phải bài kiểm tra kiến thức}: một thang tự đánh giá năng lực (self-efficacy) theo từng checkpoint và một thang tải nhận thức (cognitive load) ngắn. Chúng đo cảm nhận chủ quan của người học, dùng bổ trợ cho điểm bảng tiêu chí chấm và pre/post, không thay thế cho đo lường năng lực khách quan.
+Phần này gồm hai thang \textbf{tự báo cáo} (self-report), \emph{không phải bài kiểm tra kiến thức}: một thang tự đánh giá năng lực (self-efficacy) theo từng checkpoint và một thang tải nhận thức (cognitive load) ngắn. Chúng đo cảm nhận chủ quan của người học, dùng bổ trợ cho điểm bảng tiêu chí đánh giá và pre/post, không thay thế cho đo lường năng lực khách quan.
 
 \subsection{Thang tự đánh giá năng lực (Likert 1--5)}
 
@@ -423,9 +423,9 @@ Người học chọn mức đồng ý cho mỗi phát biểu: 1 = Hoàn toàn k
 \hline
 SE-CP1 & Tôi có thể giải thích kênh tín hiệu (lỗi/metadata/định thời) mà kẻ tấn công khai thác trong lab này. & 1--5 \\
 \hline
-SE-CP2 & Tôi có thể tự tái hiện oracle và lưu lại bằng chứng phía tấn công quan sát được. & 1--5 \\
+SE-CP2 & Tôi có thể tự tái hiện oracle và lưu lại bằng chứng kẻ tấn công quan sát được. & 1--5 \\
 \hline
-SE-CP3 & Tôi có thể phân tích payload/kênh kề và tách phía tấn công quan sát được khỏi dữ liệu nền chuẩn. & 1--5 \\
+SE-CP3 & Tôi có thể phân tích payload/kênh kề và tách kẻ tấn công quan sát được khỏi dữ liệu nền chuẩn. & 1--5 \\
 \hline
 SE-CP4 & Tôi có thể đánh giá một biện pháp là vá nguyên nhân gốc hay chỉ che triệu chứng. & 1--5 \\
 \hline
@@ -468,7 +468,7 @@ Phần này mô tả các biến sẽ thu thập, lược đồ bảng dữ li�
 \hline
 \texttt{post\_total} & số 0--100 & Điểm kiểm tra sau quy về thang 100 \\
 \hline
-\texttt{cp1\_pass \ldots cp4\_pass} & nhị phân 0/1 & Đạt checkpoint (từ phiếu bảng tiêu chí chấm) \\
+\texttt{cp1\_pass \ldots cp4\_pass} & nhị phân 0/1 & Đạt checkpoint (từ Bảng tiêu chí đánh giá) \\
 \hline
 \texttt{time\_min} & số & Thời gian hoàn thành (phút) \\
 \hline

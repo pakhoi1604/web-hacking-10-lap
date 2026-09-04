@@ -30,13 +30,13 @@ queryset = Story.objects.select_related("author").filter(**{filter_field: filter
 
 \textbf{Lab 03 --- SSRF redirect loop.} Vòng lặp không xác thực lại \texttt{Location} và tiếp tục I/O sau khi vào trạng thái chẩn đoán --- xem máy trạng thái rút gọn ở mục Lab 03 bên dưới.
 
-\textbf{Lab 04 --- Unicode Normalization.} Bản không an toàn giải mã rồi chuẩn hóa NFKC/NFC nhưng bỏ kiểm ranh giới \texttt{/}, \texttt{\textbackslash}, \texttt{..} và allowlist (khác với \texttt{canonicalRouteSlug}), nên full-width solidus gập về \texttt{/} và tách ra route mới.
+\textbf{Lab 04 --- Unicode Normalization.} Bản không an toàn giải mã rồi chuẩn hóa NFKC/NFC nhưng bỏ kiểm ranh giới \texttt{/}, \texttt{\textbackslash}, \texttt{..} và danh sách cho phép (khác với \texttt{canonicalRouteSlug}), nên full-width solidus gập về \texttt{/} và tách ra route mới.
 \begin{lstlisting}[style=academiccode, caption={Lab 04 --- sink chuẩn hóa (\texttt{victim/src/security.js})}]
 function insecureRouteSlug(rawSegment) {
   const decoded = decodePercentOnce(rawSegment);
   if (!decoded.ok) return decoded;
   const canonical = decoded.decoded.normalize(COMPATIBILITY_FORM).normalize(STORAGE_FORM);
-  // NFKC folds full-width solidus to '/', but NO boundary/allowlist check here
+  // NFKC folds full-width solidus to '/', but NO boundary/danh sách cho phép check here
   return { ok: true, decoded: decoded.decoded, canonical };
 }
 \end{lstlisting}
@@ -76,7 +76,7 @@ const REDIRECT_TARGETS = Object.freeze({   // secret state (role) encoded into r
 \begin{lstlisting}[style=academiccode, caption={Lab 09 --- Envoy chấp nhận CONNECT tùy đích (\texttt{victim/envoy.insecure.yaml})}]
 http2_protocol_options: { allow_connect: true }   # cond #2: accept CONNECT
 routes:
-- match: { connect_matcher: {} }                  # cond #3: ANY CONNECT, ANY :authority, NO allowlist
+- match: { connect_matcher: {} }                  # cond #3: ANY CONNECT, ANY :authority, NO danh sách cho phép
   route:
     cluster: dynamic_forward_proxy
     upgrade_configs:
@@ -140,13 +140,13 @@ current     = start_url
 error_state = null
 chain       = []
 
-for hop in 0 .. MAX_HOPS-1:
+for chặng in 0 .. MAX_HOPS-1:
     response = request_once(current)
-    chain.append(raw(response))      # keep each hop raw
+    chain.append(raw(response))      # keep each chặng raw
 
     if is_3xx(response.status) and response.location:
         if response.status not in MAPPED_3XX and error_state is null:
-            error_state = { hop, reason: "undefined redirect transition" }
+            error_state = { chặng, reason: "undefined redirect transition" }
         current = resolve(response.location, current)
         # vulnerable: current is not validated again
         continue
@@ -190,7 +190,7 @@ return network_error()   # MAX_HOPS exceeded -> no leak
 \label{tab:nextjs-logic-gaps}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}p{9.8cm}|}
 \hline
-\textbf{Logic gap} & \textbf{Mô tả} \\
+\textbf{logic gap} & \textbf{Mô tả} \\
 \hline
 Biên tin cậy & Tiêu đề có ý nghĩa nội bộ vẫn được chấp nhận từ traffic công khai;
 tên tiêu đề không tạo tính xác thực. \\

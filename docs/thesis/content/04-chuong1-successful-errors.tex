@@ -3,7 +3,7 @@
 
 Chương này chỉ giữ lập luận, hợp đồng bằng chứng và kiểm chứng phòng thủ. Lệnh dựng/đặt lại, tập ngữ liệu, payload, trace và checklist thao tác được chuyển sang \texttt{guide.md} và \texttt{reproducibility.md} của từng thư mục \texttt{lab/lab01-successful-errors/} đến \texttt{lab/lab10-parser-differentials/} (cùng \texttt{docs/setup-lab-env.md} dùng chung); Phụ lục~A ghi bản kê khai tái lập tối thiểu.
 
-\section{Oracle dựa trên lỗi trong SSTI mù (\textit{Successful Errors})}
+\section{Oracle dựa trên lỗi trong Blind SSTI (\textit{Successful Errors})}
 \label{sec:lab-successful-errors}
 
 \lstdefinestyle{academiccode}{
@@ -33,15 +33,15 @@ Chương này chỉ giữ lập luận, hợp đồng bằng chứng và kiểm 
 
 \textit{Successful Errors} được PortSwigger xếp ở vị trí đầu trong danh sách các kỹ thuật web hacking nổi bật của năm 2025. Công trình gốc nghiên cứu cách tận dụng lỗi thực thi trong Code Injection và Server-Side Template Injection (SSTI), tập trung vào hai biến thể \textit{Error-Based} và \textit{Boolean Error-Based Blind}. Điểm chung của chúng là biến đường xử lý lỗi thành một oracle, nhờ đó kết quả của biểu thức vẫn có thể được suy ra khi ứng dụng không trả trực tiếp đầu ra thực thi \cite{portswigger-top10-2025,korchagin-successful-errors}.
 
-Trong phạm vi Lab~01, chương này lựa chọn blind SSTI trên Jinja2 làm trường hợp nghiên cứu. Lab không mô phỏng thoát sandbox, thực thi lệnh hệ điều hành hoặc khai thác mục tiêu bên ngoài; dữ liệu bí mật và cơ chế khai thác qua lỗi được giới hạn trong một ngữ cảnh giả lập. Nội dung tập trung vào mô hình đe dọa, cơ chế oracle, thiết kế lab, tiêu chí kiểm chứng và biện pháp phòng thủ.
+Trong phạm vi Lab~01, chương này lựa chọn Blind SSTI trên Jinja2 làm trường hợp nghiên cứu. Lab không mô phỏng thoát sandbox, thực thi lệnh hệ điều hành hoặc khai thác mục tiêu bên ngoài; dữ liệu bí mật và cơ chế khai thác qua lỗi được giới hạn trong một ngữ cảnh giả lập. Nội dung tập trung vào mô hình đe dọa, cơ chế oracle, thiết kế lab, tiêu chí kiểm chứng và biện pháp phòng thủ.
 
 \subsection{Mô tả vấn đề}
 
-\subsubsection{Bài toán SSTI mù}
+\subsubsection{Bài toán Blind SSTI}
 
 SSTI xuất hiện khi dữ liệu do người dùng kiểm soát trở thành một phần của \emph{template source} và được template engine phân tích, thay vì chỉ được truyền vào như dữ liệu cho một template cố định. Quy trình kiểm thử thường gồm ba bước: phát hiện khả năng đánh giá biểu thức, nhận diện engine và xác định khả năng khai thác cơ bản có thể sử dụng trong ngữ cảnh thực thi \cite{kettle-ssti-2015}.
 
-Trong trường hợp thông thường, biểu thức như \texttt{\{\{7*7\}\}} có thể được kết xuất thành giá trị quan sát được. Với blind SSTI, biểu thức vẫn được phân tích và đánh giá nhưng kết quả bị loại bỏ hoặc không được đưa vào phản hồi. Điều này có thể xảy ra khi ứng dụng chỉ trả thông báo cố định, kết quả chỉ được dùng trong logic nội bộ hoặc một lớp trung gian thay mọi lỗi bằng phản hồi chung.
+Trong trường hợp thông thường, biểu thức như \texttt{\{\{7*7\}\}} có thể được kết xuất thành giá trị quan sát được. Với Blind SSTI, biểu thức vẫn được phân tích và đánh giá nhưng kết quả bị loại bỏ hoặc không được đưa vào phản hồi. Điều này có thể xảy ra khi ứng dụng chỉ trả thông báo cố định, kết quả chỉ được dùng trong logic nội bộ hoặc một lớp trung gian thay mọi lỗi bằng phản hồi chung.
 
 Vì vậy, việc không nhìn thấy đầu ra không chứng minh rằng biểu thức không được thực thi. Câu hỏi cần kiểm chứng là quá trình parse hoặc evaluation có tạo ra tín hiệu khác mà phía gửi yêu cầu quan sát được hay không. Trong \textit{Successful Errors}, tín hiệu đó đến từ lỗi thực thi: nội dung lỗi có thể trực tiếp chứa giá trị cần lấy, hoặc sự xuất hiện của lỗi có thể biểu diễn kết quả đúng--sai của một predicate.
 
@@ -73,12 +73,12 @@ Một phân biệt quan trọng cuối cùng: \textbf{lỗi cú pháp} (parse er
     \begin{picture}(150,70)
         \put(52,60){\framebox(46,8){Attacker / Test Runner}}
 
-        \put(18,44){\framebox(46,9){\shortstack{nginx infra\\\texttt{127.0.0.1:5000}}}}
-        \put(86,44){\framebox(46,9){\shortstack{nginx infra\\\texttt{127.0.0.1:5001}}}}
+        \put(18,44){\framebox(46,9){\shortstack{Nginx infra\\\texttt{127.0.0.1:5000}}}}
+        \put(86,44){\framebox(46,9){\shortstack{Nginx infra\\\texttt{127.0.0.1:5001}}}}
 
-        \put(16,25){\framebox(50,12){\shortstack{victim --- insecure\\\texttt{/render}, \texttt{/safe-render}\\flag trên đĩa}}}
-        \put(84,25){\framebox(50,12){\shortstack{defense --- secure\\\texttt{/render}, \texttt{/safe-render}\\không flag}}}
-        \put(52,11){\framebox(46,9){Observer / logs}}
+        \put(16,25){\framebox(50,12){\shortstack{Victim App --- Insecure\\\texttt{/render}, \texttt{/safe-render}\\Flag on disk}}}
+        \put(84,25){\framebox(50,12){\shortstack{Defense App --- Secure\\\texttt{/render}, \texttt{/safe-render}\\No flag}}}
+        \put(52,11){\framebox(46,9){Observer / Logs}}
 
         \put(66,60){\vector(-3,-1){22}}
         \put(84,60){\vector(3,-1){22}}
@@ -90,7 +90,7 @@ Một phân biệt quan trọng cuối cùng: \textbf{lỗi cú pháp} (parse er
         \put(104,25){\vector(-2,-1){17}}
 
         \put(2,6){\dashbox{1}(146,35){}}
-        \put(4,1){\makebox(0,0)[l]{\small Docker network nội bộ (mỗi chế độ một stack)}}
+        \put(4,1){\makebox(0,0)[l]{\small Internal Docker network (one stack per mode)}}
     \end{picture}
     \caption{Kiến trúc lab01}
     \label{fig:se-architecture}

@@ -1,4 +1,4 @@
-\section{Đầu độc bộ nhớ đệm nội bộ trong Next.js (\textit{Next.js, Cache, and Chains: The Stale Elixir})}
+\section{Đầu độc cache nội bộ trong Next.js (\textit{Next.js, Cache, and Chains: The Stale Elixir})}
 \label{sec:lab-nextjs-cache}
 
 Kỹ thuật \emph{Next.js, Cache, and Chains: The Stale Elixir} của Rachid Allam được PortSwigger xếp thứ bảy trong mười kỹ thuật tấn công web nổi bật năm 2025; phần cốt lõi của chuỗi tương ứng với CVE-2024-46982 và advisory GHSA-gp8f-8m3g-qvj9 của Next.js \cite{portswigger-top10-2025,allam-stale-elixir-2025,nextjs-ghsa-gp8f-8m3g-qvj9}. Một yêu cầu HTTP được chế tạo có thể khiến một route SSR trong Pages Router bị phân loại nhầm thành nội dung có thể cache; biểu diễn JSON của route bị lưu vào cache nội bộ rồi phát lại cho các yêu cầu HTML thông thường, gây từ chối dịch vụ ở mức route.
@@ -46,13 +46,13 @@ Khoảng hở trung tâm: quyết định ``nội dung có được cache hay kh
     ]
         \node[box] (runner) {Test runner\\Playwright/Chromium};
         \node[box, right=of runner] (victim) {Next.js victim\\Pages Router \texttt{:3007}};
-        \node[data, right=of victim] (cache) {Cache nội bộ\\(shared state)};
-        \node[box, below=14mm of victim] (observer) {Cache trace / evidence\\ground truth};
+        \node[data, right=of victim] (cache) {Internal cache\\(shared state)};
+        \node[box, below=14mm of victim] (observer) {Cache trace / evidence\\Ground Truth};
 
-        \draw[arrow] (runner) to[bend left=14] node[above, font=\scriptsize]{đầu độc / nạn nhân} (victim);
-        \draw[arrow] (victim) to[bend left=14] node[below, font=\scriptsize]{phản hồi + oracle} (runner);
-        \draw[arrow] (victim) to[bend left=14] node[above, font=\scriptsize]{ghi pageProps} (cache);
-        \draw[arrow] (cache) to[bend left=14] node[below, font=\scriptsize]{phát lại} (victim);
+        \draw[arrow] (runner) to[bend left=14] node[above, font=\scriptsize]{poison / victim} (victim);
+        \draw[arrow] (victim) to[bend left=14] node[below, font=\scriptsize]{response + oracle} (runner);
+        \draw[arrow] (victim) to[bend left=14] node[above, font=\scriptsize]{write pageProps} (cache);
+        \draw[arrow] (cache) to[bend left=14] node[below, font=\scriptsize]{replay} (victim);
         \draw[dashedarrow] (victim) -- (observer);
         \draw[dashedarrow] (cache) -- (observer);
     \end{tikzpicture}

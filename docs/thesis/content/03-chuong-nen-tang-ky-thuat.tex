@@ -20,10 +20,10 @@ Trong khóa luận này, các thuật ngữ sau được dùng theo \emph{nghĩa
   của quá trình xử lý, ví dụ bộ xác thực cache, lịch sử điều hướng, thời gian, độ dài, hoặc lịch
   lập lịch kết nối. Một side-channel thường được thực thi như một oracle nhiều lần lặp.
 
-  \item \textbf{Logic gap}: khoảng sai khác giữa \emph{ý nghĩa an ninh mong muốn} và \emph{hành vi thực thi thực tế}
+  \item \textbf{logic gap}: khoảng hở logic giữa \emph{ý nghĩa an ninh mong muốn} và \emph{hành vi thực thi thực tế}
   do hệ thống kiểm tra, chuẩn hoá, cache, uỷ quyền, hoặc định tuyến ở những bước không đồng nhất.
 
-  \item \textbf{Bằng chứng phía tấn công quan sát được}: phần bằng chứng mà kẻ tấn công thực sự nhìn thấy từ vị trí của mình,
+  \item \textbf{Bằng chứng kẻ tấn công quan sát được}: phần bằng chứng mà kẻ tấn công thực sự nhìn thấy từ vị trí của mình,
   không giả định quyền đọc nhật ký, shell hay database. Đây là lớp bằng chứng dùng để kết luận rằng kỹ thuật
   có thể khai thác được từ góc nhìn bên ngoài.
 
@@ -44,13 +44,13 @@ Trong khóa luận này, các thuật ngữ sau được dùng theo \emph{nghĩa
 
 \section{Nền tảng giao thức và xử lý dùng chung}
 
-\subsection{Bộ nhớ đệm, trình xác thực và chuyển hướng}
+\subsection{cache, bộ xác thực và chuyển hướng}
 Về mặt chuẩn, \texttt{ETag} là một \emph{bộ xác thực} của biểu diễn tài nguyên; ngữ nghĩa caching
 được mô tả riêng trong RFC~9111, còn ngữ nghĩa chuyển hướng nằm trong RFC~9110
 ~\cite{rfc9110,rfc9111}. Vì vậy, trong khóa luận này:
 (i) \texttt{ETag} được hiểu như tín hiệu xác thực/phân biệt biểu diễn chứ không mặc nhiên đồng nhất với độ dài nội dung;
 (ii) chuyển hướng được xem là chuyển tiếp có ngữ nghĩa riêng của HTTP; và
-(iii) một oracle dựa trên cache hoặc chuyển hướng chỉ có ý nghĩa khi được ràng bằng bằng chứng phía tấn công quan sát được
+(iii) một oracle dựa trên cache hoặc chuyển hướng chỉ có ý nghĩa khi được ràng bằng bằng chứng kẻ tấn công quan sát được
 và dữ liệu nền chuẩn, thay vì suy đoán từ một phản hồi đơn lẻ.
 Cụm kiến thức này được dùng lặp lại ở các lab về SSRF redirect loops, Cross-Site ETag Length Leak,
 Next.js cache poisoning và XSS-Leak redirect~\cite{rfc9110,rfc9111,portswigger-top10-2025}.
@@ -95,10 +95,10 @@ Các lab dùng chung một mẫu topology (Hình~\ref{fig:generic-lab-topology})
 \begin{tikzpicture}[node distance=6mm and 13mm,
   box/.style={draw, rounded corners, align=center, minimum height=8mm, text width=25mm, font=\small},
   arr/.style={-{Latex[length=2mm]}, thick}, dline/.style={-{Latex[length=2mm]}, dashed}]
-  \node[box](att){Kẻ tấn công /\\Bộ chạy kiểm thử};
+  \node[box](att){Attacker /\\Test Runner};
   \node[box, right=of att](gw){Gateway};
-  \node[box, right=of gw](vic){Nạn nhân /\\Dịch vụ hỗ trợ};
-  \node[box, below=of vic](obs){Bộ quan sát\\(nhật ký, trace)};
+  \node[box, right=of gw](vic){Victim /\\Support Service};
+  \node[box, below=of vic](obs){Observer\\(logs, trace)};
   \draw[arr](att)--(gw); \draw[arr](gw)--(vic);
   \draw[arr](vic) to[bend right=28] node[below, font=\scriptsize]{oracle} (att);
   \draw[dline](vic)--(obs);
@@ -111,6 +111,6 @@ Có thể phân loại các lab theo \emph{kênh khai thác chính} mà kẻ t�
 
 Nhóm \emph{Oracle} gồm các lab mà kẻ tấn công phải dựa vào một tín hiệu quan sát được (oracle hoặc kênh kề) để trích xuất hoặc suy ra trạng thái ẩn khi đầu ra trực tiếp bị chặn (L1, L2, L3, L6, L8, L9). Oracle được dùng theo hai kiểu. Kiểu \emph{suy luận lặp từng bit} --- lặp một bộ phân loại nhị phân nhiều lần để học dần trạng thái ẩn --- áp dụng cho L2 (dò từng ký tự), L3 (dò khả năng tới), L6 (rò rỉ độ dài), L8 (đo thời gian) và L9 (dò khả năng tiếp cận). Kiểu \emph{đọc trực tiếp} --- tín hiệu mang thẳng giá trị cần lấy trong một lần quan sát --- áp dụng cho L1, nơi thông báo lỗi nhét thẳng dữ liệu bí mật.
 
-Nhóm \emph{Logic gap} (khoảng hở logic) gồm các lab mà kênh khai thác chính là một khoảng hở logic tạo hiệu ứng trực tiếp --- vượt phân quyền, lộ dữ liệu, sinh hiệu ứng phụ hoặc phát lại cache --- chứ không qua suy luận tín hiệu từng bước (L4, L5, L7, L10). Ở nhóm này, hiệu ứng đến từ hai tầng dùng chuẩn hóa hoặc biểu diễn khác nhau (L4, L7, L10) hoặc từ một capability/handler được cấp vượt ý định (L5). Các lab này vẫn có thể định nghĩa một oracle cục bộ trong chương tương ứng để \emph{phát hiện} hiệu ứng, nhưng oracle không phải kênh khai thác chính nên chúng không được xếp vào nhóm Oracle.
+Nhóm \emph{logic gap} (khoảng hở logic) gồm các lab mà kênh khai thác chính là một khoảng hở logic tạo hiệu ứng trực tiếp --- vượt phân quyền, lộ dữ liệu, sinh hiệu ứng phụ hoặc phát lại cache --- chứ không qua suy luận tín hiệu từng bước (L4, L5, L7, L10). Ở nhóm này, hiệu ứng đến từ hai tầng dùng chuẩn hóa hoặc biểu diễn khác nhau (L4, L7, L10) hoặc từ một capability/handler được cấp vượt ý định (L5). Các lab này vẫn có thể định nghĩa một oracle cục bộ trong chương tương ứng để \emph{phát hiện} hiệu ứng, nhưng oracle không phải kênh khai thác chính nên chúng không được xếp vào nhóm Oracle.
 
-Vì hai trục độc lập, một số lab nằm ở nhóm kênh khai thác khác với nhóm bất biến của mình ở RQ1; điều này cần nêu rõ để không bị hiểu nhầm là phân loại mâu thuẫn. L1 và L5 cùng thuộc nhóm bất biến \emph{đầu vào trở thành ngữ nghĩa thực thi} (injection) nhưng nằm ở hai nhóm khác nhau: L1 là bài blind nên kênh chính là oracle lỗi, còn L5 sinh hiệu ứng phụ trực tiếp (ghi tệp) nên kênh chính là khoảng hở logic. Tương tự, L2, L3 và L9 thuộc nhóm bất biến \emph{capability được cấp rộng hơn ý định} --- bản chất gốc là một khoảng hở logic --- nhưng chỉ khai thác được qua oracle lặp, nên chúng xếp vào nhóm Oracle chứ không phải nhóm Logic gap.
+Vì hai trục độc lập, một số lab nằm ở nhóm kênh khai thác khác với nhóm bất biến của mình ở RQ1; điều này cần nêu rõ để không bị hiểu nhầm là phân loại mâu thuẫn. L1 và L5 cùng thuộc nhóm bất biến \emph{đầu vào trở thành ngữ nghĩa thực thi} (injection) nhưng nằm ở hai nhóm khác nhau: L1 là bài blind nên kênh chính là oracle lỗi, còn L5 sinh hiệu ứng phụ trực tiếp (ghi tệp) nên kênh chính là khoảng hở logic. Tương tự, L2, L3 và L9 thuộc nhóm bất biến \emph{capability được cấp rộng hơn ý định} --- bản chất gốc là một khoảng hở logic --- nhưng chỉ khai thác được qua oracle lặp, nên chúng xếp vào nhóm Oracle chứ không phải nhóm logic gap.

@@ -13,11 +13,11 @@ Các thuật ngữ cốt lõi dưới đây được dùng theo nghĩa thao tác
 \endfoot
 Oracle & Tín hiệu quan sát được cho phép phân biệt ít nhất hai giả thuyết về trạng thái hệ thống (khác biệt mã trạng thái, độ dài phản hồi, thời gian, hướng chuyển hướng, hoặc khả năng hoàn thành một hành vi trên trình duyệt/proxy). \\
 \hline
-Side-channel (kênh kề) & Kênh suy luận không đi qua dữ liệu nghiệp vụ mà qua thuộc tính phụ của quá trình xử lý (cache validator, lịch sử điều hướng, thời gian, độ dài, lịch lập lịch kết nối); thường được thực thi như một oracle lặp nhiều lần. \\
+Side-channel (kênh kề) & Kênh suy luận không đi qua dữ liệu nghiệp vụ mà qua thuộc tính phụ của quá trình xử lý (bộ xác thực cache, lịch sử điều hướng, thời gian, độ dài, lịch lập lịch kết nối); thường được thực thi như một oracle lặp nhiều lần. \\
 \hline
-Logic gap (khoảng hở logic) & Khoảng sai khác giữa ý nghĩa an ninh mong muốn và hành vi thực thi thực tế, do hệ thống kiểm tra, chuẩn hoá, cache, uỷ quyền hoặc định tuyến ở những bước không đồng nhất. \\
+logic gap (khoảng hở logic) & Khoảng sai khác giữa ý nghĩa an ninh mong muốn và hành vi thực thi thực tế, do hệ thống kiểm tra, chuẩn hoá, cache, uỷ quyền hoặc định tuyến ở những bước không đồng nhất. \\
 \hline
-Attacker-visible evidence (bằng chứng phía tấn công quan sát được) & Phần bằng chứng mà kẻ tấn công thực sự nhìn thấy từ vị trí của mình, không giả định quyền đọc nhật ký, shell hay database; dùng để kết luận kỹ thuật có thể khai thác từ góc nhìn bên ngoài. \\
+Attacker-visible evidence (bằng chứng kẻ tấn công quan sát được) & Phần bằng chứng mà kẻ tấn công thực sự nhìn thấy từ vị trí của mình, không giả định quyền đọc nhật ký, shell hay database; dùng để kết luận kỹ thuật có thể khai thác từ góc nhìn bên ngoài. \\
 \hline
 Ground truth (dữ liệu nền chuẩn) & Bằng chứng nội tại xác nhận cơ chế thật sự đã xảy ra (marker file, trace proxy, nhật ký ứng dụng, stream/connection identifier, trạng thái phần nền); không thay thế oracle mà kiểm chứng oracle phản ánh đúng nguyên nhân. \\
 \hline
@@ -25,6 +25,6 @@ Positive control (đối chứng dương) & Ca kiểm thử gần với ca tấn
 \hline
 Negative control (đối chứng âm) & Ca kiểm thử được thiết kế để không kích hoạt oracle hay sink đang khảo sát, nhằm chặn diễn giải sai do nhiễu môi trường, caching ngẫu nhiên hay tín hiệu nền. \\
 \hline
-Paired regression (hồi quy đối chứng) & Phương pháp dùng cùng một topology và cùng một bộ kiểm thử để so sánh chế độ không an toàn và chế độ an toàn; bản vá chỉ được xem là mạnh khi oracle biến mất hoặc đổi nghĩa do nguyên nhân gốc đã bị loại bỏ, trong khi đối chứng dương vẫn giữ hành vi hợp lệ. \\
+Paired regression (hồi quy ghép cặp) & Phương pháp dùng cùng một topology và cùng một bộ kiểm thử để so sánh chế độ không an toàn và chế độ an toàn; bản vá chỉ được xem là mạnh khi oracle biến mất hoặc đổi nghĩa do nguyên nhân gốc đã bị loại bỏ, trong khi đối chứng dương vẫn giữ hành vi hợp lệ. \\
 \hline
 \end{longtable}

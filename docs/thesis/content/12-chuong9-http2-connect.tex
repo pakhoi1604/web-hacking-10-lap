@@ -4,7 +4,7 @@
 \section{HTTP/2 CONNECT qua proxy chuyển tiếp (\textit{Playing with HTTP/2 CONNECT})}
 \label{sec:lab-http2-connect}
 
-Chương nền tảng đã trình bày mô hình proxy, ghép kênh luồng, phương thức CONNECT, oracle và nguyên tắc cô lập mạng của bộ lab. Vì vậy, chương này không lặp lại các khái niệm nhập môn đó mà tập trung vào vấn đề riêng của nghiên cứu \textit{Playing with HTTP/2 CONNECT}: một proxy chuyển tiếp cấp quyền mở kết nối TCP tới đích do phía khách lựa chọn, trong khi HTTP/2 cho phép thực hiện nhiều yêu cầu CONNECT độc lập trên cùng một kết nối. Trọng tâm của chương là chuỗi tấn công được chứng minh trong bài gốc, oracle dùng để suy luận trạng thái cổng, thiết kế lab có thể tái lập và các biện pháp loại bỏ nguyên nhân gốc.
+Chương nền tảng đã trình bày mô hình proxy, ghép kênh stream, phương thức CONNECT, oracle và nguyên tắc cô lập mạng của bộ lab. Vì vậy, chương này không lặp lại các khái niệm nhập môn đó mà tập trung vào vấn đề riêng của nghiên cứu \textit{Playing with HTTP/2 CONNECT}: một proxy chuyển tiếp cấp quyền mở kết nối TCP tới đích do phía khách lựa chọn, trong khi HTTP/2 cho phép thực hiện nhiều yêu cầu CONNECT độc lập trên cùng một kết nối. Trọng tâm của chương là chuỗi tấn công được chứng minh trong bài gốc, oracle dùng để suy luận trạng thái cổng, thiết kế lab có thể tái lập và các biện pháp loại bỏ nguyên nhân gốc.
 
 \subsection{Mô tả vấn đề}
 
@@ -45,7 +45,7 @@ Bài gốc cho thấy máy khách chưa cần gửi DATA frame để quét cổn
 
 Trong thử nghiệm của tác giả với Envoy và Apache httpd, RST\_STREAM là chỉ báo thất bại ổn định hơn việc chỉ dựa vào mã trạng thái, vì proxy có thể gửi trạng thái hoặc thân lỗi khác nhau theo cấu hình \cite{flomb-http2-connect}. Máy khách theo dõi phản hồi theo stream ID, ghép nó với đích tương ứng và tạo bảng phân loại cổng.
 
-\subsubsection{Chuyển luồng thành đường hầm TCP thực thụ}
+\subsubsection{Chuyển stream thành đường hầm TCP thực thụ}
 
 Khi nhận phản hồi 2xx, stream không chỉ là một oracle ``open/closed''. Theo semantics của HTTP/2 CONNECT, DATA frame gửi trên stream được chuyển thành dữ liệu TCP tới service đích, và dữ liệu từ service được trả lại bằng DATA frame trên cùng stream \cite{rfc9113}. Bài gốc bọc stream thành một đối tượng tương thích \texttt{net.Conn}, sau đó đặt TLS và HTTP/1.1 lên trên đường hầm để chứng minh khả năng sử dụng như một socket thông thường \cite{flomb-http2-connect}.
 
@@ -85,7 +85,7 @@ Khoảng hở logic là khoảng cách giữa \emph{cách người vận hành h
     \node[box, right=22mm of proxy, yshift=-12mm] (admin) {admin\\:9000};
     \node[box, below=15mm of proxy] (observer) {observer};
 
-    \draw[arr] (attacker) -- node[above, font=\scriptsize]{một H2 connection} (proxy);
+    \draw[arr] (attacker) -- node[above, font=\scriptsize]{H2 connection} (proxy);
     \draw[arr] (proxy) -- (web);
     \draw[arr] (proxy) -- (tls);
     \draw[arr] (proxy) -- (admin);
@@ -103,7 +103,7 @@ Các ràng buộc bắt buộc:
 \begin{itemize}
     \item chỉ proxy tham gia cả hai network;
     \item kẻ tấn công không được nối trực tiếp vào network \texttt{internal};
-    \item network nội bộ đặt \texttt{internal: true} để không có luồng ra Internet;
+    \item network nội bộ đặt \texttt{internal: true} để ngăn chặn kết nối ra Internet;
     \item listener proxy chỉ gắn vào loopback của host hoặc chỉ được truy cập trong Compose;
     \item không mount Docker socket và không dùng \texttt{network\_mode: host};
     \item máy khách chỉ nhận một danh sách đích cố định thuộc subnet lab, không nhận CIDR hoặc range tùy ý từ dòng lệnh.

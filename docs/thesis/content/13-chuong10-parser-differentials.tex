@@ -13,10 +13,10 @@
   showstringspaces=false
 }
 
-\section{Sai khác diễn giải giữa các bộ phân tích cú pháp (\textit{Parser Differentials: When Interpretation Becomes a Vulnerability})}
+\section{Sai khác diễn giải giữa các parser (\textit{Parser Differentials: When Interpretation Becomes a Vulnerability})}
 \label{sec:lab-parser-differentials}
 
-Sai khác giữa các bộ phân tích cú pháp (\textit{parser differential}) xuất hiện khi nhiều thành phần cùng tiếp nhận một chuỗi byte nhưng tạo ra các biểu diễn dữ liệu khác nhau. Bài trình bày tại OffensiveCon 2025 sử dụng YAML làm trường hợp nghiên cứu để chỉ ra rằng khác biệt về cách xử lý đặc tả, trường hợp biên và lỗi phân tích có thể trở thành lỗ hổng khi các bộ phân tích cú pháp nằm ở các ranh giới bảo mật khác nhau \cite{offensivecon-parser-differentials-2025}. PortSwigger xếp nghiên cứu này ở vị trí thứ mười trong danh sách các kỹ thuật tấn công web nổi bật của năm 2025, đồng thời lưu ý rằng công trình không có báo cáo kỹ thuật đi kèm \cite{portswigger-top10-2025}. Vì vậy, lab trong chương này được xác định là một \emph{tái dựng bảo toàn cơ chế}: tái hiện quan hệ ``kiểm tra bằng biểu diễn A nhưng thực thi bằng biểu diễn B'', không tuyên bố sao chép đầy đủ một sản phẩm hoặc chuỗi khai thác thực tế.
+Sai khác giữa các parser (\textit{parser differential}) xuất hiện khi nhiều thành phần cùng tiếp nhận một chuỗi byte nhưng tạo ra các biểu diễn dữ liệu khác nhau. Bài trình bày tại OffensiveCon 2025 sử dụng YAML làm trường hợp nghiên cứu để chỉ ra rằng khác biệt về cách xử lý đặc tả, trường hợp biên và lỗi phân tích có thể trở thành lỗ hổng khi các parser nằm ở các ranh giới bảo mật khác nhau \cite{offensivecon-parser-differentials-2025}. PortSwigger xếp nghiên cứu này ở vị trí thứ mười trong danh sách các kỹ thuật tấn công web nổi bật của năm 2025, đồng thời lưu ý rằng công trình không có báo cáo kỹ thuật đi kèm \cite{portswigger-top10-2025}. Vì vậy, lab trong chương này được xác định là một \emph{tái dựng bảo toàn cơ chế}: tái hiện quan hệ ``kiểm tra bằng biểu diễn A nhưng thực thi bằng biểu diễn B'', không tuyên bố sao chép đầy đủ một sản phẩm hoặc chuỗi khai thác thực tế.
 
 \subsection{Mô tả vấn đề}
 
@@ -47,7 +47,7 @@ Kẻ tấn công không đọc được nhật ký, AST hay tệp đánh dấu n
 \renewcommand{\arraystretch}{1.05}
 \begin{tabularx}{\linewidth}{>{\ttfamily}p{3.2cm} X X}
 \toprule
-\textbf{Kết quả} & \textbf{Diễn giải} & \textbf{Bằng chứng phía tấn công quan sát được} \\
+\textbf{Kết quả} & \textbf{Diễn giải} & \textbf{Bằng chứng kẻ tấn công quan sát được} \\
 \midrule
 POLICY\_DENIED & A nhìn thấy trường bị cấm & HTTP 403 \\
 DEFAULT\_APPLIED & A cho phép, B không import parent & HTTP 202; job hoàn tất với profile \texttt{default} \\
@@ -83,7 +83,7 @@ PARENT\_APPLIED & A cho phép, B nhận ra parent & HTTP 202; job hoàn tất v�
         \draw[dashedarrow] (va) -- (obs);
         \draw[dashedarrow] (vb) -- (obs);
 
-        \node[net, fit=(vb)(reg), label={[font=\scriptsize]below:mạng nội bộ (no Internet)}] {};
+        \node[net, fit=(vb)(reg), label={[font=\scriptsize]below:internal network (no Internet)}] {};
     \end{tikzpicture}
     \caption{Kiến trúc lab10}
     \label{fig:parser-differential-architecture}

@@ -41,16 +41,16 @@ Kẻ tấn công bão hòa gần hết nhóm socket bằng các yêu cầu treo 
         dashedarrow/.style={-{Latex[length=2mm]}, dashed}
     ]
         \node[box] (attacker) {Attacker \texttt{attacker.test}\\(\texttt{ajj}, \texttt{000}, \texttt{sleepNNN})};
-        \node[box, right=of attacker] (browser) {Browser Chromium\\\texttt{:3001} (phiên nạn nhân)};
-        \node[box, right=of browser] (victim) {Victim \texttt{*.victim.test}\\/login redirect theo role};
+        \node[box, right=of attacker] (browser) {Chromium browser\\\texttt{:3001} (victim session)};
+        \node[box, right=of browser] (victim) {Victim \texttt{*.victim.test}\\/login role redirect};
         \node[box, above=of browser] (dns) {CoreDNS\\\texttt{*.victim/*.attacker}};
-        \node[box, below=14mm of browser] (observer) {Observer / evidence\\host chuyển hướng};
+        \node[box, below=14mm of browser] (observer) {Observer / evidence\\redirect host};
 
-        \draw[arrow] (attacker) to[bend left=13] node[above, font=\scriptsize]{trang tấn công} (browser);
-        \draw[arrow] (browser) to[bend left=13] node[below, font=\scriptsize]{bão hòa socket} (attacker);
+        \draw[arrow] (attacker) to[bend left=13] node[above, font=\scriptsize]{attack page} (browser);
+        \draw[arrow] (browser) to[bend left=13] node[below, font=\scriptsize]{socket saturation} (attacker);
         \draw[arrow] (browser) to[bend left=13] node[above, font=\scriptsize]{popup /login} (victim);
-        \draw[arrow] (victim) to[bend left=13] node[below, font=\scriptsize]{303 theo role} (browser);
-        \draw[arrow] (dns) -- node[right, font=\scriptsize]{phân giải DNS} (browser);
+        \draw[arrow] (victim) to[bend left=13] node[below, font=\scriptsize]{role-based 303} (browser);
+        \draw[arrow] (dns) -- node[right, font=\scriptsize]{DNS resolve} (browser);
         \draw[dashedarrow] (victim) -- (observer);
         \draw[dashedarrow] (browser) -- (observer);
     \end{tikzpicture}
@@ -63,7 +63,7 @@ Bảng~\ref{tab:xsr-hostnames} (Phụ lục~\ref{app:detail-tables}) liệt kê 
 
 \subsection{Phòng thủ và giảm thiểu}
 
-Ranh giới quan sát Lab~08 theo mẫu chung (Hình~\ref{fig:generic-lab-topology}): Chromium đã cố định phiên bản làm bão hòa nhóm socket; nạn nhân chuyển hướng theo role; kẻ tấn công/probe đo thời gian; bộ quan sát chỉ ghi host chuyển hướng làm ground truth.
+Ranh giới quan sát Lab~08 theo mẫu chung (Hình~\ref{fig:generic-lab-topology}): Chromium đã cố định phiên bản làm bão hòa nhóm socket; nạn nhân chuyển hướng theo role; kẻ tấn công/probe đo thời gian; bộ quan sát chỉ ghi host chuyển hướng làm Dữ liệu nền chuẩn.
 
 Phòng thủ đúng trọng tâm là loại bỏ ánh xạ
 \[
