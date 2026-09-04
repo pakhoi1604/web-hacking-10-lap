@@ -49,7 +49,7 @@ Vì vậy, việc không nhìn thấy đầu ra không chứng minh rằng biể
 
 \subsubsection{Khoảng hở logic trong đường xử lý lỗi}
 
-Hãy hình dung phản hồi của ứng dụng như một hộp đen có hai cửa ra. Khi template được phân tích và đánh giá bình thường, ứng dụng luôn trả về một thông báo cố định, ví dụ ``OK'', không kèm bất kỳ kết quả tính toán nào. Nhưng khi quá trình đánh giá gặp lỗi (exception), ứng dụng chuyển sang một \emph{đường xử lý khác}, và đường này thường có phản hồi khác: mã trạng thái HTTP khác, nội dung thông báo khác, hoặc thậm chí không phản hồi gì cả.
+Mô hình phản hồi của ứng dụng có thể được biểu diễn như một hộp đen với hai luồng trạng thái độc lập: nhánh thành công và nhánh ngoại lệ. Khi template được phân tích và đánh giá bình thường, ứng dụng luôn trả về một thông báo cố định, ví dụ ``OK'', không kèm bất kỳ kết quả tính toán nào. Nhưng khi quá trình đánh giá gặp lỗi (exception), ứng dụng chuyển sang một \emph{đường xử lý khác}, và đường này thường có phản hồi khác: mã trạng thái HTTP khác, nội dung thông báo khác, hoặc thậm chí không phản hồi gì cả.
 
 
 \textbf{Khoảng hở logic} (logic gap) nằm chính ở điểm này: ứng dụng đã giấu giá trị kết quả, nhưng lại không giấu được câu hỏi \emph{``quá trình thực thi có thất bại hay không''}. Mỗi yêu cầu gửi vào, phía kiểm thử chỉ cần so sánh phản hồi nhận được với phản hồi cố định ``OK'': nếu khớp thì không có lỗi, nếu khác thì có lỗi. Sự khác nhau đó chính là oracle --- một kênh truyền tin mà ứng dụng không hề chủ đích tạo ra.
@@ -98,7 +98,7 @@ Một phân biệt quan trọng cuối cùng: \textbf{lỗi cú pháp} (parse er
 
 \subsubsection{Dữ liệu và hành vi ứng dụng}
 
-Ở chế độ không an toàn, flag là các tệp thật trên đĩa trong container nạn nhân: \texttt{/app/secret/flag\_task2.txt} chứa \texttt{FLAG\{SSTI\_BASIC\ldots\}} và \texttt{/flag\_rce.txt} chứa \texttt{FLAG\{RCE\_0wn3d\ldots\}}; một flag mở rộng khác đặt ở biến môi trường \texttt{FLAG\_TASK4}. Mỗi flag mang định dạng \texttt{FLAG\{<prefix>\_<hmac>\}}: prefix mô tả cố định, phần đuôi là HMAC theo mã số sinh viên (MSSV), sinh lúc build image từ một hàm duy nhất dùng chung. Nhờ vậy flag khai thác được cũng chính là flag mà endpoint \texttt{/check} tự chấm --- không còn tách làm hai hệ. Đây là tùy chọn \emph{cá nhân hóa} (mỗi sinh viên một flag), không phải cơ chế kiểm soát toàn vẹn: \texttt{FLAG\_SECRET} công khai nên phần MSSV chỉ tạo khác biệt hiển thị. Context không bị giới hạn: \texttt{render\_template\_string} cho phép truy cập context mặc định của Jinja2, từ đó leo tới \texttt{os} và đọc tệp qua chuỗi phản chiếu; không có sandbox, danh sách cho phép thuộc tính hay context tối thiểu. Điểm khác biệt giữa hai chế độ là:
+Ở chế độ không an toàn, flag là các tệp thật trên đĩa trong container nạn nhân: \texttt{/app/secret/flag\_task2.txt} chứa \texttt{FLAG\{SSTI\_BASIC\ldots\}} và \texttt{/flag\_rce.txt} chứa \texttt{FLAG\{RCE\_0wn3d\ldots\}}; một flag mở rộng khác đặt ở biến môi trường \texttt{FLAG\_TASK4}. Mỗi flag mang định dạng \texttt{FLAG\{<prefix>\_<hmac>\}}: prefix mô tả cố định, phần đuôi là HMAC theo mã số sinh viên (MSSV), sinh lúc build image từ một hàm duy nhất dùng chung. Nhờ vậy flag khai thác được trùng khớp với dữ liệu kiểm chứng tại endpoint \texttt{/check}, đảm bảo tính đồng nhất giữa cờ khai thác và cơ chế chấm tự động. Đây là tùy chọn \emph{cá nhân hóa} (mỗi sinh viên một flag), không phải cơ chế kiểm soát toàn vẹn: \texttt{FLAG\_SECRET} công khai nên phần MSSV chỉ tạo khác biệt hiển thị. Context không bị giới hạn: \texttt{render\_template\_string} cho phép truy cập context mặc định của Jinja2, từ đó truy cập mô-đun \texttt{os} thông qua chuỗi thuộc tính nội quan (introspection chain) trong Python; không có sandbox, danh sách cho phép thuộc tính hay context tối thiểu. Điểm khác biệt giữa hai chế độ là:
 
 \begin{lstlisting}[style=academiccode,language=Python]
 # insecure: user input becomes template source
@@ -107,7 +107,7 @@ render_template_string(user_input)
 render_template("render.html", content=user_input)
 \end{lstlisting}
 
-Điểm gây lỗi là \texttt{render\_template\_string(source)}: đầu vào được parse như template source. Ở điểm cuối an toàn, chuỗi có cú pháp Jinja2 chỉ được truyền như biến context (\texttt{content}) và không đi qua vòng parse thứ hai.
+Điểm gây lỗi là \texttt{render\_template\_string(source)}: đầu vào bị phân tích cú pháp (parse) như một mã nguồn mẫu (template source). Ở điểm cuối an toàn, chuỗi có cú pháp Jinja2 chỉ được truyền như biến context (\texttt{content}) và không đi qua vòng parse thứ hai.
 \subsection{Phòng thủ và giảm thiểu}
 
 Các biện pháp phòng thủ đối với Successful Errors được sắp xếp theo hai hướng: trước hết là triệt tiêu nguyên nhân gốc của lỗ hổng, sau đó là thu hẹp những gì kẻ tấn công còn có thể nhìn thấy hoặc chạm tới khi nguyên nhân gốc chưa thể loại bỏ.
@@ -137,13 +137,13 @@ Khi nguyên nhân gốc chưa thể loại bỏ ngay, hướng thứ hai là c�
 
 \textbf{Cắt kênh Boolean Error-Based.} Đây là điểm dễ bị bỏ sót. Ẩn nội dung exception chỉ chặn được kênh trực tiếp; nếu phản hồi vẫn khác nhau giữa hai nhánh lỗi (mã trạng thái khác, thông báo chung khác nhau, hướng chuyển khác nhau, hoặc thời gian phản hồi chênh lệch), oracle đúng-sai vẫn tồn tại. Phòng thủ đúng là làm cho hai nhánh trả về \emph{giống hệt nhau} từ góc nhìn bên ngoài: cùng mã trạng thái, cùng nội dung, cùng định thời. Nói cách khác, việc có lỗi hay không được quyết định bên trong, còn phản hồi gửi ra ngoài không được tiết lộ điều đó.
 
-\textbf{Thu hẹp phạm vi ảnh hưởng.} Khi nghiệp vụ bắt buộc phải hỗ trợ template do người dùng viết, cần giới hạn những gì template có thể làm: chạy trong sandbox của Jinja2, dùng context tối thiểu thay vì context mặc định, danh sách cho phép những gì template được truy cập, giới hạn tài nguyên tính toán, process chạy với quyền thấp, filesystem ở chế độ chỉ đọc và không có kết nối mạng ra ngoài. Mỗi lớp hạn chế này không ngăn được việc template được thực thi, nhưng làm cho việc khai thác trở nên khó khăn hoặc vô nghĩa (không đọc được tệp, không leo quyền, không gọi ra mạng ngoài). Cần nhớ rằng sandbox là lớp giảm thiểu, không phải bằng chứng rằng template động an toàn: sandbox của Jinja2 không được thiết kế để chịu đựng kẻ tấn công chủ đích và từng có các lỗi bỏ qua sandbox \cite{jinja-sandbox}.
+\textbf{Thu hẹp phạm vi ảnh hưởng.} Khi nghiệp vụ bắt buộc phải hỗ trợ template do người dùng viết, cần giới hạn những gì template có thể làm: chạy trong sandbox của Jinja2, dùng context tối thiểu thay vì context mặc định, danh sách cho phép những gì template được truy cập, giới hạn tài nguyên tính toán, tiến trình chạy với đặc quyền tối thiểu, hệ thống tệp (filesystem) ở chế độ chỉ đọc và không có kết nối mạng ra ngoài. Mỗi lớp hạn chế này không ngăn được việc template được thực thi, nhưng làm cho việc khai thác trở nên khó khăn hoặc vô nghĩa (không đọc được tệp, không leo quyền, không gọi ra mạng ngoài). Cần nhớ rằng sandbox là lớp giảm thiểu, không phải bằng chứng rằng template động an toàn: sandbox của Jinja2 không được thiết kế để chịu đựng kẻ tấn công chủ đích và từng có các lỗi bỏ qua sandbox \cite{jinja-sandbox}.
 
 Bảng~\ref{tab:se-mitigations} (Phụ lục~\ref{app:detail-tables}) tổng hợp bốn lớp biện pháp nêu trên, vai trò của từng lớp và rủi ro còn lại nếu lớp đó bị bỏ qua.
 
 \subsection{Bài học cho thực tế}
 
-Lab cho thấy một endpoint có thể blind ở lớp giao diện nhưng vẫn để lộ tín hiệu qua đường xử lý lỗi. Kiểm thử không nên dừng ở câu hỏi phản hồi có in kết quả hay không, mà phải xem toàn bộ khác biệt do parse và evaluation tạo ra.
+Lab cho thấy một endpoint có thể không phản hồi dữ liệu trên giao diện nhưng vẫn để lộ tín hiệu qua luồng xử lý ngoại lệ. Kiểm thử không nên dừng ở câu hỏi phản hồi có in kết quả hay không, mà phải xem toàn bộ khác biệt do parse và evaluation tạo ra.
 
 Lỗi parse và lỗi runtime có vai trò khác nhau. Polyglot hoặc payload sai cú pháp phù hợp với phát hiện và nhận diện; muốn truyền dữ liệu qua lỗi, giá trị mục tiêu phải được tính trước rồi đi vào khả năng khai thác phản chiếu.
 

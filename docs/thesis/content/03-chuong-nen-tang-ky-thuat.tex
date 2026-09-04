@@ -1,50 +1,58 @@
 \chapter{NỀN TẢNG KỸ THUẬT}\label{chap:technical-foundations}
 
 \section{Phạm vi và nguyên tắc biên soạn}
-Chương này chỉ giữ lại những khái niệm kỹ thuật thỏa đồng thời hai điều kiện:
-(i) xuất hiện ở ít nhất hai lab; và
-(ii) giúp diễn giải cùng một mẫu lập luận hoặc cùng một cơ chế quan sát.
-Theo đó, các chi tiết riêng của từng nghiên cứu --- ví dụ logic nội bộ của Next.js cache,
-khung WSDL/.NET trong SOAPwn, hay vòng đời frame cụ thể của lab HTTP/2 CONNECT ---
-không được trình bày đầy đủ ở đây mà chỉ được nhắc ở mức từ vựng nền~\cite{portswigger-top10-2025,rfc9113,nextjs-caching-v15}.
+Chương này chỉ tập trung vào các khái niệm kỹ thuật thỏa mãn đồng thời hai điều kiện:
+(i) xuất hiện trong ít nhất hai bài thực hành; và
+(ii) đóng vai trò diễn giải cùng một mô hình lập luận hoặc cơ chế quan sát thực nghiệm.
+Theo đó, các chi tiết đặc thù của từng nghiên cứu riêng biệt --- như cấu trúc nội bộ của
+Next.js cache, kiến trúc WSDL/.NET trong SOAPwn, hay vòng đời frame cụ thể trong bài lab
+HTTP/2 CONNECT --- sẽ không trình bày chi tiết tại đây mà chỉ được đề cập ở mức khái niệm
+cơ sở~\cite{portswigger-top10-2025,rfc9113,nextjs-caching-v15}.
 
 \section{Mô hình khái niệm dùng chung}\label{sec:shared-conceptual-model}
-Trong khóa luận này, các thuật ngữ sau được dùng theo \emph{nghĩa thao tác} thống nhất cho toàn bộ sản phẩm:
+Trong khóa luận này, các thuật ngữ cốt lõi được sử dụng thống nhất theo \emph{định nghĩa thao tác}
+(operational definition) như sau:
 
 \begin{enumerate}
   \item \textbf{Oracle}: tín hiệu quan sát được cho phép phân biệt ít nhất hai giả thuyết về trạng thái hệ thống.
-  Oracle có thể xuất hiện dưới dạng khác biệt mã trạng thái, độ dài phản hồi, thời gian, hướng
-  chuyển hướng, hoặc khả năng/không khả năng hoàn thành một hành vi trên trình duyệt hay proxy.
+  Oracle có thể biểu hiện qua sự khác biệt về mã trạng thái HTTP, độ dài phản hồi, thời gian thực thi,
+   điều hướng, hoặc khả năng hoàn tất một tác vụ trên trình duyệt hay proxy.
 
-  \item \textbf{Side-channel}: kênh suy luận không đi qua dữ liệu nghiệp vụ mà đi qua thuộc tính phụ
-  của quá trình xử lý, ví dụ bộ xác thực cache, lịch sử điều hướng, thời gian, độ dài, hoặc lịch
-  lập lịch kết nối. Một side-channel thường được thực thi như một oracle nhiều lần lặp.
+  \item \textbf{Kênh kề (Side-channel)}: kênh suy luận không khai thác trực tiếp luồng dữ liệu nghiệp vụ,
+  mà dựa trên các thuộc tính phụ của quá trình xử lý như bộ xác thực cache, lịch sử điều hướng, thời gian,
+  kích thước phản hồi, hoặc cơ chế lập lịch kết nối (connection scheduling). Một kênh kề thường được
+  hiện thực hóa dưới dạng một oracle lặp nhiều lần.
 
-  \item \textbf{logic gap}: khoảng hở logic giữa \emph{ý nghĩa an ninh mong muốn} và \emph{hành vi thực thi thực tế}
-  do hệ thống kiểm tra, chuẩn hoá, cache, uỷ quyền, hoặc định tuyến ở những bước không đồng nhất.
+  \item \textbf{Khoảng hở logic (Logic gap)}: sự sai lệch giữa \emph{ý nghĩa an ninh kỳ vọng} và
+  \emph{hành vi thực thi thực tế}, nảy sinh khi các tầng hệ thống áp dụng các quy tắc kiểm tra,
+  chuẩn hóa, lưu cache, ủy quyền hoặc định tuyến không đồng nhất.
 
-  \item \textbf{Bằng chứng kẻ tấn công quan sát được}: phần bằng chứng mà kẻ tấn công thực sự nhìn thấy từ vị trí của mình,
-  không giả định quyền đọc nhật ký, shell hay database. Đây là lớp bằng chứng dùng để kết luận rằng kỹ thuật
-  có thể khai thác được từ góc nhìn bên ngoài.
+  \item \textbf{Bằng chứng kẻ tấn công quan sát được}: tập hợp dữ liệu và tín hiệu mà kẻ tấn công
+  thực sự tiếp cận được từ vị trí kiểm thử bên ngoài, không giả định quyền truy cập nhật ký máy chủ,
+  shell hoặc cơ sở dữ liệu. Đây là căn cứ bắt buộc để khẳng định một lỗ hổng có khả năng khai thác trên thực tế.
 
-  \item \textbf{Dữ liệu nền chuẩn}: bằng chứng nội tại dùng để xác nhận cơ chế thật sự đã xảy ra, ví dụ tệp đánh dấu,
-  trace proxy, nhật ký ứng dụng, định danh stream/kết nối, hoặc trạng thái phần nền. Dữ liệu nền chuẩn không dùng
-  để thay thế oracle, mà để kiểm chứng rằng oracle phản ánh đúng nguyên nhân.
+  \item \textbf{Dữ liệu nền chuẩn (Ground truth)}: thông tin giám sát nội tại dùng để xác nhận cơ chế
+  lỗ hổng thực sự đã kích hoạt (tệp đánh dấu/marker, trace proxy, nhật ký ứng dụng, định danh stream/kết nối,
+  hoặc trạng thái backend). Dữ liệu nền chuẩn không thay thế oracle của kẻ tấn công, mà dùng để kiểm chứng
+  rằng oracle phản ánh đúng nguyên nhân kỹ thuật.
 
-  \item \textbf{Đối chứng dương}: ca kiểm thử gần với ca tấn công nhưng được thiết kế để \emph{vẫn phải hoạt động đúng}
-  sau khi vá, nhằm chứng minh biện pháp phòng thủ không vô hiệu hoá nhầm chức năng hợp lệ.
+  \item \textbf{Đối chứng dương (Positive control)}: trường hợp kiểm thử gần với kịch bản tấn công nhưng
+  được thiết kế để \emph{phải hoạt động bình thường} sau khi vá, nhằm chứng minh biện pháp phòng thủ
+  không vô hiệu hóa nhầm các chức năng hợp lệ.
 
-  \item \textbf{Đối chứng âm}: ca kiểm thử được thiết kế để \emph{không kích hoạt} oracle hay sink đang khảo sát,
-  nhằm chặn diễn giải sai do nhiễu môi trường, caching ngẫu nhiên, hay tín hiệu nền.
+  \item \textbf{Đối chứng âm (Negative control)}: trường hợp kiểm thử được thiết kế để \emph{không kích hoạt}
+  oracle hay điểm tiếp nhận nguy hiểm (sink) đang khảo sát, nhằm loại trừ các diễn giải sai do nhiễu môi trường,
+  bộ nhớ đệm ngẫu nhiên hoặc tín hiệu nền.
 
-  \item \textbf{Hồi quy ghép cặp}: phương pháp dùng cùng một topology và cùng một bộ kiểm thử để so sánh
-  \emph{chế độ không an toàn} và \emph{chế độ an toàn}. Một bản vá chỉ được xem là mạnh khi oracle biến mất hoặc đổi nghĩa
-  do nguyên nhân gốc đã bị loại bỏ, trong khi đối chứng dương vẫn giữ được hành vi hợp lệ.
+  \item \textbf{Hồi quy ghép cặp (Paired regression)}: phương pháp sử dụng cùng một kiến trúc triển khai
+  và cùng một bộ kịch bản kiểm thử để so sánh đối chứng giữa \emph{chế độ không an toàn} và \emph{chế độ an toàn}.
+  Một bản vá chỉ được đánh giá là hiệu quả khi oracle biến mất hoặc thay đổi trạng thái do nguyên nhân gốc
+  đã bị triệt tiêu, trong khi các đối chứng dương vẫn duy trì hành vi hợp lệ.
 \end{enumerate}
 
 \section{Nền tảng giao thức và xử lý dùng chung}
 
-\subsection{cache, bộ xác thực và chuyển hướng}
+\subsection{Cache, bộ xác thực và chuyển hướng}
 Về mặt chuẩn, \texttt{ETag} là một \emph{bộ xác thực} của biểu diễn tài nguyên; ngữ nghĩa caching
 được mô tả riêng trong RFC~9111, còn ngữ nghĩa chuyển hướng nằm trong RFC~9110
 ~\cite{rfc9110,rfc9111}. Vì vậy, trong khóa luận này:
@@ -55,14 +63,14 @@ và dữ liệu nền chuẩn, thay vì suy đoán từ một phản hồi đơn
 Cụm kiến thức này được dùng lặp lại ở các lab về SSRF redirect loops, Cross-Site ETag Length Leak,
 Next.js cache poisoning và XSS-Leak redirect~\cite{rfc9110,rfc9111,portswigger-top10-2025}.
 
-\subsection{Chuẩn hóa chính tắc, chuẩn hóa và phân tích cú pháp}
+\subsection{Chuẩn hóa chính tắc (Canonicalization), chuẩn hóa và phân tích cú pháp}
 RFC~3986 cho phép nhiều bước normalization ở mức URI, như case normalization,
 percent-encoding normalization và path-segment normalization; Unicode TR15 định nghĩa bốn dạng
-chuẩn hoá NFC, NFD, NFKC và NFKD~\cite{rfc3986,unicode-tr15}. Hai chuẩn này dẫn tới cùng một bài học dùng chung:
+chuẩn hóa NFC, NFD, NFKC và NFKD~\cite{rfc3986,unicode-tr15}. Hai chuẩn này dẫn tới cùng một bài học dùng chung:
 một quyết định an ninh chỉ đáng tin khi các bước \emph{parse}, \emph{normalize}, \emph{lookup} và
 \emph{authorize} dùng cùng một biểu diễn chuẩn.
-Nếu các thành phần áp dụng thứ tự chuẩn hoá khác nhau, hoặc thậm chí dùng hai bộ parser khác nhau,
-hệ thống có thể tạo ra logic gap dù từng bước cục bộ đều có vẻ hợp lệ.
+Nếu các thành phần áp dụng thứ tự chuẩn hóa khác nhau, hoặc thậm chí dùng hai bộ parser khác nhau,
+hệ thống có thể tạo ra khoảng hở logic dù từng bước cục bộ đều có vẻ hợp lệ.
 Cụm nền tảng này được dùng ở lab Unicode normalization, Parser differentials, và một phần ở các lab
 liên quan route/cache/key derivation~\cite{rfc3986,unicode-tr15,portswigger-top10-2025}.
 
@@ -76,19 +84,23 @@ phân quyền thượng nguồn và lập lịch kết nối trong các lab liê
 và chuyển hướng~\cite{rfc9113,portswigger-top10-2025}.
 
 \section{Ánh xạ khái niệm sang các bài thực hành}
-\noindent\textbf{Ký hiệu lab:}
-L1 Successful Errors/SSTI;
-L2 ORM Leak;
-L3 SSRF Redirect Loops;
-L4 Unicode Normalization;
-L5 SOAPwn;
-L6 Cross-Site ETag Length Leak;
-L7 Next.js Cache Poisoning;
-L8 XSS-Leak Redirect;
-L9 HTTP/2 CONNECT;
-L10 Parser Differentials.
+\noindent\textbf{Ký hiệu các bài thực hành:}
+L1 (Successful Errors/SSTI);
+L2 (ORM Leak);
+L3 (SSRF Redirect Loops);
+L4 (Unicode Normalization);
+L5 (SOAPwn);
+L6 (Cross-Site ETag Length Leak);
+L7 (Next.js Cache Poisoning);
+L8 (XSS-Leak Redirect);
+L9 (HTTP/2 CONNECT);
+L10 (Parser Differentials).
 
-Các lab dùng chung một mẫu topology (Hình~\ref{fig:generic-lab-topology}): một tác nhân tấn công hoặc bộ chạy kiểm thử đo \emph{oracle} qua gateway tới nạn nhân và các dịch vụ hỗ trợ, trong khi \emph{bộ quan sát} (nhật ký, trace) chỉ là dữ liệu nền chuẩn và nằm ngoài đường quan sát của kẻ tấn công. Mỗi chương lab chỉ nêu phần khác biệt so với mẫu này thay vì vẽ lại toàn bộ.
+Các bài lab tuân theo một kiến trúc tổng quát chung (Hình~\ref{fig:generic-lab-topology}):
+tác nhân tấn công (hoặc bộ điều khiển kiểm thử) đo lường \emph{oracle} thông qua cổng kết nối
+tới dịch vụ nạn nhân và các dịch vụ phụ trợ; trong khi đó, \emph{bộ quan sát} (nhật ký, trace)
+đóng vai trò cung cấp dữ liệu nền chuẩn và nằm hoàn toàn ngoài tầm nhìn của kẻ tấn công.
+Mỗi chương lab sẽ chỉ tập trung làm rõ các điểm tùy biến riêng biệt so với mô hình mẫu này.
 
 \begin{figure}[htbp]
 \centering
@@ -107,10 +119,29 @@ Các lab dùng chung một mẫu topology (Hình~\ref{fig:generic-lab-topology})
 \label{fig:generic-lab-topology}
 \end{figure}
 
-Có thể phân loại các lab theo \emph{kênh khai thác chính} mà kẻ tấn công dựa vào, khác với cách phân loại theo \emph{bất biến bị phá vỡ} khi trả lời RQ1 ở Chương~\ref{chap:evaluation}; vì là hai trục khác nhau, một lab có thể nằm ở vị trí khác nhau giữa hai cách nhìn.
+Có thể phân loại các bài lab theo \emph{kênh khai thác chính} mà kẻ tấn công sử dụng, độc lập
+với cách phân loại theo \emph{bất biến an ninh bị phá vỡ} khi trả lời câu hỏi nghiên cứu RQ1
+tại Chương~\ref{chap:evaluation}:
 
-Nhóm \emph{Oracle} gồm các lab mà kẻ tấn công phải dựa vào một tín hiệu quan sát được (oracle hoặc kênh kề) để trích xuất hoặc suy ra trạng thái ẩn khi đầu ra trực tiếp bị chặn (L1, L2, L3, L6, L8, L9). Oracle được dùng theo hai kiểu. Kiểu \emph{suy luận lặp từng bit} --- lặp một bộ phân loại nhị phân nhiều lần để học dần trạng thái ẩn --- áp dụng cho L2 (dò từng ký tự), L3 (dò khả năng tới), L6 (rò rỉ độ dài), L8 (đo thời gian) và L9 (dò khả năng tiếp cận). Kiểu \emph{đọc trực tiếp} --- tín hiệu mang thẳng giá trị cần lấy trong một lần quan sát --- áp dụng cho L1, nơi thông báo lỗi nhét thẳng dữ liệu bí mật.
+Nhóm \textbf{Oracle}: Gồm các bài lab mà kẻ tấn công dựa vào tín hiệu quan sát gián tiếp
+(oracle lỗi hoặc kênh kề) để khôi phục trạng thái ẩn khi đầu ra trực tiếp bị ngăn chặn (L1, L2, L3, L6, L8, L9).
+Kênh này vận hành theo hai phương thức:
+(i) \emph{Suy luận lặp từng bit} (thực thi bộ phân loại nhị phân nhiều lần để dò tìm dữ liệu ẩn),
+áp dụng cho L2 (dò từng ký tự), L3 (dò khả năng kết nối), L6 (rò rỉ độ dài), L8 (đo thời gian)
+và L9 (dò cổng dịch vụ);
+(ii) \emph{Trích xuất trực tiếp} (tín hiệu phản hồi mang trọn vẹn dữ liệu cần lấy trong một lần quan sát),
+áp dụng cho L1 khi thông báo lỗi chứa trực tiếp dữ liệu nhạy cảm.
 
-Nhóm \emph{logic gap} (khoảng hở logic) gồm các lab mà kênh khai thác chính là một khoảng hở logic tạo hiệu ứng trực tiếp --- vượt phân quyền, lộ dữ liệu, sinh hiệu ứng phụ hoặc phát lại cache --- chứ không qua suy luận tín hiệu từng bước (L4, L5, L7, L10). Ở nhóm này, hiệu ứng đến từ hai tầng dùng chuẩn hóa hoặc biểu diễn khác nhau (L4, L7, L10) hoặc từ một capability/handler được cấp vượt ý định (L5). Các lab này vẫn có thể định nghĩa một oracle cục bộ trong chương tương ứng để \emph{phát hiện} hiệu ứng, nhưng oracle không phải kênh khai thác chính nên chúng không được xếp vào nhóm Oracle.
+Nhóm \textbf{Khoảng hở logic (Logic gap)}: Gồm các bài lab mà kênh khai thác tạo ra hiệu ứng
+trực tiếp --- vượt quyền hạn, lộ dữ liệu, phát sinh hiệu ứng phụ ngoài ý muốn hoặc tái phát bộ nhớ đệm ---
+thay vì phải suy luận tín hiệu từng bước (L4, L5, L7, L10). Hiệu ứng này bắt nguồn từ sự sai lệch chuẩn hóa
+giữa hai tầng xử lý (L4, L7, L10) hoặc từ đặc quyền handler được cấp vượt quá phạm vi thiết kế (L5).
+Mặc dù các lab này vẫn có thể thiết lập oracle cục bộ để ghi nhận trạng thái khai thác,
+nhưng oracle không đóng vai trò là cơ chế khai thác cốt lõi.
 
-Vì hai trục độc lập, một số lab nằm ở nhóm kênh khai thác khác với nhóm bất biến của mình ở RQ1; điều này cần nêu rõ để không bị hiểu nhầm là phân loại mâu thuẫn. L1 và L5 cùng thuộc nhóm bất biến \emph{đầu vào trở thành ngữ nghĩa thực thi} (injection) nhưng nằm ở hai nhóm khác nhau: L1 là bài blind nên kênh chính là oracle lỗi, còn L5 sinh hiệu ứng phụ trực tiếp (ghi tệp) nên kênh chính là khoảng hở logic. Tương tự, L2, L3 và L9 thuộc nhóm bất biến \emph{capability được cấp rộng hơn ý định} --- bản chất gốc là một khoảng hở logic --- nhưng chỉ khai thác được qua oracle lặp, nên chúng xếp vào nhóm Oracle chứ không phải nhóm logic gap.
+Cần nhấn mạnh rằng hai trục phân loại này hoàn toàn độc lập. Ví dụ, L1 và L5 cùng chia sẻ bất biến
+\emph{đầu vào trở thành ngữ nghĩa thực thi} (injection), nhưng L1 thuộc bài thực hành dạng blind
+nên kênh chính là oracle lỗi, trong khi L5 tạo ra hiệu ứng phụ trực tiếp (ghi tệp) nên kênh chính là khoảng hở logic.
+Tương tự, L2, L3 và L9 thuộc nhóm bất biến \emph{cấp phát đặc quyền rộng hơn ý định}
+(vốn mang bản chất khoảng hở logic), nhưng lại chỉ có thể khai thác thành công thông qua oracle lặp,
+do đó được xếp vào nhóm Oracle.

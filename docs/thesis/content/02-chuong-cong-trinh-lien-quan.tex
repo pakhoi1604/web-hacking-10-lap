@@ -4,7 +4,7 @@ Chương này định vị bộ lab của khóa luận trong hệ sinh thái cá
 
 \section{Phạm vi và tiêu chí khảo sát}
 
-Các đối tượng khảo sát được chia thành hai nhóm: ứng dụng cố ý dễ tổn thương có thể triển khai cục bộ, gồm DVWA, WebGoat/WebWolf và OWASP Juice Shop; và nền tảng cung cấp bài học hoặc mục tiêu thực hành chủ yếu theo mô hình lưu trữ sẵn, gồm PortSwigger Web Security Academy, PentesterLab, Hack The Box Academy và TryHackMe. Việc đối chiếu dựa trên sáu tiêu chí: \textbf{phạm vi kỹ thuật} mới năm 2025; \textbf{quyền sở hữu môi trường} để người học dựng và đặt lại; \textbf{khả năng đọc, sửa mã nguồn ứng dụng đích}; \textbf{hướng dẫn giảm thiểu hoặc bản dựng an toàn}; \textbf{hồi quy ghép cặp không an toàn/an toàn} trên cùng phép thử; và \textbf{mô hình bằng chứng, metadata tái lập}. Các tiêu chí này liên hệ trực tiếp với ba đóng góp ở Chương~\ref{chap:introduction}, không nhằm thay thế những tiêu chí khác như độ rộng danh mục, cơ chế trò chơi hóa (gamification) hoặc chứng chỉ nghề nghiệp.
+Các đối tượng khảo sát được chia thành hai nhóm: ứng dụng cố ý dễ tổn thương có thể triển khai cục bộ, gồm DVWA, WebGoat/WebWolf và OWASP Juice Shop; và nền tảng lưu trữ và vận hành tập trung, gồm PortSwigger Web Security Academy, PentesterLab, Hack The Box Academy và TryHackMe. Việc đối chiếu dựa trên sáu tiêu chí: \textbf{phạm vi kỹ thuật} mới năm 2025; \textbf{quyền sở hữu môi trường} để người học khởi dựng và khôi phục trạng thái (provision and reset); \textbf{khả năng đọc, sửa mã nguồn ứng dụng đích}; \textbf{hướng dẫn giảm thiểu hoặc bản dựng an toàn}; \textbf{hồi quy ghép cặp không an toàn/an toàn} trên cùng phép thử; và \textbf{mô hình bằng chứng, metadata tái lập}. Các tiêu chí này liên hệ trực tiếp với ba đóng góp ở Chương~\ref{chap:introduction}, không nhằm thay thế những tiêu chí khác như độ rộng danh mục, cơ chế trò chơi hóa (gamification) hoặc chứng chỉ nghề nghiệp.
 
 \section{Ứng dụng cố ý dễ tổn thương triển khai cục bộ}
 
@@ -24,9 +24,9 @@ Các đối tượng khảo sát được chia thành hai nhóm: ứng dụng c�
 
 \section{Bộ lab học thuật và nền tảng nghiên cứu giáo dục an toàn}
 
-Bên cạnh các sản phẩm thương mại và mã nguồn mở phổ thông, giới học thuật đã phát triển nhiều nền thử nghiệm và framework sinh môi trường dễ tổn thương phục vụ giảng dạy và thi đấu. \textbf{SecGen} (Security Scenario Generator) sinh ngẫu nhiên các máy ảo dễ tổn thương giàu ngữ cảnh bằng cách lồng ghép các mô-đun, kèm hệ thống gợi ý làm giàn giáo cho người học nhập môn; công cụ đã được dùng để giảng dạy và tổ chức CTF quy mô quốc gia~\cite{secgen-ase-2017}. \textbf{ISEAGE} (Internet-Scale Event and Attack Generation Environment) của Iowa State là một ``Internet mô phỏng'' có kiểm soát, làm nền tảng cho các kỳ Cyber Defense Competition và cho những mở rộng cyber-physical phục vụ huấn luyện an toàn~\cite{iseage-cset-2019}. Các công trình về giáo dục lập trình an toàn và thiết kế bài thực hành cũng xuất hiện thường xuyên tại các hội nghị và workshop về giáo dục điện toán và thực nghiệm an toàn.
+Bên cạnh các sản phẩm thương mại và mã nguồn mở phổ thông, giới học thuật đã phát triển nhiều nền thử nghiệm và framework sinh môi trường dễ tổn thương phục vụ giảng dạy và thi đấu. \textbf{SecGen} (Security Scenario Generator) sinh ngẫu nhiên các máy ảo dễ tổn thương giàu ngữ cảnh bằng cách lồng ghép các mô-đun, kèm hệ thống gợi ý đóng vai trò hỗ trợ từng bước cho người học nhập môn; công cụ đã được dùng để giảng dạy và tổ chức CTF quy mô quốc gia~\cite{secgen-ase-2017}. \textbf{ISEAGE} (Internet-Scale Event and Attack Generation Environment) của Iowa State là một ``Internet mô phỏng'' có kiểm soát, làm nền tảng cho các kỳ Cyber Defense Competition và cho những mở rộng cyber-physical phục vụ huấn luyện an toàn~\cite{iseage-cset-2019}. Các công trình về giáo dục lập trình an toàn và thiết kế bài thực hành cũng xuất hiện thường xuyên tại các hội nghị và workshop về giáo dục điện toán và thực nghiệm an toàn.
 
-So với các nền tảng này, đóng góp của khóa luận không nằm ở kỹ thuật sinh môi trường hay quy mô thi đấu. SecGen mạnh ở tính ngẫu nhiên hóa và khả năng nhân bản kịch bản; ISEAGE mạnh ở mô phỏng mạng quy mô lớn và tình huống phòng thủ. Tuy nhiên, cả hai không đặt trọng tâm vào việc tái dựng \emph{mười kỹ thuật nghiên cứu mới của năm 2025} dưới một mô hình bằng chứng thống nhất --- tách oracle kẻ tấn công quan sát được khỏi dữ liệu nền chuẩn của bộ quan sát --- kèm hồi quy ghép cặp không an toàn/an toàn trên cùng điều kiện thực nghiệm. Đề tài vì vậy bổ sung một lát cắt khác: không sinh môi trường ngẫu nhiên, mà cố định một tập khả năng khai thác cơ bản liên tầng có kiểm chứng phòng thủ và công bố mức độ hoàn thiện bằng chứng cho từng lab.
+So với các nền tảng này, đóng góp của khóa luận không nằm ở kỹ thuật sinh môi trường hay quy mô thi đấu. SecGen mạnh ở tính ngẫu nhiên hóa và khả năng nhân bản kịch bản; ISEAGE mạnh ở mô phỏng mạng quy mô lớn và tình huống phòng thủ. Tuy nhiên, cả hai hệ thống đều không hướng tới việc tái hiện \emph{mười kỹ thuật nghiên cứu mới của năm 2025} dưới một mô hình bằng chứng thống nhất (vốn phân tách tường minh giữa oracle kẻ tấn công quan sát được với dữ liệu nền chuẩn của bộ quan sát), cũng như chưa tích hợp cơ chế hồi quy ghép cặp không an toàn/an toàn trên cùng điều kiện thực nghiệm. Đề tài vì vậy bổ sung một lát cắt khác: không sinh môi trường ngẫu nhiên, mà cố định một tập khả năng khai thác cơ bản liên tầng có kiểm chứng phòng thủ và công bố mức độ hoàn thiện bằng chứng cho từng lab.
 
 \section{Ma trận đối chiếu}
 
@@ -46,11 +46,11 @@ Bảng~\ref{tab:related-work-comparison} tóm tắt các đặc tính được c
 >{\RaggedRight\arraybackslash}X
 >{\RaggedRight\arraybackslash}p{1.65cm}@{}}
 \toprule
-\textbf{Nền tảng} & \textbf{Môi trường và mã nguồn} & \textbf{Phòng thủ/sửa lỗi} & \textbf{Hồi quy ghép cặp} & \textbf{Tách bằng chứng} & \textbf{Phạm vi 2025} \\
+\textbf{Nền tảng} & \textbf{Môi trường và mã nguồn} & \textbf{Phòng thủ/sửa lỗi} & \textbf{Hồi quy ghép cặp} & \textbf{Tường minh (tách kẻ tấn công và bộ quan sát)} & \textbf{Phạm vi 2025} \\
 \midrule
-DVWA & Local, Docker; có mã nguồn & Mức bảo mật & Một phần & Không tường minh & Không phải trọng tâm \\
-WebGoat và WebWolf & Local, Docker; có mã nguồn & Bài học giảm thiểu & Không tường minh & Một phần, tách vai trò & Không phải trọng tâm \\
-Juice Shop & Local, Docker; có mã nguồn & Find It và Fix It, biện pháp giảm thiểu & Một phần & Không tường minh & Không phải trọng tâm \\
+DVWA & Cục bộ (Docker); có mã nguồn & Mức bảo mật & Một phần & Không tường minh & Không phải trọng tâm \\
+WebGoat và WebWolf & Cục bộ (Docker); có mã nguồn & Bài học giảm thiểu & Không tường minh & Một phần, tách vai trò & Không phải trọng tâm \\
+Juice Shop & Cục bộ (Docker); có mã nguồn & Find It và Fix It, biện pháp giảm thiểu & Một phần & Không tường minh & Không phải trọng tâm \\
 PortSwigger Academy & Lưu trữ sẵn; mã nguồn lab không công khai & Nội dung giải thích & Không tường minh & Góc nhìn người giải & Cập nhật nhanh, một phần \\
 PentesterLab & Lưu trữ sẵn; một số ISO/mã nguồn & Rà soát mã, bản vá an toàn & Không tường minh & Không tường minh & Một phần \\
 HTB Academy & Lưu trữ sẵn; VPN hoặc Pwnbox; tùy mô-đun & Tùy mô-đun & Không tường minh & Tùy mô-đun & Danh mục rộng \\
@@ -63,7 +63,7 @@ SecGen và ISEAGE & Local/nền thử nghiệm; có mã nguồn & Tùy kịch b�
 
 \section{Khoảng trống nghiên cứu và vị trí của đề tài}
 
-Các nền tảng hiện có đã đáp ứng tốt nhiều nhu cầu --- ứng dụng cố ý dễ tổn thương, bài học có hướng dẫn, môi trường cô lập lưu trữ sẵn, framework sinh môi trường, rà soát mã và theo dõi tiến độ --- và một số còn có chế độ an toàn/không an toàn hoặc tách riêng thành phần kẻ tấn công. Vì vậy khóa luận không xem bất kỳ đặc tính đơn lẻ nào là mới.
+Các nền tảng hiện có đã đáp ứng tốt nhiều khía cạnh đào tạo, bao gồm ứng dụng cố ý dễ tổn thương, bài học có hướng dẫn, môi trường trực tuyến cô lập, framework sinh kịch bản tự động, rà soát mã nguồn và theo dõi tiến độ học tập. Thậm chí, một số hệ thống còn chế độ an toàn/không an toàn hoặc tách riêng thành phần kẻ tấn công. Vì vậy khóa luận không xem bất kỳ đặc tính đơn lẻ nào là mới.
 
 Điều chưa tìm thấy, trong phạm vi tài liệu công khai được khảo sát, là một sản phẩm kết hợp \emph{đồng thời} bốn thuộc tính: (1) tập trung vào mười nghiên cứu web hacking nổi bật năm 2025~\cite{portswigger-top10-2025}; (2) triển khai hoàn toàn cục bộ (local-only) với nạn nhân, dịch vụ hỗ trợ, phòng thủ và kiểm thử do người học kiểm soát; (3) tách bằng chứng kẻ tấn công quan sát được khỏi dữ liệu nền chuẩn của bộ quan sát; và (4) hồi quy ghép cặp không an toàn/an toàn áp dụng nhất quán trên cùng điều kiện. Đề tài định vị tại giao điểm bốn thuộc tính này, không cạnh tranh về số lượng bài tập hay độ phủ lỗ hổng phổ thông.
 
