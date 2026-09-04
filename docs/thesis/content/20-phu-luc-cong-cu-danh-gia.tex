@@ -310,7 +310,7 @@ Mỗi nhóm gồm mười câu theo cùng một tiến trình nhận thức: Q1-
 \item \textbf{CP3 -- Phân tích.} Phân biệt status/stream result phía attacker với upstream connection record của observer. Vì sao phản hồi 403 chỉ chứng minh bản vá khi không có socket trái policy được mở?
 \item \textbf{CP3 -- Phân tích.} Vì sao danh sách cho phép hostname hoặc chỉ cho port 443 vẫn chưa đủ? Giải thích vai trò của canonicalization, DNS resolution và kiểm IP private/loopback/link-local.
 \item \textbf{CP4 -- Đánh giá.} So sánh tắt CONNECT, RBAC đích đến và network segmentation. Biện pháp nào loại capability, biện pháp nào phân quyền capability và biện pháp nào giới hạn hậu quả?
-\item \textbf{CP4 -- Đánh giá.} Thiết kế hồi quy gồm direct-fail, insecure-via-proxy success, secure denial, allowed-target đối chứng dương và dữ liệu nền chuẩn ``không mở upstream socket''.
+\item \textbf{CP4 -- Đánh giá.} Thiết kế hồi quy gồm direct-fail, insecure-via-proxy success, secure denial, allowed-target (đối chứng dương) và dữ liệu nền chuẩn ``không mở upstream socket''.
 \item \textbf{CP4 -- Đánh giá.} Áp dụng bài học cho một forward proxy hoặc service mesh thực tế: policy cần ràng buộc đồng thời identity, route, hostname, IP sau phân giải, port và rate như thế nào?
 \end{enumerate}
 

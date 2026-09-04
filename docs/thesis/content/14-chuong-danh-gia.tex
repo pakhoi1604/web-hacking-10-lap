@@ -22,12 +22,14 @@ Các điểm trong Bảng~\ref{tab:technique-comparison} chỉ so sánh khả n�
 Mức độ hoàn thiện biểu diễn độ mạnh của bằng chứng, không biểu diễn mức độ nguy hiểm hoặc giá trị học thuật. Một bài thực hành mở rộng ở M2 vẫn có thể minh họa đúng cơ chế; ngược lại, M3 không chứng minh hệ thống vận hành bên ngoài lab an toàn.
 
 \clearpage
-% Tighter margins for this landscape page so the 10-row matrix fits on one page
-\newgeometry{top=1.8cm,bottom=1.8cm,left=1.5cm,right=1.5cm}
+% =============================================================================
+% TRANG NGANG (LANDSCAPE): BẢNG 5.1 CHIẾM TRỌN 1 TRANG DUY NHẤT
+% =============================================================================
+\newgeometry{top=1.5cm,bottom=1.5cm,left=1.5cm,right=1.5cm}
 \begin{landscape}
 \pagestyle{plain}
-{\footnotesize\linespread{0.98}\selectfont\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.0}%
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.14\linewidth}|>{\raggedright\arraybackslash}p{0.095\linewidth}|p{0.05\linewidth}|>{\raggedright\arraybackslash}p{0.49\linewidth}|>{\raggedright\arraybackslash}p{0.175\linewidth}|}
+{\footnotesize\linespread{1.0}\selectfont\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.1}%
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.14\linewidth}|>{\raggedright\arraybackslash}p{0.10\linewidth}|p{0.045\linewidth}|>{\raggedright\arraybackslash}p{0.48\linewidth}|>{\raggedright\arraybackslash}p{0.185\linewidth}|}
 \caption{Ma trận độ hoàn thiện của mười micro-lab}\label{tab:lab-maturity}\\
 \hline
 \textbf{Lab} & \textbf{Loại triển khai} & \textbf{Mức} & \textbf{Bằng chứng hiện có} & \textbf{Phụ thuộc chính} \\
@@ -39,7 +41,6 @@ Mức độ hoàn thiện biểu diễn độ mạnh của bằng chứng, khôn
 \hline
 \endhead
 \hline
-\multicolumn{5}{r@{}}{\small\itshape (tiếp trang sau)}\\
 \endfoot
 \hline
 \endlastfoot
@@ -49,48 +50,51 @@ ORM leak & Cốt lõi (Core) & M3 & Oracle kết quả và danh sách cho phép;
 \hline
 SSRF redirect loop & Cốt lõi (Core) & M3 & Đối chứng chuyển hướng và oracle phản hồi; hồi quy tự động, giá trị băm ảnh đã cố định và bản kê khai tái lập. & Máy khách HTTP và hành vi chuyển hướng. \\
 \hline
-Unicode normalization & Cốt lõi (Core) & M3 & CP1/CP2 không an toàn/an toàn trên cùng cổng; hồi quy tự động (\texttt{evidence/\allowbreak regression/\allowbreak summary.json}), đối chứng âm và bản kê khai tái lập. & Thư viện Unicode và dạng chuẩn hóa. \\
+Unicode normalization & Cốt lõi (Core) & M3 & CP1/CP2 không an toàn/an toàn trên cùng cổng; hồi quy tự động (\texttt{evidence/regression/summary.json}), đối chứng âm và bản kê khai tái lập. & Thư viện Unicode và dạng chuẩn hóa. \\
 \hline
 SOAPwn & Mở rộng (Extension) & M0 & Thiết kế dữ liệu mẫu cố định, Windows profile, oracle và policy điểm cuối; chưa có bằng chứng chạy được công bố. & .NET Framework, Windows và lớp proxy SOAP sinh từ WSDL. \\
 \hline
-Cross-Site ETag Length Leak & Mở rộng (Extension) & M3 & Oracle nhật-ký-tín-hiệu (khôi phục flag khác nguồn) qua bot trình duyệt; hồi quy tự động không an toàn/an toàn, giá trị băm node đã cố định và bản kê khai tái lập. & Cách cài đặt trình duyệt/lịch sử/cache. \\
+Cross-Site ETag Length Leak & Mở rộng (Extension) & M3 & Oracle độ dài ETag qua lịch sử duyệt (khôi phục flag khác nguồn) qua bot trình duyệt; hồi quy tự động không an toàn/an toàn, giá trị băm node đã cố định và bản kê khai tái lập. & Cách cài đặt trình duyệt/lịch sử/cache. \\
 \hline
 Next.js cache poisoning & Cốt lõi (Core) & M3 & Cặp phiên bản 14.2.6/14.2.10; hồi quy phát lại native và trình duyệt (kèm ảnh chụp), bản kê khai giá trị băm và bản kê khai tái lập. & Phiên bản Next.js và phân loại route. \\
 \hline
-XS-Leak redirect & Mở rộng (Extension) & M2 & Oracle định thời-route (SOCKETLIMIT, \texttt{result>500}); chế độ không an toàn/an toàn, kiểm thử hợp đồng cho oracle và phòng thủ, tách biệt bằng chứng. Chưa có hồi quy tự động và phân phối thời gian được công bố. & Connection pool Chromium và nhiễu trình duyệt. \\
+XS-Leak redirect & Mở rộng (Extension) & M2 & Oracle định thời theo tuyến chuyển hướng (SOCKETLIMIT, \texttt{result>500}); chế độ không an toàn/an toàn, kiểm thử hợp đồng cho oracle và phòng thủ, tách biệt bằng chứng. Chưa có hồi quy tự động và phân phối thời gian được công bố. & Connection pool Chromium và nhiễu trình duyệt. \\
 \hline
 HTTP/2 CONNECT & Mở rộng (Extension) & M3 & Oracle cấp stream và dấu mốc đường hầm; hồi quy tự động RBAC không an toàn/an toàn, giá trị băm ảnh Envoy đã cố định và bản kê khai tái lập. & Proxy, cách cài đặt HTTP/2 và topology mạng. \\
 \hline
-Parser differentials & Cốt lõi (Core) & M2 & Differential hai parser (Go \texttt{yaml.v3} / Ruby Psych) với tập ngữ liệu witness, đối chứng không an toàn/an toàn và hồi quy tự động (\texttt{go.sum}+\texttt{Gemfile.lock} đã cố định). Nâng M3 cần kiểm chứng tái lập độc lập cho quan hệ differential. & Hai parser và khóa phụ thuộc. \\
+Parser differentials & Cốt lõi (Core) & M2 & Differential hai parser (Go \texttt{yaml.v3} / Ruby Psych) với tập ngữ liệu witness, đối chứng không an toàn/an toàn và hồi quy tự động (\texttt{go.sum}+\texttt{Gemfile.lock} đã cố định). Nâng M3 cần kiểm chứng tái lập độc lập cho quan hệ differential. & Hai bộ phân tích cú pháp và tệp khóa phiên bản (lockfile). \\
 \hline
 \end{longtable}
 }
 \end{landscape}
 \restoregeometry
+\pagestyle{fancy}
+% =============================================================================
+% TRANG TIẾP THEO: QUAY LẠI KHỔ DỌC (PORTRAIT)
+% =============================================================================
 
 Bảng~\ref{tab:lab-maturity} chủ động công bố sự không đồng đều giữa các sản phẩm. Các lab phụ thuộc browser, Windows hoặc giao thức proxy được xếp mở rộng vì chi phí môi trường và độ nhạy phiên bản cao hơn; cách phân loại này tránh làm suy yếu tuyên bố tái lập của nhóm cốt lõi. Mỗi lab được xếp M3 đều truy được tới một minh chứng chạy cụ thể: Bảng~\ref{tab:m3-evidence-pointer} (Phụ lục~\ref{sec:m3-evidence-pointer}) liệt kê đường dẫn \texttt{evidence/regression/summary.json}, kết luận đạt và giá trị băm SHA-256 cho cả bảy lab, để tuyên bố M3 không dừng ở khẳng định mà gắn với tệp có thể mở và kiểm tra giá trị băm.
 
 \section{Ma trận so sánh kỹ thuật}
 
-\clearpage
-\begin{landscape}
-\pagestyle{plain}
-\begin{table}[p]
+\begin{table}[htbp]
 \centering
 \caption{So sánh các kỹ thuật trong phạm vi mô hình lab}
 \label{tab:technique-comparison}
-\small
-\begin{tabularx}{\linewidth}{|p{0.19\linewidth}|c|c|c|c|c|c|X|}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{0.22\linewidth}|c|c|c|c|c|c|>{\raggedright\arraybackslash}X|}
 \hline
-\textbf{Kỹ thuật} & \textbf{C} & \textbf{I} & \textbf{A} & \textbf{Phát hiện} & \textbf{Tiền đề} & \textbf{Bền vá} & \textbf{Invariant bị phá vỡ} \\
+\textbf{Kỹ thuật} & \textbf{C} & \textbf{I} & \textbf{A} & \textbf{Phát hiện} & \textbf{Tiền đề} & \textbf{Độ bền bản vá} & \textbf{Invariant bị phá vỡ} \\
 \hline
 Successful Errors / SSTI & 3 & 3 & 2 & 2 & 2 & 5 & Dữ liệu không tin cậy trở thành template source hoặc biểu thức thực thi. \\
 \hline
-ORM leak & 3 & 1 & 0 & 3 & 2 & 5 & API cấp capability lọc vượt ngoài hợp đồng filter công khai. \\
+ORM leak & 3 & 1 & 0 & 3 & 2 & 5 & API cấp capability lọc vượt ngoài hợp đồng bộ lọc công khai. \\
 \hline
 SSRF redirect loop & 3 & 2 & 2 & 3 & 3 & 5 & Đích được xác thực ở URL đầu nhưng không được xác thực lại tại từng chặng. \\
 \hline
-Unicode normalization & 1 & 2 & 1 & 4 & 3 & 5 & Policy và thao tác sử dụng hai biểu diễn canonical khác nhau. \\
+Unicode normalization & 1 & 2 & 1 & 4 & 3 & 5 & Chính sách kiểm tra và thao tác thực thi sử dụng hai biểu diễn canonical khác nhau. \\
 \hline
 SOAPwn & 2 & 3 & 2 & 4 & 5 & 5 & WSDL không tin cậy có thể điều khiển transport handler và hiệu ứng phụ. \\
 \hline
@@ -105,9 +109,9 @@ HTTP/2 CONNECT & 2 & 2 & 2 & 3 & 4 & 5 & Proxy cấp quyền kết nối tới �
 Parser differential & 1 & 3 & 2 & 4 & 3 & 5 & Bộ xác thực và bộ thực thi diễn giải cùng đầu vào thành hai cấu trúc bảo mật khác nhau. \\
 \hline
 \end{tabularx}
+\vspace{0.4em}
+\raggedright{\scriptsize \emph{Ghi chú:} C: Tính bảo mật, I: Tính toàn vẹn, A: Tính khả dụng theo thang đo 0--3 của đề tài.}
 \end{table}
-\end{landscape}
-\pagestyle{fancy}
 
 Điểm C cao của ORM leak và SSRF không hàm ý lab truy cập dữ liệu thật; chúng phản ánh khả năng suy luận hoặc đọc dữ liệu giả lập trong mô hình đe dọa tương ứng. Tương tự, điểm I và A của các kỹ thuật có capability thực thi, ghi file, pivot mạng hoặc đầu độc cache chỉ mô tả hậu quả của khả năng khai thác cơ bản nếu capability không được giới hạn. Môi trường lab chủ động giới hạn đích, dữ liệu và quyền.
 
@@ -121,7 +125,7 @@ Mười kỹ thuật có thể quy về bốn nhóm invariant. Việc phân nhó
     \item \textbf{Đầu vào trở thành ngữ nghĩa thực thi:} SSTI và SOAPwn. Ranh giới cần bảo vệ là nơi đầu vào, metadata hoặc điểm cuối được chuyển thành code, template hoặc request handler.
     \item \textbf{Capability được cấp rộng hơn ý định:} ORM leak, SSRF redirect loop và HTTP/2 CONNECT. Ranh giới cần bảo vệ là hợp đồng trường/toán tử, đích ở từng chặng hoặc quyền mở đường hầm.
     \item \textbf{Hai tầng dùng biểu diễn khác nhau:} Unicode normalization, parser differentials và Next.js cache. Ranh giới cần bảo vệ là canonical form, AST/DTO hoặc biểu diễn tham gia cache.
-    \item \textbf{Trạng thái bí mật đi vào observable:} ETag length leak và XS-Leak redirect. Ranh giới cần bảo vệ là quan hệ giữa trạng thái phụ thuộc bí mật và tín hiệu trình duyệt có thể phân loại.
+    \item \textbf{Trạng thái bí mật phản chiếu vào tín hiệu quan sát được (observable):} ETag length leak và XS-Leak redirect. Ranh giới cần bảo vệ là quan hệ giữa trạng thái phụ thuộc bí mật và tín hiệu trình duyệt có thể phân loại.
 \end{enumerate}
 
 Bốn nhóm này định hướng khung sườn chung của lab: phải chỉ ra invariant, tạo một phép đối chứng làm invariant bị phá vỡ, quan sát oracle từ đúng vị trí kẻ tấn công, rồi kiểm chứng chế độ an toàn khôi phục invariant. Kết quả trả lời RQ1 cho thấy một template lab thống nhất là khả thi, nhưng bằng chứng kỳ vọng và điều kiện cố định phiên bản phải được tùy biến theo từng nhóm cơ chế.
@@ -131,13 +135,13 @@ Bốn nhóm này định hướng khung sườn chung của lab: phải chỉ ra
 Cặp không an toàn/an toàn chỉ có giá trị khi đi kèm ít nhất bốn phép kiểm tra:
 
 \begin{enumerate}
-    \item cùng đầu vào không còn tạo hiệu ứng phụ trái policy;
+    \item cùng đầu vào không còn tạo hiệu ứng phụ trái với chính sách an ninh;
     \item oracle kẻ tấn công quan sát được không còn phân tách trạng thái bí mật hoặc trạng thái thực thi;
     \item đối chứng dương hợp lệ vẫn hoạt động để loại trừ bản vá kiểu vô hiệu hóa toàn bộ chức năng;
     \item dữ liệu mẫu hồi quy bao phủ nguyên nhân gốc, không chỉ payload ban đầu.
 \end{enumerate}
 
-Do đó, chế độ không an toàn/an toàn \emph{không tự động} chứng minh đã vá gốc. Việc đổi mã lỗi, làm nhiễu thời gian, ẩn tiêu đề hoặc giảm quyền có thể làm oracle yếu hơn nhưng vẫn để đường nhân quả tồn tại. Bản vá được xếp bền khi nó khôi phục hợp đồng: phân tích một lần, danh sách cho phép capability, xác thực đích sau mỗi lần biến đổi, loại bỏ observable phụ thuộc bí mật hoặc nâng cấp implementation đã sửa nguyên nhân. Kết quả này trả lời RQ2 theo hướng có điều kiện: cặp chế độ kết hợp dữ liệu nền chuẩn, đối chứng và hồi quy có thể phân biệt hai loại biện pháp; chỉ so sánh hai phản hồi bề mặt thì chưa đủ.
+Do đó, chế độ không an toàn/an toàn \emph{không tự động} chứng minh đã vá gốc. Việc đổi mã lỗi, làm nhiễu thời gian, ẩn tiêu đề hoặc giảm quyền có thể làm oracle yếu hơn nhưng vẫn để đường nhân quả tồn tại. Bản vá được xếp bền khi nó khôi phục hợp đồng: phân tích một lần, danh sách cho phép các đặc quyền (capability allowlist), xác thực đích sau mỗi lần biến đổi, loại bỏ observable phụ thuộc bí mật hoặc nâng cấp implementation đã sửa nguyên nhân. Kết quả này trả lời RQ2 theo hướng có điều kiện: cặp chế độ kết hợp dữ liệu nền chuẩn, đối chứng và hồi quy có thể phân biệt hai loại biện pháp; chỉ so sánh hai phản hồi bề mặt thì chưa đủ.
 
 \subsection{RQ3: Ảnh hưởng của điều kiện môi trường}
 
@@ -190,11 +194,11 @@ Vì đề tài mang tính thực nghiệm và phương pháp, phần này thảo
 
 \subsection{Độ giá trị nội tại}
 
-Nguy cơ chính với độ giá trị nội tại nằm ở các lab dùng oracle định thời (ORM leak L2 và XS-Leak redirect L8). Một phép đo thời gian đơn lẻ không đủ kết luận vì chịu nhiễu từ mất gói, DNS, thu gom rác và lập lịch kết nối của trình duyệt. Thiết kế vì vậy yêu cầu ba điều kiện: một \emph{mốc cơ sở} không mang bí mật, \emph{nhiều mẫu lặp} và một \emph{đối chứng âm} (chế độ an toàn hoặc máy chủ chuyển hướng chung) để tách phân phối trước--sau. Bộ phân loại của các lab định thời là một quyết định nhị phân (ví dụ \texttt{result>500} ở L8), nên có thể phạm sai lầm loại~I (báo rò rỉ khi không có) hoặc loại~II (bỏ sót rò rỉ). Ở mức M3, tỉ lệ này được ước lượng từ ma trận nhầm lẫn trên các mẫu lặp; ở mức M2 (L8 hiện tại), quan hệ nhân quả được xác nhận bằng kiểm thử hợp đồng và đối chứng chế độ, còn ước lượng phân phối định lượng là hướng phát triển. Với các lab không dựa định thời, đối chứng dương (đối chứng dương) loại trừ khả năng một bản vá ``đạt'' chỉ vì đã vô hiệu hóa toàn bộ chức năng.
+Nguy cơ chính với độ giá trị nội tại nằm ở các lab dùng oracle định thời (ORM leak L2 và XS-Leak redirect L8). Một phép đo thời gian đơn lẻ không đủ kết luận vì chịu nhiễu từ mất gói, DNS, thu gom rác và lập lịch kết nối của trình duyệt. Thiết kế vì vậy yêu cầu ba điều kiện: một \emph{mốc cơ sở} không mang bí mật, \emph{nhiều mẫu lặp} và một \emph{đối chứng âm} (chế độ an toàn hoặc máy chủ chuyển hướng chung) để tách phân phối trước--sau. Bộ phân loại của các lab định thời là một quyết định nhị phân (ví dụ \texttt{result>500} ở L8), nên có thể phạm sai lầm loại~I (báo rò rỉ khi không có) hoặc loại~II (bỏ sót rò rỉ). Ở mức M3, tỉ lệ này được ước lượng từ ma trận nhầm lẫn trên các mẫu lặp; ở mức M2 (L8 hiện tại), quan hệ nhân quả được xác nhận bằng kiểm thử hợp đồng và đối chứng chế độ, còn ước lượng phân phối định lượng là hướng phát triển. Với các lab không dựa định thời, đối chứng dương (positive control) loại trừ khả năng một bản vá ``đạt'' chỉ vì đã vô hiệu hóa toàn bộ chức năng.
 
 \subsection{Độ giá trị ngoại tại}
 
-Kết quả chỉ có giá trị trong profile đã cố định. Oracle của nhóm E2--E3 phụ thuộc phiên bản parser, thư viện Unicode, máy khách HTTP, framework cache, hoặc nhóm kết nối và cache/history của một phiên bản Chromium cụ thể. Trường hợp parser differential (L10) minh họa rõ nhất: hướng gán engine phải đảo so với sự cố GitLab gốc vì chỉ cặp phiên bản \texttt{yaml.v3}/Psych hiện tại mới tạo ra sai khác trên tag \texttt{!binary} một-bang (Mục~\ref{sec:lab-parser-differentials}). Do đó không thể tổng quát một kết quả âm ở một phiên bản Chromium hay một cặp thư viện thành ``lỗ hổng đã biến mất''; mỗi lần nâng cấp phụ thuộc phải chạy lại spike, mốc cơ sở và hồi quy, và ghi nhận ``profile không còn thỏa điều kiện'' thay vì sửa phép đo để ép oracle xuất hiện. Khóa luận chưa đánh giá độ bền của oracle trên nhiều hệ điều hành, kiến trúc CPU hoặc phiên bản browser/framework.
+Kết quả chỉ có giá trị trong profile đã cố định. Oracle của nhóm E2--E3 phụ thuộc phiên bản parser, thư viện Unicode, máy khách HTTP, framework cache, hoặc nhóm kết nối và cache/history của một phiên bản Chromium cụ thể. Trường hợp parser differential (L10) minh họa rõ nhất: hướng gán engine phải đảo so với sự cố GitLab gốc vì chỉ cặp phiên bản \texttt{yaml.v3}/Psych hiện tại mới tạo ra sai khác trên thẻ \texttt{!binary} với tiền tố dấu chấm than đơn (single-exclamation mark) (Mục~\ref{sec:lab-parser-differentials}). Do đó không thể tổng quát một kết quả âm ở một phiên bản Chromium hay một cặp thư viện thành ``lỗ hổng đã biến mất''; mỗi lần nâng cấp phụ thuộc phải chạy lại các thử nghiệm thăm dò (spike test), mốc cơ sở và hồi quy, và ghi nhận ``profile không còn thỏa điều kiện'' thay vì sửa phép đo để ép oracle xuất hiện. Khóa luận chưa đánh giá độ bền của oracle trên nhiều hệ điều hành, kiến trúc CPU hoặc phiên bản browser/framework.
 
 \subsection{Độ giá trị cấu trúc khái niệm}
 
@@ -204,7 +208,7 @@ Kết quả chỉ có giá trị trong profile đã cố định. Oracle của n
 
 Đánh giá có bốn giới hạn. Thứ nhất, điểm số do tác giả xác lập trên sản phẩm và mô hình đe dọa của khóa luận, chưa có nhiều chuyên gia chấm độc lập. Thứ hai, dữ liệu và dịch vụ giả lập không đo thiệt hại nghiệp vụ. Thứ ba, độ hoàn thiện không đồng đều; các lab mở rộng phụ thuộc browser, Windows hoặc proxy cần được diễn giải cùng profile đã cố định. Thứ tư, ánh xạ Bloom và CLO/PLO chỉ đánh giá cấu trúc nhiệm vụ, chưa đo hiệu quả sư phạm trên người học.
 
-Vì vậy, các bảng trong chương được dùng để kiểm tra tính nhất quán của thiết kế, công bố mức bằng chứng và định hướng ưu tiên hoàn thiện. Chúng không phải thang điểm thay thế CVSS, không chứng minh tính đầy đủ của mọi chuỗi khai thác và không cho phép tổng quát kết quả sang một hệ thống production chưa được kiểm thử.
+Vì vậy, các bảng trong chương được dùng để kiểm tra tính nhất quán của thiết kế, công bố mức bằng chứng và định hướng ưu tiên hoàn thiện. Chúng không phải thang điểm thay thế CVSS, không chứng minh tính đầy đủ của mọi chuỗi khai thác và không cho phép tổng quát kết quả sang một hệ thống vận hành thực tế (production system) chưa được kiểm thử.
 
 \section{Thiết kế đánh giá sư phạm và giao thức thí điểm}\label{sec:eval-design}
 
@@ -214,4 +218,4 @@ Mục~\ref{sec:validity} đã chỉ ra rằng đại lượng ``oracle phân bi�
 
 \textbf{Giao thức thí điểm.} Thiết kế đề xuất là một-nhóm trước--sau (one-group pretest--posttest) trên sinh viên học phần Bảo mật web và thiết bị di động; khi có nhóm chứng, thiết kế có thể nâng thành bán thực nghiệm. Quy trình: làm kiểm tra trước, thực hành các lab theo chuỗi checkpoint, làm kiểm tra sau dạng đẳng cấu, rồi điền phiếu tự đánh giá. Biến đo gồm điểm trước/sau, độ lợi chuẩn hóa, tỉ lệ đạt từng CP, thời gian hoàn thành và điểm tự đánh giá. Kế hoạch phân tích và ngưỡng thành công đề xuất được nêu tại Phụ lục~\ref{app:eval-analysis}, dùng độ lợi chuẩn hóa $\langle g\rangle$, cỡ hiệu ứng Cohen's~$d$ và kiểm định bắt cặp Wilcoxon/t. Các giá trị này là \emph{chỉ tiêu thiết kế}, không phải kết quả đã đo.
 
-\textbf{Giới hạn giá trị của chính thí điểm.} Thiết kế thí điểm cũng có nguy cơ về độ giá trị, nhất quán với Mục~\ref{sec:validity}. Nội tại: thiết kế một-nhóm chịu nhiễu lặp lại phép đo và trưởng thành, được giảm thiểu bằng đề đẳng cấu và, nếu điều kiện cho phép, đảo thứ tự (counterbalancing). Ngoại tại: một lớp trong một khóa không tổng quát cho mọi bối cảnh đào tạo. Cấu trúc khái niệm: đề phải đo được năng lực suy luận cơ chế (dự đoán oracle, phân loại biện pháp vá gốc so với che triệu chứng) thay vì ghi nhớ payload; ma trận bản thiết kế khung (Phụ lục~\ref{app:eval-blueprint}) được dùng để kiểm soát điều này. Vì các lý do trên, việc thực thi pilot và diễn giải kết quả được đặt là bước kế tiếp trong hướng phát triển; mọi kết luận về hiệu quả học tập chỉ được đưa ra sau khi có dữ liệu.
+\textbf{Giới hạn giá trị của chính thí điểm.} Thiết kế thí điểm cũng có nguy cơ về độ giá trị, nhất quán với Mục~\ref{sec:validity}. Nội tại: thiết kế một-nhóm chịu nhiễu lặp lại phép đo và trưởng thành, được giảm thiểu bằng đề đẳng cấu và, nếu điều kiện cho phép, đảo thứ tự (counterbalancing). Ngoại tại: một lớp trong một khóa không tổng quát cho mọi bối cảnh đào tạo. Cấu trúc khái niệm: đề phải đo được năng lực suy luận cơ chế (dự đoán oracle, phân loại biện pháp vá gốc so với che triệu chứng) thay vì ghi nhớ payload; ma trận bản thiết kế khung (Phụ lục~\ref{app:eval-blueprint}) được dùng để kiểm soát điều này. Vì các lý do trên, việc thực thi nghiên cứu thí điểm (pilot study) và diễn giải kết quả được đặt là bước kế tiếp trong hướng phát triển; mọi kết luận về hiệu quả học tập chỉ được đưa ra sau khi có dữ liệu.

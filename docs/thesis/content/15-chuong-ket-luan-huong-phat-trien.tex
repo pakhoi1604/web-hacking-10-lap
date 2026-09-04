@@ -8,7 +8,7 @@ Ba đóng góp chính có thể được xác định như sau:
 
 \begin{enumerate}
     \item \textbf{Bộ sản phẩm thực nghiệm cho các kỹ thuật mới và liên tầng.} Khóa luận cung cấp thiết kế thống nhất cho mười micro-lab, gồm ứng dụng đích hoặc dịch vụ hỗ trợ, dữ liệu mẫu, checkpoint, chế độ an toàn và tiêu chí hồi quy. Các lab cốt lõi hướng tới khả năng chạy cục bộ bằng Docker; các lab phụ thuộc trình duyệt, Windows hoặc proxy được công bố riêng dưới dạng mở rộng.
-    \item \textbf{Mô hình bằng chứng thống nhất.} Mỗi cơ chế được mô tả bằng điều kiện tiền đề, invariant bị phá vỡ, oracle từ vị trí kẻ tấn công và bằng chứng dữ liệu nền chuẩn xác nhận hiệu ứng phụ. Mô hình này cho phép phân biệt quan sát bề mặt với quan hệ nhân quả.
+    \item \textbf{Mô hình bằng chứng thống nhất.} Mỗi cơ chế được mô tả bằng điều kiện tiền đề, invariant bị phá vỡ, oracle từ vị trí kẻ tấn công và dữ liệu nền chuẩn xác nhận hiệu ứng phụ. Mô hình này cho phép phân biệt quan sát bề mặt với quan hệ nhân quả.
     \item \textbf{Phương pháp kiểm chứng bản vá.} Với các lab đạt M2--M3, cặp chế độ không an toàn/an toàn được kết hợp với đối chứng dương, đối chứng âm và dữ liệu mẫu hồi quy để phân biệt biện pháp khôi phục invariant với biện pháp chỉ che lỗi, giảm quyền hoặc làm oracle khó quan sát hơn; ở mức M3 các đối chứng này được tự động hóa và cố định môi trường. Với L5 (M0), cấu trúc này là hợp đồng thiết kế cần tiếp tục kiểm chứng.
 \end{enumerate}
 
@@ -26,11 +26,11 @@ Mức độ hoàn thiện của mười lab không đồng nhất. Tại thời 
 
 \subsection{Phụ thuộc phiên bản}
 
-Cơ chế lập lịch của browser, cache/history, cách framework phân loại phản hồi, thư viện Unicode, parser và máy khách HTTP có thể thay đổi. Cố định phiên bản giảm biến thiên trong một lần thực nghiệm nhưng tạo chi phí bảo trì. Khóa luận chưa đánh giá đầy đủ độ bền của oracle trên nhiều hệ điều hành, kiến trúc CPU hoặc phiên bản browser/framework.
+Cơ chế lập lịch của trình duyệt, cache/history, cách framework phân loại phản hồi, thư viện Unicode, bộ phân tích cú pháp (parser) và máy khách HTTP có thể thay đổi. Cố định phiên bản giảm biến thiên trong một lần thực nghiệm nhưng tạo chi phí bảo trì. Khóa luận chưa đánh giá đầy đủ độ bền của oracle trên nhiều hệ điều hành, kiến trúc CPU hoặc phiên bản trình duyệt/framework.
 
 \subsection{Đánh giá sư phạm}
 
-Ánh xạ Bloom và CLO/PLO mới chứng minh cấu trúc nhiệm vụ có chủ đích. Khóa luận chưa có đánh giá độc lập của nhiều chuyên gia, thí điểm với sinh viên hoặc kiểm tra trước/sau. Vì vậy, ``giá trị sư phạm'' được giới hạn ở lập luận thiết kế và khả năng sử dụng làm sản phẩm thực nghiệm dạy học, không được trình bày như hiệu quả đã được kiểm chứng thực nghiệm. Để rút ngắn khoảng cách này, khóa luận đã thiết kế sẵn bộ công cụ đánh giá và giao thức thí điểm (Mục~\ref{sec:eval-design}, Phụ lục~\ref{app:eval-tools}); giới hạn còn lại là việc thực thi và thu thập dữ liệu, nằm ngoài phạm vi đợt này.
+Ánh xạ Bloom và CLO/PLO mới chứng minh cấu trúc nhiệm vụ có chủ đích. Khóa luận chưa có đánh giá độc lập của nhiều chuyên gia, thí điểm với sinh viên hoặc kiểm tra trước/sau. Vì vậy, ``giá trị sư phạm'' được giới hạn ở lập luận thiết kế và khả năng sử dụng làm học liệu thực hành, không được trình bày như hiệu quả đã được kiểm chứng thực nghiệm. Để rút ngắn khoảng cách này, khóa luận đã thiết kế sẵn bộ công cụ đánh giá và giao thức thí điểm (Mục~\ref{sec:eval-design}, Phụ lục~\ref{app:eval-tools}); giới hạn còn lại là việc thực thi và thu thập dữ liệu, nằm ngoài phạm vi đợt này.
 
 \section{Hướng phát triển}
 
@@ -42,16 +42,16 @@ Cơ chế lập lịch của browser, cache/history, cách framework phân loạ
 
 Trình chạy chung cần thực hiện theo thứ tự: kiểm tra phạm vi chỉ cục bộ, dựng môi trường, đặt lại trạng thái, chạy đường cơ sở không an toàn, chạy hồi quy an toàn, thu siêu dữ liệu và xuất báo cáo đạt/không đạt. Trình chạy chỉ gọi các kiểm thử đã định nghĩa, không nhận dải IP hoặc URL tùy ý và không trở thành công cụ quét tổng quát.
 
-CI nên chạy ma trận cốt lõi/mở rộng và không an toàn/an toàn. Đường ống phải thất bại khi chế độ an toàn tái xuất hiện oracle, khi hiệu ứng phụ vẫn còn hoặc khi đường cơ sở không an toàn không còn phù hợp với hồ sơ đã cố định. Nhật ký đã lọc, dữ liệu mẫu yêu cầu/phản hồi, ảnh chụp màn hình và trace có thể được lưu làm sản phẩm thực nghiệm phục vụ phân tích; sản phẩm thực nghiệm dùng để lưu kết quả chạy, không thay thế cache phụ thuộc \cite{github-actions-artifacts}. Quy trình cần dùng quyền token tối thiểu, phụ thuộc và image đã cố định, đồng thời không thực thi mã không tin cậy với quyền ghi. Việc tích hợp kiểm thử an ninh vào vòng đời phát triển phù hợp với định hướng phát triển an toàn và bảo vệ CI/CD \cite{owasp-secure-development,owasp-ci-cd-security}.
+CI nên chạy ma trận cốt lõi/mở rộng và không an toàn/an toàn. Quy trình CI (pipeline) phải báo lỗi khi chế độ an toàn tái xuất hiện oracle, khi hiệu ứng phụ vẫn còn hoặc khi đường cơ sở không an toàn không còn phù hợp với cấu hình môi trường đã cố định. Nhật ký đã lọc, dữ liệu mẫu yêu cầu/phản hồi, ảnh chụp màn hình và trace có thể được lưu làm tệp tạo tác (workflow artifacts) phục vụ phân tích; tệp tạo tác dùng để lưu kết quả chạy, không thay thế cache phụ thuộc \cite{github-actions-artifacts}. Quy trình cần dùng quyền token tối thiểu, phụ thuộc và image đã cố định, đồng thời không thực thi mã không tin cậy với quyền ghi. Việc tích hợp kiểm thử an ninh vào vòng đời phát triển phù hợp với định hướng phát triển an toàn và bảo vệ CI/CD \cite{owasp-secure-development,owasp-ci-cd-security}.
 
 \subsection{Ưu tiên 3: Fuzzing theo invariant}
 
 Kiểm thử fuzzing cần tập trung đánh giá mối quan hệ tương tác giữa các tầng thay vì chỉ sinh payload ngẫu nhiên. Đối với bài lab sai khác bộ phân tích (parser differential), cần so sánh cấu trúc AST hoặc mô hình chiếu bảo mật giữa bộ kiểm tra và bộ thực thi. Bài lab Unicode cần áp dụng kiểm thử dựa trên thuộc tính (property-based testing) để đảm bảo tầng kiểm tra và điểm sử dụng chung một dạng chuẩn hóa. Kỹ thuật SSRF cần sinh các chuỗi chuyển hướng phức tạp và xác thực lại chính sách đích đến sau từng chặng. Với bài lab cache, cần đột biến tiêu đề, tham số truy vấn và biểu diễn tài nguyên nhằm phát hiện nguy cơ xung đột khóa cache. Cuối cùng, mọi đầu vào dẫn đến sự bất nhất trong quyết định an ninh giữa các tầng đều phải được tối giản hóa (minimize) và lưu trữ thành dữ liệu kiểm thử hồi quy.
 
-\subsection{Ưu tiên 4: Thực thi pilot đánh giá sư phạm}
+\subsection{Ưu tiên 4: Thực thi nghiên cứu thí điểm (pilot) đánh giá sư phạm}
 
 Với bộ công cụ và giao thức đã thiết kế (Mục~\ref{sec:eval-design}, Phụ lục~\ref{app:eval-tools}), bước kế tiếp là thực thi một thí điểm một-nhóm trước--sau trên sinh viên học phần Bảo mật web và thiết bị di động: chạy kiểm tra trước, cho thực hành theo chuỗi checkpoint, chấm bằng bảng tiêu chí đánh giá CP1--CP4, làm kiểm tra sau đẳng cấu và thu phiếu tự đánh giá; sau đó phân tích độ lợi chuẩn hóa, cỡ hiệu ứng và kiểm định bắt cặp theo Phụ lục~\ref{app:eval-analysis}. Chỉ khi có dữ liệu, khóa luận mới có thể phát biểu về hiệu quả học tập; trước đó, các tuyên bố sư phạm được giữ ở mức thiết kế và độ bao phủ.
 
 \section{Kết luận}
 
-Giá trị của khóa luận nằm ở việc biến các kỹ thuật tấn công web liên tầng thành chuỗi nhân quả có thể quan sát, phản biện và kiểm thử lại trong môi trường giới hạn. Bộ lab không chỉ yêu cầu tái hiện một tín hiệu, mà yêu cầu xác định invariant bị phá vỡ, tách oracle khỏi bằng chứng dữ liệu nền chuẩn và chứng minh bản vá bằng đối chứng. Kết quả này tạo nền tảng cho một sản phẩm thực nghiệm đào tạo có thể tiếp tục được hoàn thiện bằng bản kê khai tái lập, CI, kiểm thử mờ và đánh giá sư phạm, đồng thời giữ nguyên ranh giới: chỉ cục bộ, dữ liệu giả lập, năng lực bị kiểm soát và không tổng quát hóa vượt quá bằng chứng.
+Giá trị của khóa luận nằm ở việc biến các kỹ thuật tấn công web liên tầng thành chuỗi nhân quả có thể quan sát, phản biện và kiểm thử lại trong môi trường giới hạn. Bộ lab không chỉ yêu cầu tái hiện một tín hiệu, mà yêu cầu xác định invariant bị phá vỡ, tách oracle khỏi dữ liệu nền chuẩn và chứng minh bản vá bằng đối chứng. Kết quả này tạo nền tảng cho một học liệu thực hành có thể tiếp tục được hoàn thiện bằng bản kê khai tái lập, CI, kiểm thử fuzzing và đánh giá sư phạm, đồng thời giữ nguyên ranh giới: chỉ cục bộ, dữ liệu giả lập, năng lực bị kiểm soát và không tổng quát hóa vượt quá bằng chứng.

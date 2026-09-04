@@ -119,9 +119,9 @@ Cách phòng thủ hiệu quả nhất là không bao giờ biến đầu vào c
 Trong Lab~01, điều này thể hiện qua một dòng thay đổi duy nhất nhưng triệt để:
 
 \begin{lstlisting}[style=academiccode,language=Python]
-# không an toàn: đầu vào người dùng trở thành template source
+# insecure: user input becomes template source
 render_template_string(user_input)
-# an toàn: đầu vào người dùng chỉ là dữ liệu, truyền qua biến context
+# secure: user input passed as context data
 render_template("render.html", content=user_input)
 \end{lstlisting}
 
