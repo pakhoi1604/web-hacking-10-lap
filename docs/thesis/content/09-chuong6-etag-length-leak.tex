@@ -16,7 +16,7 @@ Các khái niệm HTTP caching, bộ xác thực, conditional request, same-orig
 
 Nạn nhân là ứng dụng ghi chú theo phiên đăng nhập. Điểm cuối \texttt{GET /?query=...} nhận tham số tìm kiếm \texttt{query} và chỉ kết xuất các ghi chú phù hợp (\texttt{note.includes(query)}). Phiên nạn nhân có một ghi chú riêng tư, chẳng hạn \texttt{FLAG\{lumiose\_city\}}. Kẻ tấn công điều khiển \texttt{attacker.test} và muốn xác định ``\texttt{query} có khớp prefix bí mật hay không'' mà không đọc DOM, thân, ETag, độ dài nội dung hoặc mã trạng thái của nạn nhân.
 
-Kẻ tấn công có thể mở popup, thực hiện điều hướng top-level có thông tin đăng nhập và, trong chế độ không an toàn, gửi POST khác trang để tạo note padding. Kẻ tấn công không có XSS, không có CORS đọc dữ liệu, không biết cookie và không truy cập bộ quan sát, database hoặc Docker network.
+Kẻ tấn công có thể mở popup, thực hiện điều hướng top-level có thông tin đăng nhập và, trong chế độ không an toàn, gửi POST cross-site để tạo note padding. Kẻ tấn công không có XSS, không có CORS đọc dữ liệu, không biết cookie và không truy cập bộ quan sát, database hoặc Docker network.
 
 ETag không tự tạo lỗ hổng. Chuỗi chỉ hình thành khi nhiều điều kiện đồng thời tồn tại: một predicate phụ thuộc bí mật làm đổi kích thước biểu diễn; kẻ tấn công căn được nhánh miss sát ranh giới để phần độ dài trong ETag tăng thêm một chữ số; trình duyệt lưu bộ xác thực và gửi lại qua \texttt{If-None-Match} khi cùng URL được revalidate; sai khác một byte đẩy yêu cầu thứ hai vượt hoặc không vượt giới hạn parser; và trình duyệt để lộ điều hướng thành công hay thất bại qua một hiệu ứng phụ đo được. Kỹ thuật bắt nguồn từ bài \texttt{impossible-leak} của SECCON CTF~14 Quals; lab cố định một profile phiên bản cụ thể và không khẳng định mọi ETag, máy chủ hay trình duyệt đều khai thác được \cite{kaneko-etag-length-leak}.
 
@@ -27,13 +27,13 @@ Kỹ thuật này là một kênh kề: Same-Origin Policy vẫn chặn kẻ t�
 
 \subsubsection{Tiền đề: cache heuristic khiến ETag được phản chiếu}
 
-Trước khi chuỗi bốn mắt xích khởi động phải có một tiền đề: phản hồi riêng tư của nạn nhân không đặt \texttt{Cache-Control}. Thiếu chỉ thị này, trình duyệt áp dụng heuristic freshness và lưu phản hồi cùng ETag của nó \cite{rfc9111}. Chính việc lưu đó biến lần điều hướng thứ hai tới cùng URL thành một conditional request mang \texttt{If-None-Match}; không có bước lưu cache thì ETag không bao giờ quay lại máy chủ và chênh lệch một byte không thể vào được yêu cầu. cache vì thế là \emph{nguồn gốc} của chuỗi chứ không phải một khâu khuếch đại: nó là lý do lab phải điều hướng hai lần --- lần đầu nạp cache và ETag, lần sau kích hoạt revalidation --- và cũng là mắt xích mà bản vá D1 nhắm vào đầu tiên.
+Trước khi chuỗi bốn mắt xích khởi động phải có một tiền đề: phản hồi riêng tư của nạn nhân không đặt \texttt{Cache-Control}. Thiếu chỉ thị này, trình duyệt áp dụng heuristic freshness và lưu phản hồi cùng ETag của nó \cite{rfc9111}. Chính việc lưu đó biến lần điều hướng thứ hai tới cùng URL thành một conditional request mang \texttt{If-None-Match}; không có bước lưu cache thì ETag không bao giờ quay lại máy chủ và chênh lệch một byte không thể vào được yêu cầu. Cache vì thế là \emph{nguồn gốc} của chuỗi chứ không phải một khâu khuếch đại: nó là lý do lab phải điều hướng hai lần --- lần đầu nạp cache và ETag, lần sau kích hoạt revalidation --- và cũng là mắt xích mà bản vá D1 nhắm vào đầu tiên.
 
 \subsubsection{Từ một bit bí mật đến ETag chênh một chữ số}
 
 Trang nạn nhân kết xuất ghi chú khớp chuỗi tìm kiếm: khi chuỗi thử khớp phần đầu bí mật, ghi chú bí mật xuất hiện và thân dài thêm vài chục byte; khi không khớp, thân ngắn hơn. Khác biệt vài chục byte này lộ ra nhờ cách ETag mã hóa kích thước dưới dạng hex: số chữ số nhảy thêm một mỗi khi kích thước vượt một mốc lũy thừa của 16 (4095 byte $=$ \texttt{fff}, 4096 byte $=$ \texttt{1000}). Chèn sẵn các ghi chú độn (\textit{padding}) để nhánh không khớp nằm sát ngay dưới 4096 byte, thì chỉ cần bí mật xuất hiện là kích thước vượt mốc và ETag dài thêm đúng một ký tự --- trong PoC gốc: nhánh miss 4095 byte/ETag 35 byte, nhánh hit 4136 byte/ETag 36 byte \cite{kaneko-etag-length-leak}. Bí mật không nằm trong ETag; nó chỉ quyết định thân có vượt mốc hay không.
 
-Việc chèn padding là nơi một khoảng hở logic tham gia: ở chế độ không an toàn, điểm cuối tạo ghi chú chấp nhận yêu cầu khác trang mà không chống CSRF, nên trang tấn công tự căn được kích thước nền về sát mốc ngay trong phiên nạn nhân. Đây là quyết định phân quyền độc lập với kênh kề: bảo vệ đúng thao tác đổi trạng thái này là cắt mắt xích đầu tiên của chuỗi.
+Việc chèn padding là nơi một khoảng hở logic tham gia: ở chế độ không an toàn, điểm cuối tạo ghi chú chấp nhận yêu cầu cross-site mà không chống CSRF, nên trang tấn công tự căn được kích thước nền về sát mốc ngay trong phiên nạn nhân. Đây là quyết định phân quyền độc lập với kênh kề: bảo vệ đúng thao tác đổi trạng thái này là cắt mắt xích đầu tiên của chuỗi.
 
 \subsubsection{Phản chiếu qua If-None-Match và khuếch đại tại ngưỡng}
 
@@ -41,7 +41,7 @@ ETag là bộ xác thực: khi xác thực lại cùng một URL, trình duyệt
 
 \subsubsection{Đọc kết quả qua lịch sử duyệt}
 
-Trang tấn công vẫn không đọc được phản hồi, kể cả mã 431; mắt xích cuối biến trạng thái ``phục vụ / bị chặn'' thành thứ đo được qua một hiệu ứng phụ của trình duyệt. Trong PoC gốc đó là số mục lịch sử duyệt (\texttt{history.length}): kẻ tấn công điều hướng hai lần tới cùng URL rồi đo số đếm trước và sau. Hai điều hướng thành công (nhánh miss) khiến Chromium thêm mục mới, số đếm tăng ba; lần thứ hai bị 431 (nhánh hit) khiến Chromium thay thế mục hiện tại, số đếm chỉ tăng hai. Chênh lệch ba so với hai chính là bit thông tin --- rò ra trong khi Same-Origin Policy vẫn nguyên vẹn, vì thứ lộ là hệ quả phụ đo được của bí mật chứ không phải bản thân bí mật.
+Trang tấn công vẫn không đọc được phản hồi, kể cả mã 431; mắt xích cuối biến trạng thái ``phục vụ / bị chặn'' thành thứ đo được qua một hiệu ứng phụ của trình duyệt. Trong PoC gốc đó là số mục lịch sử duyệt (\texttt{history.length}): trang tấn công mở popup với \texttt{history.length} ban đầu bằng 1, rồi điều hướng lần thứ nhất thành công để nạp cache, làm \texttt{history.length} thành 2. Ở lần điều hướng thứ hai tới cùng URL, nếu nhánh miss tiếp tục thành công thì Chromium thêm entry mới, \texttt{history.length} thành 3 (tăng 2 so với lúc mở popup); nếu nhánh hit nhận 431 thì Chromium thay thế entry hiện tại, \texttt{history.length} giữ ở 2. Chênh lệch giá trị 3 so với 2 chính là bit thông tin --- rò ra trong khi Same-Origin Policy vẫn nguyên vẹn, vì thứ lộ là hệ quả phụ đo được của bí mật chứ không phải bản thân bí mật.
 
 \begin{figure}[H]
 \centering
