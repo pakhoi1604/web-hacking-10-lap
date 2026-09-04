@@ -1,25 +1,25 @@
 \section{Đầu độc cache nội bộ trong Next.js (\textit{Next.js, Cache, and Chains: The Stale Elixir})}
 \label{sec:lab-nextjs-cache}
 
-Kỹ thuật \emph{Next.js, Cache, and Chains: The Stale Elixir} của Rachid Allam được PortSwigger xếp thứ bảy trong mười kỹ thuật tấn công web nổi bật năm 2025; phần cốt lõi của chuỗi tương ứng với CVE-2024-46982 và advisory GHSA-gp8f-8m3g-qvj9 của Next.js \cite{portswigger-top10-2025,allam-stale-elixir-2025,nextjs-ghsa-gp8f-8m3g-qvj9}. Một yêu cầu HTTP được chế tạo có thể khiến một route SSR trong Pages Router bị phân loại nhầm thành nội dung có thể cache; biểu diễn JSON của route bị lưu vào cache nội bộ rồi phát lại cho các yêu cầu HTML thông thường, gây từ chối dịch vụ ở mức route.
+Kỹ thuật \emph{Next.js, Cache, and Chains: The Stale Elixir} của Rachid Allam được PortSwigger xếp thứ bảy trong mười kỹ thuật tấn công web nổi bật năm 2025; phần cốt lõi của chuỗi tương ứng với CVE-2024-46982 và bản tin bảo mật (advisory) GHSA-gp8f-8m3g-qvj9 của Next.js \cite{portswigger-top10-2025,allam-stale-elixir-2025,nextjs-ghsa-gp8f-8m3g-qvj9}. Một yêu cầu HTTP được chế tạo có thể khiến một route SSR trong Pages Router bị phân loại nhầm thành nội dung có thể cache; biểu diễn JSON của route bị lưu vào cache nội bộ rồi phát lại cho các yêu cầu HTML thông thường, gây từ chối dịch vụ ở mức route.
 
 Các khái niệm HTTP caching, cache-control directive, mô hình SSR/SSG/ISR và cache poisoning đã được trình bày ở chương nền tảng. Chương này chỉ tập trung vào chuỗi phân loại--đầu độc--phát lại, thiết kế Lab~07 và tiêu chí đánh giá bản vá.
 
 \subsection{Mô tả vấn đề}
 
-Nạn nhân là ứng dụng Next.js tự host (Pages Router) với một route SSR sinh nội dung động bằng \texttt{getServerSideProps}, phụ thuộc phiên/cookie. Kẻ tấn công gửi được yêu cầu HTTP tùy ý nhưng không đọc được phiên nạn nhân, không có XSS và không truy cập cache nội bộ hay nhật ký. Bất biến an toàn: một route SSR luôn phải mang chính sách không lưu trữ (\texttt{private, no-cache, no-store, max-age=0, must-revalidate}) bất kể máy khách thêm tiêu đề gì; chỉ SSG hoặc ISR mới được dùng chỉ thị cache dùng chung như \texttt{s-maxage} \cite{nextjs-self-hosting-pages}. Lỗ hổng phá đúng bất biến này: trên các phiên bản dính lỗi (Next.js 13.5.1--13.5.7 và 14.0.0--14.2.10), tiêu đề nội bộ \texttt{x-now-route-matches} do máy khách gửi làm route SSR bị phân loại như SSG và nhận \texttt{s-maxage=1, stale-while-revalidate}; App Router thuần và bản trên Vercel không thuộc phạm vi advisory \cite{nextjs-ghsa-gp8f-8m3g-qvj9}.
+Nạn nhân là ứng dụng Next.js tự triển khai (self-hosted) (Pages Router) với một route SSR sinh nội dung động bằng \texttt{getServerSideProps}, phụ thuộc phiên/cookie. Kẻ tấn công gửi được yêu cầu HTTP tùy ý nhưng không đọc được phiên nạn nhân, không có XSS và không truy cập cache nội bộ hay nhật ký. Bất biến an toàn: một route SSR luôn phải mang chính sách không lưu trữ (\texttt{private, no-cache, no-store, max-age=0, must-revalidate}) bất kể máy khách thêm tiêu đề gì; chỉ SSG hoặc ISR mới được dùng chỉ thị cache dùng chung như \texttt{s-maxage} \cite{nextjs-self-hosting-pages}. Lỗ hổng phá đúng bất biến này: trên các phiên bản dính lỗi (Next.js 13.5.1--13.5.7 và 14.0.0--14.2.10), tiêu đề nội bộ \texttt{x-now-route-matches} do máy khách gửi làm route SSR bị phân loại như SSG và nhận \texttt{s-maxage=1, stale-while-revalidate}; App Router thuần và bản trên Vercel không thuộc phạm vi bản tin bảo mật (advisory) \cite{nextjs-ghsa-gp8f-8m3g-qvj9}.
 
-Ghép với cơ chế data request, JSON \texttt{pageProps} bị lưu rồi phát lại cho yêu cầu HTML thông thường --- từ chối dịch vụ ở mức route; nếu ứng dụng còn phản chiếu dữ liệu chưa mã hóa đúng, khả năng này thành điều kiện cho stored XSS, một tác động \emph{có điều kiện} chứ không phải kết quả mặc định của CVE \cite{allam-stale-elixir-2025}. Vì vậy chương tách rõ \emph{lỗi phân loại cache} (phần CVE-2024-46982 sửa) với \emph{gadget khuếch đại} \texttt{\_\_nextDataReq}, vốn chỉ đổi dạng phản hồi.
+Ghép với cơ chế data request, JSON \texttt{pageProps} bị lưu rồi phát lại cho yêu cầu HTML thông thường, dẫn tới từ chối dịch vụ ở mức route; nếu ứng dụng còn phản chiếu dữ liệu chưa mã hóa đúng, khả năng này thành điều kiện cho stored XSS, một tác động \emph{có điều kiện} chứ không phải kết quả mặc định của CVE \cite{allam-stale-elixir-2025}. Vì vậy chương tách rõ \emph{lỗi phân loại cache} (phần CVE-2024-46982 sửa) với \emph{gadget khuếch đại} \texttt{\_\_nextDataReq}, vốn chỉ đổi dạng phản hồi.
 
 \subsection{Cơ chế kỹ thuật: khoảng hở logic và oracle}
 
-Next.js phân loại mỗi yêu cầu thành SSR (động), SSG (tĩnh) hoặc DATA (JSON của trang), và chính phân loại này quyết định chính sách cache: nhánh động phải \texttt{no-store}, chỉ nhánh tĩnh mới được cache dùng chung. Khoảng hở cốt lõi: việc phân loại có thể bị máy khách lái thay vì là thuộc tính cố định của route; kênh truyền tín hiệu là trạng thái cache dùng chung tồn tại qua nhiều yêu cầu, không phải định thời.
+Next.js phân loại mỗi yêu cầu thành SSR (động), SSG (tĩnh) hoặc DATA (JSON của trang), và chính phân loại này quyết định chính sách cache: nhánh động phải \texttt{no-store}, chỉ nhánh tĩnh mới được cache dùng chung. Khoảng hở cốt lõi: việc phân loại có thể bị máy khách thao túng thay vì là thuộc tính cố định của route; kênh truyền tín hiệu là trạng thái cache dùng chung tồn tại qua nhiều yêu cầu, không phải định thời.
 
 \subsubsection{Chuỗi nhân quả ba bước}
 
-Chuỗi gồm ba bước nối tiếp. \emph{(1) Đổi phân loại:} tiêu đề nội bộ \texttt{x-now-route-matches} do máy khách gửi khiến một route SSR bị xử lý như SSG trên phiên bản dính lỗi, nên route động lẽ ra \texttt{no-store} lại nhận \texttt{s-maxage=1, stale-while-revalidate} --- đây là phần CVE sửa. \emph{(2) Đổi dạng phản hồi:} cơ chế data-request (\texttt{\_\_nextDataReq}) chuyển phản hồi từ HTML sang JSON \texttt{pageProps}; bản thân là tính năng bình thường, nhưng quyết định dạng nội dung sẽ bị lưu. \emph{(3) Phát lại:} vì route đã được coi là cacheable, cache nội bộ lưu biểu diễn JSON theo khóa route, nên một yêu cầu bình thường sau đó nhận thân đã lưu thay cho HTML.
+Chuỗi gồm ba bước nối tiếp. \emph{(1) Đổi phân loại:} tiêu đề nội bộ \texttt{x-now-route-matches} do máy khách gửi khiến một route SSR bị xử lý như SSG trên phiên bản dính lỗi, nên route động lẽ ra \texttt{no-store} lại nhận \texttt{s-maxage=1, stale-while-revalidate} (đây là mắt xích được xử lý trong bản vá CVE). \emph{(2) Đổi dạng phản hồi:} cơ chế data-request (\texttt{\_\_nextDataReq}) chuyển phản hồi từ HTML sang JSON \texttt{pageProps}; bản thân là tính năng bình thường, nhưng quyết định dạng nội dung sẽ bị lưu. \emph{(3) Phát lại:} vì route đã được coi là cacheable, cache nội bộ lưu biểu diễn JSON theo khóa route, nên một yêu cầu bình thường sau đó nhận thân đã lưu thay cho HTML.
 
-Đầu độc chỉ thành công khi yêu cầu tấn công mang \emph{đồng thời} tiêu đề đổi phân loại và tham số đổi dạng; thiếu một thì cache không bị ghi đè. Ngược lại, yêu cầu nạn nhân không cần thành phần độc hại nào --- nó chỉ trúng entry cache đã bị đầu độc --- nên tác động lan sang người dùng khác chứ không giới hạn ở kẻ tấn công.
+Đầu độc chỉ thành công khi yêu cầu tấn công mang \emph{đồng thời} tiêu đề đổi phân loại và tham số đổi dạng; thiếu một thì cache không bị ghi đè. Ngược lại, yêu cầu nạn nhân không cần chứa bất kỳ tham số độc hại nào; do truy cập trúng mục cache (cache entry) đã bị đầu độc từ trước, tác động tấn công sẽ lan truyền sang người dùng khác chứ không giới hạn ở kẻ tấn công.
 
 \subsubsection{Trạng thái cache dùng chung, không phải kênh kề định thời}
 
@@ -31,7 +31,7 @@ Oracle phải đứng từ vị trí kẻ tấn công --- chỉ dựa trên ph�
 
 \subsubsection{Khoảng hở logic}
 
-Khoảng hở trung tâm: quyết định ``nội dung có được cache hay không'' bị đầu vào máy khách điều khiển thay vì là thuộc tính cố định của route. Kèm theo là khoảng hở ở khóa cache: cùng một khóa route ứng với hai biểu diễn (HTML và JSON), nên biểu diễn này chiếm chỗ biểu diễn kia. Bảng~\ref{tab:nextjs-logic-gaps} (Phụ lục~\ref{app:detail-tables}) tóm tắt đầy đủ. Tác động mặc định là từ chối dịch vụ mức route (nạn nhân nhận JSON thay HTML); stored XSS chỉ xuất hiện khi chuỗi được nối thêm điểm phản chiếu chưa mã hóa đúng và phản hồi phục vụ dưới \texttt{text/html}, nên lab cốt lõi dừng ở dấu mốc vô hại.
+Khoảng hở trung tâm: quyết định ``nội dung có được cache hay không'' bị đầu vào máy khách điều khiển thay vì là thuộc tính cố định của route. Kèm theo là khoảng hở ở khóa cache: cùng một khóa route ứng với hai biểu diễn (HTML và JSON), khiến biểu diễn dữ liệu này ghi đè biểu diễn kia trong cùng một mục lưu trữ cache. Bảng~\ref{tab:nextjs-logic-gaps} (Phụ lục~\ref{app:detail-tables}) tóm tắt đầy đủ. Tác động mặc định là từ chối dịch vụ mức route (nạn nhân nhận JSON thay HTML); stored XSS chỉ xuất hiện khi chuỗi được nối thêm điểm phản chiếu chưa mã hóa đúng và phản hồi phục vụ dưới \texttt{text/html}, nên lab cốt lõi dừng ở dấu mốc vô hại.
 
 \subsection{Thiết kế lab}
 
@@ -65,7 +65,7 @@ Khoảng hở trung tâm: quyết định ``nội dung có được cache hay kh
 \subsubsection{Bản vá nguyên nhân gốc}
 
 Biện pháp chính là nâng cấp lên phiên bản đã vá. Advisory công bố 13.5.7 và
-14.2.10, đồng thời không đề xuất workaround thay thế việc nâng cấp
+14.2.10, đồng thời không đề xuất biện pháp khắc phục tạm thời (workaround) thay thế việc nâng cấp
 \cite{nextjs-ghsa-gp8f-8m3g-qvj9}. Trong lab, nâng cấp chỉ được xem là đạt khi
 cùng bộ yêu cầu không còn đổi policy của route SSR và không tạo phát lại cache.
 Việc chỉ ẩn tiêu đề hoặc đổi thông báo lỗi không chứng minh trạng thái cache đã an toàn.
@@ -82,25 +82,25 @@ location / {
 }
 \end{lstlisting}
 
-Đây là hardening, không phải bản vá framework. Rule chặn một tiêu đề có thể lỗi
-thời khi framework thêm control knob mới; gateway nên dùng hợp đồng danh sách cho phép và
+Đây là biện pháp gia cố bề mặt (hardening), không phải bản vá framework. Quy tắc (rule) chặn một tiêu đề có thể lỗi
+thời khi framework thêm tham số điều khiển nội bộ mới; gateway nên dùng hợp đồng danh sách cho phép và
 có kiểm thử hồi quy sau mỗi lần nâng cấp.
 
 Các biện pháp bổ sung gồm: giữ \texttt{private/no-store} cho route phụ thuộc
 yêu cầu; mã hóa đầu ra phản chiếu; giám sát SSR route trả \texttt{s-maxage}; phát
-hiện route HTML trả JSON; và purge cache ngoài sau khi vá. Tài liệu Next.js xác
-nhận dynamic page phải dùng chính sách không lưu trữ, còn ISR mới dùng shared
-cache directive \cite{nextjs-self-hosting-pages}.
+hiện route HTML trả JSON; và xóa rỗng bộ nhớ cache bên ngoài (cache purge) sau khi vá. Tài liệu Next.js xác
+nhận dynamic page phải dùng chính sách không lưu trữ, còn ISR mới dùng chỉ thị
+lưu đệm dùng chung (shared cache directive) \cite{nextjs-self-hosting-pages}.
 
 \subsection{Bài học cho thực tế}
 
-Control knob nội bộ vẫn là đầu vào không tin cậy: tiền tố tiêu đề không cung cấp
+Tham số điều khiển nội bộ vẫn là đầu vào không tin cậy: tiền tố tiêu đề không cung cấp
 xác thực, nên giá trị phải được sinh hoặc lọc tại biên tin cậy. Cache policy là
-một thuộc tính an toàn---với phản hồi phụ thuộc yêu cầu, chuyển từ
+một thuộc tính an toàn. Với phản hồi phụ thuộc yêu cầu, chuyển từ
 \texttt{no-store} sang \texttt{s-maxage} thay đổi ranh giới chia sẻ giữa người
-dùng chứ không chỉ hiệu năng---và biểu diễn cùng cache key phải được đánh
+dùng chứ không chỉ hiệu năng. Biểu diễn cùng cache key phải được đánh
 giá đồng thời để HTML, data JSON và biến thể theo tiêu đề không lẫn vào một entry.
 Về phương pháp, tái lập phải cô lập từng tầng, chứng minh cache nội bộ trước khi
 thêm CDN hoặc reverse proxy để giữ quan hệ nhân quả rõ ràng; và cần phân biệt ba
-lớp biện pháp: nâng cấp sửa logic framework, proxy filtering giảm khả năng tiếp
+lớp biện pháp: nâng cấp sửa logic framework, lọc lưu lượng tại proxy (proxy filtering) giảm khả năng tiếp
 cận, còn mã hóa đầu ra giảm tác động XSS.
