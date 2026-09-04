@@ -1,7 +1,7 @@
 % Chương độc lập để đưa vào báo cáo chính bằng \input{...}
 % Gói nên có trong preamble: amsmath, array, booktabs, enumitem, float,
 % longtable, listings, tikz, url (hoặc hyperref).
-% TikZ cần: \usetikzlibrary{positioning}
+% TikZ cần: \usetikzlibrary{positioning, arrows.meta}
 
 \section{Sai lệch do chuẩn hóa Unicode (\textit{Lost in Translation: Exploiting Unicode Normalization})}
 \label{sec:lab-unicode-normalization}
@@ -26,9 +26,9 @@ Vì vậy bất biến cần giữ rất dễ phát biểu: biểu diễn mà �
 
 Cùng một điểm lệch biểu diễn gây hại theo hai cách, tùy phép biến đổi làm gì với dữ liệu.
 
-\textbf{Va chạm định danh.} Nhiều chuỗi code point khác nhau quy về cùng một dạng sau chuẩn hóa --- ví dụ ``é'' dựng sẵn và ``e'' kèm dấu sắc tổ hợp trùng nhau sau NFC. Khi đăng ký và phân quyền so theo dạng thô, còn xác thực và tra cứu so sau chuẩn hóa, hai định danh ``khác nhau'' lúc đăng ký lại rơi vào cùng một ô khi truy vấn: một phiên hợp lệ với định danh của chính nó vẫn chạm được dữ liệu của chủ thể khác. Oracle là chủ thể trả về khác chủ thể vừa được phân quyền.
+\textbf{Va chạm định danh.} Nhiều chuỗi code point khác nhau quy về cùng một dạng sau chuẩn hóa --- ví dụ NFC precomposed ``é'' (U+00E9) và NFD decomposed ``e'' + combining acute (U+0065 U+0301) trùng nhau sau NFC. Khi đăng ký và phân quyền so theo dạng thô, còn xác thực và tra cứu so sau chuẩn hóa, hai định danh ``khác nhau'' lúc đăng ký lại rơi vào cùng một ô khi truy vấn: một phiên hợp lệ với định danh của chính nó vẫn chạm được dữ liệu của chủ thể khác. Oracle là chủ thể trả về khác chủ thể vừa được phân quyền.
 
-\textbf{Dấu phân cách sinh sau chuẩn hóa.} Một ký tự giống dấu phân cách nhưng khác code point --- như full-width solidus --- vô hại trong segment thô cho tới khi NFKC gập nó về dấu gạch chéo ASCII. Proxy áp chính sách trên đường dẫn thô chỉ thấy một segment hợp lệ; nhưng nếu tầng sau giải mã rồi chuẩn hóa trước khi điều phối, ranh giới mới tách đường dẫn thành một route mà proxy chưa từng xét. Oracle là nội dung của route đặc quyền được trả về dù chính sách đường dẫn thô lẽ ra đã chặn.
+\textbf{Dấu phân cách sinh sau chuẩn hóa.} Một ký tự giống dấu phân cách nhưng khác code point --- như full-width solidus U+FF0F (\makebox[1em][c]{/}) --- vô hại trong segment thô cho tới khi NFKC gập nó về dấu gạch chéo ASCII U+002F (/). Proxy áp chính sách trên đường dẫn thô chỉ thấy một segment hợp lệ; nhưng nếu tầng sau giải mã rồi chuẩn hóa trước khi điều phối, ranh giới mới tách đường dẫn thành một route mà proxy chưa từng xét. Oracle là nội dung của route đặc quyền được trả về dù chính sách đường dẫn thô lẽ ra đã chặn.
 
 Cả hai là khoảng hở logic quan sát trực tiếp qua HTTP, không phải kênh kề định thời: kẻ tấn công đọc thẳng khác biệt trong phản hồi. Nguyên nhân gốc chung đã nêu --- kiểm tra và sử dụng không cùng một biểu diễn.
 
@@ -63,7 +63,7 @@ Cả hai là khoảng hở logic quan sát trực tiếp qua HTTP, không phải
 
 \subsection{Phòng thủ và giảm thiểu}
 
-Các ranh giới biểu diễn của Lab~04 theo mẫu chung (Hình~\ref{fig:generic-lab-topology}): Browser/Burp gửi đầu vào thô; proxy áp policy trên đường dẫn thô; ứng dụng giải mã rồi normalize; định danh/bộ điều phối dùng canonical key --- nơi biểu diễn đổi nghĩa nằm giữa proxy và điểm điều phối.
+Các ranh giới biểu diễn của Lab~04 theo mẫu chung (Hình~\ref{fig:unicode-lab-architecture}): Browser/Burp gửi đầu vào thô; proxy áp policy trên đường dẫn thô; ứng dụng giải mã rồi normalize; định danh/bộ điều phối dùng canonical key --- nơi biểu diễn đổi nghĩa nằm giữa proxy và điểm điều phối.
 
 \subsubsection{Hợp đồng chuẩn hóa chính tắc}
 
